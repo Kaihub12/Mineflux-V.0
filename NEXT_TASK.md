@@ -1,4 +1,4 @@
-# Próxima tarefa — MineFlux v0.10.1: Prestige Core
+# Próxima tarefa — MineFlux v0.10.0: Prestige System
 
 ## Objetivo
 Implementar uma camada de prestígio separada da progressão normal, respeitando os saves e a economia da v0.9.7.

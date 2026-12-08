@@ -52,7 +52,7 @@
 - [ ] Refinar sinalização visual e pontos de interesse sem mudar as ações atuais
 - [ ] Validar cliente gráfico, desempenho, rebuild e ausência de entidades duplicadas
 
-## v0.10.0 — Prestige System (planejamento anterior; aguardando priorização)
+## v0.10.0 — Prestige System (próxima versão)
 - [ ] Definir condição, custo e confirmação gráfica do prestígio
 - [ ] Criar moeda/árvore de prestígio permanente e bônus que avancem além do nível normal
 - [ ] Preservar saves, recibos, desbloqueios e compatibilidade das versões anteriores
@@ -66,7 +66,7 @@
 - [x] v0.9.7 testes de geometria/acessibilidade, economia, compatibilidade do ordinal dos saves e verificação de servidor.
 - [ ] Validar telas, som e partículas em cliente com OpenGL funcional; testar mundo migrado e multiplayer real.
 
-## v0.10.1 — Prestige Core
+## v0.10.1 — Prestige Core (referência anterior, substituída pela sequência 0.10.0)
 - [ ] Projetar reset confirmado e recompensas sem alterar retroativamente recibos.
 - [ ] Persistir progresso de prestígio e migração; validar ações exclusivamente no servidor.
 - [ ] Simular economia, integrar interface e testar save antigo/servidor.

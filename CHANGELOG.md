@@ -1,3 +1,6 @@
+## Correção de sequência de versões — 2026-12-08
+- A próxima versão após 0.9.7 é 0.10.0 — Prestige System. A referência a 0.10.1 foi substituída; nenhum sistema de prestígio foi implementado.
+
 ## 0.9.7 — Nexus Expansion Complete — 2026-12-08
 - Integração de oito minas, portais e câmaras; perfil antigo preserva ordinais 0–2 e amplia leitura de rodadas até 7.
 - Quatro descobertas premiadas com claims persistentes por UUID no SavedData `mineflux_hidden_nexus`; recompensa não repetível.

@@ -115,4 +115,4 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - Verificações: build Gradle e CoreTest em JDK 21 foram executados nesta tarefa; `gradlew.bat build` passou; Gradle `test` aparece como `NO-SOURCE`. `CoreTest` manual em JDK 21 passou (`OK: 277919 posições, 5299 caminháveis`), incluindo limpeza integral do disco circular no rebuild. `runServer` carregou MineFlux 0.9.7 e alcançou `Done (10.405s)` após corrigir o conflito inicial de configuração. JSON pt/en: 272 chaves iguais. Servidor de desenvolvimento foi parado após o smoke test.
 - Limitações: sem OpenGL WGL 3.2+ nesta sessão, não inspecionamos visualmente GUI/partículas nem teletransportes com jogador. A persistência de discoveries é SavedData novo, mas não foi exercitada em mundo persistido real. A economia de item é limitada ao tipo `long`, como antes.
 
-A próxima tarefa é v0.10.1 — Prestige Core; não implementar nesta versão.
+A próxima tarefa é v0.10.0 — Prestige System; não implementar nesta versão.
