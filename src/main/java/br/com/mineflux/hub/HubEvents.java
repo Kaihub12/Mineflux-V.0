@@ -3,10 +3,14 @@ package br.com.mineflux.hub;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
+import br.com.mineflux.core.Economy;
+import br.com.mineflux.mine.MiningConfig;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.GameType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -88,11 +92,34 @@ public final class HubEvents {
         if (player.tickCount % 5 == 0) applyGameMode(player);
         if (!HubManager.inHub(player)) return;
         if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
+        ambient(player);
+        discover(player);
         if (player.tickCount % 10 == 0 && Math.abs(player.getX()) < 22 && Math.abs(player.getZ()) < 22) {
             player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
                     0.5, HubLayout.FLOOR + 7.0, 0.5, 4, 0.65, 3.8, 0.65, 0.02);
         }
         if (player.tickCount % 100 == 0) player.getFoodData().setFoodLevel(20);
+    }
+
+    private static void ambient(ServerPlayer player) {
+        int intensity=MiningConfig.hubParticleIntensity();
+        if(intensity==0)return;
+        HubLayout.Sector sector=HubLayout.Sector.at(player.getX(),player.getZ());
+        HubLayout.Point point=sector.pos;
+        double dx=player.getX()-point.x(),dz=player.getZ()-point.z();
+        if(dx*dx+dz*dz>24*24)return;
+        if(player.tickCount%12==0) {
+            var particle=switch(sector) {
+                case PLAZA -> ParticleTypes.ELECTRIC_SPARK;
+                case MARKET -> ParticleTypes.HAPPY_VILLAGER;
+                case WORKSHOP -> ParticleTypes.SMOKE;
+                case ARCHIVE -> ParticleTypes.WITCH;
+                case PORTALS -> ParticleTypes.PORTAL;
+            };
+            player.serverLevel().sendParticles(player,particle,false,point.x(),HubLayout.FLOOR+2.2,point.z(),intensity*2,2.0,1.1,2.0,0.01);
+        }
+        if(MiningConfig.hubAmbientSound()&&player.tickCount%240==0)
+            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE,SoundSource.AMBIENT,0.12F,sector==HubLayout.Sector.WORKSHOP?0.72F:1.35F);
     }
 
     private HubEvents() {}

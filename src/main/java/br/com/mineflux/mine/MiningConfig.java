@@ -35,6 +35,8 @@ public final class MiningConfig {
     private static final ModConfigSpec.IntValue CAPACITY_STEP = BUILDER.defineInRange("capacityPerUpgrade", 64, 1, 1000);
     private static final ModConfigSpec.LongValue UPGRADE_COST = BUILDER.defineInRange("upgradeBaseCost", 250L, 1L, 1_000_000L);
     private static final ModConfigSpec.DoubleValue EQUIPMENT_BONUS = BUILDER.defineInRange("equipmentBonusPerUpgrade", 0.10, 0, 5);
+    private static final ModConfigSpec.IntValue HUB_PARTICLE_INTENSITY = BUILDER.defineInRange("hubParticleIntensity", 2, 0, 3);
+    private static final ModConfigSpec.BooleanValue HUB_AMBIENT_SOUND = BUILDER.define("hubAmbientSound", true);
     public static final ModConfigSpec SPEC = BUILDER.build();
     public static final int MAX_TIER = 10;
 
@@ -46,6 +48,8 @@ public final class MiningConfig {
     public static double equipmentMultiplier(int tier) { return 1.0 + tier * EQUIPMENT_BONUS.get(); }
     public static int capacity(int tier) { return BASE_CAPACITY.get() + tier * CAPACITY_STEP.get(); }
     public static long upgradeCost(int tier) { return UPGRADE_COST.get() * (tier + 1); }
+    public static int hubParticleIntensity() { return HUB_PARTICLE_INTENSITY.get(); }
+    public static boolean hubAmbientSound() { return HUB_AMBIENT_SOUND.get(); }
 
     public static Map<String, Long> prices() {
         Map<String, Long> prices = new LinkedHashMap<>();
