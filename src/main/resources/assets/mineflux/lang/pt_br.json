@@ -259,5 +259,16 @@
   "progression.mineflux.node.technology_7.name": "Resfriamento VII",
   "progression.mineflux.node.technology_7.desc": "Recarga de sinergias -4%.",
   "progression.mineflux.node.technology_8.name": "Interface Quântica VIII",
-  "progression.mineflux.node.technology_8.desc": "Espaço máximo de cartas +1."
+  "progression.mineflux.node.technology_8.desc": "Espaço máximo de cartas +1.",
+  "mine.mineflux.glacial": "Mina Glacial",
+  "mine.mineflux.glacial.info": "Gelo eterno · Nv. 20",
+  "mine.mineflux.radioactive": "Mina Radioativa",
+  "mine.mineflux.radioactive.info": "Reator instável · Nv. 30",
+  "mine.mineflux.abyssal": "Mina Abissal",
+  "mine.mineflux.abyssal.info": "Fenda profunda · Nv. 40",
+  "mine.mineflux.cosmic": "Mina Cósmica",
+  "mine.mineflux.cosmic.info": "Dimensão estelar · Nv. 50",
+  "mine.mineflux.flux": "Mina de Fluxo",
+  "mine.mineflux.flux.info": "Energia avançada · Nv. 60",
+  "msg.mineflux.secret_discovered": "Segredo do Nexus descoberto · recompensa: %s fluxcoins"
 }

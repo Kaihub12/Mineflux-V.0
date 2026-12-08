@@ -5,7 +5,7 @@ import java.util.List;
 /** Geração procedural do Nexus Flux. O salão ocupa 101x101 blocos no vazio subterrâneo. */
 public final class HubLayout {
     /** Incrementado para reconstruir o mapa sem mexer em perfis/rodadas dos jogadores. */
-    public static final int VERSION = 4;
+    public static final int VERSION = 6;
     public static final int FLOOR = 64;
     public static final int HALF = 50;
     public static final int CEIL = FLOOR + 30;
@@ -44,7 +44,7 @@ public final class HubLayout {
     public static void build(Sink s){
         clearPrevious(s); foundation(s); floor(s); shell(s); dome(s); supports(s); reactor(s);
         conduits(s); walkways(s); portals(s); market(s); workshop(s); archive(s);
-        progressionStation(s); plaza(s); expansionBays(s); accessPads(s);
+        progressionStation(s); plaza(s); expansionBays(s); hiddenNexus(s); accessPads(s);
     }
     private static void set(Sink s,int x,int y,int z,String b){s.set(x,y,z,b);}
     private static void fill(Sink s,int x1,int y1,int z1,int x2,int y2,int z2,String b){
@@ -195,6 +195,18 @@ public final class HubLayout {
                 set(s,cx+side*5,FLOOR+7,z-2,accents[i]);
             }
         }
+        // Cinco alcovas adicionais; os três portais legados mantêm posição e interação.
+        String[] glass2={"minecraft:light_blue_stained_glass","minecraft:lime_stained_glass","minecraft:purple_stained_glass","minecraft:magenta_stained_glass","minecraft:cyan_stained_glass"};
+        String[] frame2={"minecraft:packed_ice","minecraft:oxidized_copper","minecraft:crying_obsidian","minecraft:purpur_block","minecraft:cut_copper"};
+        String[] accent2={"minecraft:blue_ice","minecraft:lime_concrete","minecraft:amethyst_block","minecraft:end_rod","minecraft:sea_lantern"};
+        for(MineLayout.Mine mine:MineLayout.Mine.values())if(mine.ordinal()>=3){
+            int[] p=MineLayout.portalCenter(mine);int cx=p[0],cz=p[1];int i=mine.ordinal()-3;int portalZ=cz-1;
+            fill(s,cx-3,FLOOR+1,portalZ-1,cx+3,FLOOR+7,portalZ-1,frame2[i]);
+            for(int y=FLOOR+1;y<=FLOOR+6;y++)for(int dx=-2;dx<=2;dx++)
+                set(s,cx+dx,y,portalZ,Math.abs(dx)==2||y==FLOOR+6?frame2[i]:glass2[i]);
+            set(s,cx-2,FLOOR+7,portalZ,accent2[i]);set(s,cx,FLOOR+7,portalZ,"minecraft:sea_lantern");set(s,cx+2,FLOOR+7,portalZ,accent2[i]);
+            for(int dx=-3;dx<=3;dx++)set(s,cx+dx,FLOOR,cz+2,frame2[i]);
+        }
     }
     private static void market(Sink s){
         stall(s,31,0,"minecraft:yellow_wool","minecraft:raw_gold_block");stall(s,38,10,"minecraft:orange_wool","minecraft:raw_iron_block");
@@ -303,6 +315,38 @@ public final class HubLayout {
             }
         }
     }
+    private static void hiddenNexus(Sink s){
+        // Câmaras laterais cenográficas: passagens permanecem no piso principal, sem queda ou teleporte.
+        int[][] sites={{-40,0},{-38,9},{-38,-9},{39,0}};
+        String[][] palette={{"minecraft:deepslate_bricks","minecraft:chain","minecraft:lantern"},
+                {"minecraft:polished_blackstone","minecraft:lime_stained_glass","minecraft:ochre_froglight"},
+                {"minecraft:crying_obsidian","minecraft:amethyst_block","minecraft:sea_lantern"},
+                {"minecraft:cut_copper","minecraft:cyan_stained_glass","minecraft:lightning_rod[facing=up]"}};
+        for(int i=0;i<sites.length;i++){
+            int cx=sites[i][0],cz=sites[i][1];
+            for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)if(Math.max(Math.abs(dx),Math.abs(dz))==3)
+                for(int y=FLOOR+1;y<=FLOOR+4;y++)set(s,cx+dx,y,cz+dz,palette[i][0]);
+            for(int side:new int[]{-1,1}){
+                set(s,cx+side*2,FLOOR+2,cz,palette[i][1]);set(s,cx+side*2,FLOOR+3,cz,palette[i][2]);
+            }
+            int doorway=cx<0?3:-3;
+            for(int dz=-1;dz<=1;dz++)for(int y=FLOOR+1;y<=FLOOR+2;y++)set(s,cx+doorway,y,cz+dz,"minecraft:air");
+            set(s,cx,FLOOR+1,cz,"minecraft:air");set(s,cx,FLOOR+2,cz,"minecraft:air");
+            set(s,cx,FLOOR+1,cz+2,palette[i][2]);
+        }
+        for(int z=-12;z<=0;z++)secretWalk(s,-17,z);
+        for(int x=-35;x<=-17;x++)secretWalk(s,x,-12);
+        for(int z=-12;z<=-9;z++)secretWalk(s,-35,z);
+        for(int z=-9;z<=9;z++)secretWalk(s,-38,z);
+        for(int x=-40;x<=-37;x++)secretWalk(s,x,0);
+        for(int x=-38;x<=-35;x++)secretWalk(s,x,9);
+        for(int z=0;z<=20;z++)secretWalk(s,17,z);
+        for(int x=17;x<=39;x++)secretWalk(s,x,20);
+        for(int z=0;z<=20;z++)secretWalk(s,39,z);
+    }
+    private static void secretWalk(Sink s,int x,int z){
+        set(s,x,FLOOR,z,"minecraft:polished_deepslate");set(s,x,FLOOR+1,z,"minecraft:air");set(s,x,FLOOR+2,z,"minecraft:air");
+    }
     private static void ringLocal(Sink s,int cx,int cz,int y,int r,String b){
         for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(radius(x,z)==r)set(s,cx+x,y,cz+z,b);
     }
@@ -314,6 +358,13 @@ public final class HubLayout {
             int px=dx+(x*12); // acessos frontais aos três arcos existentes
             set(s,px,FLOOR, -24,"minecraft:polished_deepslate");
             set(s,px,FLOOR+1,-24,"minecraft:air");set(s,px,FLOOR+2,-24,"minecraft:air");
+        }
+        for(MineLayout.Mine mine:MineLayout.Mine.values())if(mine.ordinal()>=3){
+            int[] p=MineLayout.portalCenter(mine);
+            for(int dx=-2;dx<=2;dx++){
+                set(s,p[0]+dx,FLOOR,p[1],"minecraft:polished_deepslate");
+                set(s,p[0]+dx,FLOOR+1,p[1],"minecraft:air");set(s,p[0]+dx,FLOOR+2,p[1],"minecraft:air");
+            }
         }
     }
     private static void pad(Sink s,int x,int z){

@@ -64,6 +64,10 @@ public class CoreTest {
             }
             double value = 0;
             for (String b : pit.values()) {
+                if (b.equals("minecraft:ancient_debris")) {
+                    value += Economy.PRICES.getOrDefault("minecraft:ancient_debris", 0L);
+                    continue;
+                }
                 String ore = b.replace("deepslate_", "").replace("minecraft:", "");
                 if (!ore.endsWith("_ore")) continue;
                 String drop = switch (ore.replace("_ore", "")) {
@@ -283,8 +287,10 @@ public class CoreTest {
             check(seen.contains(sec.pos.x() + "," + sec.pos.z()), "setor inacessível: " + sec);
             check(HubLayout.Sector.at(sec.pos.x(), sec.pos.z()) == sec, "detecção de setor: " + sec);
         }
-        check(HubLayout.VERSION == 4 && HubLayout.gearDisplays().size()==Gear.values().length,
-                "Nexus Districts migra layout e expõe todas as ferramentas");
+        for(int[] secret:new int[][]{{-40,0},{-38,9},{-38,-9},{39,0}})
+            check(seen.contains(secret[0]+","+secret[1]),"área secreta inacessível: "+Arrays.toString(secret));
+        check(HubLayout.VERSION == 6 && HubLayout.gearDisplays().size()==Gear.values().length,
+                "Hidden Nexus migra layout e expõe todas as ferramentas");
         Set<String> displays=new HashSet<>();
         for(var d:HubLayout.gearDisplays()){
             check(displays.add(d.x()+","+d.z()),"vitrine de equipamento duplicada: "+d.gear());
@@ -302,10 +308,11 @@ public class CoreTest {
                 &&!air(0,HubLayout.FLOOR+5,49)&&!air(0,HubLayout.FLOOR+5,-49),"parede curva industrial contínua");
 
         for (var mine : MineLayout.Mine.values()) {
-            check(MineLayout.hubPortal((mine.ordinal() - 1) * 12, HubLayout.FLOOR + 1, -24) == mine, "portal " + mine);
+            int[] center=MineLayout.portalCenter(mine);
+            check(MineLayout.hubPortal(center[0], HubLayout.FLOOR + 1, center[1]) == mine, "portal " + mine);
             for (int dx = -2; dx <= 2; dx++) {
-                int x = (mine.ordinal() - 1) * 12 + dx;
-                check(seen.contains(x + ",-24"), "portal inacessível " + mine);
+                int x = center[0] + dx;
+                check(seen.contains(x + "," + center[1]), "portal inacessível " + mine);
             }
         }
         for (var role : HubLayout.Role.values())

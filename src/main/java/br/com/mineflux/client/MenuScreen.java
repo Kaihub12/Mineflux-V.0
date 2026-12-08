@@ -15,8 +15,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Menu dos NPCs. GUIDE também é o menu principal (tecla M). */
 public class MenuScreen extends Screen {
-    private static final int W = 260;
-    private static final int H = 220;
+    private static final int W = 440;
+    private static final int H = 250;
     private final HubLayout.Role role;
     private int left;
     private int top;
@@ -60,7 +60,8 @@ public class MenuScreen extends Screen {
                         ProgressionCatalog.requiredLevelMine(mine.ordinal())) : open ? Component.translatable("menu.mineflux.enter")
                         : Component.translatable("menu.mineflux.unlock", Economy.abbreviated(cost));
                 int action = (open ? ServerActions.ENTER_MINE : ServerActions.UNLOCK_MINE) + mine.ordinal();
-                FluxButton button = new FluxButton(left + W - 106, cardY(mine) + 10, 90, 18, label, b -> {
+                int col=mine.ordinal()%2;
+                FluxButton button = new FluxButton(left + 10 + col*215 + 116, cardY(mine) + 10, 90, 18, label, b -> {
                     PacketDistributor.sendToServer(new Network.Action(action));
                     if (open) onClose();
                 });
@@ -87,20 +88,17 @@ public class MenuScreen extends Screen {
     }
 
     private int cardY(MineLayout.Mine mine) {
-        return top + 30 + mine.ordinal() * 46;
+        return top + 32 + (mine.ordinal()/2) * 46;
     }
 
     private void renderMines(GuiGraphics g) {
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
             int y = cardY(mine);
             String key = mine.name().toLowerCase(Locale.ROOT);
-            int color = switch (mine) {
-                case IRON -> 0xFFCBD5E1;
-                case CRYSTAL -> 0xFFC084FC;
-                case MAGMA -> 0xFFFB923C;
-            };
-            g.drawString(font, Component.translatable("mine.mineflux." + key), left + 20, y + 6, color);
-            g.drawString(font, Component.translatable("mine.mineflux." + key + ".info"), left + 20, y + 19, 0xFF94A3B8);
+            int color = mineColor(mine);
+            int x=left+20+(mine.ordinal()%2)*215;
+            g.drawString(font, Component.translatable("mine.mineflux." + key), x, y + 6, color);
+            g.drawString(font, Component.translatable("mine.mineflux." + key + ".info"), x, y + 19, 0xFF94A3B8);
         }
     }
 
@@ -114,11 +112,18 @@ public class MenuScreen extends Screen {
         if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
                 int y = cardY(mine);
-                g.fill(left + 10, y, left + W - 10, y + 40, 0xFF172033);
-                g.fill(left + 10, y, left + 13, y + 40, mine == MineLayout.Mine.IRON ? 0xFFCBD5E1
-                        : mine == MineLayout.Mine.CRYSTAL ? 0xFFC084FC : 0xFFFB923C);
+                int x=left+10+(mine.ordinal()%2)*215;
+                g.fill(x, y, x + 205, y + 40, 0xFF172033);
+                g.fill(x, y, x + 3, y + 40, mineColor(mine));
             }
         }
+    }
+
+    private static int mineColor(MineLayout.Mine mine) {
+        return switch(mine.ordinal()) {
+            case 0 -> 0xFFCBD5E1; case 1,5 -> 0xFFC084FC; case 2 -> 0xFFFB923C;
+            case 3 -> 0xFF7DD3FC; case 4 -> 0xFF86EFAC; case 6 -> 0xFFD8B4FE; default -> 0xFF22D3EE;
+        };
     }
 
     @Override

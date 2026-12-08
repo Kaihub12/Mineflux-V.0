@@ -259,5 +259,16 @@
   "progression.mineflux.node.technology_7.name": "Cooling VII",
   "progression.mineflux.node.technology_7.desc": "Synergy cooldown -4%.",
   "progression.mineflux.node.technology_8.name": "Quantum Interface VIII",
-  "progression.mineflux.node.technology_8.desc": "Maximum card slots +1."
+  "progression.mineflux.node.technology_8.desc": "Maximum card slots +1.",
+  "mine.mineflux.glacial": "Glacial Mine",
+  "mine.mineflux.glacial.info": "Eternal ice · Lv. 20",
+  "mine.mineflux.radioactive": "Radioactive Mine",
+  "mine.mineflux.radioactive.info": "Unstable reactor · Lv. 30",
+  "mine.mineflux.abyssal": "Abyssal Mine",
+  "mine.mineflux.abyssal.info": "Deep rift · Lv. 40",
+  "mine.mineflux.cosmic": "Cosmic Mine",
+  "mine.mineflux.cosmic.info": "Stellar dimension · Lv. 50",
+  "mine.mineflux.flux": "Flux Mine",
+  "mine.mineflux.flux.info": "Advanced energy · Lv. 60",
+  "msg.mineflux.secret_discovered": "Nexus secret discovered · reward: %s fluxcoins"
 }
