@@ -103,3 +103,16 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - `CoreTest` passou: `OK: 219829 posições, 5397 caminháveis`, incluindo acessibilidade, suportes das vitrines, geometria, portais e reconstrução determinística. `gradlew.bat build`: `BUILD SUCCESSFUL`; Gradle `test` é `NO-SOURCE`.
 - `gradlew.bat runServer`: MineFlux 0.9.2 carregou em Minecraft 1.21.1/NeoForge 21.1.244 e o servidor chegou a `Done (11.019s)`. O processo foi encerrado depois da verificação. Não foi conectada uma conta; a geração efetiva do HUB em mundo com jogador e a inspeção visual seguem pendentes por falta de cliente OpenGL funcional.
 - Sem novas minas, habilidades, economia ou prestígio. Próxima tarefa: **v0.9.3 — Nexus Immersion**.
+
+## Estado atual — v0.9.7 Nexus Expansion Complete
+
+- Mod e metadados: `0.9.7`; `HubLayout.VERSION=6`; a dimensão e os perfis preexistentes mantêm seus formatos. `Profile` aceita ordinais de mina 0–7 e os três ordinais antigos não mudam.
+- v0.9.3: efeitos ambientes individuais por distrito, com alcance de 24 blocos, intensidade 0–3 e som opcional em configuração server.
+- v0.9.4: minas Glacial, Radioativa, Abissal, Cósmica e de Fluxo acrescentadas ao fim do enum. Cada sala tem estruturas de tema, tabelas de blocos e regeneração padrão; recursos quartz, glowstone dust, echo shard e ancient debris possuem preço. Requisitos de nível 20/30/40/50/60.
+- v0.9.5: cinco arcos adicionais e menu de oito minas em duas colunas. Três portais legados permanecem em (-12,-24), (0,-24) e (12,-24).
+- v0.9.6: quatro áreas de descoberta no HUB. Claims e prêmios (2.5K, 5K, 7.5K, 15K) persistem por UUID em `mineflux_hidden_nexus`; descobertas repetidas não pagam novamente. Não há cartas secretas nem uma sequência de desafios implementadas.
+- v0.9.7: testes de núcleo expandiram a cobertura de todas as câmaras, portais e caminhos para os pontos secretos; as traduções pt/en cobrem novas minas e avisos.
+- Verificações: build Gradle e CoreTest em JDK 21 foram executados nesta tarefa; `gradlew.bat build` passou; Gradle `test` aparece como `NO-SOURCE`. `CoreTest` manual em JDK 21 passou (`OK: 219833 posições, 5299 caminháveis`). `runServer` carregou MineFlux 0.9.7 e alcançou `Done (9.759s)` após corrigir o conflito inicial de configuração. JSON pt/en: 272 chaves iguais. Servidor de desenvolvimento foi parado após o smoke test.
+- Limitações: sem OpenGL WGL 3.2+ nesta sessão, não inspecionamos visualmente GUI/partículas nem teletransportes com jogador. A persistência de discoveries é SavedData novo, mas não foi exercitada em mundo persistido real. A economia de item é limitada ao tipo `long`, como antes.
+
+A próxima tarefa é v0.10.1 — Prestige Core; não implementar nesta versão.

@@ -1,3 +1,21 @@
+## 0.9.7 — Nexus Expansion Complete — 2026-12-08
+- Integração de oito minas, portais e câmaras; perfil antigo preserva ordinais 0–2 e amplia leitura de rodadas até 7.
+- Quatro descobertas premiadas com claims persistentes por UUID no SavedData `mineflux_hidden_nexus`; recompensa não repetível.
+- Testes do núcleo cobrem todas as câmaras, acessibilidade dos portais e áreas de descoberta, progressão econômica e rebuild determinístico.
+
+## 0.9.6 — Hidden Nexus — 2026-12-08
+- Adicionadas quatro salas temáticas e rotas de acesso seguras no Nexus; cada descoberta dá recompensa única persistente.
+- Cartas secretas e desafios multi-etapas não entraram; documentados como pendências.
+
+## 0.9.5 — Portal Network — 2026-12-08
+- Cinco arcos visuais e destinos acrescentados preservando os três portais antigos; menu de seleção reorganizado para oito minas em grade.
+
+## 0.9.4 — Mine Expansion — 2026-12-08
+- Adicionadas minas Glacial, Radioativa, Abissal, Cósmica e Fluxo com câmaras temáticas, recursos/preços novos e requisitos progressivos de nível.
+- Perfil antigo mantém ordinal, recibo e unlock mask. Configuração server expõe tempos, reset, custo e multiplicador por enum.
+
+## 0.9.3 — Nexus Immersion — 2026-12-08
+- Partículas e som por distrito limitados por proximidade; intensidade e áudio configuráveis no arquivo serverconfig.
 # Changelog
 ## 0.9.2 — Nexus Districts — 2026-12-08
 - Oficina com linha de fornalhas, pistões, bancadas e seis vitrines em molduras fixas invulneráveis que exibem os modelos 3D dos equipamentos existentes.

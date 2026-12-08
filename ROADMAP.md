@@ -57,3 +57,16 @@
 - [ ] Criar moeda/árvore de prestígio permanente e bônus que avancem além do nível normal
 - [ ] Preservar saves, recibos, desbloqueios e compatibilidade das versões anteriores
 - [ ] Balancear custos e recompensas por simulação automatizada e validar no cliente e servidor
+
+## v0.9.3–v0.9.7 — Nexus Expansion Complete
+- [x] v0.9.3 ambientação local por distrito, partículas e áudio configuráveis por servidor; inspeção visual em cliente ainda pendente.
+- [x] v0.9.4 cinco minas temáticas além das três antigas, recursos vendáveis e níveis de desbloqueio progressivos.
+- [x] v0.9.5 cinco novos portais, identidades visuais e menu do Operador em grade; portais antigos preservados.
+- [x] v0.9.6 quatro pontos secretos acessíveis e recompensas persistentes de uma coleta por jogador. Cartas secretas e desafios com objetivos múltiplos permanecem pendentes.
+- [x] v0.9.7 testes de geometria/acessibilidade, economia, compatibilidade do ordinal dos saves e verificação de servidor.
+- [ ] Validar telas, som e partículas em cliente com OpenGL funcional; testar mundo migrado e multiplayer real.
+
+## v0.10.1 — Prestige Core
+- [ ] Projetar reset confirmado e recompensas sem alterar retroativamente recibos.
+- [ ] Persistir progresso de prestígio e migração; validar ações exclusivamente no servidor.
+- [ ] Simular economia, integrar interface e testar save antigo/servidor.

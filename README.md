@@ -1,22 +1,30 @@
-# MineFlux 0.9.2 — Nexus Districts
+# MineFlux 0.9.7 — Nexus Expansion Complete
 
 Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.9.2.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.9.7.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
 ## Jogar
 
 - **M** abre o menu do MineFlux. **H** leva ao HUB. **R** abre a mochila durante a rodada ou os últimos resultados. Os NPCs abrem os menus com clique direito.
-- Entre por um portal ou fale com o Operador. O Ferro começa liberado. Cristal e Magma podem ser comprados no Operador. Reserve um espaço no inventário para a Picareta de Serviço.
+- Entre por um dos oito portais ou fale com o Operador. O Ferro começa liberado; as minas avançadas exigem nível e fluxcoins. Reserve um espaço no inventário para a Picareta de Serviço.
 - O relógio e a lotação aparecem no HUD. Termine pelo arco sul, por **H**, pelo botão da mochila ou pelo fim do relógio.
 - No HUB, venda o conteúdo da mochila, melhore o equipamento ou escolha outra rodada. O Mercador e a Engenheira também abrem essa tela. Venda o recibo pendente antes de entrar novamente.
-- Minerar recursos aceitos pela mochila concede XP. Cada nível paga fluxcoins e pontos de habilidade. A Mina de Cristal requer nível 5 e a de Magma nível 12; o desbloqueio também conserva seu custo em fluxcoins.
+- Minerar recursos aceitos pela mochila concede XP. Cada nível paga fluxcoins e pontos de habilidade. A Mina de Cristal requer nível 5 e Magma nível 12; as minas avançadas exigem níveis 20 a 60, além de fluxcoins.
 - A mochila recebe somente os recursos da sua rodada. Itens no inventário comum não entram na venda. As rodadas são destinadas ao modo sobrevivência, com o HUB em aventura. Criativo e espectador não iniciam rodadas.
+
+## Nexus Expansion Complete
+
+- Ambientação do HUB inclui partículas e som local por distrito. No arquivo `mineflux-server.toml`, `hubParticleIntensity` controla a intensidade (0–3) e `hubAmbientSound` ativa ou silencia os sons.
+- O Operador apresenta oito minas: Ferro, Cristal, Magma, Glacial, Radioativa, Abissal, Cósmica e Fluxo. Cada câmara recebe instalações do seu tema; regeneração, mochila, equipamento, cartas, habilidades e venda usam os mesmos validadores existentes.
+- Portais originais mantêm seus centros e interações; cinco novos portais têm temas próprios. O menu do Operador mostra todas as minas em duas colunas, incluindo requisitos e custos.
+- Quatro espaços de descoberta no HUB concedem fluxcoins uma única vez por jogador. Os registros ficam em SavedData do mundo, separados dos perfis existentes.
+- A descoberta secreta atualmente concede moeda; cartas secretas e desafios com objetivos múltiplos continuam pendentes.
 
 ## Configuração
 
