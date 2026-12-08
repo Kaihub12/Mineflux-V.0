@@ -1,7 +1,7 @@
 ## 0.9.7 — Nexus Expansion Complete — 2026-12-08
 - Integração de oito minas, portais e câmaras; perfil antigo preserva ordinais 0–2 e amplia leitura de rodadas até 7.
 - Quatro descobertas premiadas com claims persistentes por UUID no SavedData `mineflux_hidden_nexus`; recompensa não repetível.
-- Testes do núcleo cobrem todas as câmaras, acessibilidade dos portais e áreas de descoberta, progressão econômica e rebuild determinístico.
+- Rebuild limpa o disco circular inteiro antes de reconstruir, evitando sobras visuais em atualizações; NPCs/vitrines seguem removidos antes do respawn. Testes do núcleo cobrem câmaras, acessibilidade, economia e rebuild determinístico.
 
 ## 0.9.6 — Hidden Nexus — 2026-12-08
 - Adicionadas quatro salas temáticas e rotas de acesso seguras no Nexus; cada descoberta dá recompensa única persistente.

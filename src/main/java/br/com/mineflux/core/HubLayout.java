@@ -55,9 +55,10 @@ public final class HubLayout {
     private static boolean inside(int x,int z,int r){return (long)x*x+(long)z*z<= (long)r*r;}
     private static int hash(int x,int z){int h=x*73428767^z*912931;h^=h>>>13;return Math.floorMod(h*1274126177,100);}
 
-    /** A versão anterior cabia neste prisma; limpá-lo remove piso, teto e decoração antigos. */
+    /** Limpa o disco inteiro antes do rebuild, removendo restos de layouts anteriores em mundos existentes. */
     private static void clearPrevious(Sink s){
-        for(int x=-31;x<=31;x++)for(int z=-31;z<=31;z++)for(int y=FLOOR-1;y<=FLOOR+14;y++)set(s,x,y,z,"minecraft:air");
+        for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF))
+            for(int y=FLOOR-2;y<=CEIL+2;y++)set(s,x,y,z,"minecraft:air");
     }
     private static void foundation(Sink s){
         for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF)){
