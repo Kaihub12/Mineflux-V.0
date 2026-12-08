@@ -1,0 +1,39 @@
+package br.com.mineflux;
+
+import br.com.mineflux.client.ClientSetup;
+import br.com.mineflux.entity.HubNpc;
+import br.com.mineflux.hub.HubEvents;
+import br.com.mineflux.mine.MineEvents;
+import br.com.mineflux.net.Network;
+import br.com.mineflux.registry.ModContent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import br.com.mineflux.mine.MiningConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+
+@Mod(MineFlux.MODID)
+public final class MineFlux {
+    public static final String MODID = "mineflux";
+
+    public MineFlux(IEventBus modBus, ModContainer container) {
+        ModContent.register(modBus);
+        container.registerConfig(ModConfig.Type.SERVER, MiningConfig.SPEC);
+        modBus.addListener(Network::register);
+        modBus.addListener((EntityAttributeCreationEvent e) ->
+                e.put(ModContent.HUB_NPC.get(), HubNpc.createMobAttributes().build()));
+        HubEvents.register(NeoForge.EVENT_BUS);
+        MineEvents.register(NeoForge.EVENT_BUS);
+        if (FMLEnvironment.dist == Dist.CLIENT) ClientSetup.init(modBus);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+}

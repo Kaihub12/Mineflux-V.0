@@ -1,0 +1,133 @@
+package br.com.mineflux.client;
+
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.hub.HubManager;
+import br.com.mineflux.net.Network;
+import br.com.mineflux.net.ServerActions;
+import java.util.Locale;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Menu dos NPCs. GUIDE também é o menu principal (tecla M). */
+public class MenuScreen extends Screen {
+    private static final int W = 260;
+    private static final int H = 200;
+    private final HubLayout.Role role;
+    private int left;
+    private int top;
+
+    public MenuScreen(HubLayout.Role role) {
+        super(Component.translatable("npc.mineflux." + role.name().toLowerCase(Locale.ROOT)));
+        this.role = role;
+    }
+
+    @Override
+    protected void init() {
+        left = (width - W) / 2;
+        top = (height - H) / 2;
+        boolean inHub = minecraft.level != null && minecraft.level.dimension() == HubManager.HUB;
+        if (role == HubLayout.Role.GUIDE) {
+            int y = top + 30;
+            if (inHub) {
+                for (HubLayout.Sector sector : HubLayout.Sector.values()) {
+                    button(y, "sector.mineflux." + sector.name().toLowerCase(Locale.ROOT), sector.ordinal());
+                    y += 23;
+                }
+                addRenderableWidget(new FluxButton(left + 20, y, 106, 19,
+                        Component.translatable("menu.mineflux.leave"), b -> action(ServerActions.LEAVE)));
+                addRenderableWidget(new FluxButton(left + 134, y, 106, 19,
+                        RoundScreen.text("title"), b -> action(ServerActions.SHOW_ROUND)));
+            } else {
+                button(y, "menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
+                button(y + 23, "round.mineflux.title", ServerActions.SHOW_ROUND);
+            }
+        } else if (role == HubLayout.Role.OPERATOR) {
+            for (MineLayout.Mine mine : MineLayout.Mine.values()) {
+                long cost = ClientHandlers.mining == null ? mine.unlockCost
+                        : ClientHandlers.mining.unlockCosts().get(mine.ordinal());
+                boolean open = cost == 0 || mine.unlockedBy(ClientHandlers.unlocked);
+                Component label = open ? Component.translatable("menu.mineflux.enter")
+                        : Component.translatable("menu.mineflux.unlock", cost);
+                int action = (open ? ServerActions.ENTER_MINE : ServerActions.UNLOCK_MINE) + mine.ordinal();
+                FluxButton button = new FluxButton(left + W - 106, cardY(mine) + 10, 90, 18, label, b -> {
+                    PacketDistributor.sendToServer(new Network.Action(action));
+                    if (open) onClose();
+                });
+                button.active = open || ClientHandlers.coins >= cost;
+                addRenderableWidget(button);
+            }
+        }
+        addRenderableWidget(new FluxButton(left + 80, top + H - 26, 100, 18,
+                Component.translatable("gui.done"), b -> onClose()));
+    }
+
+    private void button(int y, String key, int action) {
+        addRenderableWidget(new FluxButton(left + 30, y, W - 60, 19, Component.translatable(key), b -> action(action)));
+    }
+
+    private void action(int action) {
+        PacketDistributor.sendToServer(new Network.Action(action));
+        onClose();
+    }
+
+    /** Chamado quando o perfil muda com o menu aberto. */
+    void refresh() {
+        rebuildWidgets();
+    }
+
+    private int cardY(MineLayout.Mine mine) {
+        return top + 30 + mine.ordinal() * 46;
+    }
+
+    private void renderMines(GuiGraphics g) {
+        for (MineLayout.Mine mine : MineLayout.Mine.values()) {
+            int y = cardY(mine);
+            String key = mine.name().toLowerCase(Locale.ROOT);
+            int color = switch (mine) {
+                case IRON -> 0xFFCBD5E1;
+                case CRYSTAL -> 0xFFC084FC;
+                case MAGMA -> 0xFFFB923C;
+            };
+            g.drawString(font, Component.translatable("mine.mineflux." + key), left + 20, y + 6, color);
+            g.drawString(font, Component.translatable("mine.mineflux." + key + ".info"), left + 20, y + 19, 0xFF94A3B8);
+        }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        g.fill(0, 0, width, height, 0x80000000);
+        g.fill(left, top, left + W, top + H, 0xF00F172A);
+        g.fill(left, top, left + W, top + 22, 0xFF111C30);
+        g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
+        g.renderOutline(left, top, W, H, 0xFF334155);
+        if (role == HubLayout.Role.OPERATOR) {
+            for (MineLayout.Mine mine : MineLayout.Mine.values()) {
+                int y = cardY(mine);
+                g.fill(left + 10, y, left + W - 10, y + 40, 0xFF172033);
+                g.fill(left + 10, y, left + 13, y + 40, mine == MineLayout.Mine.IRON ? 0xFFCBD5E1
+                        : mine == MineLayout.Mine.CRYSTAL ? 0xFFC084FC : 0xFFFB923C);
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        g.drawCenteredString(font, title, width / 2, top + 7, 0xFF22D3EE);
+        switch (role) {
+            case OPERATOR -> renderMines(g);
+            case CURATOR -> g.drawWordWrap(font,
+                    Component.translatable("menu.mineflux.info." + role.name().toLowerCase(Locale.ROOT)),
+                    left + 16, top + 40, W - 32, 0xFFCBD5E1);
+            default -> {}
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

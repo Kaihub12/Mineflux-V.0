@@ -1,0 +1,82 @@
+package br.com.mineflux.registry;
+
+import br.com.mineflux.MineFlux;
+import br.com.mineflux.entity.HubNpc;
+import br.com.mineflux.item.ServicePickaxe;
+import br.com.mineflux.item.EvolvingTool;
+import br.com.mineflux.core.Gear;
+import java.util.EnumMap;
+import java.util.Map;
+import br.com.mineflux.player.Profile;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+public final class ModContent {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MineFlux.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MineFlux.MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, MineFlux.MODID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MineFlux.MODID);
+
+    private static final List<DeferredBlock<Block>> HUB_BLOCKS = new ArrayList<>();
+
+    static {
+        block("steel_floor", 0);
+        block("steel_casing", 0);
+        block("hazard_stripe", 0);
+        block("flux_panel", 14);
+        block("flux_core", 15);
+    }
+
+    public static final Supplier<EntityType<HubNpc>> HUB_NPC = ENTITIES.register("hub_npc",
+            () -> EntityType.Builder.<HubNpc>of(HubNpc::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).clientTrackingRange(10).build("hub_npc"));
+
+    public static final Supplier<AttachmentType<Profile>> PROFILE = ATTACHMENTS.register("profile",
+            () -> AttachmentType.builder(() -> Profile.EMPTY).serialize(Profile.CODEC).copyOnDeath().build());
+
+    public static final Supplier<ServicePickaxe> SERVICE_PICKAXE = ITEMS.register("service_pickaxe", ServicePickaxe::new);
+
+    private static final Map<Gear, Supplier<EvolvingTool>> GEAR = new EnumMap<>(Gear.class);
+    static {
+        for (Gear gear : Gear.values()) {
+            GEAR.put(gear, ITEMS.register(gear.id, () -> new EvolvingTool(gear)));
+        }
+    }
+
+    public static EvolvingTool gearItem(Gear gear) { return GEAR.get(gear).get(); }
+
+    private static void block(String name, int light) {
+        DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of()
+                .strength(4.0F, 12.0F).sound(SoundType.METAL).lightLevel(state -> light));
+        ITEMS.registerSimpleBlockItem(block);
+        HUB_BLOCKS.add(block);
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        ENTITIES.register(modBus);
+        ATTACHMENTS.register(modBus);
+        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) HUB_BLOCKS.forEach(b -> e.accept(b.get()));
+        });
+    }
+
+    private ModContent() {}
+}

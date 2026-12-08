@@ -1,0 +1,119 @@
+package br.com.mineflux.hub;
+
+import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.entity.HubNpc;
+import br.com.mineflux.mine.MineManager;
+import br.com.mineflux.player.Profile;
+import br.com.mineflux.registry.ModContent;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Geração do mapa e viagens. Somente servidor. */
+public final class HubManager {
+    public static final ResourceKey<Level> HUB = ResourceKey.create(Registries.DIMENSION, MineFlux.id("hub"));
+
+    public static ServerLevel ensureBuilt(MinecraftServer server) {
+        ServerLevel level = server.getLevel(HUB);
+        if (level == null) throw new IllegalStateException("Dimensão mineflux:hub não carregada");
+        HubData data = HubData.get(level);
+        if (data.version() != HubLayout.VERSION) {
+            build(level);
+            data.markBuilt(HubLayout.VERSION);
+            spawnNpcs(level, data.generation());
+        }
+        return level;
+    }
+
+    private static void build(ServerLevel level) {
+        place(level, HubLayout::build);
+    }
+
+    /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */
+    public static void place(ServerLevel level, Consumer<HubLayout.Sink> layout) {
+        Map<String, BlockState> parsed = new HashMap<>();
+        Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
+        layout.accept((x, y, z, text) -> plan.put(new BlockPos(x, y, z), parsed.computeIfAbsent(text, HubManager::parse)));
+        // 1ª passada sem atualizar vizinhos; 2ª conecta grades e blocos semelhantes.
+        plan.forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        plan.forEach((pos, state) -> {
+            if (state.isAir()) return;
+            BlockState shaped = Block.updateFromNeighbourShapes(state, level, pos);
+            if (shaped != state && !shaped.isAir()) {
+                level.setBlock(pos, shaped, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        });
+    }
+
+    private static BlockState parse(String text) {
+        try {
+            return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), text, false).blockState();
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException("Bloco inválido no HubLayout: " + text, e);
+        }
+    }
+
+    private static void spawnNpcs(ServerLevel level, int generation) {
+        for (HubLayout.Role role : HubLayout.Role.values()) {
+            HubNpc npc = ModContent.HUB_NPC.get().create(level);
+            if (npc == null) continue;
+            npc.configure(role, generation);
+            level.addFreshEntity(npc);
+        }
+    }
+
+    public static boolean inHub(ServerPlayer player) {
+        return player.level().dimension() == HUB;
+    }
+
+    public static void travel(ServerPlayer player, HubLayout.Sector sector) {
+        ServerLevel hub = ensureBuilt(player.server);
+        rememberReturn(player);
+        HubLayout.Point p = sector.pos;
+        player.stopRiding();
+        player.teleportTo(hub, p.x() + 0.5, p.y(), p.z() + 0.5, p.yaw(), 0);
+        player.resetFallDistance();
+    }
+
+    /** Guarda a posição de origem apenas ao vir de fora do MineFlux. */
+    public static void rememberReturn(ServerPlayer player) {
+        if (inHub(player) || MineManager.inMines(player)) return;
+        Profile.save(player, Profile.of(player).withReturn(
+                player.level().dimension().location().toString(), player.getX(), player.getY(), player.getZ()));
+    }
+
+    /** Volta para onde o jogador estava antes de entrar no HUB. */
+    public static void leave(ServerPlayer player) {
+        if (!inHub(player)) return;
+        Profile profile = Profile.of(player);
+        ResourceLocation id = ResourceLocation.tryParse(profile.returnDimension());
+        ServerLevel target = id == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+        boolean hasReturn = target != null && target.dimension() != HUB
+                && (profile.returnX() != 0 || profile.returnY() != 0 || profile.returnZ() != 0);
+        if (hasReturn) {
+            player.teleportTo(target, profile.returnX(), profile.returnY(), profile.returnZ(), player.getYRot(), 0);
+        } else {
+            ServerLevel overworld = player.server.overworld();
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
+        }
+        player.resetFallDistance();
+    }
+
+    private HubManager() {}
+}

@@ -1,0 +1,120 @@
+package br.com.mineflux.player;
+
+import br.com.mineflux.net.Network;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.GearLoadout;
+import java.util.Map;
+import br.com.mineflux.core.CardAlbum;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Progresso persistente do jogador (imutável; altere com os métodos with*).
+ * previousMode: GameType salvo ao entrar no HUB, -1 se nenhum.
+ */
+public record Profile(long coins, boolean visited, int previousMode,
+                      String returnDimension, double returnX, double returnY, double returnZ, int unlocked, int tier, MiningRound round, GearLoadout gear, CardAlbum cards) {
+    public static final Profile EMPTY = new Profile(0, false, -1, "minecraft:overworld", 0, 0, 0, 0, 0, MiningRound.EMPTY, GearLoadout.EMPTY, CardAlbum.EMPTY);
+
+    private static final Codec<MiningRound> ROUND_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.fieldOf("id").forGetter(MiningRound::id),
+            Codec.intRange(0, 2).fieldOf("mine").forGetter(MiningRound::mine),
+            Codec.LONG.fieldOf("startedAt").forGetter(MiningRound::startedAt),
+            Codec.LONG.fieldOf("endsAt").forGetter(MiningRound::endsAt),
+            Codec.INT.fieldOf("capacity").forGetter(MiningRound::capacity),
+            Codec.DOUBLE.fieldOf("mineMultiplier").forGetter(MiningRound::mineMultiplier),
+            Codec.DOUBLE.fieldOf("equipmentMultiplier").forGetter(MiningRound::equipmentMultiplier),
+            Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 100000))
+                    .optionalFieldOf("resources", Map.of()).forGetter(MiningRound::resources),
+            Codec.INT.fieldOf("duration").forGetter(MiningRound::duration),
+            Codec.LONG.fieldOf("payout").forGetter(MiningRound::payout),
+            Codec.BOOL.fieldOf("sold").forGetter(MiningRound::sold),
+            Codec.STRING.optionalFieldOf("toolId", "").forGetter(MiningRound::toolId),
+            Codec.intRange(0, Gear.MAX_LEVEL).optionalFieldOf("toolLevel", 0).forGetter(MiningRound::toolLevel),
+            Codec.DOUBLE.optionalFieldOf("cardMultiplier",1.0).forGetter(MiningRound::cardMultiplier)
+    ).apply(i, MiningRound::new));
+
+    private static final Codec<GearLoadout> GEAR_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.optionalFieldOf("selected", "").forGetter(GearLoadout::selected),
+            Codec.unboundedMap(Codec.STRING, Codec.intRange(1, Gear.MAX_LEVEL))
+                    .optionalFieldOf("levels", Map.of()).forGetter(GearLoadout::levels)
+    ).apply(i, GearLoadout::new));
+
+    public static final Codec<CardAlbum> CARDS = RecordCodecBuilder.create(i -> i.group(
+            Codec.unboundedMap(Codec.STRING,Codec.intRange(0,100000)).fieldOf("copies").forGetter(CardAlbum::copies),
+            Codec.unboundedMap(Codec.STRING,Codec.intRange(1,5)).fieldOf("levels").forGetter(CardAlbum::levels),
+            Codec.STRING.listOf().fieldOf("deck").forGetter(CardAlbum::deck),
+            Codec.intRange(3,6).fieldOf("slots").forGetter(CardAlbum::slots),
+            Codec.intRange(0,1000).fieldOf("packs").forGetter(CardAlbum::packs),
+            Codec.LONG.fieldOf("revision").forGetter(CardAlbum::revision)
+    ).apply(i,CardAlbum::new));
+
+    public Profile withCards(CardAlbum next,long cost) {
+        return new Profile(coins-cost,visited,previousMode,returnDimension,returnX,returnY,returnZ,
+                unlocked,tier,round,gear,next);
+    }
+
+    public static final Codec<Profile> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.LONG.optionalFieldOf("coins", 0L).forGetter(Profile::coins),
+            Codec.BOOL.optionalFieldOf("visited", false).forGetter(Profile::visited),
+            Codec.INT.optionalFieldOf("previousMode", -1).forGetter(Profile::previousMode),
+            Codec.STRING.optionalFieldOf("returnDimension", "minecraft:overworld").forGetter(Profile::returnDimension),
+            Codec.DOUBLE.optionalFieldOf("returnX", 0.0).forGetter(Profile::returnX),
+            Codec.DOUBLE.optionalFieldOf("returnY", 0.0).forGetter(Profile::returnY),
+            Codec.DOUBLE.optionalFieldOf("returnZ", 0.0).forGetter(Profile::returnZ),
+            Codec.INT.optionalFieldOf("unlocked", 0).forGetter(Profile::unlocked),
+            Codec.intRange(0, 10).optionalFieldOf("tier", 0).forGetter(Profile::tier),
+            ROUND_CODEC.optionalFieldOf("round", MiningRound.EMPTY).forGetter(Profile::round),
+            GEAR_CODEC.optionalFieldOf("gear", GearLoadout.EMPTY).forGetter(Profile::gear),
+            CARDS.optionalFieldOf("fluxCards",CardAlbum.EMPTY).forGetter(Profile::cards)
+    ).apply(i, Profile::new));
+
+    public Profile withCoins(long value) {
+        return new Profile(value, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards);
+    }
+
+    public Profile withVisited() {
+        return new Profile(coins, true, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards);
+    }
+
+    public Profile withPreviousMode(int mode) {
+        return new Profile(coins, visited, mode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards);
+    }
+
+    public Profile withReturn(String dimension, double x, double y, double z) {
+        return new Profile(coins, visited, previousMode, dimension, x, y, z, unlocked, tier, round, gear, cards);
+    }
+
+    public Profile withUnlocked(int mask) {
+        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ, mask, tier, round, gear, cards);
+    }
+
+    public Profile withRound(MiningRound value) {
+        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, value, gear, cards);
+    }
+
+    public Profile upgraded(long cost) {
+        return new Profile(coins - cost, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier + 1, round, gear, cards);
+    }
+
+    public Profile withGear(GearLoadout loadout, long cost) {
+        return new Profile(coins - cost, visited, previousMode, returnDimension, returnX, returnY, returnZ,
+                unlocked, tier, round, loadout, cards);
+    }
+
+    public static Profile of(ServerPlayer player) {
+        return ProfileStore.load(player);
+    }
+
+    public static void save(ServerPlayer player, Profile profile) {
+        ProfileStore.write(player, profile);
+        sync(player);
+    }
+
+    public static void sync(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new Network.ProfileSync(of(player).coins(), of(player).unlocked()));
+    }
+}

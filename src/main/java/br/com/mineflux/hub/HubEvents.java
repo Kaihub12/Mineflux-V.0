@@ -1,0 +1,77 @@
+package br.com.mineflux.hub;
+
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.mine.MineManager;
+import br.com.mineflux.player.Profile;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.level.GameType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** Regras do HUB: primeira entrada, modo aventura, proteção contra dano e queda. */
+public final class HubEvents {
+    public static void register(IEventBus bus) {
+        bus.addListener(HubEvents::onLogin);
+        bus.addListener(HubEvents::onDamage);
+        bus.addListener(HubEvents::onUseBlock);
+        bus.addListener(HubEvents::onTick);
+    }
+
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!Profile.of(player).visited()) {
+            HubManager.travel(player, HubLayout.Sector.PLAZA);
+            Profile.save(player, Profile.of(player).withVisited());
+        } else if (HubManager.inHub(player)) {
+            HubManager.ensureBuilt(player.server);
+        }
+        MineManager.recover(player);
+        applyGameMode(player);
+        Profile.sync(player);
+    }
+
+    /** HUB em aventura, minas em sobrevivência; o modo original volta ao sair. Criativo/espectador não mudam. */
+    private static void applyGameMode(ServerPlayer player) {
+        Profile profile = Profile.of(player);
+        GameType mode = player.gameMode.getGameModeForPlayer();
+        boolean inside = HubManager.inHub(player) || MineManager.inMines(player);
+        if (mode == GameType.CREATIVE || mode == GameType.SPECTATOR) {
+            if (!inside && profile.previousMode() >= 0) Profile.save(player, profile.withPreviousMode(-1));
+        } else if (inside) {
+            GameType wanted = HubManager.inHub(player) ? GameType.ADVENTURE : GameType.SURVIVAL;
+            if (profile.previousMode() < 0) Profile.save(player, profile.withPreviousMode(mode.getId()));
+            if (mode != wanted) player.setGameMode(wanted);
+        } else if (profile.previousMode() >= 0) {
+            player.setGameMode(GameType.byId(profile.previousMode()));
+            Profile.save(player, profile.withPreviousMode(-1));
+        }
+    }
+
+    private static void onDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && HubManager.inHub(player)
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().dimension() == HubManager.HUB && !event.getEntity().isCreative()) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void onTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // Cobre qualquer forma de entrar ou sair da dimensão (menu, atalho, renascimento).
+        if (player.tickCount % 5 == 0) applyGameMode(player);
+        if (!HubManager.inHub(player)) return;
+        if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
+        if (player.tickCount % 100 == 0) player.getFoodData().setFoodLevel(20);
+    }
+
+    private HubEvents() {}
+}

@@ -1,0 +1,33 @@
+# Arquitetura
+
+| Pacote | Responsabilidade |
+|---|---|
+| `core` | Mapas do HUB e das minas, economia e regras puras de rodadas. Testes em `tools/CoreTest.java`. |
+| `hub`, `entity` | Geração e persistência do HUB, NPCs, viagens e troca de modo de jogo. |
+| `mine`, `item` | Câmaras privadas, regeneração, configuração, coleta virtual e Picareta de Serviço. |
+| `player` | Perfil imutável e persistência atômica em `playerdata/mineflux/<uuid>.dat`. |
+| `registry`, `net`, `client` | Registros NeoForge, protocolo 4, HUD, menus e teclas. |
+
+O servidor valida entrada, propriedade da câmara, posição, prazo e capacidade. Os drops do poço atualizam a mochila no perfil. O inventário comum fica fora da transação. A venda verifica o ID do recibo e grava o crédito e a baixa juntos. A câmara é um slot temporário na dimensão `mineflux:mines`; o poço é preparado novamente ao alocar um slot. Depois de um reinício, o login fecha uma rodada interrompida sem reatribuir o poço antigo.
+
+Perfis antigos são carregados pelo attachment `mineflux:profile` como base para a migração. O arquivo por jogador passa a ser a fonte de dados após a primeira gravação. Faça backup do mundo inteiro, incluindo o subdiretório `playerdata/mineflux`. Preserve a ordem de `Role`, `Sector` e `Mine` por compatibilidade de rede e saves. Edite os assets gerados em `tools/gen_assets.py`.
+
+## Equipamentos
+
+`Gear` define o catálogo e as curvas por nível. `GearLoadout` mantém os níveis por ID textual e a seleção. O servidor valida saldo, proximidade da Engenheira, requisitos e nível esperado. Compra, evolução e débito são gravados no mesmo perfil. Saves da v0.3.0 começam com catálogo vazio e mantêm o progresso da mochila.
+
+`MineManager` fixa a ferramenta e o nível na entrada e empresta um item vinculado ao UUID da rodada. `EvolvingTool` monta os atributos de velocidade no componente de ferramenta do NeoForge/Minecraft. Fortuna usa o encantamento vanilla. `GearMining` calcula candidatos de área ou cadeia, verifica geometria e paleta do poço e encaminha cada quebra ao mesmo GameMode utilizado no centro. As quebras adicionais passam por `MineEvents` e não disparam outra expansão. `MiningRound.collect` aplica o limite da mochila mesmo para recursos adicionais.
+
+O protocolo 4 adiciona a oficina e sincroniza a identidade da ferramenta no recibo. Os fatores de venda passam por `Economy.totalMultiplier`, inclusive a combinação de mochila e ferramenta. M5 pode resolver um novo fator de cartas na entrada e congelá-lo com os outros, sem consultar a coleção no momento da venda. O produto de 2×, 2× e 3× é 12×.
+
+`tools/gen_gear.py` contém a arte e a geração da geometria de cada ferramenta. O catálogo visual em `docs/preview_equipamentos.png` mostra a geometria em dois ângulos.
+
+## Fontes da v0.4.1
+
+Os seis arquivos em `models/blockbench/` incluem os cubos, seus pivôs, UVs por face e as texturas incorporadas. Os JSON Java em `models/item` usam UVs normalizados a 16. O atlas-base tem 64×64 pixels. O segundo atlas contém quatro quadros de 64×64 em faixa vertical com metadados do Minecraft. A propriedade visual de cliente `mineflux:rotor` alterna quatro poses das lâminas da Broca de Plasma.
+
+## Flux Cards
+
+FluxCard define raridade, peso e curva de evolução. CardAlbum é um valor imutável do perfil. O Curador verifica localização, saldo, cópias livres e revisão enviada pelo cliente. Coleção e débito são gravados na mesma operação. Perfis antigos recebem o álbum inicial por campo opcional. Na entrada, Chamber retém o deck, MiningRound persiste o fator de venda e Economy.totalMultiplier compõe os fatores até o teto de 10¹². Recibos antigos usam fator de cartas 1. As expansões espaciais compartilham o conjunto de posições e a proteção contra recursão da mineração de equipamento.
+
+A chance combinada de um efeito aleatório é 1 − 1/produto dos fatores. Capacidade máxima de 100.000 recursos, raio planar máximo de 3, cadeia de até 32 blocos e atração de até 8 minérios por quebra inicial. O núcleo instável usa quebras individuais autorizadas pelo servidor.

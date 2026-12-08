@@ -1,0 +1,61 @@
+package br.com.mineflux.net;
+
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.hub.HubManager;
+import br.com.mineflux.mine.MineManager;
+import br.com.mineflux.player.Profile;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Ações de interface validadas no servidor. */
+public final class ServerActions {
+    public static final int LEAVE = 100;
+    public static final int SHOW_ROUND = 101;
+    public static final int FINISH = 102;
+    public static final int SELL = 103;
+    public static final int UPGRADE = 104;
+    public static final int REPLAY = 105;
+    public static final int ENTER_MINE = 200;
+    public static final int UNLOCK_MINE = 300;
+
+    public static void handle(ServerPlayer player, int action) {
+        if (!player.isAlive() || player.isSpectator()) return;
+        HubLayout.Sector[] sectors = HubLayout.Sector.values();
+        if (action == SHOW_ROUND) {
+            MineManager.show(player, true);
+        } else if (MineManager.inMines(player)) {
+            if (action == FINISH || action == HubLayout.Sector.PLAZA.ordinal()) MineManager.finish(player, true);
+        } else if (action >= 0 && action < sectors.length) {
+            HubManager.travel(player, HubManager.inHub(player) ? sectors[action] : HubLayout.Sector.PLAZA);
+        } else if (action == LEAVE) {
+            HubManager.leave(player);
+        } else if (action >= ENTER_MINE && action < ENTER_MINE + Mine.values().length) {
+            if (near(player, HubLayout.Role.OPERATOR)) MineManager.enter(player, Mine.byId(action - ENTER_MINE));
+        } else if (action >= UNLOCK_MINE && action < UNLOCK_MINE + Mine.values().length) {
+            if (near(player, HubLayout.Role.OPERATOR)) MineManager.unlock(player, Mine.byId(action - UNLOCK_MINE));
+        }
+    }
+
+    public static void roundAction(ServerPlayer player, Network.RoundAction request) {
+        if (!player.isAlive() || player.isSpectator() || !HubManager.inHub(player)) return;
+        var round = Profile.of(player).round();
+        if (round.active()) return;
+        switch (request.action()) {
+            case SELL -> MineManager.sell(player, request.roundId());
+            case UPGRADE -> MineManager.upgrade(player, request.tier());
+            case REPLAY -> {
+                if (round.exists() && !round.pending() && round.id().equals(request.roundId())) {
+                    MineManager.enter(player, Mine.byId(round.mine()));
+                }
+            }
+            default -> { }
+        }
+    }
+
+    static boolean near(ServerPlayer player, HubLayout.Role role) {
+        return HubManager.inHub(player)
+                && player.distanceToSqr(role.pos.x() + 0.5, role.pos.y(), role.pos.z() + 0.5) <= 64;
+    }
+
+    private ServerActions() {}
+}
