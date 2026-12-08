@@ -66,3 +66,7 @@ Valores monetários e multiplicadores grandes usam abreviações (`K`, `M`, `B`,
 - Documentos de acompanhamento: [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [NEXT_TASK.md](NEXT_TASK.md), [CHANGELOG.md](CHANGELOG.md) e [ARCHITECTURE.md](ARCHITECTURE.md).
 - Compatibilidade: progressão é opcional no codec do perfil; saves antigos começam no nível 1. Rodadas guardam os fatores calculados ao entrar, e o protocolo de rede passa a 6.
 - A validação visual do cliente continua pendente neste ambiente porque o driver falha ao criar um contexto OpenGL 3.2+. Build, testes do núcleo e inicialização do servidor dedicado foram validados para a v0.9.0.
+
+## Auditoria v0.8.0 — Nexus Expansion
+
+Auditoria estática da fonte v0.9.0 e do histórico do repositório em 2026-12-08 não encontrou uma implementação Nexus identificável: `HubLayout` ainda gera o HUB compacto anterior, com cinco setores simples, três portais e somente Ferro, Cristal e Magma. Não há reator monumental, áreas secretas, setores progressivamente desbloqueáveis ou minas adicionais. Há acabamento industrial básico, oficinas/setores existentes, portais funcionais para as três minas e integração dos NPCs existentes com a progressão 0.9. Os detalhes e arquivos comprobatórios, com classificação de cada requisito, estão em `PROJECT_STATE.md`.

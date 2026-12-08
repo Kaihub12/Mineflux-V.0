@@ -1,4 +1,10 @@
 # Changelog
+## Auditoria v0.8.0 — Nexus Expansion — 2026-12-08
+- Auditoria somente leitura de código, histórico GitHub, estruturas, assets e geração do mapa. Histórico consultado: cinco commits, sem tag/commit v0.8.0; HEAD contém v0.9.0.
+- Classificação: HUB Nexus expandido (ausente); arquitetura industrial detalhada (parcial); reator monumental (ausente); oficinas/setores personalizados (parcial); minas adicionais (ausente); portais atuais às três minas (implementado, sem expansão); áreas secretas (ausente); setores desbloqueáveis (ausente); NPC/progressão v0.9 no HUB atual (implementado, integração Nexus pendente).
+- Evidências e arquivos: `HubLayout.java`, `MineLayout.java`, `HubManager.java`, `HubNpc.java`, `ProgressionService.java`, `ProgressionScreen.java` e assets industriais em `src/main/resources/assets/mineflux/`; tabela completa em `PROJECT_STATE.md`.
+- Pendências registradas para fechar antes da v0.10.1. Nenhum código, asset ou número de versão foi alterado; nenhuma compilação/teste foi executado nesta auditoria documental.
+
 ## 0.9.0 — Advanced Progression — 2026-12-08
 - **Sistema de níveis e XP**: XP a partir de recursos aceitos na mochila, curva crescente, recompensa de fluxcoins e pontos por nível, barra personalizada no HUD, aviso, partículas e som ao subir de nível. O perfil antigo migra por campos opcionais e começa no nível 1.
 - **Árvore de habilidades**: interface própria de painel grafite e detalhes ciano/dourados, cinco caminhos conectados e 40 nós com nível requerido, pré-requisito, custo e efeito. Combinação entre especializações e redefinição paga validadas pelo servidor; acesso via M e Mentora de Fluxo 3D no HUB.

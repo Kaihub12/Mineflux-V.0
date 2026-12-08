@@ -13,7 +13,13 @@
 - [ ] Executar validação visual/interativa no cliente Minecraft (`runClient`) em ambiente com GPU/OpenGL 3.2+ e configurar JDK 21 no `PATH` padrão do sistema
 
 ## v0.8.0 — Auditoria de Continuidade
-- Não foi encontrada uma entrega, tag, lista de tarefas ou alteração marcada como v0.8.0 na fonte RAR e no histórico documental disponível. Não havia pendência v0.8.0 identificável para fechar; as pendências de OpenGL da v0.7.0 permanecem registradas.
+- [ ] HUB Nexus Flux expandido, reator monumental e arquitetura industrial detalhada (ausentes na fonte auditada)
+- [ ] Oficinas/setores Nexus personalizados, incluindo conteúdo além dos cinco setores existentes (parcial/ausente)
+- [ ] Novas minas além de Ferro, Cristal e Magma (ausentes)
+- [ ] Áreas secretas e setores desbloqueáveis (ausentes)
+- [x] Portais atuais funcionam para as três minas existentes; falta expansão para novos destinos
+- [x] NPC de progressão v0.9.0 integrado ao HUB atual; falta integração com os setores Nexus
+- Evidência/classe por item e arquivos estão registrados em `PROJECT_STATE.md`. O histórico GitHub não tem commit/tag da v0.8.0; esta auditoria não altera código ou versão.
 
 ## v0.9.0 — Advanced Progression
 - [x] Persistência compatível de nível, XP, pontos, nós, melhorias e fatores de rodada
@@ -28,7 +34,12 @@
 - [ ] Validar a interface e os efeitos em um cliente com OpenGL 3.2+; o ambiente atual falha na criação do contexto WGL
 - [ ] Testar sessão multiplayer e migração em saves reais anteriores
 
-## v0.10.0 — Prestige System
+## Próxima etapa — corrigir pendências Nexus antes da v0.10.1
+- [ ] Definir escopo e critérios verificáveis da expansão Nexus v0.8.0
+- [ ] Implementar pendências listadas acima sem quebrar HUB, minas, progressão 0.9.0 ou saves existentes
+- [ ] Só iniciar a v0.10.1 após revisão/aprovação do Nexus e atualizar os documentos de continuidade
+
+## v0.10.0 — Prestige System (planejamento anterior; aguardando priorização)
 - [ ] Definir condição, custo e confirmação gráfica do prestígio
 - [ ] Criar moeda/árvore de prestígio permanente e bônus que avancem além do nível normal
 - [ ] Preservar saves, recibos, desbloqueios e compatibilidade das versões anteriores

@@ -1,4 +1,18 @@
-# Próxima tarefa — MineFlux v0.10.0: Prestige System
+# Próxima tarefa — fechar pendências Nexus v0.8.0 antes da v0.10.1
+
+## Resultado da auditoria
+
+Não há entrega v0.8.0 no histórico GitHub consultado. A fonte oferece um HUB pequeno, três minas, três portais, cinco setores, acabamento industrial básico e NPCs/progressão 0.9.0; a expansão Nexus descrita abaixo está ausente ou parcial. Ver tabela com arquivos comprobatórios em `PROJECT_STATE.md`.
+
+## Pendências para fechar antes da v0.10.1
+
+1. Definir mapa Nexus expandido e construir reator central monumental com arquitetura industrial detalhada.
+2. Completar oficinas/setores Nexus personalizados e criar novas minas além de Ferro, Cristal e Magma.
+3. Criar áreas secretas, setores com desbloqueio persistente e portais funcionais para os novos destinos.
+4. Integrar NPCs e progressão v0.9.0 a esses setores; validar navegação, requisitos no servidor, migração e assets.
+5. Atualizar os cinco documentos e registrar verificações reais. Não alterar a versão atual até a etapa de release autorizada.
+
+O planejamento anterior de **v0.10.0 — Prestige System** foi preservado abaixo para não perder o histórico; aguarda priorização após o fechamento Nexus.
 
 ## Objetivo
 

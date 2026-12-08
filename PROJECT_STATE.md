@@ -65,3 +65,23 @@ A fonte aberta nesta tarefa era a base v0.7.0 do RAR e do repositório público.
 ### Próxima versão
 
 A próxima atualização é **v0.10.0 — Prestige System**. Ver [NEXT_TASK.md](NEXT_TASK.md) para os objetivos de prestígio, migração, interface, balanceamento e validação pendentes.
+
+## Auditoria da v0.8.0 — Nexus Expansion (2026-12-08)
+
+Escopo: inspeção estática do código, histórico GitHub, gerador/estruturas e assets; nenhuma alteração de código ou versão nesta auditoria. O histórico público tem cinco commits, todos descritos como fonte/validação v0.7.0 ou progressão v0.9.0; não há commit/tag da v0.8.0. A fonte atual deriva do pacote 0.7.0 e contém a progressão 0.9.0.
+
+| Requisito auditado | Estado | Evidência direta |
+|---|---|---|
+| HUB Nexus Flux expandido | Ausente | `core/HubLayout.java`: layout 63×63, `VERSION=2`, setores PLAZA/MARKET/WORKSHOP/ARCHIVE/PORTALS. |
+| Arquitetura industrial detalhada | Parcial | `HubLayout.java` constrói piso, pilares/tubos e áreas simples; `assets/mineflux/{blockstates,models/block,textures/block}` contém cinco blocos industriais. Não há estrutura Nexus ampliada/detalhamento monumental. |
+| Reator central monumental | Ausente | `HubLayout.core()` ergue uma única coluna central `flux_core` com poucos blocos e altura até o teto; asset `flux_core` é um bloco comum, sem mecanismo/estrutura monumental. |
+| Oficinas e setores personalizados | Parcial | `HubLayout.workshop()`, `market()` e `archive()` geram cenários temáticos pequenos; `Sector` só navega por cinco posições, sem novos setores Nexus. |
+| Minas além de Ferro, Cristal e Magma | Ausente | `core/MineLayout.java`, enum `Mine` contém exatamente `IRON`, `CRYSTAL`, `MAGMA`; `minePortal()` posiciona três arcos. |
+| Portais funcionais | Implementado (escopo atual) | `MineLayout.hubPortal()`, `mine/MineManager.java` e eventos de movimento acionam entrada; `MineLayout.onExit()`/`MineManager` tratam saída. São apenas os três portais existentes, sem expansão 0.8. |
+| Áreas secretas | Ausente | Nenhuma área/entrada/flag de segredo localizada em layout, eventos, geração ou assets. |
+| Setores desbloqueáveis | Ausente | `HubLayout.Sector` não tem estado de desbloqueio; `Network.Action` navega por enum/posição. Desbloqueios atuais são de minas/equipamentos/cartas, não de setores. |
+| NPCs integrados à progressão v0.9 | Implementado (HUB atual) | `HubLayout.Role.PROGRESSION`, `entity/HubNpc.java` chama `ProgressionService`; `client/ProgressionScreen.java` e `net/ProgressionService.java` implementam interface e validação de progressão. Não prova integração com setores Nexus inexistentes. |
+
+### Pendências v0.8.0
+
+Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/setores completos, conteúdo de minas adicional, áreas secretas, desbloqueios de setores e seus portais/NPCs. Antes disso, definir requisitos verificáveis e preservar compatibilidade da dimensão/saves. A auditoria não atribui funcionalidade ao Nexus com base apenas em nomes genéricos, blocos ou portais preexistentes. Registro preparado antes da v0.10.1; não houve implementação nem mudança de versão nesta tarefa.
