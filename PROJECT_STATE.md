@@ -94,3 +94,12 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - `gradlew.bat build` com Temurin JDK 21.0.13.1+2: `BUILD SUCCESSFUL` (6 s); task Gradle `test` é `NO-SOURCE`. JAR gerado e inspecionado: `mineflux-0.9.1.jar`, metadado 0.9.1 e idioma `pt_br` presente. Teste geométrico executado separadamente acima.
 - Inspeção visual no jogo continua sujeita à limitação OpenGL/WGL já anotada; não houve validação visual nesta tarefa.
 - Escopo preservado: não foram adicionadas minas, economia ou habilidades. Próxima tarefa preparada: **v0.9.2 — Nexus Districts** (setores com identidade, rotas, conteúdo interativo e expansão das alcovas).
+
+## Estado v0.9.2 — Nexus Districts
+
+- Oficina ganhou linha de fornalhas/pistões, bancadas e seis molduras fixas invulneráveis com os itens 3D de equipamento. Mercado ganhou depósitos minerais, trilhos decorativos e estações de processamento. Arquivo ganhou cristais roxos, pedestais e quinze vitrines visuais em gradiente de raridade.
+- Portais Ferro/Cristal/Magma receberam materiais próprios; a praça ganhou rosa dos ventos e integração visual com o reator; a estação da Mentora recebeu console dedicado. As três alcovas receberam cenografia, sem mecânicas novas.
+- `HubLayout.VERSION=4`; dimensões, coordenadas e enumerações de NPC/setores/portais não mudaram. A reconstrução remove vitrines anteriores marcadas e conserva a limpeza/recriação de NPCs, perfis e progressão.
+- `CoreTest` passou: `OK: 219829 posições, 5397 caminháveis`, incluindo acessibilidade, suportes das vitrines, geometria, portais e reconstrução determinística. `gradlew.bat build`: `BUILD SUCCESSFUL`; Gradle `test` é `NO-SOURCE`.
+- `gradlew.bat runServer`: MineFlux 0.9.2 carregou em Minecraft 1.21.1/NeoForge 21.1.244 e o servidor chegou a `Done (11.019s)`. O processo foi encerrado depois da verificação. Não foi conectada uma conta; a geração efetiva do HUB em mundo com jogador e a inspeção visual seguem pendentes por falta de cliente OpenGL funcional.
+- Sem novas minas, habilidades, economia ou prestígio. Próxima tarefa: **v0.9.3 — Nexus Immersion**.

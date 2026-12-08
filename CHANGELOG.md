@@ -1,4 +1,12 @@
 # Changelog
+## 0.9.2 — Nexus Districts — 2026-12-08
+- Oficina com linha de fornalhas, pistões, bancadas e seis vitrines em molduras fixas invulneráveis que exibem os modelos 3D dos equipamentos existentes.
+- Mercado com depósitos de minérios, trilhos/esteiras decorativos e máquinas de processamento; arquivo com cristais roxos, pedestais e quinze vitrines visuais de cartas.
+- Portais de Ferro, Cristal e Magma com paletas distintas; praça com rosa dos ventos; estação própria da Mentora; três alcovas futuras cenográficas.
+- Mantidas planta 101×101, reator, coordenadas/funções de NPCs, portais, setores e teletransportes. Layout passou a `VERSION=4`; displays são identificados e limpos antes de respawn para evitar duplicatas. Sem minas, habilidades, economia ou prestígio novos.
+- `CoreTest` passou (`219829 posições, 5397 caminháveis`), incluindo acessibilidade e reconstrução determinística. `gradlew.bat build`: `BUILD SUCCESSFUL` (task Gradle `test` sem fonte). `gradlew.bat runServer`: MineFlux 0.9.2 chegou a `Done (11.019s)`. A validação de cliente/mundo com jogador continua pendente por OpenGL/WGL.
+- Próxima tarefa: v0.9.3 — Nexus Immersion.
+
 ## 0.9.1 — Nexus Architecture — 2026-12-08
 - HUB regenerável reconstruído em salão circular subterrâneo de 101×101, com parede/abóbada em degraus, 12 contrafortes, passarelas, corrimãos, canais luminosos e três alcovas reservadas.
 - Reator central monumental com 18 blocos de altura, anéis de cobre/metal, cristais ciano/roxos e núcleo iluminado. Usa blocos vanilla.

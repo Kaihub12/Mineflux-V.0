@@ -283,9 +283,17 @@ public class CoreTest {
             check(seen.contains(sec.pos.x() + "," + sec.pos.z()), "setor inacessível: " + sec);
             check(HubLayout.Sector.at(sec.pos.x(), sec.pos.z()) == sec, "detecção de setor: " + sec);
         }
+        check(HubLayout.VERSION == 4 && HubLayout.gearDisplays().size()==Gear.values().length,
+                "Nexus Districts migra layout e expõe todas as ferramentas");
+        Set<String> displays=new HashSet<>();
+        for(var d:HubLayout.gearDisplays()){
+            check(displays.add(d.x()+","+d.z()),"vitrine de equipamento duplicada: "+d.gear());
+            check(Math.abs(d.x())<=HubLayout.HALF&&Math.abs(d.z())<=HubLayout.HALF,"vitrine fora do Nexus");
+            check(!air(d.x(),HubLayout.FLOOR+1,d.z()),"pedestal ausente: "+d.gear());
+        }
         for (var r : HubLayout.Role.values())
             check(HubLayout.Sector.at(r.pos.x(), r.pos.z()) != null, "setor nulo");
-        check(HubLayout.VERSION == 3 && HubLayout.HALF == 50, "Nexus ocupa diâmetro de 101 blocos e migra layout");
+        check(HubLayout.HALF == 50, "Nexus ocupa diâmetro de 101 blocos");
         check(!air(50,HubLayout.FLOOR,0)&&!air(-50,HubLayout.FLOOR,0)
                 &&!air(0,HubLayout.FLOOR,50)&&!air(0,HubLayout.FLOOR,-50),"anel periférico 101x101");
         for(int y=HubLayout.FLOOR+2;y<=HubLayout.FLOOR+HubLayout.REACTOR_HEIGHT;y++)
@@ -304,6 +312,9 @@ public class CoreTest {
             check(MineLayout.hubPortal(role.pos.x(), role.pos.y(), role.pos.z()) == null, "NPC sobre portal");
         for (var sec : HubLayout.Sector.values())
             check(MineLayout.hubPortal(sec.pos.x(), sec.pos.y(), sec.pos.z()) == null, "setor sobre portal");
+        Map<String,String> rebuilt=new HashMap<>();
+        HubLayout.build((x,y,z,b)->rebuilt.put(key(x,y,z),b));
+        check(rebuilt.equals(W),"reconstrução do layout não é determinística");
         mines();
         rounds();
         equipment();

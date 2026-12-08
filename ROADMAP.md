@@ -41,10 +41,16 @@
 - [x] Testes de geometria/acessibilidade e build; JAR 0.9.1
 
 ## v0.9.2 — Nexus Districts
-- [ ] Desenvolver distritos temáticos com rotas, sinalização e pontos de interação
-- [ ] Preencher alcovas de expansão e integrar NPCs/menus sem alterar minas ou economia nesta etapa
-- [ ] Testar acessibilidade, persistência/rebuild e compatibilidade com saves v0.9.0/0.9.1
-- [ ] Validar visualmente em cliente gráfico com OpenGL funcional
+- [x] Desenvolver distritos temáticos de oficina, mercado, arquivo, portais, praça e estação de progressão
+- [x] Vitrines 3D dos seis equipamentos existentes e três alcovas cenográficas
+- [x] Preservar funções/posições de NPCs, portais, menus, setores e teletransportes; layout 4
+- [x] Testes de acessibilidade/estrutura e reconstrução determinística; compilar; iniciar servidor; gerar JAR
+- [ ] Validar visualmente em cliente gráfico com OpenGL funcional e entrar no HUB para verificar entidade das vitrines
+
+## v0.9.3 — Nexus Immersion
+- [ ] Adicionar detalhes ambientais não funcionais: partículas locais, áudio e ambientação por distrito
+- [ ] Refinar sinalização visual e pontos de interesse sem mudar as ações atuais
+- [ ] Validar cliente gráfico, desempenho, rebuild e ausência de entidades duplicadas
 
 ## v0.10.0 — Prestige System (planejamento anterior; aguardando priorização)
 - [ ] Definir condição, custo e confirmação gráfica do prestígio

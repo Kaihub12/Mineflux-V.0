@@ -21,6 +21,10 @@ public final class HubEvents {
         bus.addListener(HubEvents::onLogin);
         bus.addListener(HubEvents::onDamage);
         bus.addListener(HubEvents::onUseBlock);
+        bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
+            if (e.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
+                    && frame.getTags().contains("mineflux_nexus_gear_display")) e.setCanceled(true);
+        });
         bus.addListener(HubEvents::onTick);
         bus.addListener((BlockEvent.BreakEvent e) -> {
             if (e.getPlayer() instanceof ServerPlayer p && HubManager.inHub(p) && !p.isCreative()) {

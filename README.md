@@ -1,11 +1,11 @@
-# MineFlux 0.9.1 — Nexus Architecture
+# MineFlux 0.9.2 — Nexus Districts
 
 Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.9.1.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.9.2.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
@@ -74,3 +74,7 @@ Auditoria estática da fonte v0.9.0 e do histórico do repositório em 2026-12-0
 ## v0.9.1 — Nexus Architecture
 
 O HUB foi reconstruído como câmara subterrânea circular de 101×101 blocos, com abóbada, nervuras de suporte, passarelas, corrimãos, canais de energia e áreas para os seis NPCs, cinco destinos e três portais existentes. O reator central usa anéis metálicos e núcleo ciano/roxo de 18 blocos. A versão do layout passou para 3; a migração limpa a área ocupada pelo desenho antigo e remove NPCs da geração anterior. Progressão, minas, portais e dados do jogador permanecem nos mesmos sistemas. A próxima tarefa é v0.9.2 — Nexus Districts.
+
+## v0.9.2 — Nexus Districts
+
+Os distritos receberam temas próprios sem alterar a planta 101×101 ou as coordenadas funcionais: oficina industrial com máquinas e vitrines 3D das seis ferramentas; mercado com depósitos e esteiras/trilhos decorativos; arquivo com galeria de vitrines de cartas e cristais; portais com molduras de Ferro, Cristal e Magma; praça com rosa dos ventos; estação dedicada à Mentora; e três alcovas cenográficas para expansão futura. A versão do layout passou para 4. Nenhuma mina, habilidade, moeda ou sistema de prestígio foi adicionado. Próxima tarefa: v0.9.3 — Nexus Immersion.

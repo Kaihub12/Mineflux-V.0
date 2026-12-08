@@ -24,6 +24,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 
 /** Geração do mapa e viagens. Somente servidor. */
 public final class HubManager {
@@ -37,6 +40,7 @@ public final class HubManager {
             build(level);
             data.markBuilt(HubLayout.VERSION);
             spawnNpcs(level, data.generation());
+            spawnGearDisplays(level);
         }
         return level;
     }
@@ -79,6 +83,20 @@ public final class HubManager {
             if (npc == null) continue;
             npc.configure(role, generation);
             level.addFreshEntity(npc);
+        }
+    }
+
+    private static void spawnGearDisplays(ServerLevel level) {
+        AABB bounds=new AABB(-HubLayout.HALF-8,level.getMinBuildHeight(),-HubLayout.HALF-8,
+                HubLayout.HALF+8,level.getMaxBuildHeight(),HubLayout.HALF+8);
+        for(ItemFrame old:level.getEntitiesOfClass(ItemFrame.class,bounds))
+            if(old.getTags().contains("mineflux_nexus_gear_display"))old.discard();
+        for(HubLayout.GearDisplay point:HubLayout.gearDisplays()){
+            ItemFrame display=new ItemFrame(level,new BlockPos(point.x(),point.y(),point.z()),Direction.EAST);
+            display.setItem(new ItemStack(ModContent.gearItem(point.gear())),false);
+            display.moveTo(point.x()+0.5,point.y(),point.z()+0.5,90,0);
+            display.setInvulnerable(true);display.addTag("mineflux_nexus_gear_display");
+            level.addFreshEntity(display);
         }
     }
 
