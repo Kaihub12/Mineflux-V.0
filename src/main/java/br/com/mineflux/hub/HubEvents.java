@@ -101,6 +101,24 @@ public final class HubEvents {
         if (player.tickCount % 100 == 0) player.getFoodData().setFoodLevel(20);
     }
 
+    private static void discover(ServerPlayer player) {
+        if(player.tickCount%10!=0)return;
+        int[][] sites={{-40,0},{-38,9},{-38,-9},{39,0}};long[] rewards={2500,5000,7500,15000};
+        int x=player.getBlockX(),z=player.getBlockZ();
+        for(int i=0;i<sites.length;i++){
+            int dx=x-sites[i][0],dz=z-sites[i][1];
+            if(dx*dx+dz*dz>9)continue;
+            if(HiddenNexusData.get(player.serverLevel()).claim(player.getUUID(),i)){
+                Profile profile=Profile.of(player);
+                Profile.save(player,profile.withCoins(Economy.saturatedAdd(profile.coins(),rewards[i])));
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.mineflux.secret_discovered",Economy.abbreviated(rewards[i])),true);
+                player.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,.65F,1.55F);
+                player.serverLevel().sendParticles(player,ParticleTypes.END_ROD,false,x+.5,player.getY()+1,z+.5,18,.6,.8,.6,.03);
+            }
+            return;
+        }
+    }
+
     private static void ambient(ServerPlayer player) {
         int intensity=MiningConfig.hubParticleIntensity();
         if(intensity==0)return;
