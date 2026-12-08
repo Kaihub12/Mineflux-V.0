@@ -3,15 +3,13 @@ package br.com.mineflux.client;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.entity.HubNpc;
 import java.util.Locale;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-public class HubNpcRenderer extends HumanoidMobRenderer<HubNpc, HumanoidModel<HubNpc>> {
+public class HubNpcRenderer extends HumanoidMobRenderer<HubNpc, HubNpcModel> {
     public HubNpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(context, new HubNpcModel(context.bakeLayer(HubNpcModel.LAYER)), 0.5F);
     }
 
     @Override

@@ -13,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BucketItem;
 import net.neoforged.bus.api.IEventBus;
@@ -118,7 +120,20 @@ public final class MineEvents {
             drops.replaceAll((id, count) -> Economy.PRICES.containsKey(id)
                     ? gear.bonusCount(count, chamber.gearLevel(), player.getRandom().nextDouble()) : count);
         }
+        int beforeTotal = drops.values().stream().mapToInt(Integer::intValue).sum();
+        int diamondsBefore = drops.getOrDefault("minecraft:diamond", 0);
         chamber.deck().applyDrops(drops,player.getRandom()::nextDouble);
+        int afterTotal = drops.values().stream().mapToInt(Integer::intValue).sum();
+        if (drops.getOrDefault("minecraft:diamond", 0) > diamondsBefore) {
+            player.serverLevel().sendParticles(player, ParticleTypes.END_ROD, false,
+                    event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5,
+                    10, 0.3, 0.3, 0.3, 0.04);
+            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.35F, 1.4F);
+        } else if (afterTotal > beforeTotal) {
+            player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
+                    event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5,
+                    8, 0.25, 0.25, 0.25, 0.03);
+        }
         MineManager.collect(player, drops);
         if (MineManager.validLoan(player,event.getTool())) {
             GearMining.expand(player, chamber, event.getPos(), event.getState());

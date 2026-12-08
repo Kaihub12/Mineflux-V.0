@@ -73,9 +73,22 @@ public class HubNpc extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (hubGeneration > 0 && tickCount % 40 == 0 && level() instanceof ServerLevel server
-                && HubData.get(server).generation() != hubGeneration) {
-            discard();
+        if (level() instanceof ServerLevel server) {
+            if (hubGeneration > 0 && tickCount % 40 == 0 && HubData.get(server).generation() != hubGeneration) {
+                discard();
+                return;
+            }
+            if (tickCount % 2 == 0) {
+                Player nearest = server.getNearestPlayer(this, 7.0);
+                if (nearest != null) {
+                    double dx = nearest.getX() - getX();
+                    double dz = nearest.getZ() - getZ();
+                    float yaw = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+                    setYHeadRot(yaw);
+                } else {
+                    setYHeadRot(role().pos.yaw());
+                }
+            }
         }
     }
 

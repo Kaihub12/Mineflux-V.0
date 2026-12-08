@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 final class RoundScreen extends Screen {
-    private static final int W = 290;
-    private static final int H = 220;
+    private static final int W = 304;
+    private static final int H = 226;
     private int left, top;
 
     RoundScreen() { super(text("title")); }
@@ -40,28 +40,28 @@ final class RoundScreen extends Screen {
         var round = state.round();
         boolean hub = minecraft.level != null && minecraft.level.dimension().equals(HubManager.HUB);
         if (round.active()) {
-            addButton(9, 144, 272, text("finish"), () -> send(ServerActions.FINISH), true);
+            addButton(10, 146, 284, text("finish"), () -> send(ServerActions.FINISH), true);
         } else if (hub) {
-            addButton(9, 144, 132, text(round.sold() ? "sold" : "sell"),
+            addButton(10, 146, 138, text(round.sold() ? "sold" : "sell"),
                     () -> transact(ServerActions.SELL), round.pending());
-            addButton(149, 144, 132, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
+            addButton(156, 146, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
                     text("upgrade", state.upgradeCost()), () -> transact(ServerActions.UPGRADE),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
-            addButton(9, 168, 132, text("replay"), () -> transact(ServerActions.REPLAY),
+            addButton(10, 170, 138, text("replay"), () -> transact(ServerActions.REPLAY),
                     round.exists() && !round.pending());
-            addButton(149, 168, 132, text("portals"), () -> {
+            addButton(156, 170, 138, text("portals"), () -> {
                 send(HubLayout.Sector.PORTALS.ordinal());
                 onClose();
             }, true);
         }
         if (hub && !round.active()) {
-            addButton(9, 192, 132, Component.translatable("workshop.mineflux.title"), () -> {
+            addButton(10, 194, 138, Component.translatable("workshop.mineflux.title"), () -> {
                 send(HubLayout.Sector.WORKSHOP.ordinal());
                 onClose();
             }, true);
-            addButton(149, 192, 132, Component.translatable("gui.done"), this::onClose, true);
+            addButton(156, 194, 138, Component.translatable("gui.done"), this::onClose, true);
         } else {
-            addButton(9, 192, 272, Component.translatable("gui.done"), this::onClose, true);
+            addButton(10, 194, 284, Component.translatable("gui.done"), this::onClose, true);
         }
     }
 
@@ -99,32 +99,51 @@ final class RoundScreen extends Screen {
         g.drawCenteredString(font, name, width / 2, top + 8, 0xFF22D3EE);
         if (round.exists()) {
             var mine = Component.translatable("mine.mineflux." + Mine.byId(round.mine()).name().toLowerCase(Locale.ROOT));
-            line(g, 29, text(round.active() ? "time" : "duration", mine, clock(round.active() ? state.secondsLeft() : round.duration())));
-            if (!round.active()) line(g, 40, text("profit", round.payout()));
-            else line(g, 40, text("capacity", round.used(), round.capacity()));
-            line(g, 51, text("multipliers", multiplier(round.mineMultiplier()),
-                    multiplier(round.equipmentMultiplier()), multiplier(round.totalMultiplier())));
+            line(g, 28, text(round.active() ? "time" : "duration", mine, clock(round.active() ? state.secondsLeft() : round.duration())));
+            if (!round.active()) {
+                Component status = round.sold() ? text("status_sold")
+                        : round.pending() ? text("status_pending") : text("status_empty");
+                int statusColor = round.sold() ? 0xFF4ADE80 : round.pending() ? 0xFFFACC15 : 0xFF94A3B8;
+                g.drawString(font, status, left + W - font.width(status) - 10, top + 28, statusColor);
+                g.drawString(font, text("profit", round.payout()), left + 10, top + 39, 0xFFFACC15);
+                long base = round.baseValue(state.prices());
+                if (base > 0) {
+                    Component breakdown = text("breakdown", base, multiplier(round.totalMultiplier()), round.payout());
+                    g.drawString(font, breakdown, left + W - font.width(breakdown) - 10, top + 39, 0xFF94A3B8);
+                }
+            } else {
+                line(g, 39, text("capacity", round.used(), round.capacity()));
+            }
+            line(g, 50, text("multipliers", multiplier(round.mineMultiplier()),
+                    multiplier(round.equipmentMultiplier()), multiplier(round.cardMultiplier())));
+            Component total = text("total_multiplier", multiplier(round.totalMultiplier()));
+            g.drawString(font, total, left + W - font.width(total) - 10, top + 50, 0xFFA78BFA);
         } else {
-            line(g, 35, text("empty"));
+            line(g, 33, text("empty"));
             line(g, 48, text("price_list"));
         }
         line(g, 62, text("equipment", state.tier(), state.capacity(), ClientHandlers.coins));
         Gear gear = Gear.byId(round.toolId());
-        if (gear != null) line(g, 73, text("tool", Component.translatable("item.mineflux." + gear.id), round.toolLevel()));
-        if (round.exists()) {
-            Component cards = Component.literal("Cartas ×" + multiplier(round.cardMultiplier()));
-            g.drawString(font,cards,left+W-font.width(cards)-10,top+73,0xff75ebcf);
+        if (gear != null) {
+            line(g, 73, text("tool", Component.translatable("item.mineflux." + gear.id), round.toolLevel()));
+        } else if (round.exists()) {
+            line(g, 73, text("service_tool"));
         }
         int i = 0;
         for (String item : Economy.PRICES.keySet()) {
-            int x = left + 16 + i % 3 * 90;
-            int y = top + 85 + i / 3 * 18;
+            int x = left + 22 + i % 3 * 94;
+            int y = top + 86 + i / 3 * 18;
             ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)));
             g.renderItem(icon, x, y);
-            String count = round.exists() ? "×" + round.resources().getOrDefault(item, 0) : "$" + state.prices().get(item);
-            g.drawString(font, count, x + 20, y + 4, 0xFFCBD5E1);
+            int qty = round.resources().getOrDefault(item, 0);
+            long unitPrice = state.prices().getOrDefault(item, Economy.PRICES.get(item));
+            String count = round.exists() ? "×" + qty : "$" + unitPrice;
+            g.drawString(font, count, x + 20, y + 4, qty > 0 ? 0xFFF1F5F9 : 0xFF94A3B8);
             if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
-                g.renderTooltip(font, text("priced_item", icon.getHoverName(), state.prices().get(item)), mouseX, mouseY);
+                Component tip = round.exists()
+                        ? text("priced_subtotal", icon.getHoverName(), qty, unitPrice, qty * unitPrice)
+                        : text("priced_item", icon.getHoverName(), unitPrice);
+                g.renderTooltip(font, tip, mouseX, mouseY);
             }
             i++;
         }

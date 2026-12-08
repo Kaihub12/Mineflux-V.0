@@ -184,6 +184,12 @@ public class CoreTest {
         var drops=new HashMap<>(Map.of("minecraft:coal",2));
         effects.applyDrops(drops,()->0.0);
         check(drops.equals(Map.of("minecraft:diamond",6)),"eco, fortuna e alquimia uma vez");
+        check(FluxCard.byId("duplication") == FluxCard.DUPLICATION && FluxCard.byId("inexistente") == null, "FluxCard.byId");
+        var triple = new MiningRound("triple", 0, 0, 20000, 10, 2.0, 2.0, Map.of(), -1, 0, false, "", 0, 3.0)
+                .collect(Map.of("minecraft:diamond", 1), 100)
+                .finish(1000, Economy.PRICES);
+        check(triple.baseValue(Economy.PRICES) == 60 && triple.totalMultiplier() == 12.0 && triple.payout() == 720,
+                "multiplicador 2x2x3=12 entre mina, equipamento e cartas");
         check(Economy.payout(Long.MAX_VALUE,Economy.totalMultiplier(1e100,1e100))==Long.MAX_VALUE,"saturação");
     }
 

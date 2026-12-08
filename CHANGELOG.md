@@ -1,4 +1,20 @@
 # Changelog
+## 0.7.0 — Playable Alpha — 2026-12-08
+- **M6 (Multiplicadores, HUD e Telas Finais)**:
+  - `MiningRound.baseValue` para cálculo do valor base dos minérios coletados e `FluxCard.byId` para busca segura por ID.
+  - `Hud` com largura dinâmica, decomposição `Mina × Equip. × Cartas`, total cumulativo, exibição localizada do bônus ativo de cartas e indicador de recibo pendente no HUB (`[R]`).
+  - `RoundScreen` atualizado com decomposição completa dos três multiplicadores, total cumulativo, fórmula `Base $ × Total×`, status do recibo, identificação de `Picareta de Serviço` quando sem ferramenta evolutiva e tooltip com subtotal por item.
+- **M7 (Modelo de NPC, Efeitos e Estabilidade)**:
+  - Novo modelo 3D próprio `HubNpcModel` (camada `mineflux:hub_npc`) registrado em `ClientSetup` e usado em `HubNpcRenderer`, adicionando visor, fones/antena, ombreiras e unidade dorsal Flux animada às 5 skins de NPCs.
+  - `HubNpc` acompanha suavemente com a cabeça jogadores próximos.
+  - Partículas e sons adicionais para núcleo central do HUB (`HubEvents`), entrada e desbloqueio de minas (`MineManager`), explosão/cadeia (`GearMining`), conversão da Alquimia (`MineEvents`) e virada/revelação de cartas (`CardScreen`).
+  - `CardScreen` aprimorado com molduras/títulos por raridade, rótulos claros de nível máximo/deck máximo, mensagem para deck vazio em sinergias e pesquisa segura de IDs.
+  - Proteção contra quebra/colocação de blocos no HUB fora do modo criativo (`HubEvents`) e fallback em `ProfileStore` para sistemas sem `ATOMIC_MOVE`.
+  - Novos testes em `CoreTest.java` cobrindo `FluxCard.byId` e composição multiplicativa `2 × 2 × 3 = 12×`.
+  - Compilação Gradle (`build/libs/mineflux-0.7.0.jar`) e inicialização em servidor dedicado (`runServer`) validadas com JDK 21.
+## Documentação e Regras — 2026-12-08
+- Criado `AGENTS.md` na raiz do projeto (`mineflux/`) com regras permanentes de idioma, continuidade documental, estabilidade, veracidade e ausência de dependência de comandos no chat do Minecraft.
+- Atualizados `README.md`, `PROJECT_STATE.md`, `ROADMAP.md`, `NEXT_TASK.md` e `CHANGELOG.md` mantendo o histórico anterior e registrando a divergência observada entre os metadados `0.7.0` (`gradle.properties`, `neoforge.mods.toml`) e a base implementada `0.5.0` (M1–M5), além da ausência de JDK 21/`bash` no `PATH` local.
 ## 0.5.0 — Flux Cards
 - Curador, coleção persistente, 15 cartas, pacotes, filtros, evolução, slots e efeitos combinados por rodada.
 ## 0.4.1 — Visual Overhaul

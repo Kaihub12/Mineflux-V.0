@@ -124,6 +124,10 @@ public final class MineManager {
         player.getInventory().add(ServicePickaxe.bind(tool, id));
         show(player, false);
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.3F);
+        player.playNotifySound(SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.25F, 1.25F);
+        HubLayout.Point entryPos = chamber.mine().spawn();
+        level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.PORTAL, false,
+                entryPos.x() + chamber.offset() + 0.5, entryPos.y() + 1.0, entryPos.z() + 0.5, 24, 0.4, 0.7, 0.4, 0.08);
     }
 
     private static boolean occupied(Map<UUID, Chamber> active, int x) {
@@ -268,6 +272,8 @@ public final class MineManager {
         Profile.save(player, profile.withCoins(profile.coins() - cost)
                 .withUnlocked(profile.unlocked() | (1 << mine.ordinal())));
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.0F);
+        player.serverLevel().sendParticles(player, net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, false,
+                player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.5, 0.6, 0.5, 0.12);
     }
 
     public static void show(ServerPlayer player, boolean open) {
@@ -280,8 +286,10 @@ public final class MineManager {
         if(chamber!=null && !chamber.deck().deck().isEmpty()) {
             var deck=chamber.deck();
             int slot=Math.floorMod(player.tickCount / 50,deck.deck().size());
-            var card=FluxCard.valueOf(deck.deck().get(slot).toUpperCase(java.util.Locale.ROOT));
-            deckBonus=card.ability+" ×"+String.format(java.util.Locale.ROOT,"%.2f",deck.factor(card));
+            var card=FluxCard.byId(deck.deck().get(slot));
+            if (card != null) {
+                deckBonus = card.id() + "|" + String.format(java.util.Locale.ROOT, "%.2f", deck.factor(card));
+            }
         }
         PacketDistributor.sendToPlayer(player, new Network.MineState(
                 round, round.secondsLeft(System.currentTimeMillis()), reset, profile.tier(),

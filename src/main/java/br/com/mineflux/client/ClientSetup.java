@@ -40,6 +40,8 @@ public final class ClientSetup {
             e.register(MENU_KEY);
             e.register(ROUND_KEY);
         });
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(HubNpcModel.LAYER, HubNpcModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));

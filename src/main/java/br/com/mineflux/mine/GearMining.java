@@ -14,6 +14,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +30,7 @@ final class GearMining {
                 || !EXPANDING.add(player.getUUID())) return;
 
         int broken = 0;
+        boolean blast = false;
         try {
             Point center = new Point(origin.getX(), origin.getY(), origin.getZ());
             var deck=chamber.deck();
@@ -41,7 +44,7 @@ final class GearMining {
             if(chain>0 && id.endsWith("_ore")) points.addAll(MiningPattern.chain(center,chain,
                     p -> eligible(player,chamber,position(p),state)));
             int attraction=(int)Math.min(8,deck.factor(FluxCard.SINGULARITY)-1);
-            boolean blast=deck.proc(FluxCard.UNSTABLE,player.getRandom().nextDouble());
+            blast=deck.proc(FluxCard.UNSTABLE,player.getRandom().nextDouble());
             if(blast || attraction>0) {
                 for(int distance=1;distance<=3;distance++) {
                     for(int x=-2;x<=2;x++) for(int y=-2;y<=2;y++) for(int z=-2;z<=2;z++) {
@@ -66,9 +69,16 @@ final class GearMining {
             EXPANDING.remove(player.getUUID());
         }
         if (broken > 0) {
-            player.serverLevel().sendParticles(player, gear == Gear.VOLCANIC ? ParticleTypes.FLAME : ParticleTypes.END_ROD,
-                    false, origin.getX() + 0.5, origin.getY() + 0.5, origin.getZ() + 0.5, Math.min(20, broken * 3),
-                    0.4, 0.4, 0.4, 0.04);
+            var particle = (blast || gear == Gear.VOLCANIC) ? ParticleTypes.FLAME
+                    : (gear == Gear.ABYSSAL ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.ELECTRIC_SPARK);
+            player.serverLevel().sendParticles(player, particle,
+                    false, origin.getX() + 0.5, origin.getY() + 0.5, origin.getZ() + 0.5, Math.min(24, broken * 3),
+                    0.45, 0.45, 0.45, 0.05);
+            if (blast) {
+                player.playNotifySound(SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.45F, 1.35F);
+            } else if (broken >= 4) {
+                player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.45F, 1.25F);
+            }
         }
     }
 

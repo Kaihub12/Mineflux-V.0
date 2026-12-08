@@ -1,12 +1,12 @@
-# MineFlux 0.5.0
+# MineFlux 0.7.0 (Playable Alpha)
 
 Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 
 ## Compilar e testar
 
-- Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build`.
-- O build gera `build/libs/mineflux-0.5.0.jar` para a pasta `mods` do cliente e do servidor.
-- `./gradlew runClient` inicia o cliente de desenvolvimento. `bash tools/test.sh` roda os testes do núcleo.
+- Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
+- O build gera `build/libs/mineflux-0.7.0.jar` para a pasta `mods` do cliente e do servidor.
+- `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
 ## Jogar
@@ -44,3 +44,12 @@ O deck começa com três espaços e pode chegar a seis. Duas cópias de Duplica�
 
 [Ilustrações das quinze Flux Cards](docs/flux_cards.png)
 Na coleção ou em um pacote aberto, clique com o botão direito sobre a carta para ler o efeito do nível atual. Repita o clique para voltar à frente.
+
+## Regras e Continuidade
+
+- Regras permanentes de desenvolvimento e verificação estão em [AGENTS.md](AGENTS.md).
+- Nenhuma funcionalidade normal do MineFlux depende de comandos no chat do Minecraft (todas as ações ocorrem via HUD, menus, atalhos, NPCs, portais e itens).
+- O HUD durante a rodada exibe tempo restante, capacidade da mochila, reinício do poço, decomposição dos multiplicadores (`Mina × Equipamento × Cartas`), multiplicador total e bônus ativo do deck; no HUB, alerta quando há recibo pendente (`[R]`).
+- A tela de resultados detalha valor base, fórmula multiplicativa, lucro final, status do recibo, ferramenta usada e subtotal por minério.
+- Os NPCs do HUB utilizam modelo 3D próprio (`HubNpcModel`) com visor, ombreiras e unidade dorsal Flux.
+- Documentos de acompanhamento: [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [NEXT_TASK.md](NEXT_TASK.md), [CHANGELOG.md](CHANGELOG.md) e [ARCHITECTURE.md](ARCHITECTURE.md).

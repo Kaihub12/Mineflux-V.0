@@ -31,6 +31,11 @@ public enum FluxCard {
     }
 
     public String id() { return name().toLowerCase(Locale.ROOT); }
+    public static FluxCard byId(String id) {
+        if (id == null || id.isEmpty()) return null;
+        for (FluxCard card : values()) if (card.id().equals(id)) return card;
+        return null;
+    }
     public double factor(int level) { return 1 + (base-1)*(1 + .25*(level-1)); }
     public int price() { return 100 << rarity; }
     public int weight() { return 1 << (6-rarity); }

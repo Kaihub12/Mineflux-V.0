@@ -48,10 +48,14 @@ public record MiningRound(String id, int mine, long startedAt, long endsAt, int 
                 equipmentMultiplier, next, duration, payout, sold, toolId, toolLevel, cardMultiplier);
     }
 
+    public long baseValue(Map<String, Long> prices) {
+        return resources.entrySet().stream()
+                .mapToLong(e -> e.getValue() * prices.getOrDefault(e.getKey(), 0L)).sum();
+    }
+
     public MiningRound finish(long now, Map<String, Long> prices) {
         if (!active()) return this;
-        long base = resources.entrySet().stream()
-                .mapToLong(e -> e.getValue() * prices.getOrDefault(e.getKey(), 0L)).sum();
+        long base = baseValue(prices);
         int elapsed = (int) (Math.max(0, Math.min(now, endsAt) - startedAt) / 1000);
         return new MiningRound(id, mine, startedAt, endsAt, capacity, mineMultiplier,
                 equipmentMultiplier, resources, elapsed,

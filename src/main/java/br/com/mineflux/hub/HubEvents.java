@@ -3,6 +3,8 @@ package br.com.mineflux.hub;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.level.GameType;
@@ -10,6 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Regras do HUB: primeira entrada, modo aventura, proteção contra dano e queda. */
@@ -19,6 +22,17 @@ public final class HubEvents {
         bus.addListener(HubEvents::onDamage);
         bus.addListener(HubEvents::onUseBlock);
         bus.addListener(HubEvents::onTick);
+        bus.addListener((BlockEvent.BreakEvent e) -> {
+            if (e.getPlayer() instanceof ServerPlayer p && HubManager.inHub(p) && !p.isCreative()) {
+                e.setCanceled(true);
+            }
+        });
+        bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && level.dimension() == HubManager.HUB
+                    && !(e.getEntity() instanceof ServerPlayer p && p.isCreative())) {
+                e.setCanceled(true);
+            }
+        });
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -70,6 +84,10 @@ public final class HubEvents {
         if (player.tickCount % 5 == 0) applyGameMode(player);
         if (!HubManager.inHub(player)) return;
         if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
+        if (player.tickCount % 10 == 0 && Math.abs(player.getX()) < 22 && Math.abs(player.getZ()) < 22) {
+            player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
+                    0.5, HubLayout.FLOOR + 7.0, 0.5, 4, 0.65, 3.8, 0.65, 0.02);
+        }
         if (player.tickCount % 100 == 0) player.getFoodData().setFoodLevel(20);
     }
 
