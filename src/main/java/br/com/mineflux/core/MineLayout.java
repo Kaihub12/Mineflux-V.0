@@ -26,7 +26,22 @@ public final class MineLayout {
                 new int[] {40, 18, 16, 14, 7, 3, 2}),
         MAGMA(2500, 420, "minecraft:polished_blackstone_bricks", "minecraft:magma_block", "minecraft:lantern",
                 new String[] {"blackstone", "basalt", "magma_block", "deepslate_gold_ore", "deepslate_diamond_ore", "deepslate_emerald_ore"},
-                new int[] {42, 21, 10, 14, 8, 5});
+                new int[] {42, 21, 10, 14, 8, 5}),
+        GLACIAL(12000, 480, "minecraft:packed_ice", "minecraft:blue_ice", "minecraft:sea_lantern",
+                new String[] {"packed_ice", "blue_ice", "deepslate_lapis_ore", "deepslate_diamond_ore", "emerald_ore"},
+                new int[] {35, 25, 20, 14, 6}),
+        RADIOACTIVE(55000, 540, "minecraft:polished_blackstone", "minecraft:lime_concrete", "minecraft:ochre_froglight",
+                new String[] {"deepslate_redstone_ore", "deepslate_emerald_ore", "deepslate_gold_ore", "deepslate_diamond_ore", "glowstone"},
+                new int[] {30, 24, 20, 16, 10}),
+        ABYSSAL(250000, 600, "minecraft:deepslate_tiles", "minecraft:crying_obsidian", "minecraft:sea_lantern",
+                new String[] {"deepslate", "deepslate_lapis_ore", "deepslate_diamond_ore", "deepslate_emerald_ore", "amethyst_block"},
+                new int[] {0, 8, 30, 50, 12}),
+        COSMIC(1250000, 660, "minecraft:purpur_block", "minecraft:amethyst_block", "minecraft:end_rod",
+                new String[] {"purpur_block", "quartz_ore", "diamond_ore", "emerald_ore", "amethyst_block"},
+                new int[] {0, 40, 25, 30, 5}),
+        FLUX(7500000, 720, "minecraft:oxidized_copper", "minecraft:cyan_concrete", "minecraft:sea_lantern",
+                new String[] {"copper_ore", "deepslate_gold_ore", "deepslate_diamond_ore", "deepslate_emerald_ore", "ancient_debris"},
+                new int[] {25, 24, 21, 18, 12});
 
         public final long unlockCost;
         public final int resetSeconds;
@@ -87,10 +102,21 @@ public final class MineLayout {
 
     /** Pé do jogador sobre a plataforma em frente a um portal do HUB. */
     public static Mine hubPortal(int x, int y, int z) {
-        if (y != HubLayout.FLOOR + 1 || z != -24) return null;
-        for (Mine mine : Mine.values())
-            if (Math.abs(x - (mine.ordinal() - 1) * 12) <= 2) return mine;
+        if (y != HubLayout.FLOOR + 1) return null;
+        for (Mine mine : Mine.values()) {
+            int[] p = portalCenter(mine);
+            if (z == p[1] && Math.abs(x - p[0]) <= 2) return mine;
+        }
         return null;
+    }
+
+    /** Centros originais das três primeiras minas são mantidos para compatibilidade. */
+    public static int[] portalCenter(Mine mine) {
+        return switch (mine) {
+            case IRON -> new int[] {-12, -24}; case CRYSTAL -> new int[] {0, -24}; case MAGMA -> new int[] {12, -24};
+            case GLACIAL -> new int[] {-28, -37}; case RADIOACTIVE -> new int[] {-18, -37};
+            case ABYSSAL -> new int[] {18, -37}; case COSMIC -> new int[] {28, -37}; case FLUX -> new int[] {0, -40};
+        };
     }
 
     public static boolean onExit(Mine mine, int x, int y, int z) {
@@ -131,7 +157,43 @@ public final class MineLayout {
             s.set(ox, y, PIT, "minecraft:ladder[facing=north]");
         }
         supports(mine, s);
+        themedInstallations(mine, s);
         exit(mine, s);
+    }
+
+    /** Máquinas cenográficas próprias por bioma; deixam poço, spawn e saída livres. */
+    private static void themedInstallations(Mine mine, HubLayout.Sink s) {
+        int ox=mine.originX();
+        for(int side:new int[]{-1,1}) {
+            int x=ox+side*10, z=0;
+            switch(mine) {
+                case GLACIAL -> {
+                    for(int y=FLOOR+1;y<=FLOOR+4;y++)s.set(x,y,z,"minecraft:packed_ice");
+                    s.set(x,FLOOR+5,z,"minecraft:sea_lantern");s.set(x+side,FLOOR+2,z,"minecraft:blue_ice");
+                    s.set(x,FLOOR+1,z+side*2,"minecraft:light_blue_stained_glass");
+                }
+                case RADIOACTIVE -> {
+                    s.set(x,FLOOR+1,z,"minecraft:iron_block");s.set(x,FLOOR+2,z,"minecraft:lime_stained_glass");
+                    s.set(x,FLOOR+3,z,"minecraft:lime_stained_glass");s.set(x,FLOOR+4,z,"minecraft:chain");
+                    s.set(x+side,FLOOR+1,z,"minecraft:lightning_rod[facing=up]");
+                }
+                case ABYSSAL -> {
+                    for(int y=FLOOR+1;y<=FLOOR+4;y++)s.set(x,y,z,"minecraft:crying_obsidian");
+                    s.set(x,FLOOR+5,z,"minecraft:amethyst_cluster[facing=up]");
+                    s.set(x-side,FLOOR+2,z,"minecraft:purple_stained_glass");
+                }
+                case COSMIC -> {
+                    s.set(x,FLOOR+1,z,"minecraft:purpur_pillar[axis=y]");s.set(x,FLOOR+2,z,"minecraft:purpur_pillar[axis=y]");
+                    s.set(x,FLOOR+3,z,"minecraft:end_rod[facing=up]");s.set(x+side*2,FLOOR+2,z,"minecraft:end_rod[facing=up]");
+                }
+                case FLUX -> {
+                    s.set(x,FLOOR+1,z,"minecraft:cut_copper");s.set(x,FLOOR+2,z,"minecraft:cyan_stained_glass");
+                    s.set(x,FLOOR+3,z,"minecraft:sea_lantern");s.set(x,FLOOR+4,z,"minecraft:lightning_rod[facing=up]");
+                    s.set(x+side,FLOOR+2,z,"minecraft:oxidized_copper");
+                }
+                default -> { }
+            }
+        }
     }
 
     /** Pórticos de sustentação, lâmpadas e detalhes do tema. */

@@ -96,7 +96,7 @@ public final class ProgressionCatalog {
     public static Node node(String id) { return NODES.get(id); }
     public static List<Upgrade> upgrades() { return List.copyOf(UPGRADES.values()); }
     public static Upgrade upgrade(String id) { return UPGRADES.get(id); }
-    public static int requiredLevelMine(int mine) { return switch (mine) { case 0 -> 1; case 1 -> 5; case 2 -> 12; default -> Integer.MAX_VALUE; }; }
+    public static int requiredLevelMine(int mine) { return switch (mine) { case 0 -> 1; case 1 -> 5; case 2 -> 12; case 3 -> 20; case 4 -> 30; case 5 -> 40; case 6 -> 50; case 7 -> 60; default -> Integer.MAX_VALUE; }; }
     public static int requiredLevelGear(String id) { return switch (id == null ? "" : id) {
         case "industrial_pickaxe" -> 1; case "crystalline_pickaxe" -> 5; case "volcanic_pickaxe" -> 12;
         case "plasma_drill" -> 15; case "abyssal_extractor" -> 22; case "quantum_shredder" -> 30;

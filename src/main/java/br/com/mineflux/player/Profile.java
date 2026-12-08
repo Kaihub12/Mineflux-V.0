@@ -39,7 +39,7 @@ public record Profile(long coins, boolean visited, int previousMode,
     ).apply(i, RoundAdvancement::new));
     private static final Codec<MiningRound> ROUND_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("id").forGetter(MiningRound::id),
-            Codec.intRange(0, 2).fieldOf("mine").forGetter(MiningRound::mine),
+            Codec.intRange(0, 7).fieldOf("mine").forGetter(MiningRound::mine),
             Codec.LONG.fieldOf("startedAt").forGetter(MiningRound::startedAt),
             Codec.LONG.fieldOf("endsAt").forGetter(MiningRound::endsAt),
             Codec.INT.fieldOf("capacity").forGetter(MiningRound::capacity),

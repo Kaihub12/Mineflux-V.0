@@ -79,13 +79,16 @@ public final class MineEvents {
 
     private static void portalParticles(ServerPlayer player) {
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
-            var type = switch (mine) {
-                case IRON -> ParticleTypes.END_ROD;
-                case CRYSTAL -> ParticleTypes.WITCH;
-                case MAGMA -> ParticleTypes.FLAME;
+            var type = switch (mine.ordinal()) {
+                case 0, 6 -> ParticleTypes.END_ROD;
+                case 1, 5 -> ParticleTypes.WITCH;
+                case 2, 4 -> ParticleTypes.FLAME;
+                case 3 -> ParticleTypes.SNOWFLAKE;
+                default -> ParticleTypes.PORTAL;
             };
+            int[] center = MineLayout.portalCenter(mine);
             player.serverLevel().sendParticles(player, type, false,
-                    (mine.ordinal() - 1) * 12 + 0.5, HubLayout.FLOOR + 3.5, -23.7, 8, 1.4, 1.8, 0.1, 0.01);
+                    center[0] + 0.5, HubLayout.FLOOR + 3.5, center[1] + 0.3, 8, 1.4, 1.8, 0.1, 0.01);
         }
     }
 
@@ -162,7 +165,12 @@ public final class MineEvents {
     }
 
     private static void addRareDrop(Map<String,Integer> drops,int mine) {
-        String item=mine==1?"minecraft:diamond":"minecraft:emerald";
+        String item=switch (mine) {
+            case 3 -> "minecraft:lapis_lazuli"; case 4 -> "minecraft:redstone";
+            case 5 -> "minecraft:echo_shard"; case 6 -> "minecraft:quartz";
+            case 7 -> "minecraft:ancient_debris"; case 1 -> "minecraft:diamond";
+            default -> "minecraft:emerald";
+        };
         drops.merge(item,1,(a,b)->a==Integer.MAX_VALUE?a:a+b);
     }
 

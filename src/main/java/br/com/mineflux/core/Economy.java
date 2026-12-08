@@ -17,6 +17,11 @@ public final class Economy {
         PRICES.put("minecraft:amethyst_shard", 15L);
         PRICES.put("minecraft:diamond", 60L);
         PRICES.put("minecraft:emerald", 80L);
+        PRICES.put("minecraft:quartz", 95L);
+        PRICES.put("minecraft:glowstone_dust", 34L);
+        PRICES.put("minecraft:prismarine_crystals", 42L);
+        PRICES.put("minecraft:echo_shard", 180L);
+        PRICES.put("minecraft:ancient_debris", 650L);
     }
 
     /** Multiplicadores acumulam por produto: 2 x 2 x 3 = 12. */
