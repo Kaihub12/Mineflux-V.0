@@ -1,11 +1,11 @@
-# MineFlux 0.9.0 — Advanced Progression
+# MineFlux 0.9.1 — Nexus Architecture
 
 Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.9.0.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.9.1.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
@@ -70,3 +70,7 @@ Valores monetários e multiplicadores grandes usam abreviações (`K`, `M`, `B`,
 ## Auditoria v0.8.0 — Nexus Expansion
 
 Auditoria estática da fonte v0.9.0 e do histórico do repositório em 2026-12-08 não encontrou uma implementação Nexus identificável: `HubLayout` ainda gera o HUB compacto anterior, com cinco setores simples, três portais e somente Ferro, Cristal e Magma. Não há reator monumental, áreas secretas, setores progressivamente desbloqueáveis ou minas adicionais. Há acabamento industrial básico, oficinas/setores existentes, portais funcionais para as três minas e integração dos NPCs existentes com a progressão 0.9. Os detalhes e arquivos comprobatórios, com classificação de cada requisito, estão em `PROJECT_STATE.md`.
+
+## v0.9.1 — Nexus Architecture
+
+O HUB foi reconstruído como câmara subterrânea circular de 101×101 blocos, com abóbada, nervuras de suporte, passarelas, corrimãos, canais de energia e áreas para os seis NPCs, cinco destinos e três portais existentes. O reator central usa anéis metálicos e núcleo ciano/roxo de 18 blocos. A versão do layout passou para 3; a migração limpa a área ocupada pelo desenho antigo e remove NPCs da geração anterior. Progressão, minas, portais e dados do jogador permanecem nos mesmos sistemas. A próxima tarefa é v0.9.2 — Nexus Districts.

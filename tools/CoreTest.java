@@ -5,7 +5,169 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
-import br.com.minef…2667 tokens truncated…TIME,0,0,n->0);
+import br.com.mineflux.core.MiningPattern.Point;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.ProgressionData;
+import java.io.PrintWriter;
+import java.util.*;
+
+/** Testes do núcleo puro. Uso: tools/test.sh [arquivo-de-dump] */
+public class CoreTest {
+    static final Map<String, String> W = new HashMap<>();
+    static String key(int x, int y, int z) { return x + "," + y + "," + z; }
+    static String at(int x, int y, int z) { return W.getOrDefault(key(x, y, z), "minecraft:air"); }
+    static boolean air(int x, int y, int z) { return at(x, y, z).equals("minecraft:air"); }
+    static void check(boolean ok, String msg) { if (!ok) throw new AssertionError(msg); }
+    static boolean standable(int x, int z) {
+        int y = HubLayout.FLOOR + 1;
+        return !air(x, y - 1, z) && air(x, y, z) && air(x, y + 1, z);
+    }
+
+    static void mines() {
+        double last = 0;
+        for (var mine : MineLayout.Mine.values()) {
+            Map<String, String> m = new HashMap<>();
+            HubLayout.Sink sink = (x, y, z, b) -> m.put(key(x, y, z), b);
+            MineLayout.buildRoom(mine, sink);
+            Map<String, String> pit = new HashMap<>();
+            MineLayout.fillPit(mine, 42, (x, y, z, b) -> {
+                check(MineLayout.isMineable(mine, x, y, z), "minério fora do poço");
+                pit.put(key(x, y, z), b);
+            });
+            check(pit.size() == 17 * 17 * 12 - 2 * 12, "poço incompleto: " + pit.size());
+            m.putAll(pit);
+            int ox = mine.originX();
+            var sp = mine.spawn();
+            check(MineLayout.mineAt(ox - 20) == mine && MineLayout.mineAt(ox + 20) == mine, "mineAt");
+            check(!m.get(key(sp.x(), sp.y() - 1, sp.z())).equals("minecraft:air")
+                    && m.get(key(sp.x(), sp.y(), sp.z())).equals("minecraft:air"), "spawn " + mine);
+            check(!MineLayout.onExit(mine, sp.x(), sp.y(), sp.z()), "spawn na saída");
+            check(m.get(key(ox, MineLayout.FLOOR + 1, MineLayout.ROOM - 2)).equals("minecraft:air"), "saída obstruída");
+            for (int y = MineLayout.FLOOR - MineLayout.DEPTH + 1; y <= MineLayout.FLOOR; y++) {
+                check(m.get(key(ox, y, -8)).startsWith("minecraft:ladder") && m.containsKey(key(ox, y, -9)), "escada norte");
+                check(m.get(key(ox, y, 8)).startsWith("minecraft:ladder") && m.containsKey(key(ox, y, 9)), "escada sul");
+            }
+            // nada escapa da câmara: caminhar pelo ar a partir do spawn fica dentro dos limites
+            Set<String> seen = new HashSet<>();
+            Deque<int[]> q = new ArrayDeque<>();
+            q.add(new int[] {sp.x(), sp.y(), sp.z()});
+            while (!q.isEmpty()) {
+                int[] p = q.poll();
+                if (!m.getOrDefault(key(p[0], p[1], p[2]), "minecraft:air").equals("minecraft:air")) continue;
+                if (!seen.add(key(p[0], p[1], p[2]))) continue;
+                check(Math.abs(p[0] - ox) < 14 && Math.abs(p[2]) < 14 && p[1] < MineLayout.CEIL && p[1] > 52, "vazamento " + mine);
+                for (int[] d : new int[][] {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}})
+                    q.add(new int[] {p[0] + d[0], p[1] + d[1], p[2] + d[2]});
+            }
+            double value = 0;
+            for (String b : pit.values()) {
+                String ore = b.replace("deepslate_", "").replace("minecraft:", "");
+                if (!ore.endsWith("_ore")) continue;
+                String drop = switch (ore.replace("_ore", "")) {
+                    case "iron" -> "raw_iron"; case "gold" -> "raw_gold"; case "copper" -> "raw_copper";
+                    case "lapis" -> "lapis_lazuli"; default -> ore.replace("_ore", "");
+                };
+                Long price = Economy.PRICES.get("minecraft:" + drop);
+                check(price != null, "minério sem preço: " + b);
+                value += price;
+            }
+            check(value > last, "mina mais cara deve render mais: " + mine);
+            last = value;
+            check(mine.unlockedBy(0) == (mine.unlockCost == 0), "bloqueio inicial");
+            check(mine.unlockedBy(1 << mine.ordinal()), "desbloqueio");
+            MINE_DUMP.add(m);
+        }
+    }
+
+    static final List<Map<String, String>> MINE_DUMP = new ArrayList<>();
+
+    static void rounds() {
+        var open = new MiningRound("first", 1, 1000, 11000, 5, 1.25, 1.20,
+                Map.of(), -1, 0, false, "", 0);
+        check(open.active() && open.secondsLeft(1001) == 10 && open.secondsLeft(11000) == 0,
+                "cronômetro arredonda para cima até o prazo");
+        check(open.collect(Map.of("minecraft:diamond", 1), 11000) == open, "coleta no prazo expirado");
+        check(open.collect(Map.of("minecraft:stone", 99), 1001) == open, "entulho na mochila");
+        var first = open.collect(Map.of("minecraft:raw_iron", 3), 8000);
+        var full = first.collect(Map.of("minecraft:diamond", 4), 10999);
+        check(open.used() == 0 && first.used() == 3 && full.used() == 5, "capacidade e estado imutável");
+        check(full.resources().get("minecraft:diamond") == 2, "quantidade recortada pela capacidade");
+        check(full.collect(Map.of("minecraft:coal", 1), 10999) == full, "mochila cheia");
+        var result = full.finish(60000, Map.of("minecraft:raw_iron", 6L, "minecraft:diamond", 60L));
+        check(result.duration() == 10 && result.payout() == 207 && result.pending(), "término com cotação");
+        check(result.finish(61000, Map.of()) == result, "recibo congelado");
+        check(result.collect(Map.of("minecraft:coal", 1), 4000) == result, "coleta em rodada encerrada");
+        check(result.sell("old") == result && open.sell("first") == open, "venda obsoleta ou antes do fim");
+        var sold = result.sell("first");
+        check(sold.sold() && !sold.pending() && sold.sell("first") == sold
+                && sold.resources().equals(result.resources()), "venda única preserva recibo");
+        var empty = open.finish(3000, Economy.PRICES);
+        check(empty.duration() == 2 && !empty.pending(), "saída antecipada sem minério permite repetir");
+        var disconnected = first.finish(8250, Economy.PRICES);
+        check(disconnected.pending() && disconnected.duration() == 7 && disconnected.used() == 3,
+                "saída antecipada preserva recursos");
+    }
+
+    static void equipment() {
+        Set<String> ids = new HashSet<>();
+        for (Gear gear : Gear.values()) {
+            check(ids.add(gear.id), "ID de equipamento duplicado");
+            check(gear.stats(5).speed() > gear.stats(1).speed(), "velocidade evolutiva");
+            check(gear.stats(5).payout() > gear.stats(1).payout(), "venda evolutiva");
+        }
+        check(ids.size() == 6, "catálogo incompleto");
+        check(Gear.PLASMA.stats(5).speed() > Gear.INDUSTRIAL.stats(5).speed(), "perfis distintos");
+        check(Gear.CRYSTAL.stats(5).fortune() == 3, "Fortuna evolutiva");
+        check(Gear.CRYSTAL.bonusCount(4, 1, 0.24) == 5 && Gear.CRYSTAL.bonusCount(4, 1, 0.25) == 4,
+                "limiar cristalino");
+        check(Gear.QUANTUM.bonusCount(4, 5, 0.31) == 8 && Gear.QUANTUM.bonusCount(4, 5, 0.32) == 4,
+                "limiar quântico");
+        check(Gear.VOLCANIC.stats(3).radius() == 1 && Gear.VOLCANIC.stats(4).radius() == 2, "raio evolutivo");
+        check(Gear.ABYSSAL.stats(1).chainLimit() == 4 && Gear.ABYSSAL.stats(5).chainLimit() == 12, "cadeia evolutiva");
+
+        var empty = GearLoadout.EMPTY;
+        check(empty.select(Gear.INDUSTRIAL) == empty, "equipamento sem compra");
+        var purchased = empty.advance(Gear.INDUSTRIAL, 0);
+        check(purchased.level(Gear.INDUSTRIAL) == 1 && purchased.advance(Gear.INDUSTRIAL, 0) == purchased,
+                "compra idempotente");
+        var equipped = purchased.select(Gear.INDUSTRIAL);
+        check(equipped.active() == Gear.INDUSTRIAL && equipped.advance(Gear.INDUSTRIAL, 1).level(Gear.INDUSTRIAL) == 2,
+                "seleção e evolução");
+        check(Economy.totalMultiplier(2, Economy.totalMultiplier(2, 1)) == 4
+                && Economy.totalMultiplier(2, 2, 3) == 12, "composição multiplicativa");
+
+        int chamber = 1024;
+        Point origin = new Point(chamber + 1, MineLayout.FLOOR, MineLayout.PIT);
+        var area = MiningPattern.area(origin, Axis.Y, 2, p -> MineLayout.isMineable(MineLayout.Mine.IRON,
+                p.x() - chamber, p.y(), p.z()));
+        check(area.size() == 13 && area.stream().noneMatch(p -> p.z() > MineLayout.PIT
+                || (p.x() == chamber && p.z() == MineLayout.PIT)), "área respeita parede e escada");
+        check(MiningPattern.area(origin, Axis.X, 1, p -> true).stream().allMatch(p -> p.x() == origin.x()),
+                "plano de corte");
+        check(!MineLayout.Mine.IRON.generates("mineflux:steel_floor")
+                && !MineLayout.Mine.IRON.generates("minecraft:ladder")
+                && MineLayout.Mine.IRON.generates("minecraft:iron_ore"), "paleta e decoração");
+        Point center = new Point(chamber, 60, 0);
+        var vein = Set.of(new Point(chamber + 1, 60, 0), new Point(chamber + 2, 60, 0),
+                new Point(chamber + 3, 60, 0), new Point(chamber, 61, 1), new Point(chamber + 256, 60, 0));
+        check(MiningPattern.chain(center, 2, vein::contains).equals(
+                List.of(new Point(chamber + 1, 60, 0), new Point(chamber + 2, 60, 0))), "cadeia limitada");
+        check(MiningPattern.chain(center, 12, vein::contains).size() == 3, "cadeia sem diagonais, saltos ou outra câmara");
+
+        var active = new MiningRound("quantum", 2, 1000, 6000, 4, 2, 2, Map.of(), -1, 0, false,
+                Gear.QUANTUM.id, 5);
+        var result = active.collect(Map.of("minecraft:diamond", Gear.QUANTUM.bonusCount(3, 5, 0)), 1500)
+                .finish(2000, Economy.PRICES).sell("quantum");
+        check(result.used() == 4 && result.payout() == 960 && result.toolId().equals(Gear.QUANTUM.id)
+                && result.toolLevel() == 5 && result.sold(), "efeito, limite e recibo conservam o equipamento");
+    }
+
+    static void cards() {
+        var a=CardAlbum.EMPTY;
+        var pack=a.change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0);
         check(pack.revealed().size()==3 && pack.album().packs()==0 && pack.album().owned(FluxCard.DUPLICATION)==3,"pacote atômico");
         check(pack.album().change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0).album()==pack.album(),"replay de pacote");
         a=pack.album();
@@ -123,10 +285,13 @@ import br.com.minef…2667 tokens truncated…TIME,0,0,n->0);
         }
         for (var r : HubLayout.Role.values())
             check(HubLayout.Sector.at(r.pos.x(), r.pos.z()) != null, "setor nulo");
-        int w = HubLayout.HALF + 1;
-        for (int t = -w; t <= w; t++)
-            for (int y = HubLayout.FLOOR; y <= HubLayout.CEIL; y++)
-                check(!air(t, y, w) && !air(t, y, -w) && !air(w, y, t) && !air(-w, y, t), "parede aberta");
+        check(HubLayout.VERSION == 3 && HubLayout.HALF == 50, "Nexus ocupa diâmetro de 101 blocos e migra layout");
+        check(!air(50,HubLayout.FLOOR,0)&&!air(-50,HubLayout.FLOOR,0)
+                &&!air(0,HubLayout.FLOOR,50)&&!air(0,HubLayout.FLOOR,-50),"anel periférico 101x101");
+        for(int y=HubLayout.FLOOR+2;y<=HubLayout.FLOOR+HubLayout.REACTOR_HEIGHT;y++)
+            check(!air(0,y,0),"reator contínuo, altura 18: y="+y);
+        check(!air(49,HubLayout.FLOOR+5,0)&&!air(-49,HubLayout.FLOOR+5,0)
+                &&!air(0,HubLayout.FLOOR+5,49)&&!air(0,HubLayout.FLOOR+5,-49),"parede curva industrial contínua");
 
         for (var mine : MineLayout.Mine.values()) {
             check(MineLayout.hubPortal((mine.ordinal() - 1) * 12, HubLayout.FLOOR + 1, -24) == mine, "portal " + mine);

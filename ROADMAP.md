@@ -13,12 +13,12 @@
 - [ ] Executar validação visual/interativa no cliente Minecraft (`runClient`) em ambiente com GPU/OpenGL 3.2+ e configurar JDK 21 no `PATH` padrão do sistema
 
 ## v0.8.0 — Auditoria de Continuidade
-- [ ] HUB Nexus Flux expandido, reator monumental e arquitetura industrial detalhada (ausentes na fonte auditada)
-- [ ] Oficinas/setores Nexus personalizados, incluindo conteúdo além dos cinco setores existentes (parcial/ausente)
-- [ ] Novas minas além de Ferro, Cristal e Magma (ausentes)
-- [ ] Áreas secretas e setores desbloqueáveis (ausentes)
-- [x] Portais atuais funcionam para as três minas existentes; falta expansão para novos destinos
-- [x] NPC de progressão v0.9.0 integrado ao HUB atual; falta integração com os setores Nexus
+- [x] HUB Nexus expandido, reator monumental e arquitetura industrial — reconstruídos na v0.9.1
+- [x] Oficinas e setores existentes acomodados no novo mapa; personalização distrital detalhada segue para v0.9.2
+- [ ] Novas minas além de Ferro, Cristal e Magma (fora do escopo v0.9.1)
+- [ ] Áreas secretas e setores desbloqueáveis (fora do escopo v0.9.1)
+- [x] Portais para as três minas existentes preservados e acessíveis
+- [x] NPC de progressão v0.9.0 integrado ao HUB reconstruído
 - Evidência/classe por item e arquivos estão registrados em `PROJECT_STATE.md`. O histórico GitHub não tem commit/tag da v0.8.0; esta auditoria não altera código ou versão.
 
 ## v0.9.0 — Advanced Progression
@@ -34,10 +34,17 @@
 - [ ] Validar a interface e os efeitos em um cliente com OpenGL 3.2+; o ambiente atual falha na criação do contexto WGL
 - [ ] Testar sessão multiplayer e migração em saves reais anteriores
 
-## Próxima etapa — corrigir pendências Nexus antes da v0.10.1
-- [ ] Definir escopo e critérios verificáveis da expansão Nexus v0.8.0
-- [ ] Implementar pendências listadas acima sem quebrar HUB, minas, progressão 0.9.0 ou saves existentes
-- [ ] Só iniciar a v0.10.1 após revisão/aprovação do Nexus e atualizar os documentos de continuidade
+## v0.9.1 — Nexus Architecture
+- [x] Reconstruir o HUB para 101×101 com reator de 18 blocos e arquitetura industrial abobadada
+- [x] Preservar posições de NPCs, setores, portais e teletransportes
+- [x] Migrar o mapa via `HubLayout.VERSION=3`, limpar geração antiga e remover NPCs duplicados
+- [x] Testes de geometria/acessibilidade e build; JAR 0.9.1
+
+## v0.9.2 — Nexus Districts
+- [ ] Desenvolver distritos temáticos com rotas, sinalização e pontos de interação
+- [ ] Preencher alcovas de expansão e integrar NPCs/menus sem alterar minas ou economia nesta etapa
+- [ ] Testar acessibilidade, persistência/rebuild e compatibilidade com saves v0.9.0/0.9.1
+- [ ] Validar visualmente em cliente gráfico com OpenGL funcional
 
 ## v0.10.0 — Prestige System (planejamento anterior; aguardando priorização)
 - [ ] Definir condição, custo e confirmação gráfica do prestígio

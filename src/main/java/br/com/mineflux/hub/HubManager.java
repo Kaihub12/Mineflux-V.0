@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -69,6 +70,10 @@ public final class HubManager {
     }
 
     private static void spawnNpcs(ServerLevel level, int generation) {
+        // Reconstruções do HUB removem entidades salvas da geração anterior antes do respawn.
+        AABB hubBounds = new AABB(-HubLayout.HALF - 8, level.getMinBuildHeight(), -HubLayout.HALF - 8,
+                HubLayout.HALF + 8, level.getMaxBuildHeight(), HubLayout.HALF + 8);
+        for (HubNpc old : level.getEntitiesOfClass(HubNpc.class, hubBounds)) old.discard();
         for (HubLayout.Role role : HubLayout.Role.values()) {
             HubNpc npc = ModContent.HUB_NPC.get().create(level);
             if (npc == null) continue;

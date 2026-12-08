@@ -1,4 +1,11 @@
 # Changelog
+## 0.9.1 — Nexus Architecture — 2026-12-08
+- HUB regenerável reconstruído em salão circular subterrâneo de 101×101, com parede/abóbada em degraus, 12 contrafortes, passarelas, corrimãos, canais luminosos e três alcovas reservadas.
+- Reator central monumental com 18 blocos de altura, anéis de cobre/metal, cristais ciano/roxos e núcleo iluminado. Usa blocos vanilla.
+- Coordenadas de seis NPCs, cinco setores, spawn e três portais mantidas; áreas de acesso reservadas para evitar obstrução. Sem minas, habilidades ou economia novas.
+- `HubLayout.VERSION` atualizado para 3; reconstrução limpa o mapa anterior e elimina NPCs antigos antes do respawn, mantendo perfil e dados de progressão.
+- Teste geométrico/acessibilidade `CoreTest`: passou (`219891 posições, 3001 caminháveis`). `gradlew.bat build`: `BUILD SUCCESSFUL` (6 s; Gradle `test` sem fonte). JAR `mineflux-0.9.1.jar` gerado e conferido (metadado 0.9.1, `pt_br` presente).
+
 ## Auditoria v0.8.0 — Nexus Expansion — 2026-12-08
 - Auditoria somente leitura de código, histórico GitHub, estruturas, assets e geração do mapa. Histórico consultado: cinco commits, sem tag/commit v0.8.0; HEAD contém v0.9.0.
 - Classificação: HUB Nexus expandido (ausente); arquitetura industrial detalhada (parcial); reator monumental (ausente); oficinas/setores personalizados (parcial); minas adicionais (ausente); portais atuais às três minas (implementado, sem expansão); áreas secretas (ausente); setores desbloqueáveis (ausente); NPC/progressão v0.9 no HUB atual (implementado, integração Nexus pendente).

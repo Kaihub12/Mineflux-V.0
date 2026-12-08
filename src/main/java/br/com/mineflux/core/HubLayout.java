@@ -1,248 +1,226 @@
 package br.com.mineflux.core;
 
-/**
- * Desenho procedural do HUB. Sem dependência do Minecraft: pode ser testado e renderizado fora do jogo.
- * Coordenadas absolutas na dimensão mineflux:hub; centro em x=0,z=0; piso em y=FLOOR. Norte = -z.
- */
+/** Geração procedural do Nexus Flux. O salão ocupa 101x101 blocos no vazio subterrâneo. */
 public final class HubLayout {
-    /** Aumente para forçar a reconstrução do HUB em mundos já existentes. */
-    public static final int VERSION = 2;
+    /** Incrementado para reconstruir o mapa sem mexer em perfis/rodadas dos jogadores. */
+    public static final int VERSION = 3;
     public static final int FLOOR = 64;
-    public static final int HALF = 30;
-    public static final int CEIL = FLOOR + 14;
+    public static final int HALF = 50;
+    public static final int CEIL = FLOOR + 30;
+    public static final int REACTOR_HEIGHT = 18;
+    private static final int INNER = 46;
 
-    @FunctionalInterface
-    public interface Sink {
-        void set(int x, int y, int z, String blockState);
-    }
+    @FunctionalInterface public interface Sink { void set(int x,int y,int z,String blockState); }
+    public record Point(int x,int y,int z,float yaw) {}
+    public static final Point SPAWN = new Point(0,FLOOR+1,12,180f);
 
-    public record Point(int x, int y, int z, float yaw) {}
-
-    public static final Point SPAWN = new Point(0, FLOOR + 1, 12, 180f);
-
-    /** Papéis dos NPCs; a ordem é salva no mundo, só acrescente no final. */
+    /** Coordenadas preservadas para compatibilidade com menu, NPCs e teletransportes existentes. */
     public enum Role {
-        GUIDE(new Point(4, FLOOR + 1, 8, 45f)),
-        MERCHANT(new Point(21, FLOOR + 1, 0, 90f)),
-        ENGINEER(new Point(-21, FLOOR + 1, 0, -90f)),
-        CURATOR(new Point(0, FLOOR + 1, 22, 180f)),
-        OPERATOR(new Point(0, FLOOR + 1, -19, 0f)),
-        PROGRESSION(new Point(8, FLOOR + 1, -8, 135f));
-
-        public final Point pos;
-        Role(Point pos) { this.pos = pos; }
-
-        public static Role byId(int id) {
-            return id >= 0 && id < values().length ? values()[id] : GUIDE;
-        }
+        GUIDE(new Point(4,FLOOR+1,8,45f)), MERCHANT(new Point(21,FLOOR+1,0,90f)),
+        ENGINEER(new Point(-21,FLOOR+1,0,-90f)), CURATOR(new Point(0,FLOOR+1,22,180f)),
+        OPERATOR(new Point(0,FLOOR+1,-19,0f)), PROGRESSION(new Point(8,FLOOR+1,-8,135f));
+        public final Point pos; Role(Point p){pos=p;}
+        public static Role byId(int id){return id>=0&&id<values().length?values()[id]:GUIDE;}
     }
-
-    /** Setores para onde se pode viajar pelo menu. */
     public enum Sector {
-        PLAZA(SPAWN),
-        MARKET(new Point(17, FLOOR + 1, 0, -90f)),
-        WORKSHOP(new Point(-17, FLOOR + 1, 0, 90f)),
-        ARCHIVE(new Point(0, FLOOR + 1, 17, 0f)),
-        PORTALS(new Point(0, FLOOR + 1, -15, 180f));
-
-        public final Point pos;
-        Sector(Point pos) { this.pos = pos; }
-
-        public static Sector at(double x, double z) {
-            if (z < -12 && Math.abs(x) <= -z) return PORTALS;
-            if (z > 12 && Math.abs(x) <= z) return ARCHIVE;
-            if (x > 12) return MARKET;
-            if (x < -12) return WORKSHOP;
-            return PLAZA;
+        PLAZA(SPAWN), MARKET(new Point(17,FLOOR+1,0,-90f)), WORKSHOP(new Point(-17,FLOOR+1,0,90f)),
+        ARCHIVE(new Point(0,FLOOR+1,17,0f)), PORTALS(new Point(0,FLOOR+1,-15,180f));
+        public final Point pos; Sector(Point p){pos=p;}
+        public static Sector at(double x,double z){
+            if(z < -12 && Math.abs(x)<=-z)return PORTALS;
+            if(z > 12 && Math.abs(x)<=z)return ARCHIVE;
+            if(x>12)return MARKET;if(x< -12)return WORKSHOP;return PLAZA;
         }
     }
 
-    public static void build(Sink s) {
-        shell(s);
-        floor(s);
-        core(s);
-        ceiling(s);
-        pillars(s);
-        portals(s);
-        market(s);
-        workshop(s);
-        archive(s);
+    public static void build(Sink s){
+        clearPrevious(s); foundation(s); floor(s); shell(s); dome(s); supports(s); reactor(s);
+        conduits(s); walkways(s); portals(s); market(s); workshop(s); archive(s); expansionBays(s); accessPads(s);
     }
-
-    private static void fill(Sink s, int x1, int y1, int z1, int x2, int y2, int z2, String b) {
-        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
-            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
-                for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
-                    s.set(x, y, z, b);
+    private static void set(Sink s,int x,int y,int z,String b){s.set(x,y,z,b);}
+    private static void fill(Sink s,int x1,int y1,int z1,int x2,int y2,int z2,String b){
+        for(int x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)for(int y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)
+            for(int z=Math.min(z1,z2);z<=Math.max(z1,z2);z++)set(s,x,y,z,b);
     }
+    private static int radius(int x,int z){return (int)Math.round(Math.sqrt((long)x*x+(long)z*z));}
+    private static boolean inside(int x,int z,int r){return (long)x*x+(long)z*z<= (long)r*r;}
+    private static int hash(int x,int z){int h=x*73428767^z*912931;h^=h>>>13;return Math.floorMod(h*1274126177,100);}
 
-    private static int noise(int x, int y, int z) {
-        int h = x * 73428767 ^ y * 912931 ^ z * 423481;
-        h ^= h >>> 13;
-        return Math.floorMod(h * 1274126177, 100);
+    /** A versão anterior cabia neste prisma; limpá-lo remove piso, teto e decoração antigos. */
+    private static void clearPrevious(Sink s){
+        for(int x=-31;x<=31;x++)for(int z=-31;z<=31;z++)for(int y=FLOOR-1;y<=FLOOR+14;y++)set(s,x,y,z,"minecraft:air");
     }
-
-    private static String rock(int x, int y, int z) {
-        int n = noise(x, y, z);
-        if (n < 40) return "minecraft:stone";
-        if (n < 62) return "minecraft:andesite";
-        if (n < 82) return "minecraft:tuff";
-        if (n < 96) return "minecraft:cobbled_deepslate";
-        return n < 98 ? "minecraft:iron_ore" : "minecraft:copper_ore";
+    private static void foundation(Sink s){
+        for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF)){
+            set(s,x,FLOOR-2,z,"minecraft:deepslate");set(s,x,FLOOR-1,z,"minecraft:polished_deepslate");
+        }
     }
-
-    private static void shell(Sink s) {
-        int w = HALF + 1;
-        for (int x = -w; x <= w; x++) {
-            for (int z = -w; z <= w; z++) {
-                s.set(x, FLOOR - 1, z, "minecraft:deepslate");
-                s.set(x, CEIL, z, rock(x, CEIL, z));
-                boolean wall = Math.abs(x) == w || Math.abs(z) == w;
-                boolean rough = !wall && (Math.abs(x) == HALF || Math.abs(z) == HALF);
-                for (int y = FLOOR; y < CEIL; y++) {
-                    if (wall) s.set(x, y, z, rock(x, y, z));
-                    else if (y > FLOOR) s.set(x, y, z, rough && noise(x, y, z) < 35 ? rock(x, y, z) : "minecraft:air");
+    private static void floor(Sink s){
+        for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF)){
+            int r=radius(x,z);String b;
+            if(r>=48)b="minecraft:polished_blackstone_bricks";
+            else if(r>=46)b=(Math.abs(x+z)%4==0)?"minecraft:lightning_rod[facing=up]":"minecraft:cut_copper";
+            else if(r>=19&&r<=21)b=(x+z)%3==0?"minecraft:oxidized_cut_copper":"minecraft:polished_deepslate";
+            else if(Math.abs(x)<=3||Math.abs(z)<=3)b=(x==0||z==0)?"minecraft:cyan_stained_glass":"minecraft:polished_deepslate";
+            else if(r<=8)b="minecraft:polished_deepslate";
+            else b=hash(x,z)<28?"minecraft:deepslate_tiles":hash(x,z)<38?"minecraft:polished_blackstone":"minecraft:polished_deepslate";
+            set(s,x,FLOOR,z,b);
+        }
+        // Corrimão contínuo no perímetro, com seis acessos largos às passarelas radiais.
+        for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF)&&!inside(x,z,HALF-1)){
+            boolean gate=(Math.abs(x)<=4&&Math.abs(z)>=45)||(Math.abs(z)<=4&&Math.abs(x)>=45);
+            if(!gate)set(s,x,FLOOR+1,z,"minecraft:iron_bars");
+        }
+    }
+    private static void shell(Sink s){
+        for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++){
+            int r=radius(x,z);if(r<INNER||r>HALF)continue;
+            for(int y=FLOOR+1;y<=FLOOR+19;y++){
+                String b=(r>=49)?"minecraft:deepslate_bricks":(y%5==0?"minecraft:cut_copper":"minecraft:deepslate_tiles");
+                if(y==FLOOR+4||y==FLOOR+12||y==FLOOR+19)b="minecraft:polished_blackstone_bricks";
+                if((Math.abs(x)%8==0||Math.abs(z)%8==0)&&y>=FLOOR+5&&y<=FLOOR+17)b="minecraft:oxidized_copper";
+                set(s,x,y,z,b);
+            }
+            // Interior ribbing and stained-glass light wells.
+            if(r==INNER||r==INNER+1){
+                for(int y=FLOOR+5;y<=FLOOR+17;y++)set(s,x,y,z,"minecraft:iron_bars");
+            }
+        }
+    }
+    private static void dome(Sink s){
+        // Stepped vaulted roof, not a flat lid; radial rings resemble a pressure-vessel shell.
+        for(int y=FLOOR+20;y<=CEIL;y++){
+            double t=(double)(y-(FLOOR+20))/10.0;
+            int r=(int)Math.round(46*Math.sqrt(Math.max(0,1-t*t)));
+            if(r<5)r=5;
+            for(int x=-48;x<=48;x++)for(int z=-48;z<=48;z++){
+                int d=radius(x,z);if(d>r||d<r-1)continue;
+                String b=(y%4==0)?"minecraft:cut_copper":"minecraft:deepslate_bricks";
+                if((x%12==0||z%12==0)&&y<CEIL-1)b="minecraft:lightning_rod[facing=up]";
+                set(s,x,y,z,b);
+            }
+            // Clear the volume below each roof course so old terrain cannot seal the hall.
+            if(y<FLOOR+29)for(int x=-46;x<=46;x++)for(int z=-46;z<=46;z++)if(inside(x,z,r-2))set(s,x,y,z,"minecraft:air");
+        }
+        for(int x=-45;x<=45;x++)for(int z=-45;z<=45;z++)if(inside(x,z,45)){
+            for(int y=FLOOR+1;y<=FLOOR+19;y++)set(s,x,y,z,"minecraft:air");
+        }
+    }
+    private static void supports(Sink s){
+        // Dozen angled-looking buttresses, layered with copper ribs and lanterns.
+        for(int a=0;a<12;a++){
+            double angle=Math.PI*2*a/12;int x=(int)Math.round(Math.cos(angle)*37),z=(int)Math.round(Math.sin(angle)*37);
+            for(int y=FLOOR+1;y<=FLOOR+19;y++){
+                int inset=(y-FLOOR)/7;int px=x-(int)Math.signum(x)*inset,pz=z-(int)Math.signum(z)*inset;
+                fill(s,px-1,y,pz-1,px+1,y,pz+1,"minecraft:polished_blackstone_bricks");
+                if(y%4==0)set(s,px,y,pz,"minecraft:cut_copper");
+            }
+            set(s,x,FLOOR+8,z,"minecraft:sea_lantern");set(s,x,FLOOR+9,z,"minecraft:cyan_stained_glass");
+        }
+    }
+    private static void reactor(Sink s){
+        // 18-bloco central: anéis concêntricos suspensos, pilares de cristal e núcleo ciano/roxo.
+        for(int y=FLOOR+1;y<=FLOOR+REACTOR_HEIGHT;y++){
+            int h=y-FLOOR;
+            for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){
+                int r=radius(x,z);if(r==7||r==8){
+                    String b=(h%3==0)?"minecraft:cut_copper":"minecraft:iron_block";set(s,x,y,z,b);
                 }
+                if(r==5&&h>=2&&h<=18)set(s,x,y,z,"minecraft:cyan_stained_glass");
+                if(r==4&&h>=2&&h<=18)set(s,x,y,z,(h%2==0)?"minecraft:amethyst_block":"minecraft:purple_stained_glass");
+                if((Math.abs(x)==1&&Math.abs(z)==1)&&h>=1&&h<=18)set(s,x,y,z,"minecraft:sea_lantern");
+                if(r<=2&&h>=2&&h<=18)set(s,x,y,z,(h%2==0)?"minecraft:light_blue_stained_glass":"minecraft:sea_lantern");
+            }
+            if(h==6||h==12||h==18)ring(s,y,10,"minecraft:oxidized_cut_copper");
+        }
+        ring(s,FLOOR+2,11,"minecraft:polished_blackstone_bricks");
+    }
+    private static void ring(Sink s,int y,int r,String b){
+        for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(radius(x,z)==r)set(s,x,y,z,b);
+    }
+    private static void conduits(Sink s){
+        // Energia corre em cruzes protegidas por guarda-corpo até o perímetro.
+        for(int d=10;d<=45;d++)for(int side:new int[]{-1,1}){
+            set(s,side*d,FLOOR,0,"minecraft:sea_lantern");
+            set(s,side*d,FLOOR+1,1,"minecraft:iron_bars");set(s,side*d,FLOOR+1,-1,"minecraft:iron_bars");
+            set(s,0,FLOOR,side*d,"minecraft:sea_lantern");
+        }
+        for(int x=-44;x<=44;x+=8)for(int z=-44;z<=44;z+=8)if(inside(x,z,45)){
+            if((x+z)%16==0)set(s,x,CEIL-5,z,"minecraft:lantern[hanging=true]");
+        }
+    }
+    private static void walkways(Sink s){
+        // Quatro passarelas radiais planas, iluminadas e com guarda-corpo baixo.
+        for(int d=10;d<=44;d++)for(int q=-3;q<=3;q++){
+            for(int[] p:new int[][]{{q,d},{q,-d},{d,q},{-d,q}}){
+                set(s,p[0],FLOOR,p[1],Math.abs(q)==3?"minecraft:polished_blackstone":"minecraft:cut_copper");
+                if(Math.abs(q)==3)set(s,p[0],FLOOR+1,p[1],"minecraft:iron_bars");
+                if(q==0&&d%8==0)set(s,p[0],FLOOR+1,p[1],"minecraft:sea_lantern");
             }
         }
-    }
-
-    private static void floor(Sink s) {
-        for (int x = -HALF; x <= HALF; x++) {
-            for (int z = -HALF; z <= HALF; z++) {
-                int ring = Math.max(Math.abs(x), Math.abs(z));
-                boolean avenue = Math.abs(x) <= 3 || Math.abs(z) <= 3;
-                String b;
-                if (ring == 11) b = "mineflux:hazard_stripe";
-                else if (ring < 11) b = (ring % 4 == 0) ? "minecraft:polished_deepslate" : "mineflux:steel_floor";
-                else if (avenue && (Math.abs(x) == 3 || Math.abs(z) == 3)) b = "mineflux:hazard_stripe";
-                else if (avenue) b = (x == 0 || z == 0) && (x + z) % 4 == 0 ? "mineflux:flux_panel" : "mineflux:steel_floor";
-                else b = noise(x, 0, z) < 70 ? "minecraft:deepslate_tiles" : "minecraft:cracked_deepslate_tiles";
-                s.set(x, FLOOR, z, b);
+        // As ligações aos pontos existentes permanecem sem degraus nem bloqueios.
+        for(int[] p:new int[][]{{17,0},{-17,0},{0,17},{0,-15},{0,12}})
+            for(int d=0;d<=Math.max(Math.abs(p[0]),Math.abs(p[1]));d++){
+                int x=Integer.signum(p[0])*Math.min(d,Math.abs(p[0]));int z=Integer.signum(p[1])*Math.min(d,Math.abs(p[1]));
+                if(radius(x,z)<=10)continue; // preserva a base/anel do reator; há circulação pelo lado externo
+                set(s,x,FLOOR,z,"minecraft:polished_deepslate");set(s,x,FLOOR+1,z,"minecraft:air");set(s,x,FLOOR+2,z,"minecraft:air");
             }
-        }
     }
-
-    private static void core(Sink s) {
-        fill(s, -2, FLOOR + 1, -2, 2, FLOOR + 1, 2, "minecraft:polished_deepslate_slab");
-        fill(s, -1, FLOOR + 1, -1, 1, FLOOR + 1, 1, "mineflux:steel_casing");
-        for (int y = FLOOR + 2; y < CEIL; y++) s.set(0, y, 0, "mineflux:flux_core");
-        for (int y : new int[] {FLOOR + 3, FLOOR + 7, FLOOR + 11}) {
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++)
-                    if (dx != 0 || dz != 0) s.set(dx, y, dz, "minecraft:waxed_copper_grate");
-        }
-    }
-
-    private static void ceiling(Sink s) {
-        for (int line = -24; line <= 24; line += 12) {
-            for (int t = -HALF; t <= HALF; t++) {
-                if (line != 0 || Math.abs(t) > 1) {
-                    s.set(t, CEIL - 1, line, "mineflux:steel_casing");
-                    s.set(line, CEIL - 1, t, "mineflux:steel_casing");
-                }
+    private static void portals(Sink s){
+        String[] glass={"minecraft:light_gray_stained_glass","minecraft:purple_stained_glass","minecraft:orange_stained_glass"};
+        String[] accents={"minecraft:raw_iron_block","minecraft:amethyst_block","minecraft:magma_block"};int z=-25;
+        for(int i=0;i<3;i++){
+            int cx=(i-1)*12;
+            fill(s,cx-4,FLOOR+1,z-1,cx+4,FLOOR+9,z-1,"minecraft:polished_blackstone_bricks");
+            for(int y=FLOOR+1;y<=FLOOR+8;y++)for(int dx=-3;dx<=3;dx++){
+                boolean frame=Math.abs(dx)==3||y==FLOOR+8;
+                set(s,cx+dx,y,z,frame?"minecraft:cut_copper":glass[i]);
             }
-        }
-        for (int x = -18; x <= 18; x += 12) {
-            for (int z = -18; z <= 18; z += 12) {
-                s.set(x, CEIL - 1, z, "mineflux:flux_panel");
-                s.set(x, CEIL - 2, z, "minecraft:chain");
-                s.set(x, CEIL - 3, z, "minecraft:chain");
-                s.set(x, CEIL - 4, z, "minecraft:lantern[hanging=true]");
-            }
-        }
-        for (int x = -24; x <= 24; x += 8)
-            for (int z = -24; z <= 24; z += 8)
-                s.set(x, CEIL, z, "mineflux:flux_panel");
-    }
-
-    private static void pillars(Sink s) {
-        int[][] at = {{-12, -12}, {12, -12}, {-12, 12}, {12, 12}, {-24, -24}, {24, -24}, {-24, 24}, {24, 24}};
-        for (int[] p : at) {
-            for (int y = FLOOR + 1; y < CEIL - 1; y++)
-                s.set(p[0], y, p[1], y % 5 == 0 ? "mineflux:flux_panel" : "mineflux:steel_casing");
-        }
-        // tubulação de cobre ao longo das paredes
-        for (int t = -HALF + 1; t < HALF; t++) {
-            s.set(t, FLOOR + 9, -HALF + 1, "minecraft:waxed_cut_copper");
-            s.set(t, FLOOR + 9, HALF - 1, "minecraft:waxed_cut_copper");
-            s.set(-HALF + 1, FLOOR + 9, t, "minecraft:waxed_cut_copper");
-            s.set(HALF - 1, FLOOR + 9, t, "minecraft:waxed_cut_copper");
+            set(s,cx-3,FLOOR+9,z,accents[i]);set(s,cx,FLOOR+9,z,"minecraft:sea_lantern");set(s,cx+3,FLOOR+9,z,accents[i]);
+            for(int dx=-4;dx<=4;dx++)set(s,cx+dx,FLOOR,z+2,"minecraft:polished_blackstone");
         }
     }
-
-    /** Três arcos de mina (norte). Ficam selados até o módulo de minas. */
-    private static void portals(Sink s) {
-        String[] glass = {"minecraft:light_gray_stained_glass", "minecraft:purple_stained_glass", "minecraft:orange_stained_glass"};
-        String[] accent = {"minecraft:raw_iron_block", "minecraft:amethyst_block", "minecraft:magma_block"};
-        int z = -25;
-        for (int i = 0; i < 3; i++) {
-            int cx = (i - 1) * 12;
-            fill(s, cx - 4, FLOOR + 1, z - 1, cx + 4, FLOOR + 8, z - 1, "minecraft:polished_blackstone_bricks");
-            fill(s, cx - 3, FLOOR + 1, z, cx + 3, FLOOR + 7, z, "mineflux:steel_casing");
-            fill(s, cx - 2, FLOOR + 1, z, cx + 2, FLOOR + 6, z, glass[i]);
-            s.set(cx - 3, FLOOR + 8, z, accent[i]);
-            s.set(cx, FLOOR + 8, z, "mineflux:flux_panel");
-            s.set(cx + 3, FLOOR + 8, z, accent[i]);
-            fill(s, cx - 4, FLOOR + 1, z + 1, cx - 4, FLOOR + 2, z + 1, accent[i]);
-            fill(s, cx + 4, FLOOR + 1, z + 1, cx + 4, FLOOR + 2, z + 1, accent[i]);
-            fill(s, cx - 2, FLOOR, z + 1, cx + 2, FLOOR, z + 4, "mineflux:hazard_stripe");
+    private static void market(Sink s){stall(s,31,0,"minecraft:yellow_wool","minecraft:raw_gold_block");stall(s,38,10,"minecraft:orange_wool","minecraft:raw_iron_block");}
+    private static void stall(Sink s,int x,int z,String cloth,String display){
+        fill(s,x-3,FLOOR+1,z-2,x-3,FLOOR+4,z+2,"minecraft:spruce_log");fill(s,x+3,FLOOR+1,z-2,x+3,FLOOR+4,z+2,"minecraft:spruce_log");
+        fill(s,x-3,FLOOR+5,z-3,x+3,FLOOR+5,z+3,cloth);set(s,x,FLOOR+1,z,display);set(s,x,FLOOR+2,z,"minecraft:lantern");
+    }
+    private static void workshop(Sink s){
+        fill(s,-29,FLOOR+1,-8,-27,FLOOR+7,8,"minecraft:deepslate_bricks");
+        for(int z=-8;z<=8;z+=4){set(s,-26,FLOOR+1,z,"minecraft:blast_furnace[facing=east]");set(s,-26,FLOOR+2,z,"minecraft:iron_bars");set(s,-27,FLOOR+6,z,"minecraft:lightning_rod[facing=up]");}
+        for(int[] p:new int[][]{{-23,-4},{-23,4},{-19,-4},{-19,4}})set(s,p[0],FLOOR+1,p[1],"minecraft:smithing_table");
+    }
+    private static void archive(Sink s){
+        for(int x=-9;x<=9;x+=3){set(s,x,FLOOR+1,30,"minecraft:bookshelf");set(s,x,FLOOR+2,30,"minecraft:amethyst_block");}
+        for(int x:new int[]{-8,-5,5,8}){set(s,x,FLOOR+1,25,"minecraft:gilded_blackstone");set(s,x,FLOOR+2,25,"minecraft:purple_stained_glass");set(s,x,FLOOR+3,25,"minecraft:end_rod[facing=up]");}
+    }
+    private static void expansionBays(Sink s){
+        // Três alcovas reservadas e legíveis, fechadas por arcos mas sem novas mecânicas.
+        for(int i=0;i<3;i++){
+            int cx=(i-1)*24,z=40;ringLocal(s,cx,z,FLOOR+1,6,"minecraft:cut_copper");
+            fill(s,cx-5,FLOOR+1,z+5,cx+5,FLOOR+1,z+5,"minecraft:polished_blackstone");
+            for(int x=cx-4;x<=cx+4;x++)set(s,x,FLOOR+2,z+5,"minecraft:cyan_stained_glass");
+            set(s,cx,FLOOR+1,z,"minecraft:polished_deepslate");
         }
     }
-
-    /** Loja (leste). */
-    private static void market(Sink s) {
-        for (int z : new int[] {-7, 7}) {
-            for (int x = 19; x <= 26; x += 7)
-                fill(s, x, FLOOR + 1, z - 2, x, FLOOR + 4, z - 2, "minecraft:spruce_log");
-            for (int x = 19; x <= 26; x++)
-                fill(s, x, FLOOR + 5, z - 2, x, FLOOR + 5, z + 2, x % 2 == 0 ? "minecraft:yellow_wool" : "minecraft:black_wool");
-            for (int x = 19; x <= 26; x += 7)
-                fill(s, x, FLOOR + 1, z + 2, x, FLOOR + 4, z + 2, "minecraft:spruce_log");
-        }
-        fill(s, 23, FLOOR + 1, -3, 23, FLOOR + 1, 3, "minecraft:spruce_planks");
-        String[] goods = {"minecraft:raw_iron_block", "minecraft:raw_gold_block", "minecraft:raw_copper_block", "minecraft:coal_block"};
-        for (int i = 0; i < goods.length; i++) {
-            s.set(27, FLOOR + 1, -6 + i * 4, goods[i]);
-            s.set(27, FLOOR + 2, -6 + i * 4, goods[(i + 1) % goods.length]);
-            s.set(23, FLOOR + 2, -3 + i * 2, "minecraft:lantern");
+    private static void ringLocal(Sink s,int cx,int cz,int y,int r,String b){
+        for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(radius(x,z)==r)set(s,cx+x,y,cz+z,b);
+    }
+    private static void accessPads(Sink s){
+        // Reserva os pontos de surgimento/interação após gerar decoração e iluminações.
+        for(Role role:Role.values())pad(s,role.pos.x(),role.pos.z());
+        for(Sector sector:Sector.values())pad(s,sector.pos.x(),sector.pos.z());
+        for(int x=-1;x<=1;x++)for(int dx=-2;dx<=2;dx++){
+            int px=dx+(x*12); // acessos frontais aos três arcos existentes
+            set(s,px,FLOOR, -24,"minecraft:polished_deepslate");
+            set(s,px,FLOOR+1,-24,"minecraft:air");set(s,px,FLOOR+2,-24,"minecraft:air");
         }
     }
-
-    /** Oficina (oeste). */
-    private static void workshop(Sink s) {
-        fill(s, -28, FLOOR + 1, -9, -28, FLOOR + 6, 9, "minecraft:bricks");
-        for (int z = -8; z <= 8; z += 4) {
-            s.set(-27, FLOOR + 1, z, "minecraft:blast_furnace[facing=east]");
-            s.set(-27, FLOOR + 2, z, "minecraft:iron_bars");
-            fill(s, -28, FLOOR + 7, z, -28, CEIL - 2, z, "minecraft:waxed_copper_block");
-            s.set(-27, FLOOR + 4, z, "minecraft:waxed_copper_bulb[lit=true]");
-        }
-        s.set(-23, FLOOR + 1, -4, "minecraft:anvil[facing=north]");
-        s.set(-23, FLOOR + 1, 4, "minecraft:smithing_table");
-        s.set(-23, FLOOR + 1, -6, "minecraft:grindstone[face=floor,facing=east]");
-        s.set(-23, FLOOR + 1, 6, "minecraft:crafting_table");
-        for (int z = -9; z <= 9; z += 18)
-            fill(s, -27, FLOOR + 1, z, -20, FLOOR + 1, z, "minecraft:iron_bars");
-    }
-
-    /** Arquivo de cartas (sul). */
-    private static void archive(Sink s) {
-        fill(s, -9, FLOOR + 1, 28, 9, FLOOR + 6, 28, "minecraft:bookshelf");
-        for (int x = -9; x <= 9; x += 6) {
-            fill(s, x, FLOOR + 1, 27, x, FLOOR + 6, 27, "minecraft:crying_obsidian");
-            s.set(x, FLOOR + 7, 27, "minecraft:amethyst_block");
-        }
-        fill(s, -3, FLOOR, 18, 3, FLOOR, 26, "minecraft:purpur_block");
-        String[] pedestals = {"minecraft:light_blue_stained_glass", "minecraft:purple_stained_glass",
-                "minecraft:magenta_stained_glass", "minecraft:orange_stained_glass"};
-        int[] xs = {-8, -5, 5, 8};
-        for (int i = 0; i < 4; i++) {
-            s.set(xs[i], FLOOR + 1, 22, "minecraft:gilded_blackstone");
-            s.set(xs[i], FLOOR + 2, 22, pedestals[i]);
-            s.set(xs[i], FLOOR + 3, 22, "minecraft:end_rod[facing=up]");
+    private static void pad(Sink s,int x,int z){
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+            set(s,x+dx,FLOOR,z+dz,"minecraft:polished_deepslate");
+            set(s,x+dx,FLOOR+1,z+dz,"minecraft:air");set(s,x+dx,FLOOR+2,z+dz,"minecraft:air");
         }
     }
-
-    private HubLayout() {}
+    private HubLayout(){}
 }

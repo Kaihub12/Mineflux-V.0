@@ -85,3 +85,12 @@ Escopo: inspeção estática do código, histórico GitHub, gerador/estruturas e
 ### Pendências v0.8.0
 
 Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/setores completos, conteúdo de minas adicional, áreas secretas, desbloqueios de setores e seus portais/NPCs. Antes disso, definir requisitos verificáveis e preservar compatibilidade da dimensão/saves. A auditoria não atribui funcionalidade ao Nexus com base apenas em nomes genéricos, blocos ou portais preexistentes. Registro preparado antes da v0.10.1; não houve implementação nem mudança de versão nesta tarefa.
+
+## Estado v0.9.1 — Nexus Architecture
+
+- `core/HubLayout.java`: Nexus circular subterrâneo com diâmetro de 101 blocos, piso segmentado, abóbada em degraus, 12 contrafortes, passarelas com bordas, canais energéticos e três alcovas de expansão. Reator ciano/roxo com anéis metálicos; núcleo de 18 blocos.
+- Compatibilidade: `HubLayout.VERSION=3`; coordenadas dos papéis NPC, setores, spawn e portais mantidas. Ao reconstruir, o gerador limpa o prisma do mapa anterior; `HubManager.spawnNpcs` descarta NPCs antigos na área antes de criar a geração atual. Perfil, dimensão das minas e protocolo de rede não foram alterados.
+- Teste geométrico/acessibilidade via `CoreTest`: passou, `OK: 219891 posições, 3001 caminháveis`; validou NPCs, setores, portais, envelope 101×101 e altura do reator.
+- `gradlew.bat build` com Temurin JDK 21.0.13.1+2: `BUILD SUCCESSFUL` (6 s); task Gradle `test` é `NO-SOURCE`. JAR gerado e inspecionado: `mineflux-0.9.1.jar`, metadado 0.9.1 e idioma `pt_br` presente. Teste geométrico executado separadamente acima.
+- Inspeção visual no jogo continua sujeita à limitação OpenGL/WGL já anotada; não houve validação visual nesta tarefa.
+- Escopo preservado: não foram adicionadas minas, economia ou habilidades. Próxima tarefa preparada: **v0.9.2 — Nexus Districts** (setores com identidade, rotas, conteúdo interativo e expansão das alcovas).
