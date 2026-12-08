@@ -3,6 +3,7 @@ package br.com.mineflux.net;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.mine.MiningConfig;
 import br.com.mineflux.player.Profile;
 import net.minecraft.network.chat.Component;
@@ -58,7 +59,7 @@ public final class Workshop {
             next = loadout.advance(gear, level);
         }
         if (profile.coins() < cost) {
-            player.displayClientMessage(Component.translatable("msg.mineflux.not_enough", cost), true);
+            player.displayClientMessage(Component.translatable("msg.mineflux.not_enough", br.com.mineflux.core.Economy.abbreviated(cost)), true);
         } else if (!next.equals(loadout)) {
             Profile.save(player, profile.withGear(next, cost));
             player.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
@@ -67,7 +68,9 @@ public final class Workshop {
     }
 
     private static boolean meetsRequirements(Profile profile, Gear gear) {
-        return profile.tier() >= gear.requiredBagTier && MiningConfig.unlocked(gear.requiredMine, profile.unlocked());
+        return profile.tier() >= gear.requiredBagTier && MiningConfig.unlocked(gear.requiredMine, profile.unlocked())
+                && profile.progression().level()>=ProgressionCatalog.requiredLevelGear(gear.id)
+                && profile.progression().level()>=ProgressionCatalog.requiredLevelMine(gear.requiredMine.ordinal());
     }
 
     private Workshop() {}

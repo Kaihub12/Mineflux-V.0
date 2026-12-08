@@ -1,0 +1,123 @@
+package br.com.mineflux.net;
+
+import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.ProgressionCatalog.Effect;
+import br.com.mineflux.core.ProgressionCatalog.Synergy;
+import br.com.mineflux.core.ProgressionData;
+import br.com.mineflux.hub.HubManager;
+import br.com.mineflux.player.Profile;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Regras autoritativas de XP, árvores de habilidades, melhorias e sinergias. */
+public final class ProgressionService {
+    public static final int OPEN=0, BUY_SKILL=1, BUY_UPGRADE=2, RESET=3;
+    private static final Map<UUID,Map<String,Long>> COOLDOWNS=new HashMap<>();
+
+    public static void showFromNpc(ServerPlayer player,boolean open) {
+        if(!ServerActions.near(player,HubLayout.Role.PROGRESSION)) return;
+        show(player,open);
+    }
+
+    /** Menu M é um ponto de entrada adicional; as ações continuam validadas pelo servidor e pelo HUB. */
+    public static void show(ServerPlayer player,boolean open) {
+        if(!player.isAlive()||player.isSpectator()||!HubManager.inHub(player)) return;
+        Profile p=Profile.of(player);
+        var state=p.progression();
+        String active=activeSynergy(p)==null?"":activeSynergy(p).id;
+        PacketDistributor.sendToPlayer(player,new Network.ProgressionView(p.coins(),state.level(),state.experience(),
+                state.experienceForNextLevel(),state.skillPoints(),state.skills(),state.upgrades(),
+                p.gear().active()==null?"":p.gear().active().id,p.cards().deck(),active,open));
+    }
+
+    public static void handle(ServerPlayer player,Network.ProgressionAction request) {
+        if(!player.isAlive()||player.isSpectator()||!HubManager.inHub(player)) return;
+        Profile profile=Profile.of(player);
+        if(profile.round().active()) return;
+        if(request.action()==OPEN){show(player,true);return;}
+        ProgressionData data=profile.progression();
+        Profile updated=profile;
+        boolean changed=false;
+        if(request.action()==BUY_SKILL){
+            ProgressionCatalog.Node node=ProgressionCatalog.node(request.id());
+            if(ProgressionCatalog.canBuy(data,node)){
+                updated=profile.withProgression(data.buySkill(node.id()));
+                changed=updated.progression()!=data;
+            }
+        } else if(request.action()==BUY_UPGRADE){
+            ProgressionCatalog.Upgrade upgrade=ProgressionCatalog.upgrade(request.id());
+            int current=data.upgradeLevel(request.id());
+            if(upgrade!=null&&current==request.expectedLevel()&&current<upgrade.maxLevel()){
+                long cost=upgrade.costAt(current);
+                if(profile.coins()>=cost){
+                    updated=profile.withCoins(profile.coins()-cost).withProgression(data.buyUpgrade(request.id()));
+                    changed=updated.progression()!=data;
+                } else player.displayClientMessage(Component.translatable("msg.mineflux.not_enough",Economy.abbreviated(cost)),true);
+            }
+        } else if(request.action()==RESET&&!data.skills().isEmpty()){
+            long cost=ProgressionCatalog.resetCost(data);
+            if(profile.coins()>=cost){
+                updated=profile.withCoins(profile.coins()-cost).withProgression(data.resetSkills());
+                changed=updated.progression()!=data;
+            } else player.displayClientMessage(Component.translatable("msg.mineflux.not_enough",Economy.abbreviated(cost)),true);
+        }
+        if(changed){
+            Profile.save(player,updated);
+            player.playNotifySound(SoundEvents.ANVIL_USE,SoundSource.PLAYERS,0.55F,request.action()==RESET?0.8F:1.35F);
+        }
+        show(player,false);
+    }
+
+    public static Profile awardMining(Profile profile,ServerPlayer player,int acceptedUnits,int mineId) {
+        if(acceptedUnits<=0) return profile;
+        long xp=Economy.saturatedMultiply(acceptedUnits,5L+Math.max(0,mineId)*4L);
+        ProgressionData.Gain gain=profile.progression().gainExperience(xp);
+        long coins=Economy.saturatedAdd(profile.coins(),gain.rewardCoins());
+        Profile next=profile.withCoins(coins).withProgression(gain.state());
+        if(gain.levels()>0){
+            player.displayClientMessage(Component.translatable("msg.mineflux.level_up",gain.state().level(),
+                    Economy.abbreviated(gain.rewardCoins())),false);
+            player.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,1.0F,1.1F);
+            player.serverLevel().sendParticles(player,ParticleTypes.TOTEM_OF_UNDYING,false,
+                    player.getX(),player.getY()+1,player.getZ(),28,.55,.8,.55,.12);
+        }
+        return next;
+    }
+
+    public static Synergy activeSynergy(Profile profile) {
+        List<Synergy> active=ProgressionCatalog.activeSynergies(profile.progression(),profile.gear(),profile.cards());
+        return active.isEmpty()?null:active.get(0);
+    }
+
+    public static boolean tryActivateSynergy(ServerPlayer player,Synergy synergy,ProgressionData progression) {
+        if(synergy==null) return false;
+        long now=System.currentTimeMillis();
+        double reduction=Math.clamp(progression.skillBonus(Effect.COOLDOWN)+progression.upgradeBonus(Effect.COOLDOWN),0,.85);
+        long delay=(long)(10_000*(1-reduction));
+        Map<String,Long> last=COOLDOWNS.computeIfAbsent(player.getUUID(),ignored->new HashMap<>());
+        long previous=last.getOrDefault(synergy.id,Long.MIN_VALUE);
+        if(previous!=Long.MIN_VALUE&&now-previous<delay)return false;
+        last.put(synergy.id,now);
+        return true;
+    }
+
+    public static int maximumCardSlots(ProgressionData data) {
+        double bonus=data.upgradeBonus(Effect.CARD_SLOTS)+data.skillBonus(Effect.CARD_SLOTS);
+        return (int)Math.clamp(6+Math.floor(bonus),6,12);
+    }
+
+    public static int maximumCardRarity(int playerLevel) { return ProgressionCatalog.maximumCardRarity(playerLevel); }
+
+    private ProgressionService() {}
+}

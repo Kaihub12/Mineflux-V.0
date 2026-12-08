@@ -32,3 +32,36 @@ Quinze cartas, sete raridades, loja do Curador, pacotes, evolução e composiç�
 - A fonte `MineFlux-0.7.0-fontes.rar` passou novamente por `gradlew.bat build` com Temurin JDK 21.0.13.1+2: `BUILD SUCCESSFUL` (27 s, 4 tarefas executadas).
 - O Gradle informou `test NO-SOURCE`; os testes de núcleo e a validação visual no cliente não foram executados nesta revalidação. A validação visual continua pendente em uma sessão com OpenGL 3.2+.
 - Retomada de `gradlew.bat runClient` nesta sessão confirmou a pendência: `EARLYDISPLAY` falhou em WGL ao tentar OpenGL 4.6 até 3.2 (`The driver does not appear to support OpenGL`).
+
+## Estado v0.9.0 — Advanced Progression (2026-12-08)
+
+A fonte aberta nesta tarefa era a base v0.7.0 do RAR e do repositório público. A auditoria dos arquivos de continuidade e da fonte não encontrou entrega/tag, tarefas ou alterações identificadas como v0.8.0; portanto, não havia uma lista rastreável de pendências v0.8.0 para finalizar. O histórico 0.1–0.7 foi preservado.
+
+### Implementado
+
+- Persistência compatível da progressão no `Profile`: saves antigos recebem nível 1, XP 0 e nenhum ponto de habilidade. Rodadas guardam separadamente multiplicadores da progressão e da sinergia, de modo que compras posteriores não alterem um recibo já iniciado.
+- XP por unidades de recurso aceitas na mochila; curva `100 + 50L + 25L²` XP por próximo nível; recompensa em fluxcoins e pontos de habilidade; notificação, som e partículas ao subir de nível. O limite do nível é o máximo do tipo persistido, sem teto de progressão codificado.
+- Árvore gráfica com cinco caminhos e 40 nós (oito por caminho), conexões, requisitos de nível e pré-requisitos, custo em pontos, descrição, combinação entre caminhos e redefinição mediante custo progressivo. Acesso pelo menu M no HUB e pela Mentora de Fluxo.
+- Oito melhorias permanentes de até 20 níveis (espaços do deck têm seis níveis), com custo `base × 1,65^nível`, prévia de custo/benefício e validação no servidor. Mochila, tempo, velocidade, fortuna, venda, raridade de recursos, teto de espaços de cartas e recarga afetam os sistemas de rodada.
+- Desbloqueio por nível para minas, equipamentos e raridades de cartas. Os cartões antigos permanecem no álbum; novas compras e sorteios respeitam o nível. A capacidade de deck aceita até 12 espaços, preservando os espaços já comprados.
+- Cinco sinergias entre equipamento, cartas e caminho. Elas alteram venda, velocidade, duração, recursos, impacto/encadeamento ou chance de raridade; ativações têm recarga reduzida pela Tecnologia e usam partículas, sons e indicação no HUD/árvore.
+- Economia com multiplicadores cumulativos mina × equipamento × cartas × progressão × sinergia. A composição histórica `2 × 2 × 3 = 12×` continua válida. Valores usam `K/M/B/T/Qa/Qi` e superiores, com notação científica para expoentes maiores; saldo e pagamento saturam nos limites dos tipos persistidos, enquanto multiplicadores não têm teto artificial menor que `Double.MAX_VALUE`.
+- Versão do mod `0.9.0`, protocolo de rede `6` e reconstrução do HUB `2` para incluir a Mentora; nomes e interfaces traduzidos em português e inglês.
+
+### Verificações realizadas nesta versão
+
+- `python tools/gen_assets.py`: passou (`assets ok`), incluindo pele original da Mentora e as chaves da interface.
+- `bash tools/test.sh` com JDK 21: passou (`OK: 63504 posições, 3404 caminháveis`). A suíte exercita nós, níveis, reset, liberação de raridades/slots, abreviações, overflow, multiplicação e simulação econômica de 100 níveis/compras.
+- `gradlew.bat build` com Temurin JDK 21.0.13.1+2: `BUILD SUCCESSFUL`; o artefato Gradle foi gerado como `build/libs/mineflux-0.9.0.jar`. O task Gradle `test` aparece como `NO-SOURCE`; os testes de núcleo foram executados separadamente por `tools/test.sh`.
+- `gradlew.bat runServer`: carregou Minecraft 1.21.1, NeoForge 21.1.244 e MineFlux 0.9.0 e chegou a `Done (13.667s)` sem erro de carregamento do mod.
+- `pt_br.json` e `en_us.json`: JSON válido, 261 chaves idênticas.
+
+### Limitações verificadas
+
+- A interface nova ainda não foi inspecionada em jogo. O ambiente Windows já falhou ao criar OpenGL 3.2+ por `WGL: The driver does not appear to support OpenGL`; a validação cliente de árvore, cartões, HUD e partículas permanece pendente numa máquina/sessão com GPU/OpenGL funcional.
+- O teste de servidor valida carregamento, não uma sessão multiplayer real nem o fluxo de cliques do cliente. Esses testes permanecem próximos passos de validação, não resultados alegados.
+- Nenhum limite artificial foi adicionado ao multiplicador; a moeda e o cálculo final continuam limitados a `long` para persistir fluxcoins e recibos com segurança contra overflow.
+
+### Próxima versão
+
+A próxima atualização é **v0.10.0 — Prestige System**. Ver [NEXT_TASK.md](NEXT_TASK.md) para os objetivos de prestígio, migração, interface, balanceamento e validação pendentes.

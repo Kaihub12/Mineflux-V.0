@@ -2,6 +2,8 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.Economy;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
@@ -14,7 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Menu dos NPCs. GUIDE também é o menu principal (tecla M). */
 public class MenuScreen extends Screen {
     private static final int W = 260;
-    private static final int H = 200;
+    private static final int H = 220;
     private final HubLayout.Role role;
     private int left;
     private int top;
@@ -36,6 +38,10 @@ public class MenuScreen extends Screen {
                     button(y, "sector.mineflux." + sector.name().toLowerCase(Locale.ROOT), sector.ordinal());
                     y += 23;
                 }
+                addRenderableWidget(new FluxButton(left + 30, y, W - 60, 19,
+                        Component.translatable("progression.mineflux.menu"), b ->
+                        PacketDistributor.sendToServer(new Network.ProgressionAction(0, "", 0))));
+                y += 23;
                 addRenderableWidget(new FluxButton(left + 20, y, 106, 19,
                         Component.translatable("menu.mineflux.leave"), b -> action(ServerActions.LEAVE)));
                 addRenderableWidget(new FluxButton(left + 134, y, 106, 19,
@@ -48,9 +54,11 @@ public class MenuScreen extends Screen {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
                 long cost = ClientHandlers.mining == null ? mine.unlockCost
                         : ClientHandlers.mining.unlockCosts().get(mine.ordinal());
-                boolean open = cost == 0 || mine.unlockedBy(ClientHandlers.unlocked);
-                Component label = open ? Component.translatable("menu.mineflux.enter")
-                        : Component.translatable("menu.mineflux.unlock", cost);
+                boolean levelReady=ClientHandlers.level>=ProgressionCatalog.requiredLevelMine(mine.ordinal());
+                boolean open = levelReady && (cost == 0 || mine.unlockedBy(ClientHandlers.unlocked));
+                Component label = !levelReady ? Component.translatable("progression.mineflux.mine_locked",
+                        ProgressionCatalog.requiredLevelMine(mine.ordinal())) : open ? Component.translatable("menu.mineflux.enter")
+                        : Component.translatable("menu.mineflux.unlock", Economy.abbreviated(cost));
                 int action = (open ? ServerActions.ENTER_MINE : ServerActions.UNLOCK_MINE) + mine.ordinal();
                 FluxButton button = new FluxButton(left + W - 106, cardY(mine) + 10, 90, 18, label, b -> {
                     PacketDistributor.sendToServer(new Network.Action(action));

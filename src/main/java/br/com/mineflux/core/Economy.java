@@ -22,17 +22,48 @@ public final class Economy {
     /** Multiplicadores acumulam por produto: 2 x 2 x 3 = 12. */
     public static double totalMultiplier(double... multipliers) {
         double total = 1.0;
-        for (double m : multipliers) total = Math.min(1.0e12, total * Math.max(0.0, m));
+        for (double m : multipliers) {
+            double factor = Double.isFinite(m) ? Math.max(0.0, m) : m > 0 ? Double.MAX_VALUE : 0;
+            if (factor == 0) return 0;
+            total = total > Double.MAX_VALUE / factor ? Double.MAX_VALUE : total * factor;
+        }
         return total;
     }
 
     public static long payout(long baseValue, double multiplier) {
+        if (baseValue <= 0 || multiplier <= 0) return 0;
+        if (!Double.isFinite(multiplier) || multiplier >= (double)Long.MAX_VALUE / baseValue) return Long.MAX_VALUE;
         return (long) Math.floor(baseValue * multiplier);
     }
 
     public static long saturatedAdd(long a, long b) {
-        long r = a + b;
-        return r < 0 ? Long.MAX_VALUE : r;
+        if (b > 0 && a > Long.MAX_VALUE - b) return Long.MAX_VALUE;
+        if (b < 0 && a < Long.MIN_VALUE - b) return Long.MIN_VALUE;
+        return a + b;
+    }
+
+    public static long saturatedMultiply(long a, long b) {
+        if (a == 0 || b == 0) return 0;
+        if (a == Long.MIN_VALUE && b == -1 || b == Long.MIN_VALUE && a == -1) return Long.MAX_VALUE;
+        long result = a * b;
+        if (result / b != a) return (a ^ b) < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
+        return result;
+    }
+
+    public static String abbreviated(long value) {
+        return abbreviated((double)value);
+    }
+
+    public static String abbreviated(double value) {
+        if (!Double.isFinite(value)) return value > 0 ? "∞" : "0";
+        double original=value;
+        double abs=Math.abs(value);
+        String[] suffix={"","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"};
+        int unit=0;
+        while(abs>=1000 && unit<suffix.length-1){value/=1000;abs/=1000;unit++;}
+        if(unit==0) return String.format(java.util.Locale.ROOT,"%.0f",value);
+        if(abs>=1000)return String.format(java.util.Locale.ROOT,"%.2e",original);
+        return String.format(java.util.Locale.ROOT,abs>=100?"%.0f%s":abs>=10?"%.1f%s":"%.2f%s",value,suffix[unit]);
     }
 
     private Economy() {}

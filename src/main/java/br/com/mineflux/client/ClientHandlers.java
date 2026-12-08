@@ -8,14 +8,22 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 /** Pontos de entrada dos pacotes. Só é executado no cliente. */
 public final class ClientHandlers {
     static long coins;
-
     static int unlocked;
+    static int level=1;
+    static long experience;
+    static long nextExperience=100;
+    static int skillPoints;
     static Network.MineState mining;
+    static Network.ProgressionView progression;
     private static boolean openRound;
 
-    public static void profile(long value, int mask) {
+    public static void profile(long value, int mask, int playerLevel, long xp, long nextXp, int points) {
         coins = value;
         unlocked = mask;
+        level = Math.max(1,playerLevel);
+        experience = Math.max(0,xp);
+        nextExperience = Math.max(1,nextXp);
+        skillPoints = Math.max(0,points);
         if (Minecraft.getInstance().screen instanceof MenuScreen menu) menu.refresh();
     }
 
@@ -44,14 +52,26 @@ public final class ClientHandlers {
     static void disconnect() {
         openRound = false;
         mining = null;
+        progression = null;
         coins = 0;
         unlocked = 0;
+        level = 1;
+        experience = 0;
+        nextExperience = 100;
+        skillPoints = 0;
     }
 
     public static void workshop(Network.WorkshopState state) {
         Minecraft client = Minecraft.getInstance();
         if (state.open()) client.setScreen(new WorkshopScreen(state));
         else if (client.screen instanceof WorkshopScreen screen) screen.update(state);
+    }
+
+    public static void progression(Network.ProgressionView state) {
+        progression = state;
+        Minecraft client = Minecraft.getInstance();
+        if (state.open()) client.setScreen(new ProgressionScreen(state));
+        else if (client.screen instanceof ProgressionScreen screen) screen.update(state);
     }
 
     public static void openMenu(int role) {

@@ -4,6 +4,7 @@ import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.hub.HubData;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.Workshop;
+import br.com.mineflux.net.ProgressionService;
 import br.com.mineflux.mine.MineManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -102,6 +103,8 @@ public class HubNpc extends PathfinderMob {
                 Workshop.show(serverPlayer, true);
             } else if (role() == HubLayout.Role.MERCHANT) {
                 MineManager.show(serverPlayer, true);
+            } else if (role() == HubLayout.Role.PROGRESSION) {
+                ProgressionService.showFromNpc(serverPlayer, true);
             } else {
                 PacketDistributor.sendToPlayer(serverPlayer, new Network.OpenMenu(role().ordinal()));
             }

@@ -6,6 +6,9 @@ import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.player.Profile;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.ProgressionCatalog.Effect;
+import br.com.mineflux.net.ProgressionService;
 import br.com.mineflux.item.ServicePickaxe;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -59,7 +62,8 @@ public final class MineEvents {
             MineLayout.Mine portal = MineLayout.hubPortal(pos.getX(), pos.getY(), pos.getZ());
             Profile profile = Profile.of(player);
             if (portal != null && (player.tickCount % 40 == 0
-                    || (!profile.round().pending() && MiningConfig.unlocked(portal, profile.unlocked())))) {
+                    || (!profile.round().pending() && MiningConfig.unlocked(portal, profile.unlocked())
+                    && profile.progression().level()>=ProgressionCatalog.requiredLevelMine(portal.ordinal())))) {
                 MineManager.enter(player, portal);
             }
             if (player.tickCount % 10 == 0 && HubManager.inHub(player)) portalParticles(player);
@@ -120,10 +124,27 @@ public final class MineEvents {
             drops.replaceAll((id, count) -> Economy.PRICES.containsKey(id)
                     ? gear.bonusCount(count, chamber.gearLevel(), player.getRandom().nextDouble()) : count);
         }
-        int beforeTotal = drops.values().stream().mapToInt(Integer::intValue).sum();
+        long beforeTotal = drops.values().stream().mapToLong(Integer::longValue).sum();
         int diamondsBefore = drops.getOrDefault("minecraft:diamond", 0);
+        var progression=Profile.of(player).progression();
+        double fortune=Math.max(0,progression.skillBonus(Effect.FORTUNE)+progression.upgradeBonus(Effect.FORTUNE));
+        if(fortune>0) drops.replaceAll((id,count)->{
+            if(!Economy.PRICES.containsKey(id))return count;
+            double expected=Math.max(0,count)*fortune;
+            long extra=(long)Math.floor(expected)+(player.getRandom().nextDouble()<expected-Math.floor(expected)?1:0);
+            return (int)Math.min(Integer.MAX_VALUE,(long)count+extra);
+        });
+        double rareChance=Math.max(0,progression.skillBonus(Effect.RARE)+progression.upgradeBonus(Effect.RARE));
+        if(player.getRandom().nextDouble()<rareChance)addRareDrop(drops,chamber.mine().ordinal());
         chamber.deck().applyDrops(drops,player.getRandom()::nextDouble);
-        int afterTotal = drops.values().stream().mapToInt(Integer::intValue).sum();
+        var synergy=ProgressionService.activeSynergy(Profile.of(player));
+        boolean synergyActivated=ProgressionService.tryActivateSynergy(player,synergy,progression);
+        if(synergyActivated) {
+            if(synergy.extraDrops>0)addBonusToBestResource(drops,synergy.extraDrops);
+            if(synergy.rareChance>0&&player.getRandom().nextDouble()<synergy.rareChance)addRareDrop(drops,chamber.mine().ordinal());
+            synergyEffect(player,event.getPos(),synergy);
+        }
+        long afterTotal = drops.values().stream().mapToLong(Integer::longValue).sum();
         if (drops.getOrDefault("minecraft:diamond", 0) > diamondsBefore) {
             player.serverLevel().sendParticles(player, ParticleTypes.END_ROD, false,
                     event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5,
@@ -136,8 +157,38 @@ public final class MineEvents {
         }
         MineManager.collect(player, drops);
         if (MineManager.validLoan(player,event.getTool())) {
-            GearMining.expand(player, chamber, event.getPos(), event.getState());
+            GearMining.expand(player, chamber, event.getPos(), event.getState(),synergyActivated?synergy:null);
         }
+    }
+
+    private static void addRareDrop(Map<String,Integer> drops,int mine) {
+        String item=mine==1?"minecraft:diamond":"minecraft:emerald";
+        drops.merge(item,1,(a,b)->a==Integer.MAX_VALUE?a:a+b);
+    }
+
+    private static void addBonusToBestResource(Map<String,Integer> drops,int amount) {
+        String best=drops.keySet().stream().filter(Economy.PRICES::containsKey)
+                .max(java.util.Comparator.comparingLong(id->Economy.PRICES.get(id))).orElse(null);
+        if(best!=null)drops.merge(best,amount,(a,b)->(int)Math.min(Integer.MAX_VALUE,(long)a+b));
+    }
+
+    private static void synergyEffect(ServerPlayer player,BlockPos pos,ProgressionCatalog.Synergy synergy) {
+        var particle=switch(synergy) {
+            case CRYSTAL_RESONANCE -> ParticleTypes.END_ROD;
+            case ERUPTION -> ParticleTypes.FLAME;
+            case HYPERDRIVE -> ParticleTypes.ELECTRIC_SPARK;
+            case ABYSSAL_COLLAPSE -> ParticleTypes.REVERSE_PORTAL;
+            case DIMENSIONAL_RIFT -> ParticleTypes.PORTAL;
+        };
+        player.serverLevel().sendParticles(player,particle,false,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,22,.4,.5,.4,.08);
+        var sound=switch(synergy) {
+            case ERUPTION -> SoundEvents.FIRECHARGE_USE;
+            case HYPERDRIVE -> SoundEvents.BEACON_ACTIVATE;
+            case ABYSSAL_COLLAPSE, DIMENSIONAL_RIFT -> SoundEvents.PORTAL_TRAVEL;
+            case CRYSTAL_RESONANCE -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+        };
+        player.playNotifySound(sound,SoundSource.PLAYERS,.55F,1.2F);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(synergy.nameKey()),true);
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {

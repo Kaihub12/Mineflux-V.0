@@ -14,11 +14,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class Curator {
-    public record View(CardAlbum album,long coins,boolean open,List<String> reveal) implements CustomPacketPayload {
+    public record View(CardAlbum album,long coins,boolean open,List<String> reveal,int maxSlots,int maxRarity) implements CustomPacketPayload {
         static final Type<View> TYPE=new Type<>(MineFlux.id("album"));
         static final Codec<View> CODEC=RecordCodecBuilder.create(i->i.group(
                 Profile.CARDS.fieldOf("album").forGetter(View::album),Codec.LONG.fieldOf("coins").forGetter(View::coins),
-                Codec.BOOL.fieldOf("open").forGetter(View::open),Codec.STRING.listOf().fieldOf("reveal").forGetter(View::reveal)
+                Codec.BOOL.fieldOf("open").forGetter(View::open),Codec.STRING.listOf().fieldOf("reveal").forGetter(View::reveal),
+                Codec.intRange(3,12).fieldOf("maxSlots").forGetter(View::maxSlots),Codec.intRange(0,6).fieldOf("maxRarity").forGetter(View::maxRarity)
         ).apply(i,View::new));
         public Type<View> type(){return TYPE;}
     }
@@ -32,7 +33,8 @@ public final class Curator {
     }
     public static void show(ServerPlayer p,boolean open,List<String> revealed) {
         Profile profile=Profile.of(p);
-        PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,revealed));
+        PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,revealed,
+                ProgressionService.maximumCardSlots(profile.progression()),ProgressionService.maximumCardRarity(profile.progression().level())));
     }
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
@@ -42,7 +44,9 @@ public final class Curator {
             Profile profile=Profile.of(p);
             if(profile.round().active()) return;
             var change=profile.cards().change(CardAlbum.Action.values()[r.action()],FluxCard.values()[r.card()],
-                    profile.coins(),r.revision(),p.getRandom()::nextInt);
+                    profile.coins(),r.revision(),p.getRandom()::nextInt,
+                    ProgressionService.maximumCardSlots(profile.progression()),
+                    ProgressionService.maximumCardRarity(profile.progression().level()));
             if(change.album()!=profile.cards()) Profile.save(p,profile.withCards(change.album(),change.cost()));
             show(p,false,change.revealed());
         });

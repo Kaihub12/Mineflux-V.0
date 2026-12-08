@@ -45,7 +45,7 @@ final class RoundScreen extends Screen {
             addButton(10, 146, 138, text(round.sold() ? "sold" : "sell"),
                     () -> transact(ServerActions.SELL), round.pending());
             addButton(156, 146, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
-                    text("upgrade", state.upgradeCost()), () -> transact(ServerActions.UPGRADE),
+                    text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
             addButton(10, 170, 138, text("replay"), () -> transact(ServerActions.REPLAY),
                     round.exists() && !round.pending());
@@ -105,24 +105,25 @@ final class RoundScreen extends Screen {
                         : round.pending() ? text("status_pending") : text("status_empty");
                 int statusColor = round.sold() ? 0xFF4ADE80 : round.pending() ? 0xFFFACC15 : 0xFF94A3B8;
                 g.drawString(font, status, left + W - font.width(status) - 10, top + 28, statusColor);
-                g.drawString(font, text("profit", round.payout()), left + 10, top + 39, 0xFFFACC15);
+                g.drawString(font, text("profit", Economy.abbreviated(round.payout())), left + 10, top + 39, 0xFFFACC15);
                 long base = round.baseValue(state.prices());
                 if (base > 0) {
-                    Component breakdown = text("breakdown", base, multiplier(round.totalMultiplier()), round.payout());
+                    Component breakdown = text("breakdown", Economy.abbreviated(base), multiplier(round.totalMultiplier()), Economy.abbreviated(round.payout()));
                     g.drawString(font, breakdown, left + W - font.width(breakdown) - 10, top + 39, 0xFF94A3B8);
                 }
             } else {
                 line(g, 39, text("capacity", round.used(), round.capacity()));
             }
             line(g, 50, text("multipliers", multiplier(round.mineMultiplier()),
-                    multiplier(round.equipmentMultiplier()), multiplier(round.cardMultiplier())));
+                    multiplier(round.equipmentMultiplier()), multiplier(round.cardMultiplier()),
+                    multiplier(round.progressionMultiplier()),multiplier(round.synergyMultiplier())));
             Component total = text("total_multiplier", multiplier(round.totalMultiplier()));
             g.drawString(font, total, left + W - font.width(total) - 10, top + 50, 0xFFA78BFA);
         } else {
             line(g, 33, text("empty"));
             line(g, 48, text("price_list"));
         }
-        line(g, 62, text("equipment", state.tier(), state.capacity(), ClientHandlers.coins));
+        line(g, 62, text("equipment", state.tier(), state.capacity(), Economy.abbreviated(ClientHandlers.coins)));
         Gear gear = Gear.byId(round.toolId());
         if (gear != null) {
             line(g, 73, text("tool", Component.translatable("item.mineflux." + gear.id), round.toolLevel()));
@@ -154,7 +155,7 @@ final class RoundScreen extends Screen {
     }
 
     static String multiplier(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
+        return value>=1000||!Double.isFinite(value)?Economy.abbreviated(value):String.format(Locale.ROOT, "%.2f", value);
     }
 
     @Override

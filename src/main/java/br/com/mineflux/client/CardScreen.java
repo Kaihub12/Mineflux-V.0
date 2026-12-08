@@ -65,10 +65,11 @@ public final class CardScreen extends Screen {
         btn(8,139,30,"‹",()->{index--;rebuildWidgets();},filtered().size()>1);
         btn(42,139,30,"›",()->{index++;rebuildWidgets();},filtered().size()>1);
         btn(80,139,103,summary?"Ver carta":"Ver sinergias",()->{summary=!summary;rebuildWidgets();},true);
-        action(187,139,115,album.slots()>=CardAlbum.MAX_SLOTS?"Deck máximo ("+CardAlbum.MAX_SLOTS+"/"+CardAlbum.MAX_SLOTS+")":"Espaço $"+500*album.slots(),
-                CardAlbum.Action.SLOT,album.slots()<CardAlbum.MAX_SLOTS && view.coins()>=500L*album.slots());
+        action(187,139,115,album.slots()>=view.maxSlots()?"Espaços liberados":"Espaço $"+500*album.slots(),
+                CardAlbum.Action.SLOT,album.slots()<view.maxSlots() && view.coins()>=500L*album.slots());
         if(c!=null) {
-            action(8,161,74,"$"+c.price()+" Comprar",CardAlbum.Action.BUY,view.coins()>=c.price());
+            boolean rarityLocked=c.rarity>view.maxRarity();
+            action(8,161,74,rarityLocked?"Nível "+(1+c.rarity*4):"$"+c.price()+" Comprar",CardAlbum.Action.BUY,!rarityLocked&&view.coins()>=c.price());
             action(85,161,60,"Equipar",CardAlbum.Action.EQUIP,album.equipped(c)<album.owned(c)&&album.deck().size()<album.slots());
             action(148,161,53,"Retirar",CardAlbum.Action.REMOVE,album.equipped(c)>0);
             long cost=album.cost(CardAlbum.Action.EVOLVE,c);
@@ -133,7 +134,7 @@ public final class CardScreen extends Screen {
         g.pose().popPose();
     }
     private void line(GuiGraphics g,int x,int y,String s,int color){g.drawString(font,s,left+x,top+y,color);}
-    private static String fmt(double v){return String.format(Locale.ROOT,"%.2f",v);}
+    private static String fmt(double v){return v>=1000||!Double.isFinite(v)?Economy.abbreviated(v):String.format(Locale.ROOT,"%.2f",v);}
     public void renderBackground(GuiGraphics g,int mx,int my,float dt) {
         g.fill(0,0,width,height,0xaa08121a);g.fill(left,top,left+W,top+H,0xff122030);
         g.renderOutline(left,top,W,H,0xff658aa0);g.fill(left+7,top+20,left+303,top+21,0xff62e5c5);
@@ -141,7 +142,7 @@ public final class CardScreen extends Screen {
     public void render(GuiGraphics g,int mx,int my,float dt) {
         super.render(g,mx,my,dt);
         var a=view.album();
-        line(g,9,7,"FLUX CARDS",0xff75f0d7);line(g,100,7,"Deck "+a.deck().size()+"/"+a.slots()+"    $"+view.coins(),0xffffdf9c);
+        line(g,9,7,"FLUX CARDS",0xff75f0d7);line(g,100,7,"Deck "+a.deck().size()+"/"+a.slots()+" (máx. "+view.maxSlots()+")    $"+Economy.abbreviated(view.coins()),0xffffdf9c);
         if(!revealed.isEmpty()) {
             for(int n=0;n<revealed.size();n++){
                 int time=Math.max(0,Math.min(12,ticks-n*12));

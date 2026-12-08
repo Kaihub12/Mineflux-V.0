@@ -7,6 +7,7 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.ProgressionCatalog;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,12 +22,20 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class Network {
-    /** Servidor -> cliente: saldo e minas liberadas. */
-    public record ProfileSync(long coins, int unlocked) implements CustomPacketPayload {
+    /** Servidor -> cliente: saldo, experiência e pontos para o HUD. */
+    public record ProfileSync(long coins, int unlocked, int level, long experience, long nextExperience,
+                              int skillPoints) implements CustomPacketPayload {
         public static final Type<ProfileSync> TYPE = new Type<>(MineFlux.id("profile_sync"));
-        public static final StreamCodec<ByteBuf, ProfileSync> CODEC =
-                StreamCodec.composite(ByteBufCodecs.VAR_LONG, ProfileSync::coins,
-                        ByteBufCodecs.VAR_INT, ProfileSync::unlocked, ProfileSync::new);
+        public static final StreamCodec<ByteBuf, ProfileSync> CODEC = StreamCodec.of((buf, p) -> {
+            ByteBufCodecs.VAR_LONG.encode(buf,p.coins());
+            ByteBufCodecs.VAR_INT.encode(buf,p.unlocked());
+            ByteBufCodecs.VAR_INT.encode(buf,p.level());
+            ByteBufCodecs.VAR_LONG.encode(buf,p.experience());
+            ByteBufCodecs.VAR_LONG.encode(buf,p.nextExperience());
+            ByteBufCodecs.VAR_INT.encode(buf,p.skillPoints());
+        }, buf -> new ProfileSync(ByteBufCodecs.VAR_LONG.decode(buf),ByteBufCodecs.VAR_INT.decode(buf),
+                ByteBufCodecs.VAR_INT.decode(buf),ByteBufCodecs.VAR_LONG.decode(buf),
+                ByteBufCodecs.VAR_LONG.decode(buf),ByteBufCodecs.VAR_INT.decode(buf)));
 
         @Override
         public Type<ProfileSync> type() { return TYPE; }
@@ -86,6 +95,9 @@ public final class Network {
             buf.writeUtf(round.toolId(), 32);
             buf.writeVarInt(round.toolLevel());
             buf.writeDouble(round.cardMultiplier());
+            buf.writeDouble(round.progressionMultiplier());
+            buf.writeDouble(round.synergyMultiplier());
+            buf.writeUtf(round.activeSynergy(),32);
             for (String item : Economy.PRICES.keySet()) {
                 buf.writeVarInt(round.resources().getOrDefault(item, 0));
                 buf.writeVarLong(prices.get(item));
@@ -110,7 +122,8 @@ public final class Network {
             boolean sold = buf.readBoolean();
             String toolId = buf.readUtf(32);
             int toolLevel = buf.readVarInt();
-            double cards=buf.readDouble();
+            double cards=buf.readDouble(), progression=buf.readDouble(), synergy=buf.readDouble();
+            String activeSynergy=buf.readUtf(32);
             Map<String, Integer> resources = new LinkedHashMap<>();
             Map<String, Long> prices = new LinkedHashMap<>();
             for (String item : Economy.PRICES.keySet()) {
@@ -121,7 +134,8 @@ public final class Network {
             List<Long> costs = new ArrayList<>();
             for (Mine ignored : Mine.values()) costs.add(buf.readVarLong());
             MiningRound round = new MiningRound(id, mine, 0, 0, roundCapacity, mineMultiplier,
-                    equipmentMultiplier, resources, duration, payout, sold, toolId, toolLevel, cards);
+                    equipmentMultiplier, resources, duration, payout, sold, toolId, toolLevel, cards,
+                    progression,synergy,activeSynergy);
             return new MineState(round, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                     buf.readVarInt(), buf.readVarLong(), prices, costs, buf.readUtf(64), buf.readBoolean());
         }
@@ -175,14 +189,54 @@ public final class Network {
         public Type<WorkshopState> type() { return TYPE; }
     }
 
+    public record ProgressionAction(int action, String id, int expectedLevel) implements CustomPacketPayload {
+        public static final Type<ProgressionAction> TYPE=new Type<>(MineFlux.id("progression_action"));
+        public static final StreamCodec<FriendlyByteBuf,ProgressionAction> CODEC=StreamCodec.of(
+                (buf,p)->{buf.writeVarInt(p.action());buf.writeUtf(p.id(),40);buf.writeVarInt(p.expectedLevel());},
+                buf->new ProgressionAction(buf.readVarInt(),buf.readUtf(40),buf.readVarInt()));
+        @Override public Type<ProgressionAction> type(){return TYPE;}
+    }
+
+    public record ProgressionView(long coins,int level,long experience,long nextExperience,int skillPoints,
+                                  Map<String,Integer> skills,Map<String,Integer> upgrades,String gearId,
+                                  List<String> deck,String activeSynergy,boolean open) implements CustomPacketPayload {
+        public static final Type<ProgressionView> TYPE=new Type<>(MineFlux.id("progression_view"));
+        public static final StreamCodec<FriendlyByteBuf,ProgressionView> CODEC=StreamCodec.of(
+                (buf,p)->p.write(buf),ProgressionView::read);
+        public ProgressionView { skills=Map.copyOf(skills);upgrades=Map.copyOf(upgrades);deck=List.copyOf(deck); }
+        private void write(FriendlyByteBuf buf){
+            buf.writeVarLong(coins);buf.writeVarInt(level);buf.writeVarLong(experience);buf.writeVarLong(nextExperience);buf.writeVarInt(skillPoints);
+            buf.writeVarInt(skills.size());skills.forEach((id,value)->{buf.writeUtf(id,40);buf.writeVarInt(value);});
+            buf.writeVarInt(upgrades.size());upgrades.forEach((id,value)->{buf.writeUtf(id,40);buf.writeVarInt(value);});
+            buf.writeUtf(gearId,32);buf.writeVarInt(deck.size());for(String id:deck)buf.writeUtf(id,32);
+            buf.writeUtf(activeSynergy,40);buf.writeBoolean(open);
+        }
+        private static ProgressionView read(FriendlyByteBuf buf){
+            long coins=buf.readVarLong();int level=buf.readVarInt();long xp=buf.readVarLong(),next=buf.readVarLong();int points=buf.readVarInt();
+            int skillCount=buf.readVarInt();if(skillCount<0||skillCount>64)throw new IllegalArgumentException("skill count");
+            Map<String,Integer> skills=new LinkedHashMap<>();for(int i=0;i<skillCount;i++)skills.put(buf.readUtf(40),buf.readVarInt());
+            int upgradeCount=buf.readVarInt();if(upgradeCount<0||upgradeCount>32)throw new IllegalArgumentException("upgrade count");
+            Map<String,Integer> upgrades=new LinkedHashMap<>();for(int i=0;i<upgradeCount;i++)upgrades.put(buf.readUtf(40),buf.readVarInt());
+            String gear=buf.readUtf(32);int deckCount=buf.readVarInt();if(deckCount<0||deckCount>16)throw new IllegalArgumentException("deck count");
+            List<String> deck=new ArrayList<>();for(int i=0;i<deckCount;i++)deck.add(buf.readUtf(32));
+            return new ProgressionView(coins,level,xp,next,points,skills,upgrades,gear,deck,buf.readUtf(40),buf.readBoolean());
+        }
+        @Override public Type<ProgressionView> type(){return TYPE;}
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("5");
+        PayloadRegistrar registrar = event.registrar("6");
         Curator.register(registrar);
         registrar.playToClient(WorkshopState.TYPE, WorkshopState.CODEC, (p, ctx) -> ClientHandlers.workshop(p));
         registrar.playToServer(WorkshopAction.TYPE, WorkshopAction.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) Workshop.handle(player, p);
         });
-        registrar.playToClient(ProfileSync.TYPE, ProfileSync.CODEC, (p, ctx) -> ClientHandlers.profile(p.coins(), p.unlocked()));
+        registrar.playToClient(ProgressionView.TYPE,ProgressionView.CODEC,(p,ctx)->ClientHandlers.progression(p));
+        registrar.playToServer(ProgressionAction.TYPE,ProgressionAction.CODEC,(p,ctx)->{
+            if(ctx.player() instanceof ServerPlayer player) ProgressionService.handle(player,p);
+        });
+        registrar.playToClient(ProfileSync.TYPE, ProfileSync.CODEC,
+                (p, ctx) -> ClientHandlers.profile(p.coins(), p.unlocked(),p.level(),p.experience(),p.nextExperience(),p.skillPoints()));
         registrar.playToClient(MineState.TYPE, MineState.CODEC, (p, ctx) -> ClientHandlers.mineState(p));
         registrar.playToClient(OpenMenu.TYPE, OpenMenu.CODEC, (p, ctx) -> ClientHandlers.openMenu(p.role()));
         registrar.playToServer(RoundAction.TYPE, RoundAction.CODEC, (p, ctx) -> {

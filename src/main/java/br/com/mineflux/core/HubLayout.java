@@ -6,7 +6,7 @@ package br.com.mineflux.core;
  */
 public final class HubLayout {
     /** Aumente para forçar a reconstrução do HUB em mundos já existentes. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final int FLOOR = 64;
     public static final int HALF = 30;
     public static final int CEIL = FLOOR + 14;
@@ -26,7 +26,8 @@ public final class HubLayout {
         MERCHANT(new Point(21, FLOOR + 1, 0, 90f)),
         ENGINEER(new Point(-21, FLOOR + 1, 0, -90f)),
         CURATOR(new Point(0, FLOOR + 1, 22, 180f)),
-        OPERATOR(new Point(0, FLOOR + 1, -19, 0f));
+        OPERATOR(new Point(0, FLOOR + 1, -19, 0f)),
+        PROGRESSION(new Point(8, FLOOR + 1, -8, 135f));
 
         public final Point pos;
         Role(Point pos) { this.pos = pos; }

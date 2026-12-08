@@ -1,4 +1,15 @@
 # Changelog
+## 0.9.0 — Advanced Progression — 2026-12-08
+- **Sistema de níveis e XP**: XP a partir de recursos aceitos na mochila, curva crescente, recompensa de fluxcoins e pontos por nível, barra personalizada no HUD, aviso, partículas e som ao subir de nível. O perfil antigo migra por campos opcionais e começa no nível 1.
+- **Árvore de habilidades**: interface própria de painel grafite e detalhes ciano/dourados, cinco caminhos conectados e 40 nós com nível requerido, pré-requisito, custo e efeito. Combinação entre especializações e redefinição paga validadas pelo servidor; acesso via M e Mentora de Fluxo 3D no HUB.
+- **Melhorias permanentes**: oito categorias progressivas — mochila, tempo de rodada, velocidade, fortuna, venda, chance rara, limite de deck e recarga — com prévia e preços crescentes.
+- **Desbloqueios**: minas, equipamentos e novas raridades de cartas passam a usar requisitos de nível. O álbum continua aceitando até 12 espaços e preserva cartas já possuídas em saves antigos.
+- **Sinergias**: Ressonância Cristalina, Erupção, Hiperdrive, Colapso Abissal e Ruptura Dimensional combinam equipamento, carta e caminho de habilidade. Efeitos reais no saque, velocidade, duração, venda, área e cadeia têm cooldown, partículas, som e indicação no HUD/árvore.
+- **Economia**: fatores de venda continuam multiplicativos (`2 × 2 × 3 = 12×`), com fatores adicionais de progressão e sinergia. Abreviações K/M/B/T/Qa/Qi e notação científica, saturação de moeda/XP/saque persistidos e simulação de 100 níveis com compras progressivas.
+- Protocolo de rede atualizado para `6`; versão do mod para `0.9.0`; HUB para versão `2` com novo NPC. README e documentos de continuidade atualizados. Nenhuma funcionalidade normal depende de comandos no chat.
+- **Verificações reais**: `tools/gen_assets.py` passou; `bash tools/test.sh` passou (`63504 posições, 3404 caminháveis`); `gradlew.bat build` passou (`BUILD SUCCESSFUL`, Gradle `test` sem fonte); `gradlew.bat runServer` carregou o mod e chegou a `Done (13.667s)`; idiomas JSON válidos com 261 chaves idênticas.
+- **Limitações**: sem inspeção visual em cliente por falha WGL/OpenGL 3.2+ deste ambiente; sessão multiplayer e migração em saves reais continuam pendentes. Próxima versão: v0.10.0 Prestige System.
+
 ## 0.7.0 — Playable Alpha — 2026-12-08
 - **M6 (Multiplicadores, HUD e Telas Finais)**:
   - `MiningRound.baseValue` para cálculo do valor base dos minérios coletados e `FluxCard.byId` para busca segura por ID.

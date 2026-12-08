@@ -1,6 +1,8 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.Economy;
 import br.com.mineflux.item.EvolvingTool;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.Workshop;
@@ -50,11 +52,11 @@ final class WorkshopScreen extends Screen {
         int rank = state.loadout().level(viewed);
         if (rank == 0) {
             boolean eligible = (state.eligible() & (1 << viewed.ordinal())) != 0;
-            button(140, 167, 164, t("buy", viewed.price), () -> request(Workshop.BUY, 0),
+            button(140, 167, 164, t("buy", Economy.abbreviated(viewed.price)), () -> request(Workshop.BUY, 0),
                     eligible && state.coins() >= viewed.price);
         } else {
             button(140, 167, 164, t("equip"), () -> request(Workshop.SELECT, rank), viewed != state.loadout().active());
-            button(140, 189, 164, rank == Gear.MAX_LEVEL ? t("max") : t("evolve", viewed.upgradeCost(rank)),
+            button(140, 189, 164, rank == Gear.MAX_LEVEL ? t("max") : t("evolve", Economy.abbreviated(viewed.upgradeCost(rank))),
                     () -> request(Workshop.EVOLVE, rank), rank < Gear.MAX_LEVEL && state.coins() >= viewed.upgradeCost(rank));
         }
         button(8, 167, 106, t("service"), () -> request(Workshop.SERVICE, 0), state.loadout().active() != null);
@@ -85,7 +87,7 @@ final class WorkshopScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         g.drawString(font, title, left + 10, top + 8, ACCENT);
-        Component balance = t("balance", state.coins());
+        Component balance = t("balance", Economy.abbreviated(state.coins()));
         g.drawString(font, balance, left + W - font.width(balance) - 9, top + 8, TEXT);
         for (Gear gear : Gear.values()) {
             int y = top + row(gear);
@@ -115,7 +117,8 @@ final class WorkshopScreen extends Screen {
         g.drawWordWrap(font, EvolvingTool.ability(viewed, statsRank), left + 139, top + 101, 162, ACCENT);
         if (rank == 0) {
             g.drawWordWrap(font, EvolvingTool.requirement(viewed), left + 139, top + 125, 162, SUBTLE);
-            line(g, 149, t("bag", state.bagTier()), TEXT);
+            line(g, 146, t("bag", state.bagTier()), TEXT);
+            line(g, 156, t("progression", ProgressionCatalog.requiredLevelGear(viewed.id)), SUBTLE);
         } else if (rank < Gear.MAX_LEVEL) {
             Gear.Stats next = viewed.stats(rank + 1);
             line(g, 125, t("preview", rank + 1, decimal(next.speed()), decimal(next.payout())), SUBTLE);

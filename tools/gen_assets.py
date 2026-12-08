@@ -103,7 +103,8 @@ NPCS = {"guide": ((30, 90, 130), (60, 225, 240), (70, 45, 30)),
         "merchant": ((140, 100, 25), (250, 205, 60), (30, 25, 20)),
         "engineer": ((180, 85, 30), (240, 240, 240), (150, 150, 155)),
         "curator": ((80, 40, 120), (215, 120, 250), (215, 215, 230)),
-        "operator": ((40, 100, 70), (120, 240, 140), (25, 25, 30))}
+        "operator": ((40, 100, 70), (120, 240, 140), (25, 25, 30)),
+        "progression": ((55, 35, 105), (100, 230, 255), (25, 20, 45))}
 for name, colors in NPCS.items():
     skin(*colors).save(A / f"textures/entity/npc_{name}.png")
 
@@ -120,6 +121,7 @@ T = {
  "npc.mineflux.engineer": ("Engenheira-Chefe", "Chief Engineer"),
  "npc.mineflux.curator": ("Curador de Cartas", "Card Curator"),
  "npc.mineflux.operator": ("Operador de Portais", "Portal Operator"),
+ "npc.mineflux.progression": ("Mentora de Fluxo", "Flux Mentor"),
  "sector.mineflux.plaza": ("Praça do Núcleo", "Core Plaza"),
  "sector.mineflux.market": ("Mercado", "Market"),
  "sector.mineflux.workshop": ("Oficina", "Workshop"),
@@ -148,7 +150,9 @@ T = {
  "msg.mineflux.nothing_to_sell": ("Nenhuma venda pendente nesta rodada", "No pending sale for this round"),
  "hud.mineflux.coins": ("Fluxcoins: %s", "Fluxcoins: %s"),
  "hud.mineflux.multiplier": ("Multiplicador: %sx", "Multiplier: %sx"),
- "hud.mineflux.mult_parts": ("Mina ×%s · Equip. ×%s · Cartas ×%s", "Mine ×%s · Gear ×%s · Cards ×%s"),
+ "hud.mineflux.mult_parts": ("Mina ×%s · Equip. ×%s · Cartas ×%s · Evolução ×%s · Sinergia ×%s", "Mine ×%s · Gear ×%s · Cards ×%s · Progression ×%s · Synergy ×%s"),
+ "hud.mineflux.level": ("Nv. %s · XP %s/%s · Pontos %s", "Lv. %s · XP %s/%s · Points %s"),
+ "hud.mineflux.synergy": ("Sinergia ativa: %s", "Active synergy: %s"),
  "hud.mineflux.pending": ("Recibo pendente: $%s [R]", "Pending receipt: $%s [R]"),
  "card.mineflux.kind.venda": ("Venda · %s ×%s", "Sale · %s ×%s"),
  "card.mineflux.kind.coleta": ("Coleta · %s ×%s", "Gather · %s ×%s"),
@@ -168,9 +172,9 @@ T = {
  "round.mineflux.duration": ("%s · duração %s", "%s · duration %s"),
  "round.mineflux.capacity": ("Mochila: %s/%s", "Bag: %s/%s"),
  "round.mineflux.profit": ("Lucro da venda: %s fluxcoins", "Sale profit: %s fluxcoins"),
- "round.mineflux.multipliers": ("Mina %sx · Equip. %sx · Cartas %sx", "Mine %sx · Gear %sx · Cards %sx"),
+ "round.mineflux.multipliers": ("Mina %sx · Equip. %sx · Cartas %sx · Evolução %sx · Sinergia %sx", "Mine %sx · Gear %sx · Cards %sx · Progression %sx · Synergy %sx"),
  "round.mineflux.total_multiplier": ("Total ×%s", "Total ×%s"),
- "round.mineflux.breakdown": ("Base $%s × %sx", "Base $%s × %sx"),
+ "round.mineflux.breakdown": ("Base $%s × %sx = $%s", "Base $%s × %sx = $%s"),
  "round.mineflux.status_pending": ("Venda pendente", "Pending sale"),
  "round.mineflux.status_sold": ("Vendido", "Sold"),
  "round.mineflux.status_empty": ("Sem minérios", "No ores"),
@@ -229,9 +233,105 @@ T = {
  "workshop.mineflux.payout_vs": ("Venda ×%s → ×%s", "Payout ×%s → ×%s"),
  "workshop.mineflux.preview": ("Nív. %s · Vel. ×%s · $ ×%s", "Lv. %s · Spd ×%s · $ ×%s"),
  "workshop.mineflux.bag": ("Sua mochila está no nível %s", "Your bag is level %s"),
+ "workshop.mineflux.progression": ("Desbloqueia no nível %s", "Unlocks at level %s"),
  "round.mineflux.tool": ("%s · nível %s", "%s · level %s"),
 
 }
+
+PROGRESSION_TEXT = {
+ "progression.mineflux.menu": ("Árvore e melhorias", "Skills and upgrades"),
+ "progression.mineflux.title": ("Progressão avançada", "Advanced progression"),
+ "progression.mineflux.tab.skills": ("Habilidades", "Skills"),
+ "progression.mineflux.tab.upgrades": ("Melhorias", "Upgrades"),
+ "progression.mineflux.tab.synergies": ("Sinergias", "Synergies"),
+ "progression.mineflux.level": ("Nível %s · XP %s/%s · Pontos %s", "Level %s · XP %s/%s · Points %s"),
+ "progression.mineflux.buy_skill": ("Aprender · %s pt", "Learn · %s pt"),
+ "progression.mineflux.buy_upgrade": ("Melhorar · $%s", "Upgrade · $%s"),
+ "progression.mineflux.reset": ("Redefinir habilidades · $%s", "Reset skills · $%s"),
+ "progression.mineflux.node_meta": ("Nível requerido: %s · Custo: %s ponto(s)", "Required level: %s · Cost: %s point(s)"),
+ "progression.mineflux.requires": ("Requer %s", "Requires %s"),
+ "progression.mineflux.owned": ("Desbloqueada", "Unlocked"),
+ "progression.mineflux.locked_level": ("Nível insuficiente", "Level too low"),
+ "progression.mineflux.locked_path": ("Desbloqueie o nó anterior", "Unlock the previous node"),
+ "progression.mineflux.points": ("Pontos disponíveis: %s", "Available points: %s"),
+ "progression.mineflux.rank": ("Nível %s/%s", "Level %s/%s"),
+ "progression.mineflux.preview": ("Bônus acumulado: %s → %s", "Total bonus: %s → %s"),
+ "progression.mineflux.price": ("Próximo custo: $%s", "Next cost: $%s"),
+ "progression.mineflux.max": ("Nível máximo", "Maximum level"),
+ "progression.mineflux.active": ("SINERGIA ATIVA", "SYNERGY ACTIVE"),
+ "progression.mineflux.inactive": ("Sinergia inativa", "Synergy inactive"),
+ "progression.mineflux.synergy_requirements": ("Equipamento %s · Carta %s · %s nós do caminho", "Gear %s · Card %s · %s nodes in path"),
+ "progression.mineflux.mine_locked": ("Requer nível %s", "Requires level %s"),
+ "progression.mineflux.preview_level": ("Requer nível %s", "Requires level %s"),
+ "msg.mineflux.locked_level": ("Desbloqueie esta mina ao alcançar o nível %s.", "Reach level %s to unlock this mine."),
+ "msg.mineflux.level_up": ("Nível %s alcançado · recompensa: $%s", "Level %s reached · reward: $%s"),
+ "progression.mineflux.path.speed": ("Velocidade", "Speed"),
+ "progression.mineflux.path.fortune": ("Fortuna", "Fortune"),
+ "progression.mineflux.path.destruction": ("Destruição", "Destruction"),
+ "progression.mineflux.path.economy": ("Economia", "Economy"),
+ "progression.mineflux.path.technology": ("Tecnologia", "Technology"),
+ "progression.mineflux.upgrade.bag_capacity.name": ("Mochila ampliada", "Expanded backpack"),
+ "progression.mineflux.upgrade.bag_capacity.desc": ("Aumenta permanentemente a capacidade da mochila em cada nível.", "Permanently increases backpack capacity with each level."),
+ "progression.mineflux.upgrade.round_duration.name": ("Turno prolongado", "Extended shift"),
+ "progression.mineflux.upgrade.round_duration.desc": ("Acrescenta segundos a cada rodada de mineração.", "Adds seconds to every mining round."),
+ "progression.mineflux.upgrade.mining_speed.name": ("Ferramentas calibradas", "Calibrated tools"),
+ "progression.mineflux.upgrade.mining_speed.desc": ("Aumenta a velocidade de mineração de todos os equipamentos.", "Increases mining speed for all gear."),
+ "progression.mineflux.upgrade.fortune.name": ("Rendimento superior", "Higher yield"),
+ "progression.mineflux.upgrade.fortune.desc": ("Gera mais unidades dos minérios coletados.", "Produces more units from mined resources."),
+ "progression.mineflux.upgrade.sale_multiplier.name": ("Contrato de venda", "Sale contract"),
+ "progression.mineflux.upgrade.sale_multiplier.desc": ("Eleva permanentemente o valor de venda dos recursos.", "Permanently raises the sale value of resources."),
+ "progression.mineflux.upgrade.rare_chance.name": ("Prospecção rara", "Rare prospecting"),
+ "progression.mineflux.upgrade.rare_chance.desc": ("Aumenta a chance de encontrar esmeraldas ou diamantes bônus.", "Increases the chance to find bonus emeralds or diamonds."),
+ "progression.mineflux.upgrade.card_slots.name": ("Espaço de deck", "Deck capacity"),
+ "progression.mineflux.upgrade.card_slots.desc": ("Libera mais espaços compráveis para combinar cartas.", "Unlocks more purchasable slots for card combinations."),
+ "progression.mineflux.upgrade.ability_cooldown.name": ("Resfriamento Flux", "Flux cooldown"),
+ "progression.mineflux.upgrade.ability_cooldown.desc": ("Reduz a espera entre ativações de sinergias.", "Reduces the wait between synergy activations."),
+ "synergy.mineflux.crystal_resonance.name": ("Ressonância Cristalina", "Crystalline Resonance"),
+ "synergy.mineflux.crystal_resonance.desc": ("Aumenta a venda em 10%, melhora a prospecção rara e libera um recurso bônus ao ressoar.", "Raises sale value by 10%, boosts rare prospecting, and grants a bonus resource on resonance."),
+ "synergy.mineflux.eruption.name": ("Erupção", "Eruption"),
+ "synergy.mineflux.eruption.desc": ("Aumenta a venda em 15%, expande o impacto e gera um recurso bônus.", "Raises sale value by 15%, expands the impact, and grants a bonus resource."),
+ "synergy.mineflux.hyperdrive.name": ("Hiperdrive", "Hyperdrive"),
+ "synergy.mineflux.hyperdrive.desc": ("Acelera a mineração e estende a janela da rodada, além de elevar a venda em 8%.", "Speeds up mining and extends the round, while raising sale value by 8%."),
+ "synergy.mineflux.abyssal_collapse.name": ("Colapso Abissal", "Abyssal Collapse"),
+ "synergy.mineflux.abyssal_collapse.desc": ("Aumenta a venda em 12% e prolonga a reação em cadeia por seis minérios.", "Raises sale value by 12% and extends chain reactions by six ores."),
+ "synergy.mineflux.dimensional_rift.name": ("Ruptura Dimensional", "Dimensional Rift"),
+ "synergy.mineflux.dimensional_rift.desc": ("Aumenta a venda em 25%, melhora a prospecção e pode abrir uma coleta rara.", "Raises sale value by 25%, boosts prospecting, and can yield a rare resource."),
+}
+T.update(PROGRESSION_TEXT)
+
+PATH_TITLES = {
+ "speed": (("Arranque", "Ritmo", "Cadência", "Aceleração", "Propulsão", "Fluxo", "Hiperfluxo", "Velocidade Máxima"),
+           ("Kickstart", "Rhythm", "Cadence", "Acceleration", "Propulsion", "Flow", "Hyperflow", "Maximum Speed")),
+ "fortune": (("Prospecção", "Olho de Lince", "Veio Rico", "Achado", "Bônus Mineral", "Mão de Midas", "Sorte Cósmica", "Fortuna Viva"),
+             ("Prospecting", "Keen Eye", "Rich Vein", "Discovery", "Mineral Bonus", "Midas Touch", "Cosmic Luck", "Living Fortune")),
+ "destruction": (("Fratura", "Eco Sísmico", "Impacto", "Reação", "Demolição", "Ruptura", "Cataclismo", "Colapso"),
+                 ("Fracture", "Seismic Echo", "Impact", "Reaction", "Demolition", "Rupture", "Cataclysm", "Collapse")),
+ "economy": (("Avaliação", "Negociação", "Lapidação", "Comissão", "Contrato", "Mercado Flux", "Alta Temporada", "Valor Absoluto"),
+             ("Appraisal", "Bargaining", "Refining", "Commission", "Contract", "Flux Market", "Bull Run", "Absolute Value")),
+ "technology": (("Extensão", "Cronometria", "Circuito", "Slot Técnico", "Supercapacidade", "Tempo Dilatado", "Resfriamento", "Interface Quântica"),
+                ("Extension", "Chronometry", "Circuit", "Tech Slot", "Overcapacity", "Time Dilation", "Cooling", "Quantum Interface")),
+}
+PATH_EFFECTS = {
+ "speed": ("Velocidade de mineração +%s%%.", "Mining speed +%s%%."),
+ "fortune": ("Quantidade média de recursos +%s%%.", "Average resource yield +%s%%."),
+ "destruction": ("Alcance da mineração em área +%s%%.", "Area mining reach +%s%%.", "Alcance da reação em cadeia +%s%%.", "Chain reaction reach +%s%%."),
+ "economy": ("Valor de venda dos recursos +%s%%.", "Resource sale value +%s%%."),
+ "technology": ("Capacidade da mochila +%s recursos.", "Backpack capacity +%s resources.", "Duração da rodada +%s segundos.", "Round duration +%s seconds.", "Recarga de sinergias -%s%%.", "Synergy cooldown -%s%%.", "Espaço máximo de cartas +%s.", "Maximum card slots +%s."),
+}
+ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII")
+for path, (names, names_en) in PATH_TITLES.items():
+    for i in range(8):
+        node_id = f"{path}_{i+1}"
+        T[f"progression.mineflux.node.{node_id}.name"] = (f"{names[i]} {ROMAN[i]}", f"{names_en[i]} {ROMAN[i]}")
+        if path == "destruction": effect = PATH_EFFECTS[path][(i % 2)*2:(i % 2)*2+2]
+        elif path == "technology": effect = PATH_EFFECTS[path][(i % 4)*2:(i % 4)*2+2]
+        else: effect = PATH_EFFECTS[path]
+        amount = ((4,4,5,5,6,6,8,10) if path == "speed" else
+                  (2.5,2.5,3,3.5,4,4.5,5,6) if path == "fortune" else
+                  (5,8,5,10,8,12,10,15) if path == "destruction" else
+                  (4,5,6,7,8,10,12,15) if path == "economy" else
+                  (16,8,3,1,24,12,4,1))[i]
+        T[f"progression.mineflux.node.{node_id}.desc"] = (effect[0] % amount, effect[1] % amount)
 for i, lang in enumerate(("pt_br", "en_us")):
     dump(A / f"lang/{lang}.json", {k: v[i] for k, v in T.items()})
 print("assets ok")

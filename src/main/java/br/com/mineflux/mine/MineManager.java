@@ -12,7 +12,10 @@ import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.ProgressionCatalog.Effect;
 import br.com.mineflux.hub.HubManager;
+import br.com.mineflux.net.ProgressionService;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.player.Profile;
 import br.com.mineflux.registry.ModContent;
@@ -74,8 +77,13 @@ public final class MineManager {
             show(player, true);
             return;
         }
+        int requiredLevel=ProgressionCatalog.requiredLevelMine(mine.ordinal());
+        if(profile.progression().level()<requiredLevel) {
+            hint(player,"locked_level",requiredLevel);
+            return;
+        }
         if (!MiningConfig.unlocked(mine, profile.unlocked())) {
-            hint(player, "locked", MiningConfig.unlockCost(mine));
+            hint(player, "locked", Economy.abbreviated(MiningConfig.unlockCost(mine)));
             return;
         }
         clearLoans(player);
@@ -97,11 +105,20 @@ public final class MineManager {
         String id = UUID.randomUUID().toString();
         fill(level, chamber, id);
         long now = System.currentTimeMillis();
-        MiningRound round = new MiningRound(id, mine.ordinal(), now, now + (long)(1000L * MiningConfig.roundSeconds(mine) * chamber.deck().factor(FluxCard.TIME)),
-                (int)Math.min(100000, MiningConfig.capacity(profile.tier())*chamber.deck().factor(FluxCard.EXPANSION)), MiningConfig.mineMultiplier(mine),
+        var progression=profile.progression();
+        var synergy=ProgressionService.activeSynergy(profile);
+        int capacity=capacity(profile);
+        double durationBonus=progression.skillBonus(Effect.DURATION)+progression.upgradeBonus(Effect.DURATION);
+        double durationFactor=synergy!=null&&synergy==ProgressionCatalog.Synergy.HYPERDRIVE?synergy.saleFactor:1;
+        long durationSeconds=Math.max(1,(long)Math.ceil((MiningConfig.roundSeconds(mine)+durationBonus)
+                *chamber.deck().factor(FluxCard.TIME)*durationFactor));
+        double progressionSale=1+progression.skillBonus(Effect.SALE)+progression.upgradeBonus(Effect.SALE);
+        MiningRound round = new MiningRound(id, mine.ordinal(), now, Economy.saturatedAdd(now,Math.min(Long.MAX_VALUE/1000,durationSeconds)*1000L),
+                capacity, MiningConfig.mineMultiplier(mine),
                 Economy.totalMultiplier(MiningConfig.equipmentMultiplier(profile.tier()),
                         gear == null ? 1.0 : gear.stats(gearLevel).payout()), Map.of(), -1, 0, false,
-                gear == null ? "" : gear.id, gearLevel, chamber.deck().sale());
+                gear == null ? "" : gear.id, gearLevel, chamber.deck().sale(),
+                progressionSale,synergy==null?1:synergy.saleFactor,synergy==null?"":synergy.id);
         Profile.save(player, profile.withRound(round));
         active.put(player.getUUID(), chamber);
         player.stopRiding();
@@ -110,7 +127,8 @@ public final class MineManager {
                 : EvolvingTool.display(gear, gearLevel);
         var component = net.minecraft.core.component.DataComponents.TOOL;
         var properties = tool.get(component);
-        double acceleration=chamber.deck().factor(FluxCard.SPEED);
+        double speedBonus=progression.skillBonus(Effect.SPEED)+progression.upgradeBonus(Effect.SPEED);
+        double acceleration=Economy.totalMultiplier(chamber.deck().factor(FluxCard.SPEED),1+speedBonus,durationFactor);
         if(properties!=null && acceleration>1) {
             var rules=properties.rules().stream().map(r -> new net.minecraft.world.item.component.Tool.Rule(
                     r.blocks(),r.speed().map(v -> (float)(v*acceleration)),r.correctForDrops())).toList();
@@ -153,9 +171,12 @@ public final class MineManager {
 
     static void collect(ServerPlayer player, Map<String, Integer> drops) {
         Profile profile = Profile.of(player);
+        int before=profile.round().used();
         MiningRound result = profile.round().collect(drops, System.currentTimeMillis());
         if (result == profile.round()) return;
-        Profile.save(player, profile.withRound(result));
+        int accepted=Math.max(0,result.used()-before);
+        Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine()).withRound(result);
+        Profile.save(player,awarded);
         show(player, false);
         if (result.used() == result.capacity()) {
             hint(player, "bag_full");
@@ -253,7 +274,7 @@ public final class MineManager {
         if (profile.tier() != expectedTier || profile.tier() >= MiningConfig.MAX_TIER) return;
         long cost = MiningConfig.upgradeCost(profile.tier());
         if (profile.coins() < cost) {
-            hint(player, "not_enough", cost);
+            hint(player, "not_enough", Economy.abbreviated(cost));
             return;
         }
         Profile.save(player, profile.upgraded(cost));
@@ -264,9 +285,11 @@ public final class MineManager {
     public static void unlock(ServerPlayer player, Mine mine) {
         Profile profile = Profile.of(player);
         if (MiningConfig.unlocked(mine, profile.unlocked())) return;
+        int requiredLevel=ProgressionCatalog.requiredLevelMine(mine.ordinal());
+        if(profile.progression().level()<requiredLevel){hint(player,"locked_level",requiredLevel);return;}
         long cost = MiningConfig.unlockCost(mine);
         if (profile.coins() < cost) {
-            hint(player, "not_enough", cost);
+            hint(player, "not_enough", Economy.abbreviated(cost));
             return;
         }
         Profile.save(player, profile.withCoins(profile.coins() - cost)
@@ -274,6 +297,18 @@ public final class MineManager {
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.0F);
         player.serverLevel().sendParticles(player, net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, false,
                 player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.5, 0.6, 0.5, 0.12);
+    }
+
+    private static int scaledCapacity(int base,double multiplier) {
+        double amount=Math.ceil(Math.max(0,base)*Math.max(0,multiplier));
+        return !Double.isFinite(amount)||amount>=Integer.MAX_VALUE?Integer.MAX_VALUE:(int)Math.max(1,amount);
+    }
+
+    private static int capacity(Profile profile) {
+        var progression=profile.progression();
+        int base=MiningConfig.capacity(profile.tier())+Math.max(0,(int)Math.ceil(
+                progression.skillBonus(Effect.CAPACITY)+progression.upgradeBonus(Effect.CAPACITY)));
+        return scaledCapacity(base,profile.cards().factor(FluxCard.EXPANSION));
     }
 
     public static void show(ServerPlayer player, boolean open) {
@@ -288,12 +323,12 @@ public final class MineManager {
             int slot=Math.floorMod(player.tickCount / 50,deck.deck().size());
             var card=FluxCard.byId(deck.deck().get(slot));
             if (card != null) {
-                deckBonus = card.id() + "|" + String.format(java.util.Locale.ROOT, "%.2f", deck.factor(card));
+                deckBonus = card.id() + "|" + Economy.abbreviated(deck.factor(card));
             }
         }
         PacketDistributor.sendToPlayer(player, new Network.MineState(
                 round, round.secondsLeft(System.currentTimeMillis()), reset, profile.tier(),
-                MiningConfig.capacity(profile.tier()), MiningConfig.upgradeCost(profile.tier()),
+                round.exists()?round.capacity():capacity(profile), MiningConfig.upgradeCost(profile.tier()),
                 MiningConfig.prices(), java.util.Arrays.stream(Mine.values()).map(MiningConfig::unlockCost).toList(), deckBonus, open));
     }
 

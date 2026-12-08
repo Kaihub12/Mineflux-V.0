@@ -1,6 +1,7 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.FluxCard;
+import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.hub.HubManager;
@@ -30,7 +31,7 @@ public final class Hud {
                 ? "mine.mineflux." + MineLayout.Mine.byId(state == null ? 0 : state.round().mine()).name().toLowerCase(Locale.ROOT)
                 : "sector.mineflux." + HubLayout.Sector.at(mc.player.getX(), mc.player.getZ()).name().toLowerCase(Locale.ROOT);
         lines.add(new Line(Component.translatable(place), 0xFFCBD5E1));
-        lines.add(new Line(Component.translatable("hud.mineflux.coins", ClientHandlers.coins), 0xFFFACC15));
+        lines.add(new Line(Component.translatable("hud.mineflux.coins", Economy.abbreviated(ClientHandlers.coins)), 0xFFFACC15));
 
         if (mining && state != null && state.round().active()) {
             var round = state.round();
@@ -44,9 +45,13 @@ public final class Hud {
             lines.add(new Line(Component.translatable("hud.mineflux.mult_parts",
                     RoundScreen.multiplier(round.mineMultiplier()),
                     RoundScreen.multiplier(round.equipmentMultiplier()),
-                    RoundScreen.multiplier(round.cardMultiplier())), 0xFF78EED4));
+                    RoundScreen.multiplier(round.cardMultiplier()),
+                    RoundScreen.multiplier(round.progressionMultiplier()),
+                    RoundScreen.multiplier(round.synergyMultiplier())), 0xFF78EED4));
             lines.add(new Line(Component.translatable("hud.mineflux.multiplier",
                     RoundScreen.multiplier(round.totalMultiplier())), 0xFFA78BFA));
+            if(!round.activeSynergy().isEmpty())lines.add(new Line(Component.translatable("hud.mineflux.synergy",
+                    Component.translatable("synergy.mineflux."+round.activeSynergy()+".name")),0xFF67E8F9));
             Component bonus = formatDeckBonus(state.deckBonus());
             if (bonus != null) lines.add(new Line(bonus, 0xFFA6C8DC));
         } else if (!mining && state != null && state.round().pending()) {
@@ -64,6 +69,16 @@ public final class Hud {
             Line line = lines.get(i);
             g.drawString(mc.font, line.text(), x + 8, y + 6 + i * 12, line.color());
         }
+        int barY=y+h+4;
+        int barW=Math.max(150,Math.min(220,w));
+        var progress=Component.translatable("hud.mineflux.level",ClientHandlers.level,
+                Economy.abbreviated(ClientHandlers.experience),Economy.abbreviated(ClientHandlers.nextExperience),
+                ClientHandlers.skillPoints);
+        g.fill(x,barY,x+barW,barY+18,0xD0101418);
+        g.fill(x,barY+14,x+barW,barY+18,0xFF334155);
+        double fraction=Math.clamp(ClientHandlers.experience/(double)Math.max(1,ClientHandlers.nextExperience),0,1);
+        g.fill(x,barY+14,x+(int)Math.round(barW*fraction),barY+18,0xFF22D3EE);
+        g.drawString(mc.font,progress,x+5,barY+3,0xFFE2E8F0);
     }
 
     private static Component formatDeckBonus(String raw) {

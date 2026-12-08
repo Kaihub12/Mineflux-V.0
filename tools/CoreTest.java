@@ -5,167 +5,7 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
-import br.com.mineflux.core.MiningPattern.Point;
-import br.com.mineflux.core.HubLayout;
-import br.com.mineflux.core.MineLayout;
-import br.com.mineflux.core.MiningRound;
-import java.io.PrintWriter;
-import java.util.*;
-
-/** Testes do núcleo puro. Uso: tools/test.sh [arquivo-de-dump] */
-public class CoreTest {
-    static final Map<String, String> W = new HashMap<>();
-    static String key(int x, int y, int z) { return x + "," + y + "," + z; }
-    static String at(int x, int y, int z) { return W.getOrDefault(key(x, y, z), "minecraft:air"); }
-    static boolean air(int x, int y, int z) { return at(x, y, z).equals("minecraft:air"); }
-    static void check(boolean ok, String msg) { if (!ok) throw new AssertionError(msg); }
-    static boolean standable(int x, int z) {
-        int y = HubLayout.FLOOR + 1;
-        return !air(x, y - 1, z) && air(x, y, z) && air(x, y + 1, z);
-    }
-
-    static void mines() {
-        double last = 0;
-        for (var mine : MineLayout.Mine.values()) {
-            Map<String, String> m = new HashMap<>();
-            HubLayout.Sink sink = (x, y, z, b) -> m.put(key(x, y, z), b);
-            MineLayout.buildRoom(mine, sink);
-            Map<String, String> pit = new HashMap<>();
-            MineLayout.fillPit(mine, 42, (x, y, z, b) -> {
-                check(MineLayout.isMineable(mine, x, y, z), "minério fora do poço");
-                pit.put(key(x, y, z), b);
-            });
-            check(pit.size() == 17 * 17 * 12 - 2 * 12, "poço incompleto: " + pit.size());
-            m.putAll(pit);
-            int ox = mine.originX();
-            var sp = mine.spawn();
-            check(MineLayout.mineAt(ox - 20) == mine && MineLayout.mineAt(ox + 20) == mine, "mineAt");
-            check(!m.get(key(sp.x(), sp.y() - 1, sp.z())).equals("minecraft:air")
-                    && m.get(key(sp.x(), sp.y(), sp.z())).equals("minecraft:air"), "spawn " + mine);
-            check(!MineLayout.onExit(mine, sp.x(), sp.y(), sp.z()), "spawn na saída");
-            check(m.get(key(ox, MineLayout.FLOOR + 1, MineLayout.ROOM - 2)).equals("minecraft:air"), "saída obstruída");
-            for (int y = MineLayout.FLOOR - MineLayout.DEPTH + 1; y <= MineLayout.FLOOR; y++) {
-                check(m.get(key(ox, y, -8)).startsWith("minecraft:ladder") && m.containsKey(key(ox, y, -9)), "escada norte");
-                check(m.get(key(ox, y, 8)).startsWith("minecraft:ladder") && m.containsKey(key(ox, y, 9)), "escada sul");
-            }
-            // nada escapa da câmara: caminhar pelo ar a partir do spawn fica dentro dos limites
-            Set<String> seen = new HashSet<>();
-            Deque<int[]> q = new ArrayDeque<>();
-            q.add(new int[] {sp.x(), sp.y(), sp.z()});
-            while (!q.isEmpty()) {
-                int[] p = q.poll();
-                if (!m.getOrDefault(key(p[0], p[1], p[2]), "minecraft:air").equals("minecraft:air")) continue;
-                if (!seen.add(key(p[0], p[1], p[2]))) continue;
-                check(Math.abs(p[0] - ox) < 14 && Math.abs(p[2]) < 14 && p[1] < MineLayout.CEIL && p[1] > 52, "vazamento " + mine);
-                for (int[] d : new int[][] {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}})
-                    q.add(new int[] {p[0] + d[0], p[1] + d[1], p[2] + d[2]});
-            }
-            double value = 0;
-            for (String b : pit.values()) {
-                String ore = b.replace("deepslate_", "").replace("minecraft:", "");
-                if (!ore.endsWith("_ore")) continue;
-                String drop = switch (ore.replace("_ore", "")) {
-                    case "iron" -> "raw_iron"; case "gold" -> "raw_gold"; case "copper" -> "raw_copper";
-                    case "lapis" -> "lapis_lazuli"; default -> ore.replace("_ore", "");
-                };
-                Long price = Economy.PRICES.get("minecraft:" + drop);
-                check(price != null, "minério sem preço: " + b);
-                value += price;
-            }
-            check(value > last, "mina mais cara deve render mais: " + mine);
-            last = value;
-            check(mine.unlockedBy(0) == (mine.unlockCost == 0), "bloqueio inicial");
-            check(mine.unlockedBy(1 << mine.ordinal()), "desbloqueio");
-            MINE_DUMP.add(m);
-        }
-    }
-
-    static final List<Map<String, String>> MINE_DUMP = new ArrayList<>();
-
-    static void rounds() {
-        var open = new MiningRound("first", 1, 1000, 11000, 5, 1.25, 1.20,
-                Map.of(), -1, 0, false, "", 0);
-        check(open.active() && open.secondsLeft(1001) == 10 && open.secondsLeft(11000) == 0,
-                "cronômetro arredonda para cima até o prazo");
-        check(open.collect(Map.of("minecraft:diamond", 1), 11000) == open, "coleta no prazo expirado");
-        check(open.collect(Map.of("minecraft:stone", 99), 1001) == open, "entulho na mochila");
-        var first = open.collect(Map.of("minecraft:raw_iron", 3), 8000);
-        var full = first.collect(Map.of("minecraft:diamond", 4), 10999);
-        check(open.used() == 0 && first.used() == 3 && full.used() == 5, "capacidade e estado imutável");
-        check(full.resources().get("minecraft:diamond") == 2, "quantidade recortada pela capacidade");
-        check(full.collect(Map.of("minecraft:coal", 1), 10999) == full, "mochila cheia");
-        var result = full.finish(60000, Map.of("minecraft:raw_iron", 6L, "minecraft:diamond", 60L));
-        check(result.duration() == 10 && result.payout() == 207 && result.pending(), "término com cotação");
-        check(result.finish(61000, Map.of()) == result, "recibo congelado");
-        check(result.collect(Map.of("minecraft:coal", 1), 4000) == result, "coleta em rodada encerrada");
-        check(result.sell("old") == result && open.sell("first") == open, "venda obsoleta ou antes do fim");
-        var sold = result.sell("first");
-        check(sold.sold() && !sold.pending() && sold.sell("first") == sold
-                && sold.resources().equals(result.resources()), "venda única preserva recibo");
-        var empty = open.finish(3000, Economy.PRICES);
-        check(empty.duration() == 2 && !empty.pending(), "saída antecipada sem minério permite repetir");
-        var disconnected = first.finish(8250, Economy.PRICES);
-        check(disconnected.pending() && disconnected.duration() == 7 && disconnected.used() == 3,
-                "saída antecipada preserva recursos");
-    }
-
-    static void equipment() {
-        Set<String> ids = new HashSet<>();
-        for (Gear gear : Gear.values()) {
-            check(ids.add(gear.id), "ID de equipamento duplicado");
-            check(gear.stats(5).speed() > gear.stats(1).speed(), "velocidade evolutiva");
-            check(gear.stats(5).payout() > gear.stats(1).payout(), "venda evolutiva");
-        }
-        check(ids.size() == 6, "catálogo incompleto");
-        check(Gear.PLASMA.stats(5).speed() > Gear.INDUSTRIAL.stats(5).speed(), "perfis distintos");
-        check(Gear.CRYSTAL.stats(5).fortune() == 3, "Fortuna evolutiva");
-        check(Gear.CRYSTAL.bonusCount(4, 1, 0.24) == 5 && Gear.CRYSTAL.bonusCount(4, 1, 0.25) == 4,
-                "limiar cristalino");
-        check(Gear.QUANTUM.bonusCount(4, 5, 0.31) == 8 && Gear.QUANTUM.bonusCount(4, 5, 0.32) == 4,
-                "limiar quântico");
-        check(Gear.VOLCANIC.stats(3).radius() == 1 && Gear.VOLCANIC.stats(4).radius() == 2, "raio evolutivo");
-        check(Gear.ABYSSAL.stats(1).chainLimit() == 4 && Gear.ABYSSAL.stats(5).chainLimit() == 12, "cadeia evolutiva");
-
-        var empty = GearLoadout.EMPTY;
-        check(empty.select(Gear.INDUSTRIAL) == empty, "equipamento sem compra");
-        var purchased = empty.advance(Gear.INDUSTRIAL, 0);
-        check(purchased.level(Gear.INDUSTRIAL) == 1 && purchased.advance(Gear.INDUSTRIAL, 0) == purchased,
-                "compra idempotente");
-        var equipped = purchased.select(Gear.INDUSTRIAL);
-        check(equipped.active() == Gear.INDUSTRIAL && equipped.advance(Gear.INDUSTRIAL, 1).level(Gear.INDUSTRIAL) == 2,
-                "seleção e evolução");
-        check(Economy.totalMultiplier(2, Economy.totalMultiplier(2, 1)) == 4
-                && Economy.totalMultiplier(2, 2, 3) == 12, "composição multiplicativa");
-
-        int chamber = 1024;
-        Point origin = new Point(chamber + 1, MineLayout.FLOOR, MineLayout.PIT);
-        var area = MiningPattern.area(origin, Axis.Y, 2, p -> MineLayout.isMineable(MineLayout.Mine.IRON,
-                p.x() - chamber, p.y(), p.z()));
-        check(area.size() == 13 && area.stream().noneMatch(p -> p.z() > MineLayout.PIT
-                || (p.x() == chamber && p.z() == MineLayout.PIT)), "área respeita parede e escada");
-        check(MiningPattern.area(origin, Axis.X, 1, p -> true).stream().allMatch(p -> p.x() == origin.x()),
-                "plano de corte");
-        check(!MineLayout.Mine.IRON.generates("mineflux:steel_floor")
-                && !MineLayout.Mine.IRON.generates("minecraft:ladder")
-                && MineLayout.Mine.IRON.generates("minecraft:iron_ore"), "paleta e decoração");
-        Point center = new Point(chamber, 60, 0);
-        var vein = Set.of(new Point(chamber + 1, 60, 0), new Point(chamber + 2, 60, 0),
-                new Point(chamber + 3, 60, 0), new Point(chamber, 61, 1), new Point(chamber + 256, 60, 0));
-        check(MiningPattern.chain(center, 2, vein::contains).equals(
-                List.of(new Point(chamber + 1, 60, 0), new Point(chamber + 2, 60, 0))), "cadeia limitada");
-        check(MiningPattern.chain(center, 12, vein::contains).size() == 3, "cadeia sem diagonais, saltos ou outra câmara");
-
-        var active = new MiningRound("quantum", 2, 1000, 6000, 4, 2, 2, Map.of(), -1, 0, false,
-                Gear.QUANTUM.id, 5);
-        var result = active.collect(Map.of("minecraft:diamond", Gear.QUANTUM.bonusCount(3, 5, 0)), 1500)
-                .finish(2000, Economy.PRICES).sell("quantum");
-        check(result.used() == 4 && result.payout() == 960 && result.toolId().equals(Gear.QUANTUM.id)
-                && result.toolLevel() == 5 && result.sold(), "efeito, limite e recibo conservam o equipamento");
-    }
-
-    static void cards() {
-        var a=CardAlbum.EMPTY;
-        var pack=a.change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0);
+import br.com.minef…2667 tokens truncated…TIME,0,0,n->0);
         check(pack.revealed().size()==3 && pack.album().packs()==0 && pack.album().owned(FluxCard.DUPLICATION)==3,"pacote atômico");
         check(pack.album().change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0).album()==pack.album(),"replay de pacote");
         a=pack.album();
@@ -191,6 +31,70 @@ public class CoreTest {
         check(triple.baseValue(Economy.PRICES) == 60 && triple.totalMultiplier() == 12.0 && triple.payout() == 720,
                 "multiplicador 2x2x3=12 entre mina, equipamento e cartas");
         check(Economy.payout(Long.MAX_VALUE,Economy.totalMultiplier(1e100,1e100))==Long.MAX_VALUE,"saturação");
+    }
+
+    static void progression() {
+        check(ProgressionCatalog.nodes().size()==40,"cinco caminhos com oito nós");
+        for(var path:ProgressionCatalog.Path.values()) check(ProgressionCatalog.nodes(path).size()==8,"árvore " + path);
+        check(ProgressionCatalog.experienceForNextLevel(5)>ProgressionCatalog.experienceForNextLevel(4),"curva crescente");
+        var gained=ProgressionData.EMPTY.gainExperience(ProgressionCatalog.experienceForNextLevel(1));
+        check(gained.levels()==1 && gained.state().level()==2 && gained.state().skillPoints()==1,"subida e ponto de habilidade");
+        var state=gained.state().buySkill("speed_1");
+        check(state.skillRank("speed_1")==1 && state.skillPoints()==0,"compra de habilidade");
+        check(state.buySkill("speed_2")==state,"pré-requisito e saldo de pontos validados");
+        check(!ProgressionCatalog.canBuy(state,ProgressionCatalog.node("speed_3")),"não pula conexões da árvore");
+        check(ProgressionCatalog.requiredLevelMine(2)==12 && ProgressionCatalog.requiredLevelGear("quantum_shredder")==30,
+                "desbloqueios por nível");
+        long first=ProgressionCatalog.upgrade("bag_capacity").costAt(0);
+        long second=ProgressionCatalog.upgrade("bag_capacity").costAt(1);
+        check(second>first && ProgressionCatalog.upgrade("bag_capacity").costAt(20)==Long.MAX_VALUE,"custos progressivos");
+        check(Economy.abbreviated(1_000).equals("1.00K") && Economy.abbreviated(1_000_000).equals("1.00M"),"abreviação econômica");
+        check(Economy.totalMultiplier(2,2,3)==12 && Economy.totalMultiplier(1e100,1e100)>1e12,"multiplicador sem teto artificial");
+        check(Economy.totalMultiplier(2,2,3,4,5)==240,"fatores novos continuam cumulativos");
+        check(Economy.abbreviated(1_000_000_000_000L).equals("1.00T")
+                && Economy.abbreviated(1_000_000_000_000_000_000L).equals("1.00Qi"),"abreviação acima de T");
+        check(Economy.abbreviated(1e100).contains("e+100"),"abreviação também suporta valores maiores que sufixos conhecidos");
+        check(cardUnlocks(),"bloqueios de cartas acompanham o nível e os espaços liberados");
+        var simulation=ProgressionData.EMPTY;
+        long simulatedCoins=0;
+        for(int level=1;level<100;level++) {
+            var step=simulation.gainExperience(ProgressionCatalog.experienceForNextLevel(level));
+            simulation=step.state();
+            simulatedCoins=Economy.saturatedAdd(simulatedCoins,step.rewardCoins());
+            long roundReward=Economy.payout(128L*12L,Economy.totalMultiplier(1.5,2,3,1.5));
+            simulatedCoins=Economy.saturatedAdd(simulatedCoins,roundReward);
+        }
+        check(simulation.level()==100 && simulation.skillPoints()>=99,"simulação econômica de 100 níveis");
+        check(simulatedCoins>0&&Economy.saturatedAdd(simulatedCoins,Long.MAX_VALUE)==Long.MAX_VALUE,
+                "simulação econômica mantém recompensas e saldo sem overflow");
+        long upgradeWallet=simulatedCoins;int purchases=0;
+        var bagUpgrade=ProgressionCatalog.upgrade("bag_capacity");
+        for(int rank=0;rank<bagUpgrade.maxLevel();rank++) {
+            long cost=bagUpgrade.costAt(rank);
+            if(upgradeWallet<cost)break;
+            upgradeWallet-=cost;purchases++;
+        }
+        check(purchases>=8&&purchases<bagUpgrade.maxLevel(),"simulação financia compras progressivas sem liberar tudo de uma vez");
+        var reset=simulation.buySkill("speed_1").resetSkills();
+        check(reset.skillRank("speed_1")==0 && reset.skillPoints()==simulation.skillPoints(),"redefinição devolve pontos");
+    }
+
+    static boolean cardUnlocks() {
+        if(ProgressionCatalog.requiredLevelCard(FluxCard.INFINITE)!=25
+                ||ProgressionCatalog.maximumCardRarity(1)!=0||ProgressionCatalog.maximumCardRarity(25)!=6)return false;
+        var album=CardAlbum.EMPTY;
+        var blocked=album.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,album.revision(),n->0,6,0);
+        if(blocked.album()!=album)return false;
+        var opened=album.change(CardAlbum.Action.OPEN,FluxCard.SPEED,0,album.revision(),n->0,6,0);
+        if(opened.album()==album||opened.revealed().size()!=3)return false;
+        for(String id:opened.revealed()) {
+            FluxCard card=FluxCard.byId(id);
+            if(card==null||card.rarity>0)return false;
+        }
+        var six=new CardAlbum(Map.of(),Map.of(),List.of(),6,0,0);
+        var atLimit=six.change(CardAlbum.Action.SLOT,FluxCard.SPEED,10000,0,n->0,6,0);
+        var unlocked=six.change(CardAlbum.Action.SLOT,FluxCard.SPEED,10000,0,n->0,7,0);
+        return atLimit.album()==six&&unlocked.album().slots()==7;
     }
 
     public static void main(String[] args) throws Exception {
@@ -239,6 +143,7 @@ public class CoreTest {
         rounds();
         equipment();
         cards();
+        progression();
 
         if (args.length > 0) {
             try (var out = new PrintWriter(args[0])) {
