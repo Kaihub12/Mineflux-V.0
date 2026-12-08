@@ -31,3 +31,4 @@ Quinze cartas, sete raridades, loja do Curador, pacotes, evolução e composiç�
 
 - A fonte `MineFlux-0.7.0-fontes.rar` passou novamente por `gradlew.bat build` com Temurin JDK 21.0.13.1+2: `BUILD SUCCESSFUL` (27 s, 4 tarefas executadas).
 - O Gradle informou `test NO-SOURCE`; os testes de núcleo e a validação visual no cliente não foram executados nesta revalidação. A validação visual continua pendente em uma sessão com OpenGL 3.2+.
+- Retomada de `gradlew.bat runClient` nesta sessão confirmou a pendência: `EARLYDISPLAY` falhou em WGL ao tentar OpenGL 4.6 até 3.2 (`The driver does not appear to support OpenGL`).
