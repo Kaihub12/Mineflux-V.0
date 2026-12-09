@@ -120,6 +120,9 @@ public final class MineEvents {
         if (combo.collect(event.miner.serverLevel().getGameTime(), event.origin == MiningResultEvent.Origin.MANUAL,
                 event.accepted)) {
             br.com.mineflux.net.ComboState.send(event.miner, event.roundId, combo);
+            if (chamber.powers().recharge()) {
+                br.com.mineflux.net.PowerState.send(event.miner, event.roundId, chamber.powers());
+            }
         }
     }
 

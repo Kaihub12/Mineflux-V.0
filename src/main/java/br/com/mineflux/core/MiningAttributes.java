@@ -19,7 +19,11 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
     public double speed() { return (gear == null ? 1 : gear.stats(gearLevel).speed()) * acceleration(); }
     public double power() { return gear == null ? 1 : 1 + (gearLevel + 1) / 2; }
     public double criticalChance() { return gear == null ? .05 : .05 + .02 * gearLevel; }
-    public int energyCost() { return 0; }
+    public double cooldownReduction() { return cooldownReduction(progression); }
+
+    public static double cooldownReduction(ProgressionData progression) {
+        return Math.clamp(progression.skillBonus(Effect.COOLDOWN) + progression.upgradeBonus(Effect.COOLDOWN), 0, .85);
+    }
     public int fortuneLevel() { return gear == Gear.CRYSTAL ? gear.stats(gearLevel).fortune() : 0; }
     public double fortuneBonus() { return Math.max(0, bonus(Effect.FORTUNE)); }
     public double luck() { return Math.max(0, bonus(Effect.RARE)); }

@@ -1,12 +1,15 @@
 package br.com.mineflux.mine;
 
+import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.player.Profile;
 import java.util.HashSet;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
+import java.util.List;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.ProgressionCatalog;
 import java.util.Set;
@@ -18,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Quebras adicionais entram pelo mesmo GameMode e passam pelas proteções e pela coleta normal. */
@@ -36,7 +41,7 @@ final class GearMining {
         int broken = 0;
         boolean blast = false;
         try {
-            Point center = new Point(origin.getX(), origin.getY(), origin.getZ());
+            Point center = point(origin);
             var deck=chamber.deck();
             int radius = chamber.attributes().area();
             int chain = chamber.attributes().chain();
@@ -62,13 +67,7 @@ final class GearMining {
                     }
                 }
             }
-            for (Point point : points) {
-                var round = Profile.of(player).round();
-                if (round.used() >= round.capacity() || !MineManager.validLoan(player, player.getMainHandItem())) break;
-                BlockPos target = position(point);
-                if (eligible(player, chamber, target, null)
-                        && player.gameMode.destroyBlock(target)) broken++;
-            }
+            broken = breakPoints(player, chamber, points.stream().map(GearMining::position).toList());
         } finally {
             EXPANDING.remove(player.getUUID());
         }
@@ -86,6 +85,82 @@ final class GearMining {
         }
     }
 
+    static List<BlockPos> activeTargets(ServerPlayer player, MineManager.Chamber chamber, ActivePower power) {
+        if (!(player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult hit)
+                || hit.getType() != HitResult.Type.BLOCK) return List.of();
+
+        BlockPos origin = hit.getBlockPos();
+        if (!eligible(player, chamber, origin, null)) return List.of();
+        Point center = point(origin);
+        var targets = new LinkedHashSet<BlockPos>();
+        switch (power) {
+            case VOLCANIC_WAVE, FRACTURE -> {
+                targets.add(origin);
+                int radius = power == ActivePower.VOLCANIC_WAVE ? chamber.gear().stats(chamber.gearLevel()).radius() : 1;
+                var axis = Axis.valueOf(hit.getDirection().getAxis().name());
+                MiningPattern.area(center, axis, radius, p -> eligible(player, chamber, position(p), null))
+                        .stream().map(GearMining::position).forEach(targets::add);
+            }
+            case PLASMA_BORE -> {
+                var direction = hit.getDirection().getOpposite();
+                for (int depth = 0; depth < 4; depth++) {
+                    BlockPos pos = origin.relative(direction, depth);
+                    if (!eligible(player, chamber, pos, null)) break;
+                    targets.add(pos);
+                }
+            }
+            case ABYSSAL_CHAIN, DOMINO -> {
+                if (!isOre(player, chamber, origin)) return List.of();
+                targets.add(origin);
+                var state = player.serverLevel().getBlockState(origin);
+                int limit = power == ActivePower.ABYSSAL_CHAIN ? chamber.gear().stats(chamber.gearLevel()).chainLimit() : 4;
+                MiningPattern.chain(center, limit, p -> eligible(player, chamber, position(p), state))
+                        .stream().map(GearMining::position).forEach(targets::add);
+            }
+            case UNSTABLE -> {
+                targets.add(origin);
+                for (var direction : net.minecraft.core.Direction.values()) {
+                    BlockPos pos = origin.relative(direction);
+                    if (eligible(player, chamber, pos, null)) targets.add(pos);
+                }
+            }
+            case QUANTUM_PULSE, SINGULARITY -> {
+                int limit = power == ActivePower.QUANTUM_PULSE ? 8 : 6;
+                return BlockPos.betweenClosedStream(origin.offset(-2, -2, -2), origin.offset(2, 2, 2))
+                        .filter(pos -> pos.distManhattan(origin) <= 2 && MineEvents.allowed(player, pos)
+                                && isOre(player, chamber, pos))
+                        .map(BlockPos::immutable).sorted(Comparator.comparingInt(origin::distManhattan)).limit(limit).toList();
+            }
+            default -> { }
+        }
+        return List.copyOf(targets);
+    }
+
+    static boolean isOre(ServerPlayer player, MineManager.Chamber chamber, BlockPos pos) {
+        var id = BuiltInRegistries.BLOCK.getKey(player.serverLevel().getBlockState(pos).getBlock());
+        return (id.getPath().endsWith("_ore") || id.getPath().equals("ancient_debris"))
+                && chamber.mine().generates(id.toString());
+    }
+
+    static void breakActive(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points) {
+        if (!EXPANDING.add(player.getUUID())) return;
+        try {
+            breakPoints(player, chamber, points);
+        } finally {
+            EXPANDING.remove(player.getUUID());
+        }
+    }
+
+    private static int breakPoints(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points) {
+        int broken = 0;
+        for (BlockPos target : points) {
+            var round = Profile.of(player).round();
+            if (round.used() >= round.capacity() || !MineManager.validLoan(player, player.getMainHandItem())) break;
+            if (eligible(player, chamber, target, null) && player.gameMode.destroyBlock(target)) broken++;
+        }
+        return broken;
+    }
+
     private static boolean eligible(ServerPlayer player, MineManager.Chamber chamber, BlockPos pos, BlockState match) {
         if (!MineEvents.allowed(player, pos)) return false;
         BlockState target = player.serverLevel().getBlockState(pos);
@@ -98,6 +173,8 @@ final class GearMining {
         if (y >= x && y >= z) return Axis.Y;
         return x >= z ? Axis.X : Axis.Z;
     }
+
+    private static Point point(BlockPos p) { return new Point(p.getX(), p.getY(), p.getZ()); }
 
     private static BlockPos position(Point p) { return new BlockPos(p.x(), p.y(), p.z()); }
 

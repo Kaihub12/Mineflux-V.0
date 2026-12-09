@@ -1,3 +1,6 @@
+import br.com.mineflux.core.ActivePower;
+import br.com.mineflux.core.ActivePowers;
+import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.CollectionVisuals;
 import br.com.mineflux.core.CardAlbum;
@@ -177,7 +180,7 @@ public class CoreTest {
                 && pack.album().copies().isEmpty(), "três opções distintas sem premiar antes da escolha");
         var base = new br.com.mineflux.core.MiningAttributes(null, 0, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
         check(base.speed()==1 && base.area()==0 && base.chain()==0 && base.fortuneBonus()==0
-                && base.power()==1 && base.criticalChance()==.05 && base.energyCost()==0, "perfil legado neutro");
+                && base.power()==1 && base.criticalChance()==.05 && base.cooldownReduction()==0, "perfil legado neutro");
         for (Gear gear : Gear.values()) {
             var attrs = new br.com.mineflux.core.MiningAttributes(gear, 3, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
             var round = attrs.start("core", 0, 1000, 20, 50, 2, 1.5);
@@ -306,7 +309,42 @@ public class CoreTest {
         for (int i=1;i<=20;i++) combo.collect(60+i, true, 1);
         check(combo.countAt(80)==20 && combo.charges()==3, "marcos e limite");
         check(combo.countAt(141)==0 && combo.charges()==3, "cargas duram a rodada");
-        check(combo.spend() && combo.spend() && combo.spend() && !combo.spend(), "consumo único por carga");
+        var otherRound = new br.com.mineflux.core.MiningCombo(60);
+        for (int tick = 1; tick <= 5; tick++) otherRound.collect(tick, true, 1);
+        long expires = combo.expires();
+        check(combo.spend() && combo.charges()==2 && combo.countAt(80)==20 && combo.expires()==expires,
+                "gastar carga durante o combo não avança nem renova a sequência");
+        check(otherRound.charges()==1 && otherRound.countAt(80)==0, "outra rodada conserva sua carga");
+        check(combo.spend() && combo.spend() && !combo.spend(), "consumo único por carga");
+    }
+
+    static void testActivePowers() {
+        var deck = new CardAlbum(Map.of(), Map.of(),
+                List.of(FluxCard.DUPLICATION.id(), FluxCard.DOMINO.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
+        var progression = new ProgressionData(1, 0, 0, Map.of(), Map.of("ability_cooldown", 20));
+        var attributes = new MiningAttributes(Gear.INDUSTRIAL, 1, progression, deck, null);
+        var powers = new ActivePowers(attributes);
+        var other = new ActivePowers(attributes);
+        var tool = ActivePowers.Slot.TOOL;
+        var card = ActivePowers.Slot.CARD;
+        check(powers.tool == ActivePower.SURVEY && powers.card == ActivePower.DOMINO,
+                "poder da ferramenta e primeira carta compatível no deck");
+        check(Arrays.stream(Gear.values()).map(ActivePower::fromTool).distinct().count() == Gear.values().length,
+                "cada ferramenta evolutiva tem um poder");
+        check(powers.energy() == 40 && powers.spend(tool, 20) && powers.energy() == 25,
+                "energia compartilhada a partir do valor inicial");
+        check(powers.readyAt(tool) == 60 && !powers.spend(tool, 59) && powers.energy() == 25,
+                "melhoria reduz a recarga e tentativa antecipada não gasta energia");
+        check(powers.spend(card, 59) && powers.energy() == 0 && powers.readyAt(card) == 139,
+                "a carta tem recarga independente");
+        check(powers.readiness(tool, 60) == ActivePowers.Readiness.ENERGY && !powers.spend(tool, 60),
+                "recarga completa sem energia não aplica o poder");
+        for (int i=0; i<20; i++) check(powers.recharge(), "recupera energia por quebra");
+        check(powers.energy() == ActivePowers.MAX_ENERGY && !powers.recharge() && powers.spend(tool, 60),
+                "limite de energia e ativação no tick exato");
+        check(other.energy() == 40 && other.readyAt(tool) == 0, "energia e recarga isoladas entre câmaras");
+        var noPowers = new ActivePowers(new MiningAttributes(null, 0, ProgressionData.EMPTY, CardAlbum.EMPTY, null));
+        check(!noPowers.recharge() && !noPowers.spend(card, 1), "rodada sem poder disponível");
     }
 
     public static void main(String[] args) throws Exception {
@@ -318,6 +356,7 @@ public class CoreTest {
         check(CollectionVisuals.fragments(1, 1) == 2 && CollectionVisuals.fragments(Integer.MAX_VALUE, 3) == 36,
                 "fragmentação visual limitada e escalável");
         testCombo();
+        testActivePowers();
         check(Economy.totalMultiplier(2, 2, 3) == 12.0, "2x2x3 != 12");
         check(Economy.totalMultiplier() == 1.0, "vazio != 1");
         check(Economy.payout(7, 1.5) == 10, "payout");

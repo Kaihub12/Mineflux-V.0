@@ -3,6 +3,7 @@ package br.com.mineflux.net;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionCatalog.Effect;
 import br.com.mineflux.core.ProgressionCatalog.Synergy;
@@ -103,7 +104,7 @@ public final class ProgressionService {
     public static boolean tryActivateSynergy(ServerPlayer player,Synergy synergy,ProgressionData progression) {
         if(synergy==null) return false;
         long now=System.currentTimeMillis();
-        double reduction=Math.clamp(progression.skillBonus(Effect.COOLDOWN)+progression.upgradeBonus(Effect.COOLDOWN),0,.85);
+        double reduction=MiningAttributes.cooldownReduction(progression);
         long delay=(long)(10_000*(1-reduction));
         Map<String,Long> last=COOLDOWNS.computeIfAbsent(player.getUUID(),ignored->new HashMap<>());
         long previous=last.getOrDefault(synergy.id,Long.MIN_VALUE);

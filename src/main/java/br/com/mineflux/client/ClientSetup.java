@@ -1,6 +1,7 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.Gear;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -40,6 +41,11 @@ public final class ClientSetup {
     private static final KeyMapping ROUND_KEY =
             new KeyMapping("key.mineflux.round", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
+    static final KeyMapping TOOL_POWER_KEY =
+            new KeyMapping("key.mineflux.survey", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+    static final KeyMapping CARD_POWER_KEY =
+            new KeyMapping("key.mineflux.card_power", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+
     static net.minecraft.network.chat.Component hubKey() { return HUB_KEY.getTranslatedKeyMessage(); }
     static net.minecraft.network.chat.Component menuKey() { return MENU_KEY.getTranslatedKeyMessage(); }
     static net.minecraft.network.chat.Component roundKey() { return ROUND_KEY.getTranslatedKeyMessage(); }
@@ -75,6 +81,8 @@ public final class ClientSetup {
             e.register(HUB_KEY);
             e.register(MENU_KEY);
             e.register(ROUND_KEY);
+            e.register(TOOL_POWER_KEY);
+            e.register(CARD_POWER_KEY);
         });
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(HubNpcModel.LAYER, HubNpcModel::createBodyLayer));
@@ -98,6 +106,8 @@ public final class ClientSetup {
         CardWall.tick(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
+        while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);
+        while (CARD_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.CARD_POWER);
         while (HUB_KEY.consumeClick()) {
             PacketDistributor.sendToServer(new Network.Action(HubLayout.Sector.PLAZA.ordinal()));
         }
@@ -106,6 +116,17 @@ public final class ClientSetup {
         }
         while (MENU_KEY.consumeClick()) {
             mc.setScreen(new MenuScreen(HubLayout.Role.GUIDE));
+        }
+    }
+
+    private static void tryPower(Minecraft mc, int action) {
+        var state = ClientHandlers.mining;
+        var powers = ClientHandlers.powers;
+        if (mc.screen != null || state == null || powers == null || !state.round().active()
+                || !state.round().id().equals(powers.round())) return;
+        ActivePower power = action == ServerActions.TOOL_POWER ? powers.tool() : powers.card();
+        if (power != ActivePower.NONE) {
+            PacketDistributor.sendToServer(new Network.RoundAction(action, powers.round(), state.tier()));
         }
     }
 

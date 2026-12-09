@@ -1,3 +1,16 @@
+# Próximo módulo — 0.11.x Exponential Growth
+
+1. Medir a renda por rodada e por minuto com os preços atuais e comparar precisão, volume e valor sob o mesmo tempo, nível e investimento.
+2. Simular as primeiras compras a partir de Ferro com a Picareta de Serviço. Testar a hipótese de até três rodadas para a primeira melhoria e registrar os coeficientes antes de alterar preços.
+3. Usar o fluxo existente de recibo e saturação da economia. Cobrir 12× para 2× · 2× · 3×, extremos de cópias e níveis, mochila cheia, fator congelado, reconexão e venda repetida.
+4. Antes da publicação, conferir os atalhos e o HUD da 0.10.5 com dois clientes conectados e reabrir uma cópia de um save anterior.
+
+## Histórico — preparação da Sondagem Industrial em 0.10.5
+
+## 0.10.5 em desenvolvimento — Sondagem Industrial
+
+Confirmar com dois clientes gráficos em câmaras separadas o atalho V, o HUD de cargas e os avisos da barra de ação. O teste automatizado no servidor já cobriu minério encontrado, busca vazia, ausência de carga, ferramenta fora da mão principal, isolamento entre câmaras e venda única de cada recibo. Na sessão gráfica, conferir também a volta ao HUB e a tela do recibo.
+
 # Próxima tarefa proposta — 0.10.5 Mining Abilities
 
 Definir ativações das ferramentas usando a reserva de cargas da rodada. Reutilizar a validação de origem, distinguir gasto de coleta e verificar isolamento entre câmaras. Validar em jogo combo, HUD e consumo por crítico antes de ampliar as habilidades. Não alterar economia, recibos ou os efeitos visuais já introduzidos em 0.10.4.

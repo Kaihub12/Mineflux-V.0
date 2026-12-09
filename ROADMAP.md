@@ -1,3 +1,11 @@
+## 0.10.5 — Active Powers
+
+Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. O próximo módulo planejado é **0.11.x Exponential Growth**.
+
+## 0.10.5 em desenvolvimento — Sondagem Industrial
+
+A Sondagem Industrial é a primeira habilidade da etapa. A versão do JAR foi atualizada para 0.10.5. O teste automatizado de servidor confirmou o isolamento de duas câmaras e a venda única dos recibos. A conferência no cliente gráfico está pendente.
+
 # Roadmap oficial
 
 A revisão visual do HUD integra a base da v0.9.10.
@@ -10,7 +18,7 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.2 Mineral Resistance
   - [x] 0.10.3 Combo System
   - [x] 0.10.4 Visual Collection — fragmentação, atração e raridade sem drops físicos; oito portais clássicos com interior animado e tema próprio por mina, além dos projetos Blockbench texturizados.
-  - [ ] 0.10.5 Mining Abilities — ativação de habilidades com cargas da rodada.
+  - [x] 0.10.5 Active Powers — poderes de ferramenta e carta, energia, recarga e atalhos.
 - [ ] 0.11.x Exponential Growth
 - [ ] 0.12.x Flux Builds
 - [ ] 0.13.x Advanced Arsenal

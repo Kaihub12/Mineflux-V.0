@@ -1,6 +1,11 @@
 package br.com.mineflux.mine;
 
 import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.ActivePower;
+import br.com.mineflux.core.ActivePowers;
+import br.com.mineflux.core.ActivePowers.Slot;
+import br.com.mineflux.net.ComboState;
+import br.com.mineflux.net.PowerState;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.MineralResistance;
@@ -45,7 +50,8 @@ public final class MineManager {
     private static final Map<MinecraftServer, Map<UUID, Chamber>> CHAMBERS = new WeakHashMap<>();
     private static final int FIRST_PRIVATE_X = 1024;
 
-    record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes, MineralResistance resistance, MiningCombo combo) {
+    record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes, MineralResistance resistance,
+                   MiningCombo combo, ActivePowers powers) {
         Gear gear() { return attributes.gear(); }
         int gearLevel() { return attributes.gearLevel(); }
         CardAlbum deck() { return attributes.deck(); }
@@ -108,7 +114,7 @@ public final class MineManager {
         var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), profile.cards(),
                 ProgressionService.activeSynergy(profile));
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow()));
+                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow()), new ActivePowers(attributes));
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         String id = UUID.randomUUID().toString();
         fill(level, chamber, id);
@@ -136,6 +142,7 @@ public final class MineManager {
         }
         player.getInventory().add(ServicePickaxe.bind(tool, id));
         show(player, false);
+        PowerState.send(player, id, chamber.powers());
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.3F);
         player.playNotifySound(SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.25F, 1.25F);
         HubLayout.Point entryPos = chamber.mine().spawn();
@@ -203,7 +210,7 @@ public final class MineManager {
                 spawn(player, level, chamber);
             }
             Chamber reset = new Chamber(chamber.mine(), chamber.x(),
-                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.attributes(), new MineralResistance(), chamber.combo());
+                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.attributes(), new MineralResistance(), chamber.combo(), chamber.powers());
             fill(level, reset, round.id());
             chambers(player.server).put(player.getUUID(), reset);
             hint(player, "regenerated");
@@ -244,6 +251,78 @@ public final class MineManager {
         if (chamber == null || !round.active() || !ServicePickaxe.belongsTo(stack, round.id())) return false;
         return chamber.gear() == null ? stack.is(ModContent.SERVICE_PICKAXE.get())
                 : stack.is(ModContent.gearItem(chamber.gear())) && EvolvingTool.level(stack) == chamber.gearLevel();
+    }
+
+    public static void activatePower(ServerPlayer player, String roundId, Slot slot) {
+        if (!inMines(player) || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
+        var round = Profile.of(player).round();
+        Chamber chamber = chamber(player);
+        if (!round.active() || !round.id().equals(roundId) || System.currentTimeMillis() >= round.endsAt()
+                || chamber == null || !chamber.contains(player)) return;
+
+        ActivePowers powers = chamber.powers();
+        ActivePower power = powers.power(slot);
+        if (power == ActivePower.NONE) return;
+        if (!validLoan(player, player.getMainHandItem())) {
+            hint(player, power == ActivePower.SURVEY ? "survey_needs_tool" : "power_needs_tool");
+            return;
+        }
+        long now = player.serverLevel().getGameTime();
+        switch (powers.readiness(slot, now)) {
+            case UNAVAILABLE -> { return; }
+            case COOLDOWN -> {
+                hint(player, "power_cooldown", (powers.readyAt(slot) - now + 19) / 20);
+                return;
+            }
+            case ENERGY -> {
+                hint(player, "power_energy", power.energy);
+                return;
+            }
+            case READY -> { }
+        }
+
+        if (power == ActivePower.SURVEY || power == ActivePower.RESONANCE) {
+            if (power == ActivePower.SURVEY && !chamber.combo().spend()) {
+                hint(player, "survey_no_charge");
+                return;
+            }
+            powers.spend(slot, now);
+            if (power == ActivePower.SURVEY) ComboState.send(player, roundId, chamber.combo());
+            PowerState.send(player, roundId, powers);
+            survey(player, chamber, power == ActivePower.SURVEY ? 4 : 6);
+            return;
+        }
+
+        if (round.used() >= round.capacity()) {
+            hint(player, "bag_full");
+            return;
+        }
+        var targets = GearMining.activeTargets(player, chamber, power);
+        if (targets.isEmpty()) {
+            hint(player, "power_invalid_target");
+            return;
+        }
+        powers.spend(slot, now);
+        PowerState.send(player, roundId, powers);
+        GearMining.breakActive(player, chamber, targets);
+        hint(player, "power_activated", Component.translatable(power.nameKey()));
+    }
+
+    private static void survey(ServerPlayer player, Chamber chamber, int radius) {
+        BlockPos center = player.blockPosition();
+        BlockPos closest = null;
+        double best = Double.POSITIVE_INFINITY;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius),
+                center.offset(radius, radius, radius))) {
+            double distance = center.distSqr(pos);
+            if (distance > radius * radius || distance >= best || !chamber.mineable(pos)) continue;
+            if (!GearMining.isOre(player, chamber, pos)) continue;
+            closest = pos.immutable();
+            best = distance;
+        }
+        if (closest == null) hint(player, "survey_empty", radius);
+        else hint(player, "survey_found", player.level().getBlockState(closest).getBlock().getName(),
+                closest.getX(), closest.getY(), closest.getZ());
     }
 
     public static void recover(ServerPlayer player) {

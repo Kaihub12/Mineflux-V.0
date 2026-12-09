@@ -1,3 +1,13 @@
+## 0.10.5 — Active Powers
+
+- Poderes para as seis ferramentas evolutivas e para Fratura Sísmica, Efeito Dominó, Singularidade e Núcleo Instável.
+- Energia recuperada em quebras manuais aceitas no combo, recargas independentes com bônus do Nexus e atalhos configuráveis V e B.
+- Estado sincronizado no HUD pelo protocolo 11. Poderes de corte aproveitam a coleta e as proteções das câmaras existentes.
+
+## 0.10.5 em desenvolvimento — Sondagem Industrial
+
+Implementada a Sondagem da Picareta Industrial, com atalho, indicação do custo no HUD e resultado privado. Um aviso orienta a segurar a ferramenta da rodada na mão principal antes de gastar uma carga. Testes do núcleo verificam a preservação da sequência e o isolamento das cargas entre rodadas. O teste de servidor confirmou os avisos, o isolamento da sondagem em duas câmaras e a venda única de cada recibo no HUB.
+
 ## 0.10.4 — Visual Collection
 
 Coletas confirmadas fragmentam visualmente o recurso aceito e atraem as partículas ao jogador. O tamanho do efeito acompanha a quantidade aceita, tem limite por evento e expansões usam intensidade reduzida. Quatro faixas de valor base recebem cores, sons e rótulos de raridade localizados. Os efeitos não criam `ItemEntity` nem drops econômicos físicos; mochila, recibo, preços, multiplicadores e saves permanecem no fluxo existente. Nenhuma mudança de protocolo ou formato de save.

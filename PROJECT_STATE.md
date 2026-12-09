@@ -1,3 +1,13 @@
+## 0.10.5 — Active Powers
+
+A câmara privada guarda energia e dois prazos de recarga em ticks. A seleção usa a ferramenta e o deck já congelados na entrada. O servidor valida rodada, empréstimo, posição, alvo e espaço na mochila. As quebras ativas percorrem o mesmo GameMode, resistência e coleta das quebras derivadas. A regeneração do poço preserva o estado. O fim da rodada descarta esse estado. O protocolo de rede agora é 11. Os codecs de save, modelos 3D e fatores cumulativos de venda foram preservados.
+
+CoreTest passou com JDK 21 e cobriu seleção do primeiro poder de carta, energia compartilhada, teto, redução de recarga, prazos independentes e isolamento entre rodadas. O Gradle com NeoForge 21.1.244 compilou a versão 0.10.5. O GameTest em cópia de trabalho passou com dois jogadores simulados. Conferiu Sondagem, Fratura, ausência de ganho de energia e combo por quebras derivadas, recuperação de energia por quebra manual, sincronização de estado e venda única dos recibos. O teste gráfico com dois clientes e a abertura de um save real anterior seguem pendentes.
+
+## 0.10.5 em desenvolvimento — Sondagem Industrial
+
+A Sondagem usa a reserva de combo e valida rodada, prazo, câmara e empréstimo da ferramenta no servidor. Pressionar o atalho com a ferramenta fora da mão principal exibe um aviso e preserva a carga. O CoreTest passou com JDK 21, incluindo gasto sem avançar o combo e isolamento de cargas entre rodadas. Os JSONs em português e inglês têm as mesmas 300 chaves. O build Gradle 8.14.3 passou com JDK 21 e NeoForge 21.1.244, gerando o JAR 0.10.5. O GameTest em uma cópia de trabalho passou no Minecraft 1.21.1 com NeoForge 21.1.244 e dois jogadores simulados. O servidor respeitou a carga, preservou a sequência, ignorou o minério de fora do poço e enviou o estado do combo da rodada certa. A busca vazia consumiu a carga. A mão principal vazia preservou a carga. Os dois recibos foram vendidos no HUB e a segunda tentativa de venda não gerou crédito. O teste chamou as ações de servidor e capturou as mensagens e os pacotes enviados. A tecla, a conexão real e o HUD aguardam uma sessão gráfica.
+
 ## Estado atual — v0.10.4 Visual Collection
 
 Galeria de Portais tem oito modelos 3D com silhueta clássica do Nether; cada mina recebe moldura de obsidiana tingida e portal interno animado com textura própria de 12 quadros. O `.bbmodel` exibe o quadro inicial; no Minecraft a animação vem do PNG vertical e do `.png.mcmeta`. As projeções `Display.ItemDisplay` não têm colisão. Um boolean opcional novo em `HubData` monta essas projeções uma vez; saves antigos o leem como falso e montam as oito. Os gatilhos, coordenadas e blocos de portal existentes foram mantidos.

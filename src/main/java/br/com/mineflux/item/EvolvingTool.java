@@ -1,5 +1,6 @@
 package br.com.mineflux.item;
 
+import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.registry.ModContent;
 import java.util.List;
@@ -33,6 +34,9 @@ public final class EvolvingTool extends ServicePickaxe {
         tooltip.add(label("speed", decimal(stats.speed())));
         tooltip.add(label("payout", decimal(stats.payout())));
         tooltip.add(ability(gear, level));
+        var power = ActivePower.fromTool(gear);
+        tooltip.add(Component.translatable("power.mineflux.tooltip",
+                Component.translatable(power.nameKey()), power.energy, power.cooldownTicks / 20));
         tooltip.add(label("price", gear.price));
         tooltip.add(requirement(gear));
         if (level < Gear.MAX_LEVEL) tooltip.add(label("next_cost", gear.upgradeCost(level)));

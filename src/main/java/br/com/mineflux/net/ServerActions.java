@@ -1,5 +1,6 @@
 package br.com.mineflux.net;
 
+import br.com.mineflux.core.ActivePowers.Slot;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.hub.HubManager;
@@ -15,6 +16,8 @@ public final class ServerActions {
     public static final int SELL = 103;
     public static final int UPGRADE = 104;
     public static final int REPLAY = 105;
+    public static final int TOOL_POWER = 106;
+    public static final int CARD_POWER = 107;
     public static final int ENTER_MINE = 200;
     public static final int UNLOCK_MINE = 300;
 
@@ -37,7 +40,13 @@ public final class ServerActions {
     }
 
     public static void roundAction(ServerPlayer player, Network.RoundAction request) {
-        if (!player.isAlive() || player.isSpectator() || !HubManager.inHub(player)) return;
+        if (!player.isAlive() || player.isSpectator()) return;
+        if (request.action() == TOOL_POWER || request.action() == CARD_POWER) {
+            var slot = request.action() == TOOL_POWER ? Slot.TOOL : Slot.CARD;
+            MineManager.activatePower(player, request.roundId(), slot);
+            return;
+        }
+        if (!HubManager.inHub(player)) return;
         var round = Profile.of(player).round();
         if (round.active()) return;
         switch (request.action()) {

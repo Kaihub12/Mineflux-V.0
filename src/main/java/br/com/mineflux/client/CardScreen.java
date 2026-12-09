@@ -156,6 +156,12 @@ public final class CardScreen extends Screen {
         } else {
             line(g,81,62,"Coleção "+a.owned(c)+" · Equipadas "+a.equipped(c)+" · Nv. "+a.level(c),0xffadcbdb);
             g.drawWordWrap(font,Component.literal(description(c,a.level(c))),left+81,top+77,218,0xffe2e8eb);
+            var power = ActivePower.fromCard(c);
+            if (power != ActivePower.NONE) {
+                g.drawString(font, Component.translatable("power.mineflux.tooltip",
+                        Component.translatable(power.nameKey()), power.energy, power.cooldownTicks / 20),
+                        left+81, top+96, 0xffe6b6ff);
+            }
             line(g,81,107,"Venda do deck ×"+fmt(a.sale()),0xffffd181);
             boolean deckFull = a.deck().size() >= Math.min(a.slots(), view.maxSlots());
             line(g,81,121,deckFull ? "Deck cheio: retire uma equipada." : "Use Equipar para ativar a carta.",0xffa7bac9);

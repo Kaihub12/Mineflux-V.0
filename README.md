@@ -1,10 +1,37 @@
+# MineFlux 0.10.5 — Active Powers
+
+Use **V** para o poder da ferramenta ou **B** para o da carta durante a rodada. Reconfigure ambos em **Opções → Controles → MineFlux**. Segure a ferramenta emprestada na mão principal. O HUD mostra energia, custo e tempo até cada poder recarregar. A primeira carta compatível na ordem do deck fornece o poder de B.
+
+Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual aceita no combo recupera 5. Os dois poderes usam a mesma reserva e têm recargas independentes, reduzidas pelos bônus do Nexus. A Sondagem Industrial continua exigindo uma carga de combo, que é consumida mesmo quando a busca está vazia.
+
+| Origem | Efeito | Energia / recarga base |
+| --- | --- | --- |
+| Picareta Industrial | Localiza o minério mais próximo em até 4 blocos | 15 + 1 carga / 4 s |
+| Picareta Cristalina | Localiza o minério mais próximo em até 6 blocos | 20 / 7 s |
+| Picareta Vulcânica | Corta o plano da face visada, conforme o nível da ferramenta | 30 / 9 s |
+| Broca de Plasma | Perfura até quatro blocos a partir da face visada | 25 / 7 s |
+| Extrator Abissal | Encadeia minério do mesmo tipo, conforme o nível da ferramenta | 30 / 9 s |
+| Triturador Quântico | Atinge até oito minérios num raio de dois passos do alvo | 35 / 10 s |
+| Fratura Sísmica | Corta um plano de 3 × 3 na face visada | 25 / 8 s |
+| Efeito Dominó | Encadeia até quatro minérios iguais além do alvo | 25 / 8 s |
+| Singularidade | Atinge até seis minérios num raio de dois passos do alvo | 30 / 9 s |
+| Núcleo Instável | Atinge o alvo e os seis vizinhos pelas faces | 35 / 10 s |
+
+Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.5 no cliente e no servidor.
+
+## Histórico da 0.10.5 — primeira implementação da Sondagem
+
+## 0.10.5 em desenvolvimento — Sondagem Industrial
+
+Com a Picareta Industrial da rodada na mão principal, pressione V (reconfigurável) para sondar até 4 blocos. Cada sondagem consome uma carga de combo, inclusive quando não encontra minério. O resultado indica o minério mais próximo e suas coordenadas. Se a ferramenta estiver fora da mão principal, a barra de ação avisa e a carga é preservada.
+
 # MineFlux 0.10.4 — Visual Collection
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
 A Galeria exibe oito portais 3D com o formato clássico do portal do Nether, moldura de obsidiana tingida pelo tema de cada mina e interior pixelado animado com cor e padrão próprios. No Minecraft, cada interior percorre 12 quadros em ciclo contínuo; no Blockbench o projeto Java mostra o primeiro quadro estático. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais continuam usando as posições e interações existentes, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
 
-A próxima entrega planejada é **0.10.5 Mining Abilities**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha.
 
@@ -17,7 +44,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.10.4.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.10.5.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
