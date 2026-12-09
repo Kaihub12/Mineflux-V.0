@@ -31,7 +31,8 @@ def render_model(name, path, palette, size=(250, 360)):
     draw = ImageDraw.Draw(image, "RGBA")
     ox, oy = size[0] / 2, size[1] - 205
     base = palette[0]
-    material = {"frame": palette[0], "accent": palette[1], "energy": palette[2],
+    frame = tuple(round(c * .38 + base * .62) for c, base in zip(palette[0], (31, 22, 43)))
+    material = {"frame": frame, "accent": palette[1], "energy": palette[2],
                 "spark": palette[3] if len(palette) > 3 else palette[2], "shard": palette[1]}
     model = json.loads(path.read_text(encoding="utf-8"))
     for element in sorted(model["elements"], key=lambda e: sum(e["from"]) + sum(e["to"])):

@@ -6,6 +6,12 @@ Iteração visual da mesma entrega: os oito portais ganharam armações voxel 3D
 
 Os doze projetos editáveis do Blockbench agora incorporam os PNGs e abrem sem referências externas de textura. Adicionada a textura de brilho dos portais que faltava.
 
+Após feedback visual, os portais foram refeitos como portais clássicos do Nether: moldura retangular de obsidiana e campo roxo pixelado central. A geometria futurista e as cores temáticas da superfície foram retiradas.
+
+Personalização restaurada conforme esclarecimento: a forma de portal vanilla foi mantida, enquanto a moldura e o padrão/cor do campo interno voltaram a refletir o tema próprio de cada mina.
+
+O campo interno de cada portal agora anima no Minecraft por uma folha de 12 quadros e metadados `.mcmeta`; o projeto Java do Blockbench continua exibindo seu quadro estático inicial.
+
 ## 0.10.3 — Combo System
 
 Cada quebra manual com coleta aceita soma um passo ao combo. A janela padrão é de 60 ticks do servidor (`comboWindowTicks`). A cada cinco passos, a rodada concede uma carga, até três. Para gastar uma carga e garantir um crítico de integridade, mine um minério especial agachado com a ferramenta da rodada. A pausa encerra a sequência e conserva as cargas até o fim da rodada. Quebras derivadas e golpes parciais não avançam o contador.

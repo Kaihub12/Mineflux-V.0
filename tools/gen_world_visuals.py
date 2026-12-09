@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Gera os modelos 3D originais dos portais e fragmentos visuais do MineFlux."""
 import base64
+from io import BytesIO
 import json
+import math
 from pathlib import Path
 import uuid
 from PIL import Image, ImageDraw
@@ -35,42 +37,46 @@ def save_portal_textures(name, palette):
     frame, edge, energy, spark = palette
     directory = ROOT / "textures/item/portals"
     directory.mkdir(parents=True, exist_ok=True)
-    tile = Image.new("RGBA", (16, 16), (*frame, 255))
+    obsidian = tuple(round(c * .38 + base * .62) for c, base in zip(frame, (31, 22, 43)))
+    tile = Image.new("RGBA", (16, 16), (*obsidian, 255))
     d = ImageDraw.Draw(tile)
-    d.rectangle((0, 0, 15, 15), outline=shade(frame, .38) + (255,))
-    d.rectangle((1, 1, 14, 2), fill=shade(edge, 1.22) + (255,))
-    d.rectangle((1, 3, 2, 14), fill=shade(edge, 1.10) + (255,))
-    d.rectangle((3, 13, 14, 14), fill=shade(frame, .65) + (255,))
-    d.rectangle((13, 3, 14, 12), fill=shade(frame, .7) + (255,))
-    for x, y in ((4, 5), (11, 4), (7, 10), (5, 12), (10, 8)):
-        d.point((x, y), fill=edge + (255,))
-    for x, y in ((3, 3), (12, 12)):
-        d.point((x, y), fill=spark + (255,))
+    d.rectangle((0, 0, 15, 15), outline=shade(obsidian, .55) + (255,))
+    # Granulação escura e veios violetas sutis, no aspecto blocado da obsidiana.
+    for x, y in ((2, 3), (5, 2), (10, 3), (13, 5), (3, 8), (8, 6),
+                 (12, 9), (5, 12), (9, 13), (13, 14)):
+        d.point((x, y), fill=shade(obsidian, 1.35) + (255,))
+    d.line((6, 4, 7, 5, 8, 5), fill=shade(edge, .52) + (255,), width=1)
+    d.line((10, 10, 11, 11), fill=shade(edge, .42) + (255,), width=1)
     tile.save(directory / f"{name}_frame.png")
 
-    accent = Image.new("RGBA", (16, 16), (*shade(frame, .72), 255))
-    d = ImageDraw.Draw(accent)
-    d.rectangle((1, 1, 14, 14), outline=edge + (255,))
-    d.line((2, 12, 7, 7, 12, 12), fill=spark + (255,), width=2)
-    d.point((7, 4), fill=edge + (255,))
-    d.point((4, 7), fill=shade(edge, 1.3) + (255,))
-    accent.save(directory / f"{name}_accent.png")
-
-    pane = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pane)
-    d.rectangle((2, 0, 13, 15), fill=energy + (104,))
-    d.polygon([(3, 13), (6, 3), (8, 8), (11, 1), (13, 13)], fill=shade(energy, 1.2) + (126,))
-    d.line((5, 12, 7, 7, 8, 9, 11, 3), fill=spark + (220,), width=1)
-    for x, y in ((4, 4), (11, 10), (8, 2), (6, 14)):
-        d.point((x, y), fill=(255, 255, 255, 230))
-    pane.save(directory / f"{name}_energy.png")
-
-    glint = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    d = ImageDraw.Draw(glint)
-    d.polygon([(7, 0), (9, 6), (15, 8), (9, 10), (7, 16), (5, 10), (0, 8), (5, 6)],
-              fill=spark + (255,))
-    d.point((7, 7), fill=(255, 255, 255, 255))
-    glint.save(directory / f"{name}_spark.png")
+    # Folhas verticais 16x16; o .mcmeta percorre o redemoinho em um ciclo contínuo.
+    frame_count = 12
+    dark = shade(energy, .22)
+    mid = shade(energy, .55)
+    sheet = Image.new("RGBA", (16, 16 * frame_count), (0, 0, 0, 255))
+    seed = sum(name.encode("utf-8")) * .013
+    for frame_index in range(frame_count):
+        t = frame_index * (2 * math.pi / frame_count)
+        frame_image = Image.new("RGBA", (16, 16), (*dark, 255))
+        for y in range(16):
+            for x in range(16):
+                dx, dy = x - 7.5, y - 7.5
+                radius = math.sqrt(dx * dx + dy * dy)
+                angle = math.atan2(dy, dx)
+                wave = math.sin(angle * 2.0 + radius * .78 - t + seed)
+                color = spark if wave > .72 else energy if wave > .05 else mid if wave > -.58 else dark
+                frame_image.putpixel((x, y), (*color, 255))
+        d = ImageDraw.Draw(frame_image)
+        # Brilho central e duas faíscas móveis fazem a rotação continuar legível em 16×16.
+        cx = round(7.5 + 2.5 * math.cos(t + seed))
+        cy = round(7.5 + 2.5 * math.sin(t + seed))
+        d.point((cx, cy), fill=(255, 255, 255, 255))
+        d.point(((cx + 5) % 16, (cy + 7) % 16), fill=spark + (255,))
+        sheet.paste(frame_image, (0, frame_index * 16))
+    sheet.save(directory / f"{name}_energy.png")
+    (directory / f"{name}_energy.png.mcmeta").write_text(json.dumps({
+        "animation": {"frametime": 2, "frames": list(range(frame_count)), "interpolate": False}
+    }, indent=2) + "\n", encoding="utf-8")
 
 
 def face_map(texture):
@@ -85,62 +91,17 @@ def cube(name, start, end, texture, rotation=None):
     return element
 
 
-def portal_elements(mine, width, height):
-    elements = []
-    left, right = (0, 3), (width - 3, width)
-    elements.append(cube("pilar esquerdo", [*left[:1], 0, 6], [left[1], height - 2, 10], "frame"))
-    elements.append(cube("pilar direito", [right[0], 0, 6], [right[1], height - 2, 10], "frame"))
-    elements.append(cube("travessa superior", [0, height - 3, 5], [width, height, 11], "frame"))
-    elements.append(cube("base esquerda", [0, 0, 4], [5, 2, 12], "accent"))
-    elements.append(cube("base direita", [width - 5, 0, 4], [width, 2, 12], "accent"))
-    elements.append(cube("veio de energia", [4, 3, 7], [width - 4, height - 4, 9], "energy"))
-    elements.append(cube("trilho interno esquerdo", [3, 3, 5], [4, height - 4, 11], "accent"))
-    elements.append(cube("trilho interno direito", [width - 4, 3, 5], [width - 3, height - 4, 11], "accent"))
-
-    mid = width // 2
-    if mine == "iron":
-        elements += [cube("coroa de engrenagens", [mid - 4, height - 1, 2], [mid + 4, height + 1, 14], "accent"),
-                     cube("núcleo de latão", [mid - 2, height, 4], [mid + 2, height + 3, 12], "spark"),
-                     cube("rebites de ombro", [1, height - 5, 1], [4, height - 2, 15], "spark"),
-                     cube("rebites direitos", [width - 4, height - 5, 1], [width - 1, height - 2, 15], "spark")]
-    elif mine == "crystal":
-        elements += [cube("espinha cristalina", [mid - 2, height - 1, 4], [mid + 2, height + 5, 12], "spark"),
-                     cube("prisma esquerdo", [1, height - 1, 5], [4, height + 2, 11], "accent"),
-                     cube("prisma direito", [width - 4, height - 1, 5], [width - 1, height + 2, 11], "accent"),
-                     cube("agulha central", [mid - 1, height + 3, 6], [mid + 1, height + 7, 10], "energy")]
-    elif mine == "magma":
-        elements += [cube("crista ígnea central", [mid - 3, height - 1, 4], [mid + 3, height + 2, 12], "accent"),
-                     cube("chama esquerda", [2, height - 1, 5], [5, height + 3, 11], "spark"),
-                     cube("chama direita", [width - 5, height - 1, 5], [width - 2, height + 3, 11], "spark"),
-                     cube("lâmina incandescente", [mid - 1, height + 1, 7], [mid + 1, height + 5, 9], "energy")]
-    elif mine == "glacial":
-        elements += [cube("estalactite central", [mid - 2, height - 1, 4], [mid + 2, height + 6, 12], "spark"),
-                     cube("estalactite esquerda", [2, height - 1, 5], [4, height + 3, 11], "energy"),
-                     cube("estalactite direita", [width - 4, height - 1, 5], [width - 2, height + 3, 11], "energy"),
-                     cube("gelo facetado", [mid - 5, height - 3, 5], [mid + 5, height - 1, 11], "accent")]
-    elif mine == "radioactive":
-        elements += [cube("reator radioativo", [mid - 3, height - 1, 4], [mid + 3, height + 3, 12], "energy"),
-                     cube("aleta esquerda", [1, height - 1, 4], [3, height + 4, 12], "accent"),
-                     cube("aleta direita", [width - 3, height - 1, 4], [width - 1, height + 4, 12], "accent"),
-                     cube("antena de contenção", [mid - 1, height + 2, 6], [mid + 1, height + 6, 10], "spark")]
-    elif mine == "abyssal":
-        elements += [cube("âncora abissal", [mid - 4, height - 1, 3], [mid + 4, height + 2, 13], "accent"),
-                     cube("nadadeira externa esquerda", [-2, 2, 3], [1, height - 1, 13], "accent"),
-                     cube("nadadeira externa direita", [width - 1, 2, 3], [width + 2, height - 1, 13], "accent"),
-                     cube("pérola abissal", [mid - 2, height, 5], [mid + 2, height + 4, 11], "energy")]
-    elif mine == "cosmic":
-        elements += [cube("anel orbital superior", [mid - 5, height - 1, 2], [mid + 5, height + 2, 14], "accent"),
-                     cube("órbita vertical", [mid - 1, height - 3, 3], [mid + 1, height + 5, 13], "energy"),
-                     cube("satélite esquerdo", [1, height - 1, 4], [4, height + 2, 12], "spark"),
-                     cube("satélite direito", [width - 4, height - 1, 4], [width - 1, height + 2, 12], "spark")]
-    else:
-        elements += [cube("nó de convergência", [mid - 3, height - 2, 3], [mid + 3, height + 4, 13], "energy"),
-                     cube("braço de fluxo esquerdo", [1, height - 1, 4], [5, height + 2, 12], "accent"),
-                     cube("braço de fluxo direito", [width - 5, height - 1, 4], [width - 1, height + 2, 12], "accent"),
-                     cube("eixo da singularidade", [mid - 1, height + 2, 6], [mid + 1, height + 7, 10], "spark")]
-    for x in range(5, width - 4, 3):
-        elements.append(cube("marcador da travessa", [x, height - 2, 2], [x + 1, height - 1, 14], "spark"))
-    return elements
+def portal_elements(width=16, height=16):
+    # Silhueta de portal do Nether: moldura retangular simples e campo preenchido.
+    # Interior 8×12 mantém a proporção clássica 2:3 da abertura do portal vanilla.
+    left, right = (1, 4), (12, 15)
+    return [
+        cube("obsidiana esquerda", [left[0], 0, 6], [left[1], height, 10], "frame"),
+        cube("obsidiana direita", [right[0], 0, 6], [right[1], height, 10], "frame"),
+        cube("obsidiana inferior", [left[1], 0, 6], [right[0], 2, 10], "frame"),
+        cube("obsidiana superior", [left[1], height - 2, 6], [right[0], height, 10], "frame"),
+        cube("campo do portal", [left[1], 2, 7.5], [right[0], height - 2, 8.5], "energy"),
+    ]
 
 
 def fragment_textures():
@@ -183,6 +144,14 @@ def write_blockbench_project(name, model_path, texture_paths, output):
     textures = []
     for index, key in enumerate(texture_names):
         image_path = texture_paths[key]
+        image_bytes = image_path.read_bytes()
+        if image_path.name.endswith("_energy.png"):
+            # O projeto editável mostra o primeiro quadro; no Minecraft a folha usa o .mcmeta.
+            with Image.open(image_path) as sheet:
+                image = sheet.convert("RGBA").crop((0, 0, 16, 16))
+                buffer = BytesIO()
+                image.save(buffer, format="PNG")
+                image_bytes = buffer.getvalue()
         textures.append({
             "name": image_path.name,
             "id": str(index),
@@ -193,7 +162,7 @@ def write_blockbench_project(name, model_path, texture_paths, output):
             "uv_width": 16,
             "uv_height": 16,
             "frame_time": 1,
-            "source": "data:image/png;base64," + base64.b64encode(image_path.read_bytes()).decode("ascii"),
+            "source": "data:image/png;base64," + base64.b64encode(image_bytes).decode("ascii"),
         })
 
     elements = []
@@ -245,17 +214,17 @@ def main():
     blockbench_dir = ROOT.parent.parent.parent.parent.parent / "models/blockbench"
     for index, (name, palette) in enumerate(MINES.items(), 1):
         save_portal_textures(name, palette)
-        width, height = (16, 16) if index <= 3 else (12, 12)
+        width, height = 16, 16
         model = {
-            "textures": {key: f"mineflux:item/portals/{name}_{key}" for key in ("frame", "accent", "energy", "spark")},
-            "elements": portal_elements(name, width, height),
+            "textures": {key: f"mineflux:item/portals/{name}_{key}" for key in ("frame", "energy")},
+            "elements": portal_elements(width, height),
             "display": {"fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [8, 8, 8]}},
         }
         (portal_dir / f"{name}.json").write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         write_blockbench_project(
             f"MineFlux Portal - {name.title()}", portal_dir / f"{name}.json",
             {key: ROOT / f"textures/item/portals/{name}_{key}.png"
-             for key in ("frame", "accent", "energy", "spark")},
+             for key in ("frame", "energy")},
             blockbench_dir / "portals" / f"{name}.bbmodel")
         overrides.append({"predicate": {"mineflux:portal": index}, "model": f"mineflux:item/portals/{name}"})
     (ROOT / "models/item/portal_projection.json").write_text(json.dumps({

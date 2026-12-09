@@ -1,712 +1,20 @@
 {
   "textures": {
     "frame": "mineflux:item/portals/iron_frame",
-    "accent": "mineflux:item/portals/iron_accent",
-    "energy": "mineflux:item/portals/iron_energy",
-    "spark": "mineflux:item/portals/iron_spark"
+    "energy": "mineflux:item/portals/iron_energy"
   },
   "elements": [
     {
-      "name": "pilar esquerdo",
-      "from": [
-        0,
-        0,
-        6
-      ],
-      "to": [
-        3,
-        14,
-        10
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        }
-      }
-    },
-    {
-      "name": "pilar direito",
-      "from": [
-        13,
-        0,
-        6
-      ],
-      "to": [
-        16,
-        14,
-        10
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        }
-      }
-    },
-    {
-      "name": "travessa superior",
-      "from": [
-        0,
-        13,
-        5
-      ],
-      "to": [
-        16,
-        16,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        }
-      }
-    },
-    {
-      "name": "base esquerda",
-      "from": [
-        0,
-        0,
-        4
-      ],
-      "to": [
-        5,
-        2,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        }
-      }
-    },
-    {
-      "name": "base direita",
-      "from": [
-        11,
-        0,
-        4
-      ],
-      "to": [
-        16,
-        2,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        }
-      }
-    },
-    {
-      "name": "veio de energia",
-      "from": [
-        4,
-        3,
-        7
-      ],
-      "to": [
-        12,
-        12,
-        9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#energy"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#energy"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#energy"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#energy"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#energy"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#energy"
-        }
-      }
-    },
-    {
-      "name": "trilho interno esquerdo",
-      "from": [
-        3,
-        3,
-        5
-      ],
-      "to": [
-        4,
-        12,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        }
-      }
-    },
-    {
-      "name": "trilho interno direito",
-      "from": [
-        12,
-        3,
-        5
-      ],
-      "to": [
-        13,
-        12,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        }
-      }
-    },
-    {
-      "name": "coroa de engrenagens",
-      "from": [
-        4,
-        15,
-        2
-      ],
-      "to": [
-        12,
-        17,
-        14
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#accent"
-        }
-      }
-    },
-    {
-      "name": "núcleo de latão",
-      "from": [
-        6,
-        16,
-        4
-      ],
-      "to": [
-        10,
-        19,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        }
-      }
-    },
-    {
-      "name": "rebites de ombro",
+      "name": "obsidiana esquerda",
       "from": [
         1,
-        11,
-        1
+        0,
+        6
       ],
       "to": [
         4,
-        14,
-        15
+        16,
+        10
       ],
       "faces": {
         "north": {
@@ -716,7 +24,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "south": {
           "uv": [
@@ -725,7 +33,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "east": {
           "uv": [
@@ -734,7 +42,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "west": {
           "uv": [
@@ -743,7 +51,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "up": {
           "uv": [
@@ -752,7 +60,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "down": {
           "uv": [
@@ -761,21 +69,21 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         }
       }
     },
     {
-      "name": "rebites direitos",
+      "name": "obsidiana direita",
       "from": [
         12,
-        11,
-        1
+        0,
+        6
       ],
       "to": [
         15,
-        14,
-        15
+        16,
+        10
       ],
       "faces": {
         "north": {
@@ -785,7 +93,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "south": {
           "uv": [
@@ -794,7 +102,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "east": {
           "uv": [
@@ -803,7 +111,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "west": {
           "uv": [
@@ -812,7 +120,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "up": {
           "uv": [
@@ -821,7 +129,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "down": {
           "uv": [
@@ -830,159 +138,21 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         }
       }
     },
     {
-      "name": "marcador da travessa",
+      "name": "obsidiana inferior",
       "from": [
-        5,
-        14,
-        2
-      ],
-      "to": [
-        6,
-        15,
-        14
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        }
-      }
-    },
-    {
-      "name": "marcador da travessa",
-      "from": [
-        8,
-        14,
-        2
-      ],
-      "to": [
-        9,
-        15,
-        14
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#spark"
-        }
-      }
-    },
-    {
-      "name": "marcador da travessa",
-      "from": [
-        11,
-        14,
-        2
+        4,
+        0,
+        6
       ],
       "to": [
         12,
-        15,
-        14
+        2,
+        10
       ],
       "faces": {
         "north": {
@@ -992,7 +162,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "south": {
           "uv": [
@@ -1001,7 +171,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "east": {
           "uv": [
@@ -1010,7 +180,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "west": {
           "uv": [
@@ -1019,7 +189,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "up": {
           "uv": [
@@ -1028,7 +198,7 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
         },
         "down": {
           "uv": [
@@ -1037,7 +207,145 @@
             16,
             16
           ],
-          "texture": "#spark"
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "obsidiana superior",
+      "from": [
+        4,
+        14,
+        6
+      ],
+      "to": [
+        12,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "campo do portal",
+      "from": [
+        4,
+        2,
+        7.5
+      ],
+      "to": [
+        12,
+        14,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#energy"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#energy"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#energy"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#energy"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#energy"
         }
       }
     }

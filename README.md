@@ -2,7 +2,7 @@
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
-A Galeria agora exibe oito portais com armações voxel 3D autorais, cada uma com silhueta e paleta próprias. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais continuam usando as posições e interações existentes, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
+A Galeria exibe oito portais 3D com o formato clássico do portal do Nether, moldura de obsidiana tingida pelo tema de cada mina e interior pixelado animado com cor e padrão próprios. No Minecraft, cada interior percorre 12 quadros em ciclo contínuo; no Blockbench o projeto Java mostra o primeiro quadro estático. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais continuam usando as posições e interações existentes, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
 
 A próxima entrega planejada é **0.10.5 Mining Abilities**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
