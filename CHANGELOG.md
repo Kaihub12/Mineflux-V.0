@@ -1,5 +1,7 @@
 ## 2026-12-09 — Replanejamento estratégico (documentação)
 
+Atualização visual do HUD de jogo com cristal pixelado, coordenadas, progresso e dados da rodada.
+
 Definida a sequência de Mining Revolution até 1.0.0 Release, com Mining Core como primeira tarefa. A proposta anterior de prestígio foi arquivada. A versão publicada continua em 0.9.10.
 
 ## 0.9.10 — Alpha Fix — 2026-12-09

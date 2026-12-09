@@ -26,12 +26,13 @@ public final class Hud {
 
         var state = ClientHandlers.mining;
         List<Line> lines = new ArrayList<>();
-        lines.add(new Line(Component.literal("MINEFLUX"), 0xFF22D3EE));
         String place = mining
                 ? "mine.mineflux." + MineLayout.Mine.byId(state == null ? 0 : state.round().mine()).name().toLowerCase(Locale.ROOT)
                 : "sector.mineflux." + HubLayout.Sector.at(mc.player.getX(), mc.player.getZ()).name().toLowerCase(Locale.ROOT);
-        lines.add(new Line(Component.translatable(place), 0xFFCBD5E1));
-        lines.add(new Line(Component.translatable("hud.mineflux.coins", Economy.abbreviated(ClientHandlers.coins)), 0xFFFACC15));
+        var location = Component.translatable(place);
+        var coords = Component.literal("X " + mc.player.getBlockX() + "   Y " + mc.player.getBlockY()
+                + "   Z " + mc.player.getBlockZ());
+        var coins = Component.translatable("hud.mineflux.coins", Economy.abbreviated(ClientHandlers.coins));
 
         if (mining && state != null && state.round().active()) {
             var round = state.round();
@@ -52,33 +53,45 @@ public final class Hud {
             lines.add(new Line(Component.translatable("hud.mineflux.pending", state.round().payout()), 0xFF75F0D7));
         }
 
-        int maxWidth = 0;
-        for (Line line : lines) maxWidth = Math.max(maxWidth, mc.font.width(line.text()));
         var progress = Component.translatable("hud.mineflux.level", ClientHandlers.level,
                 Economy.abbreviated(ClientHandlers.experience), Economy.abbreviated(ClientHandlers.nextExperience),
                 ClientHandlers.skillPoints);
-        int w = Math.max(maxWidth + 16, mc.font.width(progress) + 10);
-        float scale = Math.min(0.85F, (float) (2.5 / mc.getWindow().getGuiScale()));
-        scale = Math.min(scale, (g.guiWidth() - 12F) / w);
+        var font = mc.font;
+        int left = Math.max(font.width(location), Math.max(font.width(coords), font.width(progress))) + 16;
+        int right = font.width(coins) + 18;
+        for (Line line : lines) right = Math.max(right, font.width(line.text()) + 16);
+        int badge = font.width("MINEFLUX") + 34;
+        float scale = Math.min(0.88F, (float) (2.75 / mc.getWindow().getGuiScale()));
+        scale = Math.min(scale, (g.guiWidth() - 12F) / (2 * Math.max(left, right) + badge + 12));
         g.pose().pushPose();
-        g.pose().translate(6, 6, 0);
         g.pose().scale(scale, scale, 1);
-        int x = 0, y = 0;
+        int width = (int) (g.guiWidth() / scale);
+        int center = (width - badge) / 2;
+        int rx = width - right - 6;
 
-        int h = 10 + lines.size() * 12;
-        g.fill(x, y, x + w, y + h, 0xD0101418);
-        g.fill(x, y, x + 2, y + h, 0xFF22D3EE);
-        for (int i = 0; i < lines.size(); i++) {
-            Line line = lines.get(i);
-            g.drawString(mc.font, line.text(), x + 8, y + 6 + i * 12, line.color());
+        panel(g, center, 5, badge, 19);
+        crystal(g, center + 8, 8);
+        g.drawString(font, "MINE", center + 21, 11, 0xFFFFF6FF);
+        g.drawString(font, "FLUX", center + 21 + font.width("MINE"), 11, 0xFFF78BFF);
+        panel(g, 6, 5, left, 30);
+        g.drawString(font, location, 14, 10, 0xFFEFC4FF);
+        g.drawString(font, coords, 14, 22, 0xFFDFD6E9);
+        panel(g, 6, 39, left, 23);
+        g.drawString(font, progress, 14, 44, 0xFFF3EAF9);
+        int track = left - 16;
+        double fraction = Math.clamp(ClientHandlers.experience / (double) Math.max(1, ClientHandlers.nextExperience), 0, 1);
+        g.fill(14, 55, 14 + track, 58, 0xFF48334E);
+        g.fillGradient(14, 55, 14 + (int) (track * fraction), 58, 0xFFFFAAFF, 0xFFAA37E0);
+
+        panel(g, rx, 5, right, 18);
+        g.drawString(font, coins, rx + 8, 10, 0xFFFFD773);
+        if (!lines.isEmpty()) {
+            panel(g, rx, 27, right, 8 + lines.size() * 12);
+            for (int i = 0; i < lines.size(); i++) {
+                Line line = lines.get(i);
+                g.drawString(font, line.text(), rx + 8, 32 + i * 12, line.color());
+            }
         }
-        int barY=y+h+4;
-        int barW = w;
-        g.fill(x,barY,x+barW,barY+18,0xD0101418);
-        g.fill(x,barY+14,x+barW,barY+18,0xFF334155);
-        double fraction=Math.clamp(ClientHandlers.experience/(double)Math.max(1,ClientHandlers.nextExperience),0,1);
-        g.fill(x,barY+14,x+(int)Math.round(barW*fraction),barY+18,0xFF22D3EE);
-        g.drawString(mc.font,progress,x+5,barY+3,0xFFE2E8F0);
         g.pose().popPose();
         if (mc.screen == null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc) {
@@ -92,6 +105,24 @@ public final class Hud {
                         mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
             }
         }
+    }
+
+    private static void panel(GuiGraphics g, int x, int y, int width, int height) {
+        int r = x + width, b = y + height;
+        g.fill(x + 2, y, r - 2, b, 0xFF7F489D);
+        g.fill(x, y + 2, r, b - 2, 0xFF9655BA);
+        g.fillGradient(x + 1, y + 2, r - 1, b - 2, 0xED2D173A, 0xE0100B19);
+        g.fill(x + 3, y + 1, r - 3, y + 2, 0xFFE0A4F6);
+        g.fill(x + 3, b - 2, r - 3, b - 1, 0xFF682E88);
+    }
+
+    private static void crystal(GuiGraphics g, int x, int y) {
+        for (int row = 0; row < 11; row++) {
+            int span = Math.min(4, Math.min(row, 10 - row));
+            g.fill(x + 4 - span, y + row, x + 5, y + row + 1, 0xFFDB77FA);
+            g.fill(x + 5, y + row, x + 5 + span, y + row + 1, 0xFF8A31C6);
+        }
+        g.fill(x + 3, y + 3, x + 5, y + 6, 0xFFFFDEFF);
     }
 
     private static Component formatDeckBonus(String raw) {

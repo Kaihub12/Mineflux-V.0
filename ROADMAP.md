@@ -1,5 +1,7 @@
 # Roadmap oficial
 
+A revisão visual do HUD integra a base da v0.9.10.
+
 Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
 
 - [ ] 0.10.x Mining Revolution

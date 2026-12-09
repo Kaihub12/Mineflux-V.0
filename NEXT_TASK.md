@@ -1,5 +1,7 @@
 # Próxima tarefa — 0.10.0 Mining Core
 
+Na validação do Mining Core, conferir o HUD violeta nas escalas de interface do cliente.
+
 Primeira entrega proposta de Mining Revolution, sobre a v0.9.10. O objetivo é tornar cada golpe legível e distinguir a quebra inicial das coletas derivadas.
 
 1. Reproduzir uma rodada de Ferro com a ferramenta de serviço e uma ferramenta 3D. Registrar o comportamento do golpe em primeira pessoa, alternando a mão principal.
