@@ -1,4 +1,5 @@
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.CollectionVisuals;
 import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.Gear;
@@ -309,6 +310,13 @@ public class CoreTest {
     }
 
     public static void main(String[] args) throws Exception {
+        check(CollectionVisuals.rarity("minecraft:coal") == CollectionVisuals.Rarity.COMMON, "raridade comum");
+        check(CollectionVisuals.rarity("minecraft:prismarine_crystals") == CollectionVisuals.Rarity.UNCOMMON, "raridade incomum");
+        check(CollectionVisuals.rarity("minecraft:diamond") == CollectionVisuals.Rarity.RARE, "raridade rara");
+        check(CollectionVisuals.rarity("minecraft:ancient_debris") == CollectionVisuals.Rarity.EPIC, "raridade épica");
+        check(CollectionVisuals.fragments(0, 3) == 0 && CollectionVisuals.fragments(10, 0) == 0, "coleta sem fragmentos visuais");
+        check(CollectionVisuals.fragments(1, 1) == 2 && CollectionVisuals.fragments(Integer.MAX_VALUE, 3) == 36,
+                "fragmentação visual limitada e escalável");
         testCombo();
         check(Economy.totalMultiplier(2, 2, 3) == 12.0, "2x2x3 != 12");
         check(Economy.totalMultiplier() == 1.0, "vazio != 1");

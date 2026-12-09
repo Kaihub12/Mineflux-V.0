@@ -1,8 +1,8 @@
-# MineFlux 0.10.3 — Combo System
+# MineFlux 0.10.4 — Visual Collection
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
-A próxima entrega planejada é **0.10.4 Mining Abilities**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+A próxima entrega planejada é **0.10.5 Mining Abilities**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha.
 
@@ -15,7 +15,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.10.3.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.10.4.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
@@ -46,7 +46,7 @@ Nos poços privados, diamante de ardósia, esmeralda de ardósia e detritos ance
 
 ## Feedback de mineração
 
-Impactos usam a quantidade aceita na coleta e os fragmentos do recurso aceito de maior valor base. Diamante, esmeralda, fragmento de eco e detrito ancestral recebem brilho e som de descoberta. O envio é privado e limitado a 16 blocos, com intervalos separados para golpes, expansões e descobertas. Em `config/mineflux-client.toml`, ajuste partículas com `particleIntensity` (0–3), áudio de impacto com `impactSounds`, números com `floatingNumbers` e movimento de câmera com `cameraEffects` (desligado por padrão).
+Cada coleta confirmada pela mochila envia fragmentos cosméticos do recurso de maior valor aceito em direção ao jogador. A quantidade de fragmentos acompanha a quantidade aceita, com limite por evento; expansões usam intensidade reduzida. Faixas de valor base dão feedback próprio: comum, incomum, rara e épica, com cor, som e rótulo acima da coleta. Esses efeitos são partículas locais e não criam itens/drop físicos. O servidor continua limpando os drops do bloco e somente a mochila virtual e o recibo registram valor econômico. O envio é privado, limitado a 16 blocos e usa os intervalos de impacto já existentes. Em `config/mineflux-client.toml`, ajuste partículas com `particleIntensity` (0–3), áudio com `impactSounds`, números com `floatingNumbers` e movimento de câmera com `cameraEffects` (desligado por padrão).
 
 ## Configuração
 

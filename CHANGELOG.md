@@ -1,3 +1,7 @@
+## 0.10.4 — Visual Collection
+
+Coletas confirmadas fragmentam visualmente o recurso aceito e atraem as partículas ao jogador. O tamanho do efeito acompanha a quantidade aceita, tem limite por evento e expansões usam intensidade reduzida. Quatro faixas de valor base recebem cores, sons e rótulos de raridade localizados. Os efeitos não criam entidades de item nem drops econômicos físicos; mochila, recibo, preços, multiplicadores e saves permanecem no fluxo existente. Nenhuma mudança de protocolo ou formato de save.
+
 ## 0.10.3 — Combo System
 
 Cada quebra manual com coleta aceita soma um passo ao combo. A janela padrão é de 60 ticks do servidor (`comboWindowTicks`). A cada cinco passos, a rodada concede uma carga, até três. Para gastar uma carga e garantir um crítico de integridade, mine um minério especial agachado com a ferramenta da rodada. A pausa encerra a sequência e conserva as cargas até o fim da rodada. Quebras derivadas e golpes parciais não avançam o contador.

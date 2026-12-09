@@ -2,10 +2,12 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.MiningFeedback;
+import br.com.mineflux.core.CollectionVisuals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -15,9 +17,11 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public final class ImpactEffects {
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
@@ -38,22 +42,36 @@ public final class ImpactEffects {
                 || !mc.player.position().closerThan(p.pos().getCenter(), 16)) return;
         Vec3 pos = p.pos().getCenter();
         var stack = new ItemStack(BuiltInRegistries.ITEM.get(p.resource()));
-        int count = INTENSITY.get() * (p.derived() ? 1 : 3);
+        var rarity = CollectionVisuals.rarity(p.resource().toString());
+        int intensity = p.derived() ? Math.min(INTENSITY.get(), 1) : INTENSITY.get();
+        int count = CollectionVisuals.fragments(p.quantity(), intensity);
+        Vec3 pull = mc.player.getEyePosition().subtract(pos).normalize().scale(.34);
+        DustParticleOptions glint = glint(rarity);
         for (int i = 0; i < count; i++) {
-            double dx = (level.random.nextDouble() - .5) * .18;
-            double dz = (level.random.nextDouble() - .5) * .18;
-            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), pos.x, pos.y, pos.z, dx, .12, dz);
-            if (p.rare()) level.addParticle(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, dx, .06, dz);
+            double dx = (level.random.nextDouble() - .5) * .16 + pull.x;
+            double dy = (level.random.nextDouble() - .5) * .12 + pull.y + .08;
+            double dz = (level.random.nextDouble() - .5) * .16 + pull.z;
+            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), pos.x, pos.y, pos.z, dx, dy, dz);
+            if (i < Math.min(8, count)) level.addParticle(glint, pos.x, pos.y, pos.z, dx * .25, dy * .25, dz * .25);
         }
-        if (SOUNDS.get()) level.playLocalSound(pos.x, pos.y, pos.z,
-                p.rare() ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.STONE_BREAK,
-                SoundSource.BLOCKS, p.derived() ? .15F : .4F, p.rare() ? 1.5F : 1.15F, false);
+        if (SOUNDS.get()) {
+            var sound = switch (rarity) {
+                case COMMON -> SoundEvents.STONE_BREAK;
+                case UNCOMMON -> SoundEvents.AMETHYST_BLOCK_HIT;
+                case RARE -> SoundEvents.AMETHYST_BLOCK_CHIME;
+                case EPIC -> SoundEvents.BEACON_ACTIVATE;
+            };
+            float volume = (p.derived() ? .14F : .3F) + rarity.ordinal() * .08F;
+            level.playLocalSound(pos.x, pos.y, pos.z, sound, SoundSource.BLOCKS,
+                    volume, 1.35F - rarity.ordinal() * .12F, false);
+        }
         if (CAMERA.get() && !p.derived()) impulse = level.getGameTime();
         if (NUMBERS.get()) {
             if (LABELS.size() >= 10) LABELS.removeFirst().entity.discard();
             var entity = new Display.TextDisplay(EntityType.TEXT_DISPLAY, level);
             var tag = new CompoundTag();
-            var text = Component.literal((p.rare() ? "✦ +" : "+") + p.quantity()).withColor(p.rare() ? 0xFFDB73 : 0xE6B6FF);
+            var text = Component.translatable("visual.mineflux.rarity." + rarity.name().toLowerCase(Locale.ROOT), p.quantity())
+                    .withColor(color(rarity));
             tag.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
             tag.putString("billboard", "center");
             tag.putBoolean("shadow", true);
@@ -64,6 +82,26 @@ public final class ImpactEffects {
             level.addEntity(entity);
             LABELS.add(new Label(entity, pos, level.getGameTime()));
         }
+    }
+
+    private static DustParticleOptions glint(CollectionVisuals.Rarity rarity) {
+        float r, g, b;
+        switch (rarity) {
+            case UNCOMMON -> { r = .30F; g = .95F; b = .62F; }
+            case RARE -> { r = .25F; g = .70F; b = 1.0F; }
+            case EPIC -> { r = 1.0F; g = .55F; b = .22F; }
+            default -> { r = .78F; g = .62F; b = 1.0F; }
+        }
+        return new DustParticleOptions(new Vector3f(r, g, b), .8F + rarity.ordinal() * .12F);
+    }
+
+    private static int color(CollectionVisuals.Rarity rarity) {
+        return switch (rarity) {
+            case COMMON -> 0xE6B6FF;
+            case UNCOMMON -> 0x72F5A0;
+            case RARE -> 0x65C8FF;
+            case EPIC -> 0xFF9B42;
+        };
     }
 
     static void tick() {

@@ -1,6 +1,10 @@
-# Próxima tarefa proposta — 0.10.4 Mining Abilities
+# Próxima tarefa proposta — 0.10.5 Mining Abilities
 
-Definir ativações das ferramentas usando a reserva de cargas da rodada. Reutilizar a validação de origem, distinguir gasto de coleta e verificar isolamento entre câmaras. Validar em jogo combo, HUD e consumo por crítico antes de ampliar as habilidades.
+Definir ativações das ferramentas usando a reserva de cargas da rodada. Reutilizar a validação de origem, distinguir gasto de coleta e verificar isolamento entre câmaras. Validar em jogo combo, HUD e consumo por crítico antes de ampliar as habilidades. Não alterar economia, recibos ou os efeitos visuais já introduzidos em 0.10.4.
+
+## Histórico — 0.10.4 Visual Collection
+
+Emitir fragmentos locais a partir do recurso aceito pela mochila, atraí-los visualmente ao jogador e distinguir quatro faixas de raridade por cor, som e rótulo. Preservar a coleta virtual e não gerar drops econômicos físicos.
 
 ## Histórico — 0.10.3 Mining Combos
 

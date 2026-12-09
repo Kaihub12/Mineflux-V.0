@@ -201,10 +201,8 @@ public final class MineEvents {
             String resource = after.resources().keySet().stream()
                     .filter(id -> after.resources().get(id) > before.resources().getOrDefault(id, 0))
                     .max(java.util.Comparator.comparingLong(id -> Economy.PRICES.getOrDefault(id, 0L))).orElseThrow();
-            boolean rare = switch (resource) {
-                case "minecraft:emerald", "minecraft:diamond", "minecraft:echo_shard", "minecraft:ancient_debris" -> true;
-                default -> false;
-            };
+            boolean rare = br.com.mineflux.core.CollectionVisuals.rarity(resource).ordinal()
+                    >= br.com.mineflux.core.CollectionVisuals.Rarity.RARE.ordinal();
             var origin = GearMining.derived(player) ? MiningResultEvent.Origin.DERIVED : MiningResultEvent.Origin.MANUAL;
             NOTIFYING.add(player.getUUID());
             try {

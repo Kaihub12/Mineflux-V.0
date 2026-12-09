@@ -1,4 +1,8 @@
 {
+  "visual.mineflux.rarity.common": "+%s COMUM",
+  "visual.mineflux.rarity.uncommon": "✧ +%s INCOMUM",
+  "visual.mineflux.rarity.rare": "✦ +%s RARO",
+  "visual.mineflux.rarity.epic": "✹ +%s ÉPICO",
   "hud.mineflux.combo": "Combo %s · %ss · Cargas %s/3",
   "hud.mineflux.integrity": "Integridade %s/%s",
   "hud.mineflux.integrity_critical": "Crítico! · Integridade %s/%s",

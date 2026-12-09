@@ -6,10 +6,11 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
 
 - [ ] 0.10.x Mining Revolution
   - [x] 0.10.0 Mining Core — atributos congelados e evento de coleta.
+  - [x] 0.10.1 Mining Feedback — feedback a partir dos resultados do servidor.
   - [x] 0.10.2 Mineral Resistance
   - [x] 0.10.3 Combo System
-  - [ ] 0.10.4 Mining Abilities
-  - [x] 0.10.1 Mining Feedback — feedback a partir dos resultados do servidor.
+  - [x] 0.10.4 Visual Collection — fragmentação, atração e raridade sem drops físicos.
+  - [ ] 0.10.5 Mining Abilities — ativação de habilidades com cargas da rodada.
 - [ ] 0.11.x Exponential Growth
 - [ ] 0.12.x Flux Builds
 - [ ] 0.13.x Advanced Arsenal

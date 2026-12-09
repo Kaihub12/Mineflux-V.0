@@ -1,4 +1,10 @@
-## Estado atual — v0.10.3 Combo System
+## Estado atual — v0.10.4 Visual Collection
+
+Coletas confirmadas pela mochila agora emitem até 36 fragmentos locais do recurso aceito, atraídos em direção ao jogador, mais até oito brilhos. A quantidade visual escala com o total aceito e expansões usam intensidade reduzida. Valor base seleciona quatro faixas de raridade com cor, som e rótulo localizado. Nenhuma entidade de item/drops físicos é criada: `MineEvents` continua esvaziando `BlockDropsEvent`, e mochila/recibo seguem como única contabilidade. Formato do save e protocolo 10 preservados; multiplicadores cumulativos, coleção, modelos 3D e funções existentes mantidos.
+
+Testes puros do núcleo foram ampliados para cobrir as faixas de raridade e os limites da fragmentação, mas não puderam executar neste ambiente local: `tools/test.sh` via Git Bash encerrou com `javac: command not found`. `gradlew.bat build` falhou antes da compilação porque o host usa Java 1.8 e o plugin NeoForge exige Java 17 ou superior. No GitHub Actions com JDK 21, `tools/test.sh` e `gradlew build` passaram; o JAR foi gerado e enviado como artefato `mineflux-jar` na [execução 26](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/48310416059). JSONs PT/EN foram validados, com 294 chaves idênticas. Inspeção visual no cliente e multiplayer continuam pendentes em sessão de jogo.
+
+## Histórico — v0.10.3 Combo System
 
 Combo isolado por rodada no servidor, preservado ao regenerar o poço. Protocolo 10. Testes do núcleo cobrem expiração, cargas e exclusão das quebras derivadas. Validação em jogo pendente.
 

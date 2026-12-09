@@ -1,10 +1,12 @@
 # Plano de implementação proposto
 
-Cada linha depende dos resultados aceitos na etapa anterior. A base é a v0.9.10, protocolo 8 e layout 8. Nenhum marco desta tabela está entregue.
+Cada linha depende dos resultados aceitos na etapa anterior. A base jogável registrada começou na v0.9.10; o protocolo atual é 10 e o layout é preservado.
 
 | Marco | Dependência e entrega | Risco principal | Critério de aceitação |
 |---|---|---|---|
-| 0.10.x Mining Revolution | Partir da quebra validada e separar golpe manual de efeitos derivados. Começar pelo Mining Core. | Área inflar o combo | Uma quebra inicial gera um evento de golpe mesmo com cadeia. Validar impacto em ambas as mãos. |
+| 0.10.0–0.10.3 Mining Revolution | Núcleo de coleta, feedback, resistência e combo | Área inflar o combo | Resultados do servidor, saves e limites de coleta testados no núcleo; validação interativa ainda é pendente |
+| 0.10.4 Visual Collection | Fragmentos visuais atraídos e sinais de raridade sobre a coleta já confirmada | Criar drops físicos ou sobrecarregar partículas | Fragmentos limitados e cosméticos; mochila/recibo mantêm economia, sem mudança de save/protocolo |
+| 0.10.5 Mining Abilities | Usar cargas da rodada para ativar ferramentas | Confundir gasto de carga com coleta e interferir entre câmaras | Validar origem, consumo, HUD e duas câmaras isoladas |
 | 0.11.x Exponential Growth | Usar coletas e recibos do núcleo para simular curvas e custos | Overflow e compra inalcançável | Reproduzir 12×, testar saturação e medir rodadas até cada compra de referência |
 | 0.12.x Flux Builds | Acrescentar conjuntos à coleção, usando os fatores econômicos centrais | Contar a mesma cópia para múltiplas identidades | Prévia e rodada concordam tanto no deck repetido quanto no conjunto misto |
 | 0.13.x Advanced Arsenal | Compor módulos sobre as seis ferramentas e o deck congelado | Perda de nível em save antigo | Abrir a oficina com perfil legado, trocar módulo e verificar primeira rodada e recibo |
