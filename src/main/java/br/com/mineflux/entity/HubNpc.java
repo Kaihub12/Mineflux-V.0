@@ -81,14 +81,16 @@ public class HubNpc extends PathfinderMob {
             }
             if (tickCount % 2 == 0) {
                 Player nearest = server.getNearestPlayer(this, 7.0);
+                float baseYaw = role().pos.yaw();
+                float yaw = baseYaw;
                 if (nearest != null) {
                     double dx = nearest.getX() - getX();
                     double dz = nearest.getZ() - getZ();
-                    float yaw = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-                    setYHeadRot(yaw);
-                } else {
-                    setYHeadRot(role().pos.yaw());
+                    yaw = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
                 }
+                float torso = baseYaw + Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - baseYaw), -35F, 35F);
+                setYBodyRot(net.minecraft.util.Mth.approachDegrees(yBodyRot, torso, 7F));
+                setYHeadRot(net.minecraft.util.Mth.approachDegrees(getYHeadRot(), yaw, 16F));
             }
         }
     }
@@ -97,8 +99,11 @@ public class HubNpc extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) {
+            swing(InteractionHand.MAIN_HAND, true);
+            serverPlayer.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(),
+                    net.minecraft.sounds.SoundSource.NEUTRAL, 0.50F, 1.20F);
             if (role() == HubLayout.Role.CURATOR) {
-                br.com.mineflux.net.Curator.show(serverPlayer,true,java.util.List.of());
+                br.com.mineflux.net.Curator.show(serverPlayer, true);
             } else if (role() == HubLayout.Role.ENGINEER) {
                 Workshop.show(serverPlayer, true);
             } else if (role() == HubLayout.Role.MERCHANT) {

@@ -80,6 +80,18 @@ public final class Hud {
         g.fill(x,barY+14,x+(int)Math.round(barW*fraction),barY+18,0xFF22D3EE);
         g.drawString(mc.font,progress,x+5,barY+3,0xFFE2E8F0);
         g.pose().popPose();
+        if (mc.screen == null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc) {
+            g.drawCenteredString(mc.font, Component.translatable("npc.mineflux.interact",
+                    mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
+        } else if (mc.screen == null && CardWall.choosing()
+                && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
+            var pos = hit.getBlockPos();
+            if (HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
+                g.drawCenteredString(mc.font, Component.translatable("wall.mineflux.choose",
+                        mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
+            }
+        }
     }
 
     private static Component formatDeckBonus(String raw) {

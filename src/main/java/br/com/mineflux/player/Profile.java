@@ -5,6 +5,7 @@ import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import java.util.Map;
+import java.util.List;
 import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.ProgressionData;
 import com.mojang.serialization.Codec;
@@ -77,7 +78,8 @@ public record Profile(long coins, boolean visited, int previousMode,
             Codec.STRING.listOf().fieldOf("deck").forGetter(CardAlbum::deck),
             Codec.intRange(3,12).fieldOf("slots").forGetter(CardAlbum::slots),
             Codec.intRange(0,1000).fieldOf("packs").forGetter(CardAlbum::packs),
-            Codec.LONG.fieldOf("revision").forGetter(CardAlbum::revision)
+            Codec.LONG.fieldOf("revision").forGetter(CardAlbum::revision),
+            Codec.STRING.listOf(0, 3).optionalFieldOf("pending", List.of()).forGetter(CardAlbum::pending)
     ).apply(i,CardAlbum::new));
 
     private static final Codec<ProgressionData> PROGRESSION_CODEC = RecordCodecBuilder.create(i -> i.group(

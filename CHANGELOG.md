@@ -1,3 +1,11 @@
+## 0.9.9 — Parede de Fluxo — 2026-12-08
+
+- **Aviso: corrigir e validar o movimento da picareta ao quebrar minério e a apresentação e escolha das três cartas no sorteio da Parede de Fluxo.**
+- A parede do Arquivo revela três cartas diferentes que flutuam diante do jogador. Escolha uma com o botão direito. A carta entra no deck automaticamente se houver vaga ou vai para a coleção.
+- O pacote disponível é consumido primeiro. Sem pacote, o sorteio custa 225 Fluxcoins. Opções pendentes são salvas para evitar perda ou novo sorteio ao reconectar.
+- Os teleportes deixam o jogador ao alcance dos NPCs. NPCs respondem ao clique com gesto e som. O atalho da praça chega dentro da área identificada como Praça.
+- A picareta evolutiva fica mais recuada e tem movimento de descida e retorno em primeira pessoa.
+
 ## 0.9.8 — Praça aberta, tutorial e Patch Notes — 2026-12-08
 - Reator suspenso e iluminação no piso liberam a travessia da Praça Central entre os distritos.
 - Oito portais com partículas orbitais por tema, visíveis a curta distância. O Operador separa a descrição do botão e bloqueia o botão quando o nível é insuficiente.

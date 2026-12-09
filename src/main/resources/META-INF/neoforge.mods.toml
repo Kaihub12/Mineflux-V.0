@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="mineflux"
-version="0.9.8"
+version="0.9.9"
 displayName="MineFlux"
 description="Minigame de mineração, economia e progressão industrial."
 

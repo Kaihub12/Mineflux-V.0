@@ -1,3 +1,9 @@
+## Estado atual — v0.9.9
+
+- Parede de Fluxo com sorteio e escolha validados no servidor, projeções privadas para cada jogador e encaixe automático no deck se houver vaga.
+- HubLayout 8 ajusta as chegadas e constrói a parede. A versão 7 do protocolo sincroniza o sorteio pendente e preserva coleções existentes no save.
+- Portais e distritos podem ser acessados pelo Guia. O primeiro teleporte posiciona o jogador ao alcance de cada atendente.
+
 ## Estado atual — v0.9.8
 
 - O reator da Praça Central fica suspenso. A revisão 7 do layout reconstrói o hub, preservando perfis e rodadas.

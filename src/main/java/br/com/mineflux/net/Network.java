@@ -225,7 +225,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("6");
+        PayloadRegistrar registrar = event.registrar("7");
         Curator.register(registrar);
         registrar.playToClient(WorkshopState.TYPE, WorkshopState.CODEC, (p, ctx) -> ClientHandlers.workshop(p));
         registrar.playToServer(WorkshopAction.TYPE, WorkshopAction.CODEC, (p, ctx) -> {

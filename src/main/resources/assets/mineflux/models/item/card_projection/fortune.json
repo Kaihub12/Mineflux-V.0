@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mineflux:gui/cards/fortune"
+  },
+  "display": {
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "scale": [
+        0.8,
+        1.1,
+        1
+      ]
+    }
+  }
+}

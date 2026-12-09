@@ -1,0 +1,95 @@
+{
+  "parent": "mineflux:item/card_projection/duplication",
+  "overrides": [
+    {
+      "predicate": {
+        "mineflux:face": 1
+      },
+      "model": "mineflux:item/card_projection/duplication"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 2
+      },
+      "model": "mineflux:item/card_projection/triplication"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 3
+      },
+      "model": "mineflux:item/card_projection/overload"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 4
+      },
+      "model": "mineflux:item/card_projection/fortune"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 5
+      },
+      "model": "mineflux:item/card_projection/fracture"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 6
+      },
+      "model": "mineflux:item/card_projection/domino"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 7
+      },
+      "model": "mineflux:item/card_projection/time"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 8
+      },
+      "model": "mineflux:item/card_projection/expansion"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 9
+      },
+      "model": "mineflux:item/card_projection/alchemy"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 10
+      },
+      "model": "mineflux:item/card_projection/speed"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 11
+      },
+      "model": "mineflux:item/card_projection/midas"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 12
+      },
+      "model": "mineflux:item/card_projection/singularity"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 13
+      },
+      "model": "mineflux:item/card_projection/echo"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 14
+      },
+      "model": "mineflux:item/card_projection/unstable"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 15
+      },
+      "model": "mineflux:item/card_projection/infinite"
+    }
+  ]
+}

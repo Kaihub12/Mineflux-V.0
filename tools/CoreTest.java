@@ -172,18 +172,26 @@ public class CoreTest {
     static void cards() {
         var a=CardAlbum.EMPTY;
         var pack=a.change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0);
-        check(pack.revealed().size()==3 && pack.album().packs()==0 && pack.album().owned(FluxCard.DUPLICATION)==3,"pacote atômico");
-        check(pack.album().change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0).album()==pack.album(),"replay de pacote");
-        a=pack.album();
+        check(new HashSet<>(pack.revealed()).size()==3 && pack.album().packs()==0
+                && pack.album().copies().isEmpty(), "três opções distintas sem premiar antes da escolha");
+        a = pack.album();
+        check(a.change(CardAlbum.Action.OPEN,FluxCard.TIME,1000,a.revision(),n->0).album()==a,"sorteio pendente não rerrola");
+        check(a.change(CardAlbum.Action.CHOOSE,FluxCard.INFINITE,0,a.revision(),n->0).album()==a,"rejeita carta fora do sorteio");
+        a = a.change(CardAlbum.Action.CHOOSE,FluxCard.DUPLICATION,0,a.revision(),n->0).album();
+        check(a.pending().isEmpty() && a.owned(FluxCard.DUPLICATION)==1 && a.equipped(FluxCard.DUPLICATION)==1,
+                "escolha concede uma carta e equipa automaticamente");
+        check(a.change(CardAlbum.Action.CHOOSE,FluxCard.DUPLICATION,0,a.revision(),n->0).album()==a,"repetição não concede cópia");
+        check(a.change(CardAlbum.Action.OPEN,FluxCard.TIME,225,a.revision(),n->0).cost()==225,"cobra somente novo sorteio sem pacote");
+        for (int i=0;i<3;i++) a=a.change(CardAlbum.Action.BUY,FluxCard.DUPLICATION,10000,a.revision(),n->0).album();
         check(a.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,0,a.revision(),n->0).album()==a,"saldo insuficiente");
         a=a.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,a.revision(),n->0).album();
-        for(var card:List.of(FluxCard.DUPLICATION,FluxCard.DUPLICATION,FluxCard.TRIPLICATION))
+        for(var card:List.of(FluxCard.DUPLICATION,FluxCard.TRIPLICATION))
             a=a.change(CardAlbum.Action.EQUIP,card,0,a.revision(),n->0).album();
         check(a.sale()==12,"2 × 2 × 3");
         check(a.change(CardAlbum.Action.EQUIP,FluxCard.DUPLICATION,0,a.revision(),n->0).album()==a,"slots cheios");
         var round=new MiningRound("snapshot",0,0,20000,3,1,1,Map.of(),-1,0,false,"",0,a.sale());
         a=a.change(CardAlbum.Action.EVOLVE,FluxCard.DUPLICATION,10000,a.revision(),n->0).album();
-        check(a.owned(FluxCard.DUPLICATION)==2 && a.sale()>12,"evolução com cópia livre");
+        check(a.owned(FluxCard.DUPLICATION)==3 && a.sale()>12,"evolução com cópia livre");
         var receipt=round.collect(Map.of("minecraft:diamond",4),10).finish(1000,Economy.PRICES);
         check(receipt.payout()==2160 && receipt.sell("snapshot").cardMultiplier()==12,"recibo mantém deck antigo");
         var effects=new CardAlbum(Map.of(),Map.of(),List.of("echo","fortune","alchemy"),3,0,0);
@@ -255,7 +263,7 @@ public class CoreTest {
         if(opened.album()==album||opened.revealed().size()!=3)return false;
         for(String id:opened.revealed()) {
             FluxCard card=FluxCard.byId(id);
-            if(card==null||card.rarity>0)return false;
+            if(card==null||card.rarity>1)return false;
         }
         var six=new CardAlbum(Map.of(),Map.of(),List.of(),6,0,0);
         var atLimit=six.change(CardAlbum.Action.SLOT,FluxCard.SPEED,10000,0,n->0,6,0);
@@ -289,7 +297,7 @@ public class CoreTest {
         }
         for(int[] secret:new int[][]{{-40,0},{-38,9},{-38,-9},{39,0}})
             check(seen.contains(secret[0]+","+secret[1]),"área secreta inacessível: "+Arrays.toString(secret));
-        check(HubLayout.VERSION == 7 && HubLayout.gearDisplays().size()==Gear.values().length,
+        check(HubLayout.VERSION == 8 && HubLayout.gearDisplays().size()==Gear.values().length,
                 "Hidden Nexus migra layout e expõe todas as ferramentas");
         Set<String> displays=new HashSet<>();
         for(var d:HubLayout.gearDisplays()){

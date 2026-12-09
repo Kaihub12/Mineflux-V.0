@@ -5,7 +5,7 @@ import java.util.List;
 /** Geração procedural do Nexus Flux. O salão ocupa 101x101 blocos no vazio subterrâneo. */
 public final class HubLayout {
     /** Incrementado para reconstruir o mapa sem mexer em perfis/rodadas dos jogadores. */
-    public static final int VERSION = 7;
+    public static final int VERSION = 8;
     public static final int FLOOR = 64;
     public static final int HALF = 50;
     public static final int CEIL = FLOOR + 30;
@@ -20,7 +20,7 @@ public final class HubLayout {
                 new GearDisplay(Gear.VOLCANIC,-26,FLOOR+2,-2),new GearDisplay(Gear.PLASMA,-26,FLOOR+2,2),
                 new GearDisplay(Gear.ABYSSAL,-26,FLOOR+2,7),new GearDisplay(Gear.QUANTUM,-26,FLOOR+2,10));
     }
-    public static final Point SPAWN = new Point(0,FLOOR+1,12,180f);
+    public static final Point SPAWN = new Point(0,FLOOR+1,11,180f);
 
     /** Coordenadas preservadas para compatibilidade com menu, NPCs e teletransportes existentes. */
     public enum Role {
@@ -31,8 +31,8 @@ public final class HubLayout {
         public static Role byId(int id){return id>=0&&id<values().length?values()[id]:GUIDE;}
     }
     public enum Sector {
-        PLAZA(SPAWN), MARKET(new Point(17,FLOOR+1,0,-90f)), WORKSHOP(new Point(-17,FLOOR+1,0,90f)),
-        ARCHIVE(new Point(0,FLOOR+1,17,0f)), PORTALS(new Point(0,FLOOR+1,-15,180f));
+        PLAZA(SPAWN), MARKET(new Point(19,FLOOR+1,0,-90f)), WORKSHOP(new Point(-19,FLOOR+1,0,90f)),
+        ARCHIVE(new Point(0,FLOOR+1,20,0f)), PORTALS(new Point(0,FLOOR+1,-17,180f));
         public final Point pos; Sector(Point p){pos=p;}
         public static Sector at(double x,double z){
             if(z < -12 && Math.abs(x)<=-z)return PORTALS;
@@ -278,7 +278,19 @@ public final class HubLayout {
         // Aro luminoso amarra visualmente a praça à base do reator sem criar barreira.
         for(int x=-9;x<=9;x++)for(int z=-9;z<=9;z++)if(radius(x,z)==9)set(s,x,FLOOR,z,"minecraft:sea_lantern");
     }
+    public static final int CARD_WALL_Z = 28;
+    public static int cardWallSlot(int x, int y, int z) {
+        if (z != CARD_WALL_Z || y < FLOOR + 1 || y > FLOOR + 3 || Math.abs(x) > 2) return -1;
+        return Integer.signum(x) + 1;
+    }
+
     private static void archive(Sink s){
+        for (int x = -2; x <= 2; x++) {
+            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) {
+                set(s, x, y, CARD_WALL_Z, y == FLOOR + 1 ? "minecraft:crying_obsidian" : "minecraft:purpur_block");
+            }
+            set(s, x, FLOOR, CARD_WALL_Z - 1, "minecraft:sea_lantern");
+        }
         for(int x=-9;x<=9;x+=3){set(s,x,FLOOR+1,30,"minecraft:bookshelf");set(s,x,FLOOR+2,30,"minecraft:amethyst_block");}
         for(int x:new int[]{-8,-5,5,8}){set(s,x,FLOOR+1,25,"minecraft:gilded_blackstone");set(s,x,FLOOR+2,25,"minecraft:purple_stained_glass");set(s,x,FLOOR+3,25,"minecraft:end_rod[facing=up]");}
         // Vitrines em nichos alternados de ametista, vidro violeta e lanternas.

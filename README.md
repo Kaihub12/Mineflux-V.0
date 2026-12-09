@@ -1,4 +1,8 @@
-# MineFlux 0.9.8 — Praça aberta, tutorial e Patch Notes
+# MineFlux 0.9.9 — Parede de Fluxo
+
+> **Aviso: corrigir e validar o movimento da picareta ao quebrar minério e a apresentação e escolha das três cartas no sorteio da Parede de Fluxo.**
+
+No Arquivo de Cartas, clique no centro da parede atrás do Curador para revelar três cartas. Clique com o botão direito no nicho de uma delas para escolhê-la. A carta equipa automaticamente se houver vaga. Fale com o Curador para conferir as cartas equipadas ou trocar seu deck.
 
 As notas de atualização aparecem na abertura. No menu do Guia (tecla M por padrão), use **Tutorial** para aprender a minerar, vender e evoluir ou **Patch Notes** para rever o histórico desde 0.1.0.
 
@@ -7,7 +11,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.9.8.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.9.9.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 

@@ -1,3 +1,9 @@
+## v0.9.9 — Parede de Fluxo
+
+- [x] Escolher uma de três cartas flutuantes no Arquivo.
+- [x] Equipar a carta escolhida automaticamente quando houver vaga.
+- [x] Melhorar o alcance dos NPCs na chegada e a empunhadura das ferramentas.
+
 ## v0.9.8 — Praça aberta e orientação
 
 - [x] Travessia da praça sob o reator, portais com partículas animadas e requisitos legíveis.

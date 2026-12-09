@@ -6,7 +6,7 @@ import br.com.mineflux.core.*;
 import br.com.mineflux.player.Profile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,11 +14,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class Curator {
-    public record View(CardAlbum album,long coins,boolean open,List<String> reveal,int maxSlots,int maxRarity) implements CustomPacketPayload {
+    public record View(CardAlbum album,long coins,boolean open,int maxSlots,int maxRarity) implements CustomPacketPayload {
         static final Type<View> TYPE=new Type<>(MineFlux.id("album"));
         static final Codec<View> CODEC=RecordCodecBuilder.create(i->i.group(
                 Profile.CARDS.fieldOf("album").forGetter(View::album),Codec.LONG.fieldOf("coins").forGetter(View::coins),
-                Codec.BOOL.fieldOf("open").forGetter(View::open),Codec.STRING.listOf().fieldOf("reveal").forGetter(View::reveal),
+                Codec.BOOL.fieldOf("open").forGetter(View::open),
                 Codec.intRange(3,12).fieldOf("maxSlots").forGetter(View::maxSlots),Codec.intRange(0,6).fieldOf("maxRarity").forGetter(View::maxRarity)
         ).apply(i,View::new));
         public Type<View> type(){return TYPE;}
@@ -31,11 +31,56 @@ public final class Curator {
                 Codec.LONG.fieldOf("revision").forGetter(Request::revision)).apply(i,Request::new));
         public Type<Request> type(){return TYPE;}
     }
-    public static void show(ServerPlayer p,boolean open,List<String> revealed) {
+    public static void show(ServerPlayer p,boolean open) {
         Profile profile=Profile.of(p);
-        PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,revealed,
+        PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,
                 ProgressionService.maximumCardSlots(profile.progression()),ProgressionService.maximumCardRarity(profile.progression().level())));
     }
+    public static void useWall(ServerPlayer player, int slot) {
+        Profile profile = Profile.of(player);
+        var album = profile.cards();
+        if (profile.round().active() || player.isSpectator()) return;
+        long now = player.serverLevel().getGameTime();
+        if (now < player.getPersistentData().getLong("minefluxWallRevealUntil")) return;
+        CardAlbum.Action action;
+        FluxCard card;
+        if (album.pending().isEmpty()) {
+            if (slot != 1) return;
+            action = CardAlbum.Action.OPEN;
+            card = FluxCard.EXPANSION;
+            if (album.packs() == 0 && profile.coins() < CardAlbum.PACK_COST) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("wall.mineflux.need_coins", CardAlbum.PACK_COST), true);
+                return;
+            }
+        } else {
+            if (slot >= album.pending().size()) return;
+            action = CardAlbum.Action.CHOOSE;
+            card = FluxCard.byId(album.pending().get(slot));
+            if (card == null) return;
+        }
+        CardAlbum.Change change = change(player, profile, action, card, album.revision());
+        if (change.album() != album) {
+            player.getPersistentData().putLong("minefluxWallRevealUntil", now + 20);
+            if (action == CardAlbum.Action.CHOOSE) {
+                boolean equipped = change.album().equipped(card) > album.equipped(card);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        equipped ? "wall.mineflux.equipped" : "wall.mineflux.saved", card.title), true);
+            }
+            player.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, action == CardAlbum.Action.OPEN ? 0.9F : 1.4F);
+        }
+        show(player, false);
+    }
+
+    private static CardAlbum.Change change(ServerPlayer player, Profile profile,
+            CardAlbum.Action action, FluxCard card, long revision) {
+        var change = profile.cards().change(action, card, profile.coins(), revision, player.getRandom()::nextInt,
+                ProgressionService.maximumCardSlots(profile.progression()),
+                ProgressionService.maximumCardRarity(profile.progression().level()));
+        if (change.album() != profile.cards()) Profile.save(player, profile.withCards(change.album(), change.cost()));
+        return change;
+    }
+
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
         registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC),(r,ctx)->{
@@ -43,12 +88,10 @@ public final class Curator {
                     || !ServerActions.near(p,HubLayout.Role.CURATOR)) return;
             Profile profile=Profile.of(p);
             if(profile.round().active()) return;
-            var change=profile.cards().change(CardAlbum.Action.values()[r.action()],FluxCard.values()[r.card()],
-                    profile.coins(),r.revision(),p.getRandom()::nextInt,
-                    ProgressionService.maximumCardSlots(profile.progression()),
-                    ProgressionService.maximumCardRarity(profile.progression().level()));
-            if(change.album()!=profile.cards()) Profile.save(p,profile.withCards(change.album(),change.cost()));
-            show(p,false,change.revealed());
+            CardAlbum.Action action = CardAlbum.Action.values()[r.action()];
+            if (action == CardAlbum.Action.OPEN || action == CardAlbum.Action.CHOOSE) return;
+            change(p, profile, action, FluxCard.values()[r.card()], r.revision());
+            show(p, false);
         });
     }
     private Curator() {}

@@ -50,6 +50,7 @@ public final class ClientHandlers {
     }
 
     static void disconnect() {
+        CardWall.clear();
         openRound = false;
         mining = null;
         progression = null;

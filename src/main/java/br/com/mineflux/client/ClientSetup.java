@@ -48,6 +48,11 @@ public final class ClientSetup {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 ItemProperties.register(ModContent.gearItem(Gear.PLASMA), MineFlux.id("rotor"),
                         (stack, level, entity, seed) -> level == null ? 0F : ((level.getGameTime() / 2) % 4) / 4F)));
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                ItemProperties.register(ModContent.CARD_PROJECTION.get(), MineFlux.id("face"),
+                        (stack, level, entity, seed) -> stack.getOrDefault(
+                                net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                                new net.minecraft.world.item.component.CustomModelData(0)).value())));
         modBus.addListener(ClientSetup::registerToolAnimation);
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(HUB_KEY);
@@ -69,13 +74,16 @@ public final class ClientSetup {
             public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm,
                     ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
                 int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-                float strike = Mth.sin(swingProgress * Mth.PI);
-                pose.translate(side * (0.59F - 0.08F * strike),
-                        -0.54F - 0.6F * equipProgress - 0.05F * strike, -0.74F - 0.13F * strike);
-                pose.mulPose(Axis.YP.rotationDegrees(side * 38F));
+                float swing = Math.clamp(swingProgress, 0, 1);
+                float down = Math.min(swing / 0.44F, 1);
+                float recovery = Math.max((swing - 0.44F) / 0.56F, 0);
+                float strike = (float) (Mth.smoothstep(down) * (1 - Mth.smoothstep(recovery)));
+                pose.translate(side * (0.45F - 0.10F * strike),
+                        -0.49F - 0.6F * equipProgress - 0.08F * strike, -0.88F - 0.15F * strike);
+                pose.mulPose(Axis.YP.rotationDegrees(side * 30F));
                 pose.mulPose(Axis.XP.rotationDegrees(27F * strike));
                 pose.mulPose(Axis.ZP.rotationDegrees(side * -8F * strike));
-                pose.scale(0.78F, 0.78F, 0.78F);
+                pose.scale(0.75F, 0.75F, 0.75F);
                 return true;
             }
         };
@@ -90,6 +98,7 @@ public final class ClientSetup {
             mc.setScreen(new GuideScreen(mc.screen, false));
             return;
         }
+        CardWall.tick(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
         while (HUB_KEY.consumeClick()) {

@@ -3,14 +3,20 @@ package br.com.mineflux.core;
 import java.util.*;
 
 public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
-                        int slots, int packs, long revision) {
+                        int slots, int packs, long revision, List<String> pending) {
     public static final int PACK_COST=225, MAX_SLOTS=12, MAX_LEVEL=5;
     public static final CardAlbum EMPTY=new CardAlbum(Map.of(),Map.of(),List.of(),3,1,0);
-    public enum Action { BUY, PACK, OPEN, EQUIP, REMOVE, EVOLVE, SLOT }
+    public enum Action { BUY, PACK, OPEN, EQUIP, REMOVE, EVOLVE, SLOT, CHOOSE }
     public record Change(CardAlbum album,long cost,List<String> revealed) {}
     public CardAlbum {
         copies=Map.copyOf(copies); levels=Map.copyOf(levels); deck=List.copyOf(deck);
+        pending=List.copyOf(pending);
     }
+    public CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
+                     int slots, int packs, long revision) {
+        this(copies, levels, deck, slots, packs, revision, List.of());
+    }
+
     public int owned(FluxCard c) { return copies.getOrDefault(c.id(),0); }
     public int level(FluxCard c) { return levels.getOrDefault(c.id(),1); }
     public int equipped(FluxCard c) { return Collections.frequency(deck,c.id()); }
@@ -36,24 +42,35 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
     public Change change(Action action,FluxCard c,long coins,long expected,java.util.function.IntUnaryOperator random,
                          int availableSlots,int maxRarity) {
         var unchanged=new Change(this,0,List.of());
-        long cost=cost(action,c);
+        long cost = action == Action.OPEN && packs == 0 ? PACK_COST : cost(action,c);
         if(expected!=revision || cost>coins || revision==Long.MAX_VALUE) return unchanged;
         var inventory=new HashMap<>(copies);
         var ranks=new HashMap<>(levels);
         var equipped=new ArrayList<>(deck);
-        var reveals=new ArrayList<String>();
+        List<String> choices = pending;
         int space=slots, packages=packs;
         switch(action) {
             case BUY -> { if(c.rarity>maxRarity||owned(c)>=100000) return unchanged; inventory.merge(c.id(),1,Integer::sum); }
             case PACK -> { if(packs>=1000) return unchanged; packages++; }
             case OPEN -> {
-                if(packs==0) return unchanged;
-                packages--;
-                for(int i=0;i<3;i++) {
-                    String id=draw(random,maxRarity).id();
-                    if(inventory.getOrDefault(id,0)>=100000) return unchanged;
-                    inventory.merge(id,1,Integer::sum); reveals.add(id);
+                if (!pending.isEmpty()) return unchanged;
+                var pool = new ArrayList<>(Arrays.stream(FluxCard.values())
+                        .filter(card -> card.rarity <= Math.max(1, maxRarity) && owned(card) < 100000).toList());
+                if (pool.size() < 3) return unchanged;
+                var drawn = new ArrayList<String>();
+                for (int i = 0; i < 3; i++) {
+                    FluxCard option = draw(random, pool);
+                    drawn.add(option.id());
+                    pool.remove(option);
                 }
+                choices = drawn;
+                packages = Math.max(0, packs - 1);
+            }
+            case CHOOSE -> {
+                if (!pending.contains(c.id()) || owned(c) >= 100000) return unchanged;
+                inventory.merge(c.id(), 1, Integer::sum);
+                if (equipped.size() < Math.min(slots, availableSlots)) equipped.add(c.id());
+                choices = List.of();
             }
             case EQUIP -> { if(deck.size()>=Math.min(slots,availableSlots) || equipped(c)>=owned(c)) return unchanged; equipped.add(c.id()); }
             case REMOVE -> { if(!equipped.remove(c.id())) return unchanged; }
@@ -63,12 +80,11 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
                 inventory.put(c.id(),owned(c)-1); ranks.put(c.id(),level(c)+1);
             }
         }
-        return new Change(new CardAlbum(inventory,ranks,equipped,space,packages,revision+1),cost,reveals);
+        return new Change(new CardAlbum(inventory,ranks,equipped,space,packages,revision+1,choices),cost,choices);
     }
 
-    private static FluxCard draw(java.util.function.IntUnaryOperator random,int maxRarity) {
-        FluxCard[] available=Arrays.stream(FluxCard.values()).filter(card->card.rarity<=maxRarity).toArray(FluxCard[]::new);
-        int weight=Arrays.stream(available).mapToInt(FluxCard::weight).sum();
+    private static FluxCard draw(java.util.function.IntUnaryOperator random, List<FluxCard> available) {
+        int weight = available.stream().mapToInt(FluxCard::weight).sum();
         if(weight<=0)throw new IllegalStateException("Nenhuma raridade de carta liberada");
         int roll=random.applyAsInt(weight);
         for(var c:available) if((roll-=c.weight())<0) return c;
