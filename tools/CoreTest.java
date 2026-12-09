@@ -176,7 +176,7 @@ public class CoreTest {
                 && pack.album().copies().isEmpty(), "três opções distintas sem premiar antes da escolha");
         var base = new br.com.mineflux.core.MiningAttributes(null, 0, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
         check(base.speed()==1 && base.area()==0 && base.chain()==0 && base.fortuneBonus()==0
-                && base.power()==1 && base.criticalChance()==0 && base.energyCost()==0, "perfil legado neutro");
+                && base.power()==1 && base.criticalChance()==.05 && base.energyCost()==0, "perfil legado neutro");
         for (Gear gear : Gear.values()) {
             var attrs = new br.com.mineflux.core.MiningAttributes(gear, 3, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
             var round = attrs.start("core", 0, 1000, 20, 50, 2, 1.5);
@@ -201,6 +201,14 @@ public class CoreTest {
         a=a.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,a.revision(),n->0).album();
         for(var card:List.of(FluxCard.DUPLICATION,FluxCard.TRIPLICATION))
             a=a.change(CardAlbum.Action.EQUIP,card,0,a.revision(),n->0).album();
+        var resistance = new br.com.mineflux.core.MineralResistance();
+        check(br.com.mineflux.core.MineralResistance.integrity("minecraft:iron_ore")==0, "ferro comum vanilla");
+        var tool = new br.com.mineflux.core.MiningAttributes(Gear.INDUSTRIAL, 1, ProgressionData.EMPTY, a, null);
+        check(resistance.strike(8, 6, tool.power(), tool.criticalChance(), .99).remaining()==4, "golpe parcial");
+        check(resistance.strike(9, 6, 1, 0, 0).remaining()==5, "posição independente sem crítico derivado");
+        var finalHit = resistance.strike(8, 6, tool.power(), tool.criticalChance(), 0);
+        check(finalHit.critical() && finalHit.remaining()==0, "crítico conclui integridade");
+        check(resistance.strike(8, 6, 1, 0, 0).remaining()==5, "nova quebra parte da integridade cheia");
         var stacked = new br.com.mineflux.core.MiningAttributes(null, 0, ProgressionData.EMPTY, a, null);
         var frozen = stacked.start("deck", 0, 1000, 10, 20, 2, 1);
         check(frozen.cardMultiplier()==12 && frozen.totalMultiplier()==24, "fatores separados no recibo");

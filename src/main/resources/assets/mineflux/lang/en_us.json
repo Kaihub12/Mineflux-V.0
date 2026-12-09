@@ -1,4 +1,6 @@
 {
+  "hud.mineflux.integrity": "Integrity %s/%s",
+  "hud.mineflux.integrity_critical": "Critical! · Integrity %s/%s",
   "npc.mineflux.interact": "%s to talk",
   "wall.mineflux.title": "Flux Wall",
   "wall.mineflux.open": "%s · Open pack",

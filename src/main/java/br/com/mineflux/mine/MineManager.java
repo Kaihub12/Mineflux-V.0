@@ -3,6 +3,7 @@ package br.com.mineflux.mine;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.MiningAttributes;
+import br.com.mineflux.core.MineralResistance;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
@@ -43,7 +44,7 @@ public final class MineManager {
     private static final Map<MinecraftServer, Map<UUID, Chamber>> CHAMBERS = new WeakHashMap<>();
     private static final int FIRST_PRIVATE_X = 1024;
 
-    record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes) {
+    record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes, MineralResistance resistance) {
         Gear gear() { return attributes.gear(); }
         int gearLevel() { return attributes.gearLevel(); }
         CardAlbum deck() { return attributes.deck(); }
@@ -106,7 +107,7 @@ public final class MineManager {
         var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), profile.cards(),
                 ProgressionService.activeSynergy(profile));
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, attributes);
+                0, attributes, new MineralResistance());
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         String id = UUID.randomUUID().toString();
         fill(level, chamber, id);
@@ -201,7 +202,7 @@ public final class MineManager {
                 spawn(player, level, chamber);
             }
             Chamber reset = new Chamber(chamber.mine(), chamber.x(),
-                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.attributes());
+                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.attributes(), new MineralResistance());
             fill(level, reset, round.id());
             chambers(player.server).put(player.getUUID(), reset);
             hint(player, "regenerated");

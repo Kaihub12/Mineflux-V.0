@@ -17,8 +17,8 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
         return Economy.totalMultiplier(deck.factor(FluxCard.SPEED), 1 + bonus(Effect.SPEED), hyperdrive());
     }
     public double speed() { return (gear == null ? 1 : gear.stats(gearLevel).speed()) * acceleration(); }
-    public double power() { return 1; }
-    public double criticalChance() { return 0; }
+    public double power() { return gear == null ? 1 : 1 + (gearLevel + 1) / 2; }
+    public double criticalChance() { return gear == null ? .05 : .05 + .02 * gearLevel; }
     public int energyCost() { return 0; }
     public int fortuneLevel() { return gear == Gear.CRYSTAL ? gear.stats(gearLevel).fortune() : 0; }
     public double fortuneBonus() { return Math.max(0, bonus(Effect.FORTUNE)); }

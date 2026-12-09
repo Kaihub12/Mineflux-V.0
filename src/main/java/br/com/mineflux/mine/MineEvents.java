@@ -119,6 +119,29 @@ public final class MineEvents {
         } else if (Profile.of(player).round().used() >= Profile.of(player).round().capacity()) {
             event.setCanceled(true);
             MineManager.hint(player, "bag_full");
+        } else {
+            applyResistance(player, event);
+        }
+    }
+
+    private static void applyResistance(ServerPlayer player, BlockEvent.BreakEvent event) {
+        var chamber = MineManager.chamber(player);
+        String block = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString();
+        int maximum = br.com.mineflux.core.MineralResistance.integrity(block);
+        if (maximum == 0 || !chamber.mine().generates(block)) return;
+
+        boolean loan = MineManager.validLoan(player, player.getMainHandItem());
+        boolean manual = !GearMining.derived(player);
+        var attributes = chamber.attributes();
+        var hit = chamber.resistance().strike(event.getPos().asLong(), maximum,
+                loan ? attributes.power() : 1, loan && manual ? attributes.criticalChance() : 0,
+                loan && manual ? player.getRandom().nextDouble() : 1);
+        if (hit.remaining() > 0) event.setCanceled(true);
+        if (manual) {
+            var label = net.minecraft.network.chat.Component.translatable(
+                    hit.critical() ? "hud.mineflux.integrity_critical" : "hud.mineflux.integrity",
+                    hit.remaining(), maximum);
+            player.displayClientMessage(label, true);
         }
     }
 

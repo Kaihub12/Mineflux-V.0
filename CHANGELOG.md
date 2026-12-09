@@ -1,3 +1,7 @@
+## 0.10.2 — Mineral Resistance
+
+Nos poços privados, diamante de ardósia, esmeralda de ardósia e detritos ancestrais têm 4, 6 e 8 pontos de integridade. Cada tentativa completa de quebra aplica potência. A picareta de serviço aplica 1 ponto e tem 5% de crítico. Equipamentos evolutivos aplicam 2 a 4 pontos e têm 7% a 15% de crítico conforme o nível. O crítico dobra o dano de integridade. Área e cadeia aplicam potência sem sortear críticos. A coleta ocorre pela quebra final habitual.
+
 ## 0.10.1 — Mining Feedback
 
 Impactos usam a quantidade aceita na coleta e os fragmentos do recurso aceito de maior valor base. Diamante, esmeralda, fragmento de eco e detrito ancestral recebem brilho e som de descoberta. O envio é privado e limitado a 16 blocos, com intervalos separados para golpes, expansões e descobertas. Quatro controles independentes no cliente.

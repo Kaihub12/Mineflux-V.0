@@ -1,4 +1,6 @@
 {
+  "hud.mineflux.integrity": "Integridade %s/%s",
+  "hud.mineflux.integrity_critical": "Crítico! · Integridade %s/%s",
   "npc.mineflux.interact": "%s para conversar",
   "wall.mineflux.title": "Parede de Fluxo",
   "wall.mineflux.open": "%s · Abrir pacote",

@@ -1,4 +1,8 @@
-## Estado atual — v0.10.1 Mining Feedback
+## Estado atual — v0.10.2 Mineral Resistance
+
+Integridade temporária por posição e geração da câmara. Protocolo 9 e formato dos saves preservados. Testes de núcleo cobrem golpes, isolamento por posição, quebra final e bloco comum. Validação interativa no cliente pendente.
+
+## Histórico — v0.10.1 Mining Feedback
 
 Impactos usam a quantidade aceita na coleta e os fragmentos do recurso aceito de maior valor base. Diamante, esmeralda, fragmento de eco e detrito ancestral recebem brilho e som de descoberta. O envio é privado e limitado a 16 blocos, com intervalos separados para golpes, expansões e descobertas. Protocolo 9. Núcleo testado. Aparência, volume e conforto da câmera aguardam inspeção em jogo.
 

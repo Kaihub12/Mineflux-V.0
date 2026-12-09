@@ -1,4 +1,8 @@
-# Próxima tarefa — 0.10.2 Mineral Resistance & Critical Hits
+# Próxima tarefa — 0.10.3 Mining Combos
+
+Projetar a janela de combo em ticks do servidor. Usar a origem manual e a coleta aceita para avançar a sequência. Testar expiração, expansões e término da rodada. Validar também em jogo a integridade após golpe parcial, regeneração e troca de mina.
+
+## Histórico — 0.10.2 Mineral Resistance & Critical Hits
 
 Definir resistência por mineral e resolução de críticos sobre os atributos congelados da rodada. Testar golpes manuais e derivados, limites da mochila e feedback do resultado autorizado.
 
