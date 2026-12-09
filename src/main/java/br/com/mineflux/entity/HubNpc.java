@@ -96,6 +96,11 @@ public class HubNpc extends PathfinderMob {
     }
 
     @Override
+    public InteractionResult interactAt(Player player, net.minecraft.world.phys.Vec3 hit, InteractionHand hand) {
+        return mobInteract(player, hand);
+    }
+
+    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) {

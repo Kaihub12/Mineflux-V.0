@@ -29,6 +29,13 @@ final class CardWall {
         return view != null && !view.album().pending().isEmpty();
     }
 
+    static void click(int slot) {
+        if (view == null) return;
+        var action = choosing() ? CardAlbum.Action.CHOOSE : CardAlbum.Action.OPEN;
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                new Curator.Request(action.ordinal(), slot, view.album().revision()));
+    }
+
     static void receive(Curator.View next) {
         view = next;
     }
@@ -78,13 +85,13 @@ final class CardWall {
                 FluxCard card = FluxCard.byId(choices.get(slot));
                 if (card != null) {
                     addArt(slot, card);
-                    add(slot, Component.literal(card.ability + " ×"
+                    add(slot, Component.literal(card.title + "\n" + FluxCard.RARITIES[card.rarity] + " · " + card.ability + " ×"
                             + RoundScreen.multiplier(card.factor(album.level(card)))).withColor(COLORS[card.rarity]));
                 }
             }
             if (CARDS[slot] != null) {
                 double rise = choices.isEmpty() ? 0 : Math.min(1.0, Math.max(0.0, age / 10.0));
-                double x = 1.72 * (slot - 1) + 0.5;
+                double x = 1.5 * (slot - 1) + 0.5;
                 double y = HubLayout.FLOOR + (choices.isEmpty() ? 1.95 : 1.34) + 0.20 * rise + 0.075 * Mth.sin(level.getGameTime() * 0.12F + slot);
                 double z = HubLayout.CARD_WALL_Z - 0.50;
                 CARDS[slot].setPos(x, y, z);
@@ -113,8 +120,8 @@ final class CardWall {
         style.put("item", stack.save(level.registryAccess()));
         style.putString("item_display", "fixed");
         art.load(style);
-        art.setId(-860 - slot);
-        art.setPos(1.72 * (slot - 1) + 0.5, HubLayout.FLOOR + 2.5, HubLayout.CARD_WALL_Z - 0.5);
+        art.setId(-art.getId());
+        art.setPos(1.5 * (slot - 1) + 0.5, HubLayout.FLOOR + 2.5, HubLayout.CARD_WALL_Z - 0.5);
         level.addEntity(art);
         ART[slot] = art;
     }
@@ -132,8 +139,8 @@ final class CardWall {
         style.putInt("background", 0xEC211331);
         style.putBoolean("shadow", true);
         card.load(style);
-        card.setId(-850 - slot);
-        card.setPos(1.72 * (slot - 1) + 0.5, HubLayout.FLOOR + 2, HubLayout.CARD_WALL_Z - 0.65);
+        card.setId(-card.getId());
+        card.setPos(1.5 * (slot - 1) + 0.5, HubLayout.FLOOR + 2, HubLayout.CARD_WALL_Z - 0.65);
         level.addEntity(card);
         CARDS[slot] = card;
     }

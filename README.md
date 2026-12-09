@@ -1,6 +1,6 @@
-# MineFlux 0.9.9 — Parede de Fluxo
+# MineFlux 0.9.10 — Alpha Fix
 
-> **Aviso: corrigir e validar o movimento da picareta ao quebrar minério e a apresentação e escolha das três cartas no sorteio da Parede de Fluxo.**
+O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha.
 
 No Arquivo de Cartas, clique no centro da parede atrás do Curador para revelar três cartas. Clique com o botão direito no nicho de uma delas para escolhê-la. A carta equipa automaticamente se houver vaga. Fale com o Curador para conferir as cartas equipadas ou trocar seu deck.
 
@@ -11,7 +11,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.9.9.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.9.10.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
@@ -20,7 +20,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 - **M** abre o menu do MineFlux. **H** leva ao HUB. **R** abre a mochila durante a rodada ou os últimos resultados. Os NPCs abrem os menus com clique direito.
 - Entre por um dos oito portais ou fale com o Operador. O Ferro começa liberado; as minas avançadas exigem nível e fluxcoins. Reserve um espaço no inventário para a Picareta de Serviço.
 - O relógio e a lotação aparecem no HUD. Termine pelo arco sul, por **H**, pelo botão da mochila ou pelo fim do relógio.
-- No HUB, venda o conteúdo da mochila, melhore o equipamento ou escolha outra rodada. O Mercador e a Engenheira também abrem essa tela. Venda o recibo pendente antes de entrar novamente.
+- No HUB, venda o conteúdo da mochila, melhore o equipamento ou escolha outra rodada. O Mercador abre os resultados e a Engenheira abre a oficina. Venda o recibo pendente antes de entrar novamente.
 - Minerar recursos aceitos pela mochila concede XP. Cada nível paga fluxcoins e pontos de habilidade. A Mina de Cristal requer nível 5 e Magma nível 12; as minas avançadas exigem níveis 20 a 60, além de fluxcoins.
 - A mochila recebe somente os recursos da sua rodada. Itens no inventário comum não entram na venda. As rodadas são destinadas ao modo sobrevivência, com o HUB em aventura. Criativo e espectador não iniciam rodadas.
 
@@ -78,7 +78,7 @@ Valores monetários e multiplicadores grandes usam abreviações (`K`, `M`, `B`,
 - A tela de resultados detalha valor base, os fatores multiplicativos, lucro final, status do recibo, ferramenta usada e subtotal por minério.
 - Os NPCs do HUB utilizam modelo 3D próprio (`HubNpcModel`) com visor, ombreiras e unidade dorsal Flux.
 - Documentos de acompanhamento: [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [NEXT_TASK.md](NEXT_TASK.md), [CHANGELOG.md](CHANGELOG.md) e [ARCHITECTURE.md](ARCHITECTURE.md).
-- Compatibilidade: progressão é opcional no codec do perfil; saves antigos começam no nível 1. Rodadas guardam os fatores calculados ao entrar, e o protocolo de rede passa a 6.
+- Compatibilidade: progressão é opcional no codec do perfil; saves antigos começam no nível 1. Rodadas guardam os fatores calculados ao entrar, e o protocolo de rede da v0.9.0 passou a 6.
 - A validação visual do cliente continua pendente neste ambiente porque o driver falha ao criar um contexto OpenGL 3.2+. Build, testes do núcleo e inicialização do servidor dedicado foram validados para a v0.9.0.
 
 ## Auditoria v0.8.0 — Nexus Expansion

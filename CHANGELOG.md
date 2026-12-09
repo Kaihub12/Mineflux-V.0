@@ -1,3 +1,7 @@
+## 0.9.10 — Alpha Fix — 2026-12-09
+
+O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha. Restaurados os eventos truncados do HUB e o clique direto nos NPCs.
+
 ## 0.9.9 — Parede de Fluxo — 2026-12-08
 
 - **Aviso: corrigir e validar o movimento da picareta ao quebrar minério e a apresentação e escolha das três cartas no sorteio da Parede de Fluxo.**

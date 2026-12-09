@@ -1,3 +1,9 @@
+## v0.9.10 — Alpha Fix
+
+- [x] Recuperar eventos do HUB, corrigir golpe, apresentação e seleção da Parede.
+- [ ] Validar em jogo com duas contas e ambas as mãos principais.
+- [ ] v0.10.0 — Prestige System (planejado).
+
 ## v0.9.9 — Parede de Fluxo
 
 - [x] Escolher uma de três cartas flutuantes no Arquivo.

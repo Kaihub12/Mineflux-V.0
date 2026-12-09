@@ -1,10 +1,14 @@
-## Estado atual — v0.9.9
+## Estado atual — v0.9.10 Alpha Fix
+
+Protocolo 8, HubLayout 8, formato dos saves preservado. O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha. Testes do núcleo aprovados. Build local bloqueado por HTTP 403 no Maven NeoForge. Validação visual no cliente pendente.
+
+## Histórico — v0.9.9
 
 - Parede de Fluxo com sorteio e escolha validados no servidor, projeções privadas para cada jogador e encaixe automático no deck se houver vaga.
 - HubLayout 8 ajusta as chegadas e constrói a parede. A versão 7 do protocolo sincroniza o sorteio pendente e preserva coleções existentes no save.
 - Portais e distritos podem ser acessados pelo Guia. O primeiro teleporte posiciona o jogador ao alcance de cada atendente.
 
-## Estado atual — v0.9.8
+## Histórico — v0.9.8
 
 - O reator da Praça Central fica suspenso. A revisão 7 do layout reconstrói o hub, preservando perfis e rodadas.
 - Os oito portais têm partículas orbitais locais. O operador deixa legíveis os requisitos de entrada.
@@ -28,7 +32,7 @@ Cada ferramenta tem um modelo voxel, textura original, raridade, requisitos e ci
 
 Quinze cartas, sete raridades, loja do Curador, pacotes, evolução e composição de decks implementados. A v0.5.0 usa protocolo 5. Os testes de núcleo incluem venda a 12×, revisão obsoleta, pacote, evolução, mochila e congelamento do recibo. O teste integrado em Minecraft continua pendente devido ao HTTP 403 ao resolver NeoForm Runtime.
 
-## Governança e Estado Atual (2026-12-08)
+## Histórico de governança (2026-12-08)
 
 - Criado [AGENTS.md](AGENTS.md) na raiz do projeto (`mineflux/`) com as regras permanentes de desenvolvimento, comunicação em português brasileiro, atualização obrigatória da documentação de continuidade e independência de comandos no chat do Minecraft.
 - **Estado v0.7.0 Playable Alpha**: M1 a M7 implementados no código (`mod_version=0.7.0`, protocolo de rede `5`).
@@ -118,7 +122,7 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - `gradlew.bat runServer`: MineFlux 0.9.2 carregou em Minecraft 1.21.1/NeoForge 21.1.244 e o servidor chegou a `Done (11.019s)`. O processo foi encerrado depois da verificação. Não foi conectada uma conta; a geração efetiva do HUB em mundo com jogador e a inspeção visual seguem pendentes por falta de cliente OpenGL funcional.
 - Sem novas minas, habilidades, economia ou prestígio. Próxima tarefa: **v0.9.3 — Nexus Immersion**.
 
-## Estado atual — v0.9.7 Nexus Expansion Complete
+## Histórico — v0.9.7 Nexus Expansion Complete
 
 - Mod e metadados: `0.9.7`; `HubLayout.VERSION=6`; a dimensão e os perfis preexistentes mantêm seus formatos. `Profile` aceita ordinais de mina 0–7 e os três ordinais antigos não mudam.
 - v0.9.3: efeitos ambientes individuais por distrito, com alcance de 24 blocos, intensidade 0–3 e som opcional em configuração server.

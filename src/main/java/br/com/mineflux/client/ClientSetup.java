@@ -53,7 +53,14 @@ public final class ClientSetup {
                         (stack, level, entity, seed) -> stack.getOrDefault(
                                 net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                                 new net.minecraft.world.item.component.CustomModelData(0)).value())));
-        modBus.addListener(ClientSetup::registerToolAnimation);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
+                (net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) -> {
+                    if (!e.getLevel().isClientSide() || e.getLevel().dimension() != br.com.mineflux.hub.HubManager.HUB
+                            || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+                    var pos = e.getPos();
+                    int slot = HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ());
+                    if (slot >= 0) CardWall.click(slot);
+                });
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(HUB_KEY);
             e.register(MENU_KEY);
@@ -66,28 +73,6 @@ public final class ClientSetup {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientHandlers.disconnect());
-    }
-
-    private static void registerToolAnimation(RegisterClientExtensionsEvent event) {
-        var animation = new IClientItemExtensions() {
-            @Override
-            public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm,
-                    ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
-                int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-                float swing = Math.clamp(swingProgress, 0, 1);
-                float down = Math.min(swing / 0.44F, 1);
-                float recovery = Math.max((swing - 0.44F) / 0.56F, 0);
-                float strike = (float) (Mth.smoothstep(down) * (1 - Mth.smoothstep(recovery)));
-                pose.translate(side * (0.45F - 0.10F * strike),
-                        -0.49F - 0.6F * equipProgress - 0.08F * strike, -0.88F - 0.15F * strike);
-                pose.mulPose(Axis.YP.rotationDegrees(side * 30F));
-                pose.mulPose(Axis.XP.rotationDegrees(27F * strike));
-                pose.mulPose(Axis.ZP.rotationDegrees(side * -8F * strike));
-                pose.scale(0.75F, 0.75F, 0.75F);
-                return true;
-            }
-        };
-        for (Gear gear : Gear.values()) event.registerItem(animation, ModContent.gearItem(gear));
     }
 
     private static void onTick(ClientTickEvent.Post event) {

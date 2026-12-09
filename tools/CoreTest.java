@@ -175,6 +175,11 @@ public class CoreTest {
         check(new HashSet<>(pack.revealed()).size()==3 && pack.album().packs()==0
                 && pack.album().copies().isEmpty(), "três opções distintas sem premiar antes da escolha");
         a = pack.album();
+        check(a.change(CardAlbum.Action.CHOOSE, FluxCard.DUPLICATION, 0, CardAlbum.EMPTY.revision(), n->0).album()==a,
+                "clique de uma revisão anterior não escolhe carta");
+        for (int x=-2; x<=2; x++)
+            check(HubLayout.cardWallSlot(x,HubLayout.FLOOR+2,HubLayout.CARD_WALL_Z)==Integer.signum(x)+1,"nicho físico");
+
         check(a.change(CardAlbum.Action.OPEN,FluxCard.TIME,1000,a.revision(),n->0).album()==a,"sorteio pendente não rerrola");
         check(a.change(CardAlbum.Action.CHOOSE,FluxCard.INFINITE,0,a.revision(),n->0).album()==a,"rejeita carta fora do sorteio");
         a = a.change(CardAlbum.Action.CHOOSE,FluxCard.DUPLICATION,0,a.revision(),n->0).album();

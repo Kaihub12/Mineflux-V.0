@@ -60,6 +60,7 @@ public final class HubEvents {
         MineManager.recover(player);
         applyGameMode(player);
         Profile.sync(player);
+        br.com.mineflux.net.Curator.show(player, false);
     }
 
     /** HUB em aventura, minas em sobrevivência; o modo original volta ao sair. Criativo/espectador não mudam. */
@@ -89,7 +90,40 @@ public final class HubEvents {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().dimension() != HubManager.HUB) return;
         var pos = event.getPos();
-        int slot = HubLayout.cardWallSlot(pos.getX…616 tokens truncated…breviated(rewards[i])),true);
+        if (HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+        } else if (!event.getEntity().isCreative()) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void onTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // Cobre qualquer forma de entrar ou sair da dimensão (menu, atalho, renascimento).
+        if (player.tickCount % 5 == 0) applyGameMode(player);
+        if (!HubManager.inHub(player)) return;
+        if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
+        ambient(player);
+        discover(player);
+        if (player.tickCount % 10 == 0 && Math.abs(player.getX()) < 22 && Math.abs(player.getZ()) < 22) {
+            player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
+                    0.5, HubLayout.FLOOR + 7.0, 0.5, 4, 0.65, 3.8, 0.65, 0.02);
+        }
+        if (player.tickCount % 100 == 0) player.getFoodData().setFoodLevel(20);
+    }
+
+    private static void discover(ServerPlayer player) {
+        if(player.tickCount%10!=0)return;
+        int[][] sites={{-40,0},{-38,9},{-38,-9},{39,0}};long[] rewards={2500,5000,7500,15000};
+        int x=player.getBlockX(),z=player.getBlockZ();
+        for(int i=0;i<sites.length;i++){
+            int dx=x-sites[i][0],dz=z-sites[i][1];
+            if(dx*dx+dz*dz>9)continue;
+            if(HiddenNexusData.get(player.serverLevel()).claim(player.getUUID(),i)){
+                Profile profile=Profile.of(player);
+                Profile.save(player,profile.withCoins(Economy.saturatedAdd(profile.coins(),rewards[i])));
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.mineflux.secret_discovered",Economy.abbreviated(rewards[i])),true);
                 player.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,.65F,1.55F);
                 player.serverLevel().sendParticles(player,ParticleTypes.END_ROD,false,x+.5,player.getY()+1,z+.5,18,.6,.8,.6,.03);
             }

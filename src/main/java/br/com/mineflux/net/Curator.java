@@ -36,10 +36,21 @@ public final class Curator {
         PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,
                 ProgressionService.maximumCardSlots(profile.progression()),ProgressionService.maximumCardRarity(profile.progression().level())));
     }
-    public static void useWall(ServerPlayer player, int slot) {
+    private static void useWall(ServerPlayer player, Request request) {
         Profile profile = Profile.of(player);
         var album = profile.cards();
         if (profile.round().active() || player.isSpectator()) return;
+        if (!br.com.mineflux.hub.HubManager.inHub(player)) return;
+        if (request.revision() != album.revision()) {
+            show(player, false);
+            return;
+        }
+        var hit = player.pick(player.blockInteractionRange(), 1F, false);
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
+                || !(hit instanceof net.minecraft.world.phys.BlockHitResult block)) return;
+        var pos = block.getBlockPos();
+        int slot = HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ());
+        if (slot < 0 || slot != request.card()) return;
         long now = player.serverLevel().getGameTime();
         if (now < player.getPersistentData().getLong("minefluxWallRevealUntil")) return;
         CardAlbum.Action action;
@@ -58,6 +69,7 @@ public final class Curator {
             card = FluxCard.byId(album.pending().get(slot));
             if (card == null) return;
         }
+        if (request.action() != action.ordinal()) return;
         CardAlbum.Change change = change(player, profile, action, card, album.revision());
         if (change.album() != album) {
             player.getPersistentData().putLong("minefluxWallRevealUntil", now + 20);
@@ -84,12 +96,15 @@ public final class Curator {
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
         registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC),(r,ctx)->{
-            if(!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()
-                    || !ServerActions.near(p,HubLayout.Role.CURATOR)) return;
+            if(!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
             Profile profile=Profile.of(p);
             if(profile.round().active()) return;
             CardAlbum.Action action = CardAlbum.Action.values()[r.action()];
-            if (action == CardAlbum.Action.OPEN || action == CardAlbum.Action.CHOOSE) return;
+            if (action == CardAlbum.Action.OPEN || action == CardAlbum.Action.CHOOSE) {
+                useWall(p, r);
+                return;
+            }
+            if (!ServerActions.near(p,HubLayout.Role.CURATOR)) return;
             change(p, profile, action, FluxCard.values()[r.card()], r.revision());
             show(p, false);
         });
