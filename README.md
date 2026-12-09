@@ -1,5 +1,9 @@
 # MineFlux 0.10.5 — Active Powers
 
+## HUB e Galeria de Portais
+
+O Nexus ocupa agora um disco de 145×145 blocos. A galeria reúne os oito portais em uma fileira espaçada, com molduras de 11×12 blocos, campos maiores e displays 3D ampliados. Os centros de interação, as minas, os perfis e os recibos são preservados durante a migração do layout 8 para 9. O corredor norte permanece livre; a reconstrução limpa blocos de terreno deixados dentro da área do HUB.
+
 Use **V** para o poder da ferramenta ou **B** para o da carta durante a rodada. Reconfigure ambos em **Opções → Controles → MineFlux**. Segure a ferramenta emprestada na mão principal. O HUD mostra energia, custo e tempo até cada poder recarregar. A primeira carta compatível na ordem do deck fornece o poder de B.
 
 Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual aceita no combo recupera 5. Os dois poderes usam a mesma reserva e têm recargas independentes, reduzidas pelos bônus do Nexus. A Sondagem Industrial continua exigindo uma carga de combo, que é consumida mesmo quando a busca está vazia.
@@ -29,7 +33,7 @@ Com a Picareta Industrial da rodada na mão principal, pressione V (reconfigurá
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
-A Galeria exibe oito portais 3D com o formato clássico do portal do Nether, moldura de obsidiana tingida pelo tema de cada mina e interior pixelado animado com cor e padrão próprios. No Minecraft, cada interior percorre 12 quadros em ciclo contínuo; no Blockbench o projeto Java mostra o primeiro quadro estático. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais continuam usando as posições e interações existentes, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
+A Galeria exibe oito portais 3D com o formato clássico do portal do Nether, moldura de obsidiana tingida pelo tema de cada mina e interior pixelado animado com cor e padrão próprios. No Minecraft, cada interior percorre 12 quadros em ciclo contínuo; no Blockbench o projeto Java mostra o primeiro quadro estático. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais mantêm a interação pelos novos centros definidos na galeria, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
 
 As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
@@ -139,3 +143,4 @@ O HUB foi reconstruído como câmara subterrânea circular de 101×101 blocos, c
 ## v0.9.2 — Nexus Districts
 
 Os distritos receberam temas próprios sem alterar a planta 101×101 ou as coordenadas funcionais: oficina industrial com máquinas e vitrines 3D das seis ferramentas; mercado com depósitos e esteiras/trilhos decorativos; arquivo com galeria de vitrines de cartas e cristais; portais com molduras de Ferro, Cristal e Magma; praça com rosa dos ventos; estação dedicada à Mentora; e três alcovas cenográficas para expansão futura. A versão do layout passou para 4. Nenhuma mina, habilidade, moeda ou sistema de prestígio foi adicionado. Próxima tarefa: v0.9.3 — Nexus Immersion.
+

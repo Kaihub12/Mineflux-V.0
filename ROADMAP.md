@@ -1,3 +1,11 @@
+## HUB v9 — Galeria de Portais
+
+- [x] Ampliar o Nexus para 145×145 e separar os oito portais numa galeria acessível.
+- [x] Aumentar molduras/campos, ajustar displays 3D e remover pilares do corredor norte.
+- [x] Teste geométrico de acessibilidade e teste de núcleo com JDK 21.
+- [x] Build Gradle isolado com JDK 21 e NeoForge 21.1.244.
+- [ ] Inspeção visual no cliente Minecraft.
+
 ## 0.10.5 — Active Powers
 
 Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. O próximo módulo planejado é **0.11.x Exponential Growth**.
@@ -124,3 +132,4 @@ Os itens abaixo preservam as entregas e intenções registradas em cada época. 
 - [ ] Projetar reset confirmado e recompensas sem alterar retroativamente recibos.
 - [ ] Persistir progresso de prestígio e migração; validar ações exclusivamente no servidor.
 - [ ] Simular economia, integrar interface e testar save antigo/servidor.
+

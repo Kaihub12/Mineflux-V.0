@@ -2,15 +2,15 @@ package br.com.mineflux.core;
 
 import java.util.List;
 
-/** Geração procedural do Nexus Flux. O salão ocupa 101x101 blocos no vazio subterrâneo. */
+/** Geração procedural do Nexus Flux. O salão ocupa 145x145 blocos no vazio subterrâneo. */
 public final class HubLayout {
     /** Incrementado para reconstruir o mapa sem mexer em perfis/rodadas dos jogadores. */
-    public static final int VERSION = 8;
+    public static final int VERSION = 9;
     public static final int FLOOR = 64;
-    public static final int HALF = 50;
+    public static final int HALF = 72;
     public static final int CEIL = FLOOR + 30;
     public static final int REACTOR_HEIGHT = 18;
-    private static final int INNER = 46;
+    private static final int INNER = 68;
 
     @FunctionalInterface public interface Sink { void set(int x,int y,int z,String blockState); }
     public record Point(int x,int y,int z,float yaw) {}
@@ -68,8 +68,8 @@ public final class HubLayout {
     private static void floor(Sink s){
         for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF)){
             int r=radius(x,z);String b;
-            if(r>=48)b="minecraft:polished_blackstone_bricks";
-            else if(r>=46)b=(Math.abs(x+z)%4==0)?"minecraft:lightning_rod[facing=up]":"minecraft:cut_copper";
+            if(r>=70)b="minecraft:polished_blackstone_bricks";
+            else if(r>=68)b=(Math.abs(x+z)%4==0)?"minecraft:lightning_rod[facing=up]":"minecraft:cut_copper";
             else if(r>=19&&r<=21)b=(x+z)%3==0?"minecraft:oxidized_cut_copper":"minecraft:polished_deepslate";
             else if(Math.abs(x)<=3||Math.abs(z)<=3)b=(x==0||z==0)?"minecraft:cyan_stained_glass":"minecraft:polished_deepslate";
             else if(r<=8)b="minecraft:polished_deepslate";
@@ -78,7 +78,7 @@ public final class HubLayout {
         }
         // Corrimão contínuo no perímetro, com seis acessos largos às passarelas radiais.
         for(int x=-HALF;x<=HALF;x++)for(int z=-HALF;z<=HALF;z++)if(inside(x,z,HALF)&&!inside(x,z,HALF-1)){
-            boolean gate=(Math.abs(x)<=4&&Math.abs(z)>=45)||(Math.abs(z)<=4&&Math.abs(x)>=45);
+            boolean gate=(Math.abs(x)<=4&&Math.abs(z)>=66)||(Math.abs(z)<=4&&Math.abs(x)>=66);
             if(!gate)set(s,x,FLOOR+1,z,"minecraft:iron_bars");
         }
     }
@@ -101,25 +101,27 @@ public final class HubLayout {
         // Stepped vaulted roof, not a flat lid; radial rings resemble a pressure-vessel shell.
         for(int y=FLOOR+20;y<=CEIL;y++){
             double t=(double)(y-(FLOOR+20))/10.0;
-            int r=(int)Math.round(46*Math.sqrt(Math.max(0,1-t*t)));
+            int r=(int)Math.round(68*Math.sqrt(Math.max(0,1-t*t)));
             if(r<5)r=5;
-            for(int x=-48;x<=48;x++)for(int z=-48;z<=48;z++){
+            for(int x=-70;x<=70;x++)for(int z=-70;z<=70;z++){
                 int d=radius(x,z);if(d>r||d<r-1)continue;
                 String b=(y%4==0)?"minecraft:cut_copper":"minecraft:deepslate_bricks";
                 if((x%12==0||z%12==0)&&y<CEIL-1)b="minecraft:lightning_rod[facing=up]";
                 set(s,x,y,z,b);
             }
             // Clear the volume below each roof course so old terrain cannot seal the hall.
-            if(y<FLOOR+29)for(int x=-46;x<=46;x++)for(int z=-46;z<=46;z++)if(inside(x,z,r-2))set(s,x,y,z,"minecraft:air");
+            if(y<FLOOR+29)for(int x=-68;x<=68;x++)for(int z=-68;z<=68;z++)if(inside(x,z,r-2))set(s,x,y,z,"minecraft:air");
         }
-        for(int x=-45;x<=45;x++)for(int z=-45;z<=45;z++)if(inside(x,z,45)){
+        for(int x=-67;x<=67;x++)for(int z=-67;z<=67;z++)if(inside(x,z,67)){
             for(int y=FLOOR+1;y<=FLOOR+19;y++)set(s,x,y,z,"minecraft:air");
         }
     }
     private static void supports(Sink s){
         // Dozen angled-looking buttresses, layered with copper ribs and lanterns.
         for(int a=0;a<12;a++){
-            double angle=Math.PI*2*a/12;int x=(int)Math.round(Math.cos(angle)*37),z=(int)Math.round(Math.sin(angle)*37);
+            double angle=Math.PI*2*a/12;int x=(int)Math.round(Math.cos(angle)*54),z=(int)Math.round(Math.sin(angle)*54);
+            // O eixo norte fica livre para o corredor e para a galeria de portais.
+            if(z < -40 && Math.abs(x) <= 48)continue;
             for(int y=FLOOR+1;y<=FLOOR+19;y++){
                 int inset=(y-FLOOR)/7;int px=x-(int)Math.signum(x)*inset,pz=z-(int)Math.signum(z)*inset;
                 fill(s,px-1,y,pz-1,px+1,y,pz+1,"minecraft:polished_blackstone_bricks");
@@ -150,18 +152,18 @@ public final class HubLayout {
     }
     private static void conduits(Sink s){
         // Energia corre em cruzes protegidas por guarda-corpo até o perímetro.
-        for(int d=10;d<=45;d++)for(int side:new int[]{-1,1}){
+        for(int d=10;d<=65;d++)for(int side:new int[]{-1,1}){
             set(s,side*d,FLOOR,0,"minecraft:sea_lantern");
             set(s,side*d,FLOOR+1,1,"minecraft:iron_bars");set(s,side*d,FLOOR+1,-1,"minecraft:iron_bars");
             set(s,0,FLOOR,side*d,"minecraft:sea_lantern");
         }
-        for(int x=-44;x<=44;x+=8)for(int z=-44;z<=44;z+=8)if(inside(x,z,45)){
+        for(int x=-64;x<=64;x+=8)for(int z=-64;z<=64;z+=8)if(inside(x,z,65)){
             if((x+z)%16==0)set(s,x,CEIL-5,z,"minecraft:lantern[hanging=true]");
         }
     }
     private static void walkways(Sink s){
         // Quatro passarelas radiais planas, iluminadas e com guarda-corpo baixo.
-        for(int d=10;d<=44;d++)for(int q=-3;q<=3;q++){
+        for(int d=10;d<=64;d++)for(int q=-3;q<=3;q++){
             for(int[] p:new int[][]{{q,d},{q,-d},{d,q},{-d,q}}){
                 set(s,p[0],FLOOR,p[1],Math.abs(q)==3?"minecraft:polished_blackstone":"minecraft:cut_copper");
                 if(q==0&&d%8==0)set(s,p[0],FLOOR,p[1],"minecraft:sea_lantern");
@@ -176,37 +178,31 @@ public final class HubLayout {
             }
     }
     private static void portals(Sink s){
-        String[] glass={"minecraft:light_gray_stained_glass","minecraft:purple_stained_glass","minecraft:orange_stained_glass"};
-        String[] accents={"minecraft:raw_iron_block","minecraft:amethyst_block","minecraft:magma_block"};
-        String[] frames={"minecraft:polished_andesite","minecraft:purpur_block","minecraft:polished_blackstone_bricks"};int z=-25;
-        for(int i=0;i<3;i++){
-            int cx=(i-1)*12;
-            fill(s,cx-4,FLOOR+1,z-1,cx+4,FLOOR+9,z-1,frames[i]);
-            for(int y=FLOOR+1;y<=FLOOR+8;y++)for(int dx=-3;dx<=3;dx++){
-                boolean frame=Math.abs(dx)==3||y==FLOOR+8;
-                set(s,cx+dx,y,z,frame?frames[i]:glass[i]);
+        String[] fields={"minecraft:light_gray_stained_glass","minecraft:purple_stained_glass","minecraft:orange_stained_glass",
+                "minecraft:light_blue_stained_glass","minecraft:lime_stained_glass","minecraft:purple_stained_glass",
+                "minecraft:magenta_stained_glass","minecraft:cyan_stained_glass"};
+        String[] frames={"minecraft:polished_andesite","minecraft:purpur_block","minecraft:polished_blackstone_bricks",
+                "minecraft:packed_ice","minecraft:oxidized_copper","minecraft:crying_obsidian","minecraft:purpur_block","minecraft:cut_copper"};
+        String[] accents={"minecraft:raw_iron_block","minecraft:amethyst_block","minecraft:magma_block",
+                "minecraft:blue_ice","minecraft:lime_concrete","minecraft:amethyst_block","minecraft:end_rod","minecraft:sea_lantern"};
+        // Oito arcos monumentais em uma galeria; cada um tem 11x12 blocos e acesso frontal.
+        for(MineLayout.Mine mine:MineLayout.Mine.values()){
+            int[] p=MineLayout.portalCenter(mine);int cx=p[0],cz=p[1],planeZ=cz-1,i=mine.ordinal();
+            fill(s,cx-6,FLOOR+1,planeZ-1,cx+6,FLOOR+12,planeZ-1,frames[i]);
+            for(int y=FLOOR+1;y<=FLOOR+12;y++)for(int dx=-5;dx<=5;dx++){
+                boolean frame=Math.abs(dx)==5||y==FLOOR+1||y==FLOOR+12;
+                set(s,cx+dx,y,planeZ,frame?frames[i]:fields[i]);
             }
-            set(s,cx-3,FLOOR+9,z,accents[i]);set(s,cx,FLOOR+9,z,"minecraft:sea_lantern");set(s,cx+3,FLOOR+9,z,accents[i]);
-            for(int dx=-4;dx<=4;dx++){
-                set(s,cx+dx,FLOOR,z+2,frames[i]);
-                if(Math.abs(dx)==4)set(s,cx+dx,FLOOR+1,z+2,accents[i]);
+            for(int dx=-6;dx<=6;dx++){
+                set(s,cx+dx,FLOOR,cz+1,frames[i]);
+                if(Math.abs(dx)==6)set(s,cx+dx,FLOOR+1,cz+1,accents[i]);
             }
+            set(s,cx-4,FLOOR+13,planeZ,accents[i]);set(s,cx,FLOOR+13,planeZ,"minecraft:sea_lantern");
+            set(s,cx+4,FLOOR+13,planeZ,accents[i]);
             for(int side:new int[]{-1,1}){
-                fill(s,cx+side*5,FLOOR+1,z-2,cx+side*5,FLOOR+6,z-2,frames[i]);
-                set(s,cx+side*5,FLOOR+7,z-2,accents[i]);
+                fill(s,cx+side*6,FLOOR+2,planeZ-2,cx+side*6,FLOOR+9,planeZ-2,frames[i]);
+                set(s,cx+side*6,FLOOR+10,planeZ-2,accents[i]);
             }
-        }
-        // Cinco alcovas adicionais; os três portais legados mantêm posição e interação.
-        String[] glass2={"minecraft:light_blue_stained_glass","minecraft:lime_stained_glass","minecraft:purple_stained_glass","minecraft:magenta_stained_glass","minecraft:cyan_stained_glass"};
-        String[] frame2={"minecraft:packed_ice","minecraft:oxidized_copper","minecraft:crying_obsidian","minecraft:purpur_block","minecraft:cut_copper"};
-        String[] accent2={"minecraft:blue_ice","minecraft:lime_concrete","minecraft:amethyst_block","minecraft:end_rod","minecraft:sea_lantern"};
-        for(MineLayout.Mine mine:MineLayout.Mine.values())if(mine.ordinal()>=3){
-            int[] p=MineLayout.portalCenter(mine);int cx=p[0],cz=p[1];int i=mine.ordinal()-3;int portalZ=cz-1;
-            fill(s,cx-3,FLOOR+1,portalZ-1,cx+3,FLOOR+7,portalZ-1,frame2[i]);
-            for(int y=FLOOR+1;y<=FLOOR+6;y++)for(int dx=-2;dx<=2;dx++)
-                set(s,cx+dx,y,portalZ,Math.abs(dx)==2||y==FLOOR+6?frame2[i]:glass2[i]);
-            set(s,cx-2,FLOOR+7,portalZ,accent2[i]);set(s,cx,FLOOR+7,portalZ,"minecraft:sea_lantern");set(s,cx+2,FLOOR+7,portalZ,accent2[i]);
-            for(int dx=-3;dx<=3;dx++)set(s,cx+dx,FLOOR,cz+2,frame2[i]);
         }
     }
     private static void market(Sink s){
@@ -386,3 +382,4 @@ public final class HubLayout {
     }
     private HubLayout(){}
 }
+

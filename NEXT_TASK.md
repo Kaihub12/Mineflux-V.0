@@ -1,3 +1,7 @@
+## Entrega recente — HUB v9
+
+O mapa cresceu para 145×145 blocos; os oito portais agora ocupam uma galeria maior, com centros de interação atualizados e corredor norte desobstruído. `CoreTest`, leitura dos modelos e `gradlew.bat build` passaram com JDK 21. A inspeção visual no cliente ainda precisa ser feita.
+
 # Próximo módulo — 0.11.x Exponential Growth
 
 1. Medir a renda por rodada e por minuto com os preços atuais e comparar precisão, volume e valor sob o mesmo tempo, nível e investimento.
@@ -62,3 +66,4 @@ Implementar uma camada de prestígio separada da progressão normal, respeitando
 - Atualizar os cinco documentos, executar testes/build/servidor e gerar JAR versionado.
 
 Nenhum sistema de prestígio foi implementado na v0.9.10.
+

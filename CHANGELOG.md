@@ -1,3 +1,11 @@
+## HUB v9 — Galeria ampliada
+
+- Nexus ampliado de 101×101 para 145×145 blocos.
+- Oito portais reunidos em uma fileira com molduras de 11×12, aberturas maiores e displays 3D em escala ampliada.
+- Gatilhos e plataformas alinhados às novas posições; corredor norte limpo de pilares que bloqueavam o acesso.
+- A versão do layout subiu para 9, removendo estruturas antigas e remapeando NPCs, vitrines e projeções sem mudar perfis, minas ou recibos.
+- CoreTest JDK 21 passou: 573.983 posições e 12.157 caminháveis. Build Gradle 8.14.3 passou em cópia isolada com JDK 21 e NeoForge 21.1.244; a tarefa `test` é `NO-SOURCE`. Inspeção gráfica pendente.
+
 ## 0.10.5 — Active Powers
 
 - Poderes para as seis ferramentas evolutivas e para Fratura Sísmica, Efeito Dominó, Singularidade e Núcleo Instável.
@@ -154,3 +162,4 @@ O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho a
 - Projeto NeoForge (ModDevGradle 2.0.148, NeoForge 21.1.244, Gradle 8.14.3) e workflow de build.
 - HUB industrial, NPCs, menus, HUD, atalhos, perfil persistente, venda de recursos.
 - Testes do núcleo e gerador de assets.
+

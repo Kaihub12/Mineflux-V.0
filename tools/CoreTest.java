@@ -382,8 +382,8 @@ public class CoreTest {
         }
         for(int[] secret:new int[][]{{-40,0},{-38,9},{-38,-9},{39,0}})
             check(seen.contains(secret[0]+","+secret[1]),"área secreta inacessível: "+Arrays.toString(secret));
-        check(HubLayout.VERSION == 8 && HubLayout.gearDisplays().size()==Gear.values().length,
-                "Hidden Nexus migra layout e expõe todas as ferramentas");
+        check(HubLayout.VERSION == 9 && HubLayout.gearDisplays().size()==Gear.values().length,
+                "Galeria ampliada migra layout e expõe todas as ferramentas");
         Set<String> displays=new HashSet<>();
         for(var d:HubLayout.gearDisplays()){
             check(displays.add(d.x()+","+d.z()),"vitrine de equipamento duplicada: "+d.gear());
@@ -392,9 +392,11 @@ public class CoreTest {
         }
         for (var r : HubLayout.Role.values())
             check(HubLayout.Sector.at(r.pos.x(), r.pos.z()) != null, "setor nulo");
-        check(HubLayout.HALF == 50, "Nexus ocupa diâmetro de 101 blocos");
-        check(!air(50,HubLayout.FLOOR,0)&&!air(-50,HubLayout.FLOOR,0)
-                &&!air(0,HubLayout.FLOOR,50)&&!air(0,HubLayout.FLOOR,-50),"anel periférico 101x101");
+        check(HubLayout.HALF == 72, "Nexus ocupa diâmetro de 145 blocos");
+        check(!air(72,HubLayout.FLOOR,0)&&!air(-72,HubLayout.FLOOR,0)
+                &&!air(0,HubLayout.FLOOR,72)&&!air(0,HubLayout.FLOOR,-72),"anel periférico 145x145");
+        check(W.values().stream().noneMatch(b -> b.equals("minecraft:dirt") || b.equals("minecraft:grass_block")
+                || b.equals("minecraft:gravel")), "sem blocos de terreno soltos na geração do Nexus");
         for (int d = -17; d <= 17; d++) {
             for (int y = HubLayout.FLOOR + 1; y <= HubLayout.FLOOR + 2; y++) {
                 check(air(d, y, 0) && air(0, y, d), "travessia livre sob o reator");
@@ -402,15 +404,19 @@ public class CoreTest {
         }
         for(int y=HubLayout.FLOOR+5;y<=HubLayout.FLOOR+HubLayout.REACTOR_HEIGHT;y++)
             check(!air(0,y,0),"reator contínuo, altura 18: y="+y);
-        check(!air(49,HubLayout.FLOOR+5,0)&&!air(-49,HubLayout.FLOOR+5,0)
-                &&!air(0,HubLayout.FLOOR+5,49)&&!air(0,HubLayout.FLOOR+5,-49),"parede curva industrial contínua");
+        check(!air(70,HubLayout.FLOOR+5,0)&&!air(-70,HubLayout.FLOOR+5,0)
+                &&!air(0,HubLayout.FLOOR+5,70)&&!air(0,HubLayout.FLOOR+5,-70),"parede curva industrial contínua");
 
         for (var mine : MineLayout.Mine.values()) {
             int[] center=MineLayout.portalCenter(mine);
             check(MineLayout.hubPortal(center[0], HubLayout.FLOOR + 1, center[1]) == mine, "portal " + mine);
+            check(!air(center[0]-5,HubLayout.FLOOR+6,center[1]-1)
+                    && !air(center[0]+5,HubLayout.FLOOR+6,center[1]-1), "moldura ampliada " + mine);
+            check(!air(center[0],HubLayout.FLOOR+6,center[1]-1), "campo do portal ampliado " + mine);
             for (int dx = -2; dx <= 2; dx++) {
                 int x = center[0] + dx;
-                check(seen.contains(x + "," + center[1]), "portal inacessível " + mine);
+                check(seen.contains(x + "," + center[1]), "portal inacessível " + mine + " em " + x + "," + center[1]
+                        + " (standable=" + standable(x, center[1]) + ", acima=" + at(x, HubLayout.FLOOR + 1, center[1]) + ")");
             }
         }
         for (var role : HubLayout.Role.values())
@@ -440,3 +446,4 @@ public class CoreTest {
         System.out.println("OK: " + W.size() + " posições, " + seen.size() + " caminháveis");
     }
 }
+

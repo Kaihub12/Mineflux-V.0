@@ -1,3 +1,9 @@
+## HUB v9 — Galeria ampliada
+
+O Nexus foi ampliado de 101×101 para 145×145 blocos. Os oito portais formam uma galeria alinhada, cada moldura mede 11×12 blocos e os displays de modelo usam escala proporcional 12.57×12×8 com campo ampliado para acompanhar a abertura. Os centros de interação foram atualizados juntos à geração; o corredor norte tem os pilares removidos onde cruzavam a aproximação. A migração de `HubLayout.VERSION=8` para 9 reconstrói os blocos e remonta NPCs, vitrines e projeções; perfis, minas e recibos não são alterados. O gerador não coloca terra, grama ou cascalho.
+
+`CoreTest` passou com JDK 21: `OK: 573983 posições, 12157 caminháveis`, cobrindo alcance das áreas, oito acessos, dimensões e molduras dos portais, limpeza dos blocos de terreno e reconstrução determinística. Os oito modelos JSON passaram na leitura e escala conferida. `gradlew.bat build` passou na cópia isolada com JDK 21 e NeoForge 21.1.244 (`BUILD SUCCESSFUL`); a tarefa Gradle `test` é `NO-SOURCE`. A inspeção gráfica no cliente Minecraft continua pendente.
+
 ## 0.10.5 — Active Powers
 
 A câmara privada guarda energia e dois prazos de recarga em ticks. A seleção usa a ferramenta e o deck já congelados na entrada. O servidor valida rodada, empréstimo, posição, alvo e espaço na mochila. As quebras ativas percorrem o mesmo GameMode, resistência e coleta das quebras derivadas. A regeneração do poço preserva o estado. O fim da rodada descarta esse estado. O protocolo de rede agora é 11. Os codecs de save, modelos 3D e fatores cumulativos de venda foram preservados.
@@ -174,3 +180,4 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - Limitações: sem OpenGL WGL 3.2+ nesta sessão, não inspecionamos visualmente GUI/partículas nem teletransportes com jogador. A persistência de discoveries é SavedData novo, mas não foi exercitada em mundo persistido real. A economia de item é limitada ao tipo `long`, como antes.
 
 A próxima tarefa é v0.10.0 — Prestige System; não implementar nesta versão.
+
