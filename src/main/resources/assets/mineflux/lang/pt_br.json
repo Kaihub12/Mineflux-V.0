@@ -1,4 +1,11 @@
 {
+  "guide.mineflux.tutorial": "Tutorial",
+  "guide.mineflux.history_missing": "Histórico indisponível.",
+  "guide.mineflux.step_hub": "1. Pressione %s para voltar à Praça Central. Siga a faixa roxa no piso para chegar à Galeria de Portais.",
+  "guide.mineflux.step_portal": "2. Pise na frente do portal de Ferro ou fale com o Operador. Pelo menu %s você também pode ir à Galeria. Minas avançadas exigem nível e desbloqueio.",
+  "guide.mineflux.step_mine": "3. Quebre minérios na área de extração. Eles vão para a mochila da rodada. Pressione %s para ver a capacidade, o tempo e a opção de encerrar.",
+  "guide.mineflux.step_sell": "4. Volte pela saída da mina ou encerre a rodada. Abra %s e venda o conteúdo no recibo para receber Fluxcoins antes de iniciar outra rodada.",
+  "guide.mineflux.step_upgrade": "5. Melhore a mochila no recibo, compre e equipe ferramentas na Oficina e invista pontos de habilidade com a Mentora. O Arquivo reúne suas cartas.",
   "entity.mineflux.hub_npc": "NPC do HUB",
   "block.mineflux.steel_floor": "Piso de Aço",
   "block.mineflux.steel_casing": "Carcaça de Aço",

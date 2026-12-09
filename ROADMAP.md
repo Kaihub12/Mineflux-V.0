@@ -1,3 +1,9 @@
+## v0.9.8 — Praça aberta e orientação
+
+- [x] Travessia da praça sob o reator, portais com partículas animadas e requisitos legíveis.
+- [x] Tutorial no jogo e Patch Notes na abertura com histórico desde 0.1.0.
+- [x] Correções de interface, molduras e movimento das ferramentas em primeira pessoa.
+
 # Roadmap
 - [x] M1 Estrutura, dimensão, HUB, NPCs, menus, HUD, perfil, venda básica
 - [ ] M1.1 Validar em jogo no cliente gráfico (singleplayer + multiplayer com OpenGL; compilação e servidor dedicado já validados na v0.7.0)

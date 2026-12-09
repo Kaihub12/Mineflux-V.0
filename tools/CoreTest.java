@@ -289,7 +289,7 @@ public class CoreTest {
         }
         for(int[] secret:new int[][]{{-40,0},{-38,9},{-38,-9},{39,0}})
             check(seen.contains(secret[0]+","+secret[1]),"área secreta inacessível: "+Arrays.toString(secret));
-        check(HubLayout.VERSION == 6 && HubLayout.gearDisplays().size()==Gear.values().length,
+        check(HubLayout.VERSION == 7 && HubLayout.gearDisplays().size()==Gear.values().length,
                 "Hidden Nexus migra layout e expõe todas as ferramentas");
         Set<String> displays=new HashSet<>();
         for(var d:HubLayout.gearDisplays()){
@@ -302,7 +302,12 @@ public class CoreTest {
         check(HubLayout.HALF == 50, "Nexus ocupa diâmetro de 101 blocos");
         check(!air(50,HubLayout.FLOOR,0)&&!air(-50,HubLayout.FLOOR,0)
                 &&!air(0,HubLayout.FLOOR,50)&&!air(0,HubLayout.FLOOR,-50),"anel periférico 101x101");
-        for(int y=HubLayout.FLOOR+2;y<=HubLayout.FLOOR+HubLayout.REACTOR_HEIGHT;y++)
+        for (int d = -17; d <= 17; d++) {
+            for (int y = HubLayout.FLOOR + 1; y <= HubLayout.FLOOR + 2; y++) {
+                check(air(d, y, 0) && air(0, y, d), "travessia livre sob o reator");
+            }
+        }
+        for(int y=HubLayout.FLOOR+5;y<=HubLayout.FLOOR+HubLayout.REACTOR_HEIGHT;y++)
             check(!air(0,y,0),"reator contínuo, altura 18: y="+y);
         check(!air(49,HubLayout.FLOOR+5,0)&&!air(-49,HubLayout.FLOOR+5,0)
                 &&!air(0,HubLayout.FLOOR+5,49)&&!air(0,HubLayout.FLOOR+5,-49),"parede curva industrial contínua");

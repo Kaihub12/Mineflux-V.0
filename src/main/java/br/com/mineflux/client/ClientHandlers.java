@@ -43,7 +43,7 @@ public final class ClientHandlers {
     }
 
     static void openRoundWhenReady(Minecraft mc) {
-        if (openRound && mc.player != null && !(mc.screen instanceof ReceivingLevelScreen)) {
+        if (openRound && mc.player != null && !(mc.screen instanceof ReceivingLevelScreen) && !(mc.screen instanceof GuideScreen)) {
             openRound = false;
             mc.setScreen(new RoundScreen());
         }

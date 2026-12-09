@@ -61,13 +61,19 @@ public class MenuScreen extends Screen {
                         : Component.translatable("menu.mineflux.unlock", Economy.abbreviated(cost));
                 int action = (open ? ServerActions.ENTER_MINE : ServerActions.UNLOCK_MINE) + mine.ordinal();
                 int col=mine.ordinal()%2;
-                FluxButton button = new FluxButton(left + 10 + col*215 + 116, cardY(mine) + 10, 90, 18, label, b -> {
+                FluxButton button = new FluxButton(left + 10 + col*215 + 116, cardY(mine) + 4, 90, 18, label, b -> {
                     PacketDistributor.sendToServer(new Network.Action(action));
                     if (open) onClose();
                 });
-                button.active = open || ClientHandlers.coins >= cost;
+                button.active = levelReady && (open || ClientHandlers.coins >= cost);
                 addRenderableWidget(button);
             }
+        }
+        if (role == HubLayout.Role.GUIDE) {
+            addRenderableWidget(new FluxButton(left + 190, top + H - 26, 76, 18,
+                    Component.translatable("guide.mineflux.tutorial"), b -> minecraft.setScreen(new GuideScreen(this, true))));
+            addRenderableWidget(new FluxButton(left + 274, top + H - 26, 96, 18,
+                    Component.literal("Patch Notes"), b -> minecraft.setScreen(new GuideScreen(this, false))));
         }
         addRenderableWidget(new FluxButton(left + 80, top + H - 26, 100, 18,
                 Component.translatable("gui.done"), b -> onClose()));
@@ -98,7 +104,7 @@ public class MenuScreen extends Screen {
             int color = mineColor(mine);
             int x=left+20+(mine.ordinal()%2)*215;
             g.drawString(font, Component.translatable("mine.mineflux." + key), x, y + 6, color);
-            g.drawString(font, Component.translatable("mine.mineflux." + key + ".info"), x, y + 19, 0xFF94A3B8);
+            g.drawString(font, Component.translatable("mine.mineflux." + key + ".info"), x, y + 27, 0xFF94A3B8);
         }
     }
 

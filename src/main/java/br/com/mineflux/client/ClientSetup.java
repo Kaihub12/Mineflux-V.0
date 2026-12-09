@@ -30,6 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
+    private static boolean startupNotesShown;
     private static final String CATEGORY = "key.categories.mineflux";
     private static final KeyMapping HUB_KEY =
             new KeyMapping("key.mineflux.hub", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
@@ -39,6 +40,9 @@ public final class ClientSetup {
     private static final KeyMapping ROUND_KEY =
             new KeyMapping("key.mineflux.round", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
+    static net.minecraft.network.chat.Component hubKey() { return HUB_KEY.getTranslatedKeyMessage(); }
+    static net.minecraft.network.chat.Component menuKey() { return MENU_KEY.getTranslatedKeyMessage(); }
+    static net.minecraft.network.chat.Component roundKey() { return ROUND_KEY.getTranslatedKeyMessage(); }
 
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
@@ -80,7 +84,12 @@ public final class ClientSetup {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-
+        if (!startupNotesShown && (mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen
+                || (mc.player != null && mc.screen == null))) {
+            startupNotesShown = true;
+            mc.setScreen(new GuideScreen(mc.screen, false));
+            return;
+        }
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
         while (HUB_KEY.consumeClick()) {

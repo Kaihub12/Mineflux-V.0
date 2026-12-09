@@ -67,7 +67,7 @@ public final class ProgressionScreen extends Screen {
             Synergy[] synergies=Synergy.values();selectedSynergy=Math.clamp(selectedSynergy,0,synergies.length-1);
             for(int i=0;i<synergies.length;i++) {
                 final int n=i;Synergy synergy=synergies[i];
-                Component label=Component.literal(t("synergy."+synergy.id+".name").getString()
+                Component label=Component.literal(Component.translatable("synergy.mineflux."+synergy.id+".name").getString()
                         +(synergy.id.equals(state.activeSynergy())?"  ✓":""));
                 addButton(12,57+i*34,180,label,()->{selectedSynergy=n;rebuildWidgets();},i!=selectedSynergy);
             }
@@ -140,8 +140,8 @@ public final class ProgressionScreen extends Screen {
 
     private void renderSynergy(GuiGraphics g) {
         Synergy synergy=Synergy.values()[selectedSynergy];boolean active=synergy.id.equals(state.activeSynergy());
-        g.drawWordWrap(font,t("synergy."+synergy.id+".name"),left+218,top+58,200,active?0xFF4ADE80:0xFFA78BFA);
-        g.drawWordWrap(font,t("synergy."+synergy.id+".desc"),left+218,top+80,200,TEXT);
+        g.drawWordWrap(font,Component.translatable("synergy.mineflux."+synergy.id+".name"),left+218,top+58,200,active?0xFF4ADE80:0xFFA78BFA);
+        g.drawWordWrap(font,Component.translatable("synergy.mineflux."+synergy.id+".desc"),left+218,top+80,200,TEXT);
         g.drawWordWrap(font,t("synergy_requirements",Component.translatable("item.mineflux."+synergy.gearId),
                 Component.literal(synergy.card.title),synergy.requiredNodes),left+218,top+146,200,MUTED);
         g.drawString(font,active?t("active"):t("inactive"),left+218,top+213,active?0xFF4ADE80:0xFFFACC15);

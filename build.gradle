@@ -23,4 +23,8 @@ neoForge {
     }
 }
 
+tasks.named('processResources') {
+    from('CHANGELOG.md') { into 'assets/mineflux'; rename { 'changelog.md' } }
+}
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

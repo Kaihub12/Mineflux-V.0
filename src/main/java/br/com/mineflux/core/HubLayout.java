@@ -5,7 +5,7 @@ import java.util.List;
 /** Geração procedural do Nexus Flux. O salão ocupa 101x101 blocos no vazio subterrâneo. */
 public final class HubLayout {
     /** Incrementado para reconstruir o mapa sem mexer em perfis/rodadas dos jogadores. */
-    public static final int VERSION = 6;
+    public static final int VERSION = 7;
     public static final int FLOOR = 64;
     public static final int HALF = 50;
     public static final int CEIL = FLOOR + 30;
@@ -130,7 +130,7 @@ public final class HubLayout {
     }
     private static void reactor(Sink s){
         // 18-bloco central: anéis concêntricos suspensos, pilares de cristal e núcleo ciano/roxo.
-        for(int y=FLOOR+1;y<=FLOOR+REACTOR_HEIGHT;y++){
+        for(int y=FLOOR+5;y<=FLOOR+REACTOR_HEIGHT;y++){
             int h=y-FLOOR;
             for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){
                 int r=radius(x,z);if(r==7||r==8){
@@ -143,7 +143,7 @@ public final class HubLayout {
             }
             if(h==6||h==12||h==18)ring(s,y,10,"minecraft:oxidized_cut_copper");
         }
-        ring(s,FLOOR+2,11,"minecraft:polished_blackstone_bricks");
+        ring(s,FLOOR+5,11,"minecraft:polished_blackstone_bricks");
     }
     private static void ring(Sink s,int y,int r,String b){
         for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(radius(x,z)==r)set(s,x,y,z,b);
@@ -164,14 +164,14 @@ public final class HubLayout {
         for(int d=10;d<=44;d++)for(int q=-3;q<=3;q++){
             for(int[] p:new int[][]{{q,d},{q,-d},{d,q},{-d,q}}){
                 set(s,p[0],FLOOR,p[1],Math.abs(q)==3?"minecraft:polished_blackstone":"minecraft:cut_copper");
-                if(q==0&&d%8==0)set(s,p[0],FLOOR+1,p[1],"minecraft:sea_lantern");
+                if(q==0&&d%8==0)set(s,p[0],FLOOR,p[1],"minecraft:sea_lantern");
             }
         }
         // As ligações aos pontos existentes permanecem sem degraus nem bloqueios.
         for(int[] p:new int[][]{{17,0},{-17,0},{0,17},{0,-15},{0,12}})
             for(int d=0;d<=Math.max(Math.abs(p[0]),Math.abs(p[1]));d++){
                 int x=Integer.signum(p[0])*Math.min(d,Math.abs(p[0]));int z=Integer.signum(p[1])*Math.min(d,Math.abs(p[1]));
-                if(radius(x,z)<=10)continue; // preserva a base/anel do reator; há circulação pelo lado externo
+                if(radius(x,z)<=10)continue; // a praça mantém o desenho luminoso no piso
                 set(s,x,FLOOR,z,"minecraft:polished_deepslate");set(s,x,FLOOR+1,z,"minecraft:air");set(s,x,FLOOR+2,z,"minecraft:air");
             }
     }
@@ -273,9 +273,7 @@ public final class HubLayout {
             set(s,d,FLOOR,q,"minecraft:yellow_concrete");set(s,-d,FLOOR,q,"minecraft:orange_concrete");
         }
         for(int[] p:new int[][]{{0,15},{0,-15},{15,0},{-15,0}}){
-            set(s,p[0],FLOOR+1,p[1],"minecraft:polished_blackstone_bricks");
-            set(s,p[0],FLOOR+2,p[1],"minecraft:sea_lantern");
-            set(s,p[0],FLOOR+3,p[1],"minecraft:cyan_stained_glass");
+            set(s,p[0],FLOOR,p[1],"minecraft:sea_lantern");
         }
         // Aro luminoso amarra visualmente a praça à base do reator sem criar barreira.
         for(int x=-9;x<=9;x++)for(int z=-9;z<=9;z++)if(radius(x,z)==9)set(s,x,FLOOR,z,"minecraft:sea_lantern");

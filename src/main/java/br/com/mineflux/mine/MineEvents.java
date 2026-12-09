@@ -66,7 +66,7 @@ public final class MineEvents {
                     && profile.progression().level()>=ProgressionCatalog.requiredLevelMine(portal.ordinal())))) {
                 MineManager.enter(player, portal);
             }
-            if (player.tickCount % 10 == 0 && HubManager.inHub(player)) portalParticles(player);
+            if (HubManager.inHub(player)) portalParticles(player);
         } else if (MineManager.inMines(player)) {
             MineManager.Chamber chamber = MineManager.chamber(player);
             if (chamber != null && MineLayout.onExit(chamber.mine(), pos.getX() - chamber.offset(), pos.getY(), pos.getZ())) {
@@ -82,13 +82,24 @@ public final class MineEvents {
             var type = switch (mine.ordinal()) {
                 case 0, 6 -> ParticleTypes.END_ROD;
                 case 1, 5 -> ParticleTypes.WITCH;
-                case 2, 4 -> ParticleTypes.FLAME;
+                case 2 -> ParticleTypes.FLAME;
+                case 4 -> ParticleTypes.HAPPY_VILLAGER;
                 case 3 -> ParticleTypes.SNOWFLAKE;
                 default -> ParticleTypes.PORTAL;
             };
             int[] center = MineLayout.portalCenter(mine);
-            player.serverLevel().sendParticles(player, type, false,
-                    center[0] + 0.5, HubLayout.FLOOR + 3.5, center[1] + 0.3, 8, 1.4, 1.8, 0.1, 0.01);
+            double dx = player.getX() - center[0], dz = player.getZ() - center[1];
+            if (dx * dx + dz * dz > 24 * 24) continue;
+            double phase = player.serverLevel().getGameTime() * 0.11 + mine.ordinal();
+            double radius = mine.ordinal() < 3 ? 2.1 : 1.15;
+            double height = mine.ordinal() < 3 ? 2.65 : 1.8;
+            for (int i = 0; i < 4; i++) {
+                double angle = phase - i * 0.23;
+                double x = center[0] + 0.5 + Math.cos(angle) * radius;
+                double y = HubLayout.FLOOR + 1.25 + height * (1 + Math.sin(angle));
+                player.serverLevel().sendParticles(player, type, false,
+                        x, y, center[1] + 0.15, 2, 0.08, 0.08, 0.035, 0.005);
+            }
         }
     }
 

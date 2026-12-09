@@ -1,4 +1,11 @@
 {
+  "guide.mineflux.tutorial": "Tutorial",
+  "guide.mineflux.history_missing": "Patch notes are unavailable.",
+  "guide.mineflux.step_hub": "1. Press %s to return to the Core Plaza. Follow the purple floor stripe to the Portal Gallery.",
+  "guide.mineflux.step_portal": "2. Step in front of the Iron portal or talk to the Operator. You can also travel to the Gallery from the %s menu. Advanced mines require a level and an unlock.",
+  "guide.mineflux.step_mine": "3. Break ores in the mining area. Resources go into the round bag. Press %s to see capacity, time and the option to finish.",
+  "guide.mineflux.step_sell": "4. Take the mine exit or finish the round. Open %s and sell the resources on the receipt for Fluxcoins before starting another round.",
+  "guide.mineflux.step_upgrade": "5. Upgrade the bag on the receipt, buy and equip tools in the Workshop, and spend skill points with the Mentor. Find your cards in the Archive.",
   "entity.mineflux.hub_npc": "HUB NPC",
   "block.mineflux.steel_floor": "Steel Floor",
   "block.mineflux.steel_casing": "Steel Casing",

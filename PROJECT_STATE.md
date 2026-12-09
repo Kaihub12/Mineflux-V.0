@@ -1,3 +1,11 @@
+## Estado atual — v0.9.8
+
+- O reator da Praça Central fica suspenso. A revisão 7 do layout reconstrói o hub, preservando perfis e rodadas.
+- Os oito portais têm partículas orbitais locais. O operador deixa legíveis os requisitos de entrada.
+- O cliente mostra Patch Notes na abertura e oferece tutorial em português e inglês. O menu do Guia permite rever ambas as abas.
+- O changelog documentado desde 0.1.0 é empacotado com o mod. Os ajustes de HUD, oficina, resultados, ferramentas e molduras também estão registrados.
+- CoreTest verificou a travessia sob o reator, o acesso aos setores, as câmaras e a reconstrução do mapa.
+
 # Estado do MineFlux 0.5.0
 
 M1 a M5 implementados. O HUB, as minas, as rodadas privadas, a mochila virtual e a venda por recibo permanecem. A Engenheira abre a oficina para adquirir, comparar, equipar e evoluir as seis ferramentas. A seleção entra em vigor na próxima rodada. A Picareta de Serviço continua disponível sem custo.

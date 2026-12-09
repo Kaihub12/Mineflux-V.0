@@ -1,3 +1,10 @@
+## 0.9.8 — Praça aberta, tutorial e Patch Notes — 2026-12-08
+- Reator suspenso e iluminação no piso liberam a travessia da Praça Central entre os distritos.
+- Oito portais com partículas orbitais por tema, visíveis a curta distância. O Operador separa a descrição do botão e bloqueia o botão quando o nível é insuficiente.
+- Patch Notes abrem no início do cliente e ficam disponíveis no menu do Guia junto do tutorial. O histórico usa este changelog desde a versão 0.1.0.
+- Corrigidas as traduções dos nomes e das descrições das sinergias em português e inglês.
+- Ajustes desta rodada de feedback: HUD compacto, molduras fixadas na parede, resultados e progressão sem as sobreposições relatadas, seleção da oficina sem tooltip invasivo e golpe das ferramentas evolutivas mais curto em primeira pessoa.
+
 ## Correção de sequência de versões — 2026-12-08
 - A próxima versão após 0.9.7 é 0.10.0 — Prestige System. A referência a 0.10.1 foi substituída; nenhum sistema de prestígio foi implementado.
 
