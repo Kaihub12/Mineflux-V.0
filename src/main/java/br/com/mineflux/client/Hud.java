@@ -60,8 +60,17 @@ public final class Hud {
 
         int maxWidth = 0;
         for (Line line : lines) maxWidth = Math.max(maxWidth, mc.font.width(line.text()));
-        int x = 6, y = 6;
-        int w = Math.max(mining ? 172 : 155, maxWidth + 16);
+        var progress = Component.translatable("hud.mineflux.level", ClientHandlers.level,
+                Economy.abbreviated(ClientHandlers.experience), Economy.abbreviated(ClientHandlers.nextExperience),
+                ClientHandlers.skillPoints);
+        int w = Math.max(maxWidth + 16, mc.font.width(progress) + 10);
+        float scale = Math.min(0.85F, (float) (2.5 / mc.getWindow().getGuiScale()));
+        scale = Math.min(scale, (g.guiWidth() - 12F) / w);
+        g.pose().pushPose();
+        g.pose().translate(6, 6, 0);
+        g.pose().scale(scale, scale, 1);
+        int x = 0, y = 0;
+
         int h = 10 + lines.size() * 12;
         g.fill(x, y, x + w, y + h, 0xD0101418);
         g.fill(x, y, x + 2, y + h, 0xFF22D3EE);
@@ -70,15 +79,13 @@ public final class Hud {
             g.drawString(mc.font, line.text(), x + 8, y + 6 + i * 12, line.color());
         }
         int barY=y+h+4;
-        int barW=Math.max(150,Math.min(220,w));
-        var progress=Component.translatable("hud.mineflux.level",ClientHandlers.level,
-                Economy.abbreviated(ClientHandlers.experience),Economy.abbreviated(ClientHandlers.nextExperience),
-                ClientHandlers.skillPoints);
+        int barW = w;
         g.fill(x,barY,x+barW,barY+18,0xD0101418);
         g.fill(x,barY+14,x+barW,barY+18,0xFF334155);
         double fraction=Math.clamp(ClientHandlers.experience/(double)Math.max(1,ClientHandlers.nextExperience),0,1);
         g.fill(x,barY+14,x+(int)Math.round(barW*fraction),barY+18,0xFF22D3EE);
         g.drawString(mc.font,progress,x+5,barY+3,0xFFE2E8F0);
+        g.pose().popPose();
     }
 
     private static Component formatDeckBonus(String raw) {

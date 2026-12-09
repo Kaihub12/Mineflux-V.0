@@ -40,7 +40,10 @@ public final class HubManager {
             build(level);
             data.markBuilt(HubLayout.VERSION);
             spawnNpcs(level, data.generation());
+        }
+        if (!data.gearDisplaysMounted()) {
             spawnGearDisplays(level);
+            data.markGearDisplaysMounted();
         }
         return level;
     }
@@ -94,7 +97,7 @@ public final class HubManager {
         for(HubLayout.GearDisplay point:HubLayout.gearDisplays()){
             ItemFrame display=new ItemFrame(level,new BlockPos(point.x(),point.y(),point.z()),Direction.EAST);
             display.setItem(new ItemStack(ModContent.gearItem(point.gear())),false);
-            display.moveTo(point.x()+0.5,point.y(),point.z()+0.5,90,0);
+            display.addTag("mineflux_wall_mounted");
             display.setInvulnerable(true);display.addTag("mineflux_nexus_gear_display");
             level.addFreshEntity(display);
         }

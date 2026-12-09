@@ -29,6 +29,12 @@ public final class HubEvents {
             if (e.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
                     && frame.getTags().contains("mineflux_nexus_gear_display")) e.setCanceled(true);
         });
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
+            if (e.getLevel().dimension() == HubManager.HUB && !e.getLevel().isClientSide()
+                    && e.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
+                    && frame.getTags().contains("mineflux_nexus_gear_display")
+                    && !frame.getTags().contains("mineflux_wall_mounted")) e.setCanceled(true);
+        });
         bus.addListener(HubEvents::onTick);
         bus.addListener((BlockEvent.BreakEvent e) -> {
             if (e.getPlayer() instanceof ServerPlayer p && HubManager.inHub(p) && !p.isCreative()) {
