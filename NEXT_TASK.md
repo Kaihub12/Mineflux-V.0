@@ -1,4 +1,8 @@
-# Próxima tarefa — 0.10.1 Mining Feedback
+# Próxima tarefa — 0.10.2 Mineral Resistance & Critical Hits
+
+Definir resistência por mineral e resolução de críticos sobre os atributos congelados da rodada. Testar golpes manuais e derivados, limites da mochila e feedback do resultado autorizado.
+
+## Histórico — 0.10.1 Mining Feedback
 
 Consumir o resultado confirmado no servidor para sincronizar impacto visual e sonoro. Distinguir golpe manual de coleta derivada, limitar partículas de expansões e conferir a correspondência entre efeito, posição e quantidade aceita. Validar ambas as mãos, mochila cheia, reconexão e duas câmaras simultâneas.
 

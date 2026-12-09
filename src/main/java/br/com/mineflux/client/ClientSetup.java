@@ -71,6 +71,7 @@ public final class ClientSetup {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));
+        NeoForge.EVENT_BUS.addListener(ImpactEffects::camera);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientHandlers.disconnect());
     }
@@ -83,6 +84,7 @@ public final class ClientSetup {
             mc.setScreen(new GuideScreen(mc.screen, false));
             return;
         }
+        ImpactEffects.tick();
         CardWall.tick(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);

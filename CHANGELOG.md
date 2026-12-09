@@ -1,3 +1,7 @@
+## 0.10.1 — Mining Feedback
+
+Impactos usam a quantidade aceita na coleta e os fragmentos do recurso aceito de maior valor base. Diamante, esmeralda, fragmento de eco e detrito ancestral recebem brilho e som de descoberta. O envio é privado e limitado a 16 blocos, com intervalos separados para golpes, expansões e descobertas. Quatro controles independentes no cliente.
+
 ## 0.10.0 — Mining Core
 
 Na entrada da câmara, MiningAttributes captura equipamento, progressão, sinergia e deck. MiningRound guarda os fatores do recibo no formato existente. Cada coleta aceita emite MiningResultEvent no servidor com origem manual ou derivada e quantidade efetiva. Potência, críticos e custo de energia têm valores neutros.

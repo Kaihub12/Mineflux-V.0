@@ -35,6 +35,7 @@ public final class MineEvents {
 
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
+        bus.addListener(br.com.mineflux.net.MiningFeedback::send);
         bus.addListener(MineEvents::onBreak);
         bus.addListener(MineEvents::onDrops);
         bus.addListener(MineEvents::onUseBlock);
@@ -139,8 +140,6 @@ public final class MineEvents {
             drops.replaceAll((id, count) -> Economy.PRICES.containsKey(id)
                     ? gear.bonusCount(count, chamber.gearLevel(), player.getRandom().nextDouble()) : count);
         }
-        long beforeTotal = drops.values().stream().mapToLong(Integer::longValue).sum();
-        int diamondsBefore = drops.getOrDefault("minecraft:diamond", 0);
         var attributes = chamber.attributes();
         double fortune=attributes.fortuneBonus();
         if(fortune>0) drops.replaceAll((id,count)->{
@@ -159,25 +158,22 @@ public final class MineEvents {
             if(synergy.rareChance>0&&player.getRandom().nextDouble()<synergy.rareChance)addRareDrop(drops,chamber.mine().ordinal());
             synergyEffect(player,event.getPos(),synergy);
         }
-        long afterTotal = drops.values().stream().mapToLong(Integer::longValue).sum();
-        if (drops.getOrDefault("minecraft:diamond", 0) > diamondsBefore) {
-            player.serverLevel().sendParticles(player, ParticleTypes.END_ROD, false,
-                    event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5,
-                    10, 0.3, 0.3, 0.3, 0.04);
-            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.35F, 1.4F);
-        } else if (afterTotal > beforeTotal) {
-            player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
-                    event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5,
-                    8, 0.25, 0.25, 0.25, 0.03);
-        }
-        String roundId = Profile.of(player).round().id();
+        var before = Profile.of(player).round();
         int accepted = MineManager.collect(player, drops);
         if (accepted > 0) {
+            var after = Profile.of(player).round();
+            String resource = after.resources().keySet().stream()
+                    .filter(id -> after.resources().get(id) > before.resources().getOrDefault(id, 0))
+                    .max(java.util.Comparator.comparingLong(id -> Economy.PRICES.getOrDefault(id, 0L))).orElseThrow();
+            boolean rare = switch (resource) {
+                case "minecraft:emerald", "minecraft:diamond", "minecraft:echo_shard", "minecraft:ancient_debris" -> true;
+                default -> false;
+            };
             var origin = GearMining.derived(player) ? MiningResultEvent.Origin.DERIVED : MiningResultEvent.Origin.MANUAL;
             NOTIFYING.add(player.getUUID());
             try {
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                        new MiningResultEvent(player.getUUID(), roundId, event.getPos(), accepted, origin));
+                        new MiningResultEvent(player, before.id(), event.getPos(), accepted, origin, resource, rare));
             } finally {
                 NOTIFYING.remove(player.getUUID());
             }
