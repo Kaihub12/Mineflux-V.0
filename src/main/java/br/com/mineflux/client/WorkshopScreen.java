@@ -43,7 +43,7 @@ final class WorkshopScreen extends Screen {
         for (Gear gear : Gear.values()) {
             int rank = state.loadout().level(gear);
             icons.put(gear, EvolvingTool.display(gear, Math.max(1, rank)));
-            button(8, row(gear), 106, t(gear.id + ".short"), () -> {
+            button(8, row(gear), 100, t(gear.id + ".short"), () -> {
                 viewed = gear;
                 rebuildWidgets();
             }, gear != viewed);
@@ -95,12 +95,6 @@ final class WorkshopScreen extends Screen {
             if (state.loadout().active() == gear) g.fill(left + 8, y + 3, left + 10, y + 15, ACCENT);
         }
         renderDetails(g);
-        for (Gear gear : Gear.values()) {
-            int y = top + row(gear);
-            if (mouseX >= left + 112 && mouseX < left + 129 && mouseY >= y && mouseY < y + 18) {
-                g.renderTooltip(font, icons.get(gear), mouseX, mouseY);
-            }
-        }
     }
 
     private void renderDetails(GuiGraphics g) {

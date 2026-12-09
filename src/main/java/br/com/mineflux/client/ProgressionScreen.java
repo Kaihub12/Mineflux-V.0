@@ -96,7 +96,7 @@ public final class ProgressionScreen extends Screen {
                 g.fill(left+19,top+79+i*22,left+31,top+91+i*22,color);
             }
         }
-        g.fill(left+206,top+52,left+207,top+256,0xFF293746);
+        g.fill(left+206,top+(tab==0?74:52),left+207,top+256,0xFF293746);
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float dt) {
@@ -112,8 +112,8 @@ public final class ProgressionScreen extends Screen {
         Node node=ProgressionCatalog.nodes(Path.values()[pathIndex]).get(selectedNode);
         int rank=state.skills().getOrDefault(node.id(),0);
         Component name=t("node."+node.id()+".name");
-        g.drawWordWrap(font,name,left+218,top+58,200,Path.values()[pathIndex].color);
-        g.drawWordWrap(font,t("node."+node.id()+".desc"),left+218,top+78,200,TEXT);
+        g.drawWordWrap(font,name,left+218,top+76,200,Path.values()[pathIndex].color);
+        g.drawWordWrap(font,t("node."+node.id()+".desc"),left+218,top+96,200,TEXT);
         g.drawString(font,t("node_meta",node.requiredLevel(),node.pointCost()),left+218,top+174,MUTED);
         if(!node.prerequisite().isEmpty())g.drawWordWrap(font,t("requires",Component.translatable("progression.mineflux.node."+node.prerequisite()+".name")),left+218,top+190,200,MUTED);
         boolean pathReady=node.prerequisite().isEmpty()||state.skills().getOrDefault(node.prerequisite(),0)>0;
@@ -126,7 +126,7 @@ public final class ProgressionScreen extends Screen {
         Upgrade upgrade=ProgressionCatalog.upgrades().get(selectedUpgrade);int level=state.upgrades().getOrDefault(upgrade.id(),0);
         int maximum=upgrade.maxLevel();
         g.drawWordWrap(font,t("upgrade."+upgrade.id()+".name"),left+218,top+58,200,0xFFFACC15);
-        g.drawWordWrap(font,t("upgrade."+upgrade.id()+".desc"),left+218,top+78,200,TEXT);
+        g.drawWordWrap(font,t("upgrade."+upgrade.id()+".desc"),left+218,top+96,200,TEXT);
         g.drawString(font,t("rank",level,maximum),left+218,top+139,MUTED);
         if(level<maximum) {
             double current=level*upgrade.amount(),next=(level+1)*upgrade.amount();

@@ -42,12 +42,6 @@ public final class Hud {
                     round.used() >= round.capacity() ? 0xFFF87171 : 0xFFCBD5E1));
             lines.add(new Line(Component.translatable("hud.mineflux.reset", RoundScreen.clock(state.resetLeft())),
                     0xFF94A3B8));
-            lines.add(new Line(Component.translatable("hud.mineflux.mult_parts",
-                    RoundScreen.multiplier(round.mineMultiplier()),
-                    RoundScreen.multiplier(round.equipmentMultiplier()),
-                    RoundScreen.multiplier(round.cardMultiplier()),
-                    RoundScreen.multiplier(round.progressionMultiplier()),
-                    RoundScreen.multiplier(round.synergyMultiplier())), 0xFF78EED4));
             lines.add(new Line(Component.translatable("hud.mineflux.multiplier",
                     RoundScreen.multiplier(round.totalMultiplier())), 0xFFA78BFA));
             if(!round.activeSynergy().isEmpty())lines.add(new Line(Component.translatable("hud.mineflux.synergy",

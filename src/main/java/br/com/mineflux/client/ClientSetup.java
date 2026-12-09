@@ -9,6 +9,14 @@ import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
 import br.com.mineflux.registry.ModContent;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
@@ -31,10 +39,12 @@ public final class ClientSetup {
     private static final KeyMapping ROUND_KEY =
             new KeyMapping("key.mineflux.round", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
+
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 ItemProperties.register(ModContent.gearItem(Gear.PLASMA), MineFlux.id("rotor"),
                         (stack, level, entity, seed) -> level == null ? 0F : ((level.getGameTime() / 2) % 4) / 4F)));
+        modBus.addListener(ClientSetup::registerToolAnimation);
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(HUB_KEY);
             e.register(MENU_KEY);
@@ -49,8 +59,28 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientHandlers.disconnect());
     }
 
+    private static void registerToolAnimation(RegisterClientExtensionsEvent event) {
+        var animation = new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm,
+                    ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
+                int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+                float strike = Mth.sin(swingProgress * Mth.PI);
+                pose.translate(side * (0.59F - 0.08F * strike),
+                        -0.54F - 0.6F * equipProgress - 0.05F * strike, -0.74F - 0.13F * strike);
+                pose.mulPose(Axis.YP.rotationDegrees(side * 38F));
+                pose.mulPose(Axis.XP.rotationDegrees(27F * strike));
+                pose.mulPose(Axis.ZP.rotationDegrees(side * -8F * strike));
+                pose.scale(0.78F, 0.78F, 0.78F);
+                return true;
+            }
+        };
+        for (Gear gear : Gear.values()) event.registerItem(animation, ModContent.gearItem(gear));
+    }
+
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
         while (HUB_KEY.consumeClick()) {
