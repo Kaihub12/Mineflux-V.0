@@ -1,4 +1,18 @@
-# Próxima tarefa — MineFlux v0.10.0: Prestige System
+# Próxima tarefa — 0.10.0 Mining Core
+
+Primeira entrega proposta de Mining Revolution, sobre a v0.9.10. O objetivo é tornar cada golpe legível e distinguir a quebra inicial das coletas derivadas.
+
+1. Reproduzir uma rodada de Ferro com a ferramenta de serviço e uma ferramenta 3D. Registrar o comportamento do golpe em primeira pessoa, alternando a mão principal.
+2. Em MineEvents e GearMining, identificar a quebra manual já autorizada, a coleta aceita e as expansões. Definir no núcleo o gatilho de crítico e a janela do combo em ticks do servidor, com valores configuráveis. Somente uma quebra manual válida com coleta aceita avança a sequência.
+3. Sinalizar impacto, crítico e expiração do combo no cliente a partir do resultado confirmado. Limitar o feedback dos blocos secundários. Liquidar qualquer recurso adicional pela mochila e pelo recibo existentes.
+4. Cobrir golpe comum, crítico determinístico, sequência dentro e fora da janela, mochila cheia, fim de rodada e reconexão. Confirmar que uma cadeia não gera críticos recursivos e uma quebra rejeitada não concede bônus.
+5. Executar testes do núcleo e Gradle com JDK 21. Em cliente e servidor, medir a sequência com duas pessoas em câmaras distintas, conferir o recibo após a venda e retestar Parede de Fluxo, NPCs e golpe em ambas as mãos. Registrar o que foi de fato executado.
+
+A entrega deve preservar o save da v0.9.10, o deck congelado e os valores de venda por unidade. Curvas econômicas, conjuntos, módulos e ascensão pertencem às etapas seguintes.
+
+## Arquivo da proposta anterior
+
+### Antiga proposta de prestígio para 0.10.0 (substituída)
 
 Antes do prestígio, conferir o golpe em ambas as mãos e a Parede com dois jogadores, incluindo reconexão durante o sorteio.
 

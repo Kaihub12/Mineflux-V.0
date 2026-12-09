@@ -1,5 +1,7 @@
 ## Estado atual — v0.9.10 Alpha Fix
 
+O [build da v0.9.10 no GitHub Actions](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/48282785433) gerou o artefato após o bloqueio local. A validação gráfica e multiplayer continua pendente. O planejamento oficial começa por 0.10.0 Mining Core e reserva a ascensão para 0.17.x. As referências a prestígio na série 0.10 em registros anteriores são históricas.
+
 Protocolo 8, HubLayout 8, formato dos saves preservado. O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha. Testes do núcleo aprovados. Build local bloqueado por HTTP 403 no Maven NeoForge. Validação visual no cliente pendente.
 
 ## Histórico — v0.9.9

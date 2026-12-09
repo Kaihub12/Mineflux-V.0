@@ -1,3 +1,7 @@
+## 2026-12-09 — Replanejamento estratégico (documentação)
+
+Definida a sequência de Mining Revolution até 1.0.0 Release, com Mining Core como primeira tarefa. A proposta anterior de prestígio foi arquivada. A versão publicada continua em 0.9.10.
+
 ## 0.9.10 — Alpha Fix — 2026-12-09
 
 O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha. Restaurados os eventos truncados do HUB e o clique direto nos NPCs.

@@ -1,3 +1,23 @@
+# Roadmap oficial
+
+Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
+
+- [ ] 0.10.x Mining Revolution
+- [ ] 0.11.x Exponential Growth
+- [ ] 0.12.x Flux Builds
+- [ ] 0.13.x Advanced Arsenal
+- [ ] 0.14.x Dynamic Mines
+- [ ] 0.15.x Mastery & Contracts
+- [ ] 0.16.x Nexus Living
+- [ ] 0.17.x Ascension
+- [ ] 0.18.x Infinite Depths
+- [ ] 0.19.x Final Polish
+- [ ] 1.0.0 Release
+
+# Histórico de roteiros anteriores
+
+Os itens abaixo preservam as entregas e intenções registradas em cada época. As antigas previsões de prestígio em 0.10.x foram substituídas.
+
 ## v0.9.10 — Alpha Fix
 
 - [x] Recuperar eventos do HUB, corrigir golpe, apresentação e seleção da Parede.
@@ -70,7 +90,7 @@
 - [ ] Refinar sinalização visual e pontos de interesse sem mudar as ações atuais
 - [ ] Validar cliente gráfico, desempenho, rebuild e ausência de entidades duplicadas
 
-## v0.10.0 — Prestige System (próxima versão)
+## v0.10.0 — Prestige System (previsão histórica)
 - [ ] Definir condição, custo e confirmação gráfica do prestígio
 - [ ] Criar moeda/árvore de prestígio permanente e bônus que avancem além do nível normal
 - [ ] Preservar saves, recibos, desbloqueios e compatibilidade das versões anteriores
