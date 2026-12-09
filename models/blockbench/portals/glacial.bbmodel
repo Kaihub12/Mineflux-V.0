@@ -1,0 +1,1216 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "MineFlux Portal - Glacial",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "pilar esquerdo",
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        3,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "d5dcf24a-fec7-5103-95b7-085503a5328c",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 0,
+      "box_uv": false
+    },
+    {
+      "name": "pilar direito",
+      "from": [
+        9,
+        0,
+        6
+      ],
+      "to": [
+        12,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "73cd360e-e0bb-5623-aa65-1d3a657a9e4f",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 1,
+      "box_uv": false
+    },
+    {
+      "name": "travessa superior",
+      "from": [
+        0,
+        9,
+        5
+      ],
+      "to": [
+        12,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "3fb5aa1a-ebc2-5eb8-9467-7df9f3d22ec8",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 2,
+      "box_uv": false
+    },
+    {
+      "name": "base esquerda",
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        5,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "uuid": "d2e15e88-c009-5799-9acc-b753e6849a62",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 3,
+      "box_uv": false
+    },
+    {
+      "name": "base direita",
+      "from": [
+        7,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "uuid": "f6a03a8c-0ba9-5086-9e07-27ae0f907adf",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 4,
+      "box_uv": false
+    },
+    {
+      "name": "veio de energia",
+      "from": [
+        4,
+        3,
+        7
+      ],
+      "to": [
+        8,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        }
+      },
+      "uuid": "b57b912a-1862-5345-99d3-c74b7f2da24f",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 5,
+      "box_uv": false
+    },
+    {
+      "name": "trilho interno esquerdo",
+      "from": [
+        3,
+        3,
+        5
+      ],
+      "to": [
+        4,
+        8,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "uuid": "c6845609-290e-5b39-9b72-bdfa96b586f6",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 6,
+      "box_uv": false
+    },
+    {
+      "name": "trilho interno direito",
+      "from": [
+        8,
+        3,
+        5
+      ],
+      "to": [
+        9,
+        8,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "uuid": "0ccb2332-3e0d-587c-80e4-87ff7a67e513",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 7,
+      "box_uv": false
+    },
+    {
+      "name": "estalactite central",
+      "from": [
+        4,
+        11,
+        4
+      ],
+      "to": [
+        8,
+        18,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      },
+      "uuid": "535c9aa2-a5c5-5f34-8158-83a9cfb1b84a",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 0,
+      "box_uv": false
+    },
+    {
+      "name": "estalactite esquerda",
+      "from": [
+        2,
+        11,
+        5
+      ],
+      "to": [
+        4,
+        15,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        }
+      },
+      "uuid": "e6e17ec5-6d23-57d8-8dcd-1e9ff9d7ad28",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 1,
+      "box_uv": false
+    },
+    {
+      "name": "estalactite direita",
+      "from": [
+        8,
+        11,
+        5
+      ],
+      "to": [
+        10,
+        15,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        }
+      },
+      "uuid": "b0ba8650-0c95-5e19-9cd5-9611a8a39f76",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 2,
+      "box_uv": false
+    },
+    {
+      "name": "gelo facetado",
+      "from": [
+        1,
+        9,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "uuid": "f7fc806b-63f5-5235-80e4-930aafd749c9",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 3,
+      "box_uv": false
+    },
+    {
+      "name": "marcador da travessa",
+      "from": [
+        5,
+        10,
+        2
+      ],
+      "to": [
+        6,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      },
+      "uuid": "84af8317-5bb3-57f0-ba45-267f1275297e",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 4,
+      "box_uv": false
+    }
+  ],
+  "outliner": [
+    "d5dcf24a-fec7-5103-95b7-085503a5328c",
+    "73cd360e-e0bb-5623-aa65-1d3a657a9e4f",
+    "3fb5aa1a-ebc2-5eb8-9467-7df9f3d22ec8",
+    "d2e15e88-c009-5799-9acc-b753e6849a62",
+    "f6a03a8c-0ba9-5086-9e07-27ae0f907adf",
+    "b57b912a-1862-5345-99d3-c74b7f2da24f",
+    "c6845609-290e-5b39-9b72-bdfa96b586f6",
+    "0ccb2332-3e0d-587c-80e4-87ff7a67e513",
+    "535c9aa2-a5c5-5f34-8158-83a9cfb1b84a",
+    "e6e17ec5-6d23-57d8-8dcd-1e9ff9d7ad28",
+    "b0ba8650-0c95-5e19-9cd5-9611a8a39f76",
+    "f7fc806b-63f5-5235-80e4-930aafd749c9",
+    "84af8317-5bb3-57f0-ba45-267f1275297e"
+  ],
+  "textures": [
+    {
+      "name": "glacial_frame.png",
+      "id": "0",
+      "namespace": "mineflux",
+      "folder": "item",
+      "uuid": "c9c1d922-bd2d-5aac-aab2-cc6927c86bd4",
+      "mode": "bitmap",
+      "uv_width": 16,
+      "uv_height": 16,
+      "frame_time": 1,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAiUlEQVR4nGMUUdT9z0ABYAERi+9dIktzrJIeAxMltsNd8O49hBMlyMBgFlFBUNOHZ3fgbCZkCUKaExsbMMSYiFEEA/PriTBgPhZF+AATSaopMSARh9eYiDUAl9eYyLGVaAPm15NpQCIem0+t6EDhg1MiDLx9dA1M9ySG4TRA2cqPsAtIAYyUZmcAlmIg3BcvmIoAAAAASUVORK5CYII="
+    },
+    {
+      "name": "glacial_accent.png",
+      "id": "1",
+      "namespace": "mineflux",
+      "folder": "item",
+      "uuid": "6301d640-d08a-5158-bc69-e58cf6fc0b44",
+      "mode": "bitmap",
+      "uv_width": 16,
+      "uv_height": 16,
+      "frame_time": 1,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgUlEQVR4nGNUsw/7z0ABYAERBTMXkqV5Qno8xAAYhxQAs5SJgULARIwtZBswgQhvMRFUQaoBcw+sBNM30WiiDUh2CMfQjM8QJnQBZMXqDuFYxXEacBOLZkKGMBGymZAhTCAiU50Dp2ZChoANmH7zB17N+LzFCMqNlGQmsAFk6YYCAKI0OdQTF1OiAAAAAElFTkSuQmCC"
+    },
+    {
+      "name": "glacial_energy.png",
+      "id": "2",
+      "namespace": "mineflux",
+      "folder": "item",
+      "uuid": "c90a8a66-311b-5e2b-84a7-8192985d6a24",
+      "mode": "bitmap",
+      "uv_width": 16,
+      "uv_height": 16,
+      "frame_time": 1,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAq0lEQVR4nJWSMQ7CMAxFfy32MrFwtEjMPUHZGLq1J2BGytFYmMgJQEZYsqw0jv+SxIn9vlsP+Gt9fyYEdD0Od14pknQecbIx8pLmEbfWPXm0rWCRcwIuboHZIboFtoJF6HplegYe9jtQhNblQIupmo6KqBa0RVr3ZAPSo6bu0bscZJWcgKmrQNrpOQO/8dV/gmr2I6o6aPVsddCHZ8FL9jyRMsZhB6yeZH73BRxXJJ/fLfyJAAAAAElFTkSuQmCC"
+    },
+    {
+      "name": "glacial_spark.png",
+      "id": "3",
+      "namespace": "mineflux",
+      "folder": "item",
+      "uuid": "e772f89f-0485-5578-be05-06c195648f56",
+      "mode": "bitmap",
+      "uv_width": 16,
+      "uv_height": 16,
+      "frame_time": 1,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUElEQVR4nLWR0Q4AEAwD2/3/P9eLCIIt2D1rezLggCTBwbwH1wWq656FpRk8FWjSPn3D8AijS0OIbDlGQ3kGWLAq6kP5Z+S0tlvPM/hG5CoFyrgoBUv3FloAAAAASUVORK5CYII="
+    }
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        8,
+        8,
+        8
+      ]
+    }
+  }
+}

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Gera os modelos 3D originais dos portais e fragmentos visuais do MineFlux."""
+import base64
 import json
 from pathlib import Path
+import uuid
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources/assets/mineflux"
@@ -62,6 +64,13 @@ def save_portal_textures(name, palette):
     for x, y in ((4, 4), (11, 10), (8, 2), (6, 14)):
         d.point((x, y), fill=(255, 255, 255, 230))
     pane.save(directory / f"{name}_energy.png")
+
+    glint = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(glint)
+    d.polygon([(7, 0), (9, 6), (15, 8), (9, 10), (7, 16), (5, 10), (0, 8), (5, 6)],
+              fill=spark + (255,))
+    d.point((7, 7), fill=(255, 255, 255, 255))
+    glint.save(directory / f"{name}_spark.png")
 
 
 def face_map(texture):
@@ -158,10 +167,82 @@ def write_model(path, textures, elements, scale):
     path.write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def stable_uuid(value):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"mineflux:blockbench:{value}"))
+
+
+def write_blockbench_project(name, model_path, texture_paths, output):
+    """Exporta um projeto Java Block/Item com PNGs embutidos para abrir sem assets externos."""
+    model = json.loads(model_path.read_text(encoding="utf-8"))
+    texture_names = list(dict.fromkeys(
+        face["texture"].lstrip("#")
+        for element in model["elements"]
+        for face in element["faces"].values()
+    ))
+    texture_ids = {key: index for index, key in enumerate(texture_names)}
+    textures = []
+    for index, key in enumerate(texture_names):
+        image_path = texture_paths[key]
+        textures.append({
+            "name": image_path.name,
+            "id": str(index),
+            "namespace": "mineflux",
+            "folder": "item",
+            "uuid": stable_uuid(f"{name}:texture:{key}"),
+            "mode": "bitmap",
+            "uv_width": 16,
+            "uv_height": 16,
+            "frame_time": 1,
+            "source": "data:image/png;base64," + base64.b64encode(image_path.read_bytes()).decode("ascii"),
+        })
+
+    elements = []
+    outliner = []
+    for index, source in enumerate(model["elements"]):
+        element_uuid = stable_uuid(f"{name}:element:{index}")
+        rotation = source.get("rotation", {})
+        element = {
+            "name": source.get("name", f"cube_{index + 1}"),
+            "from": source["from"],
+            "to": source["to"],
+            "faces": {
+                face: {
+                    "uv": data["uv"],
+                    "texture": texture_ids[data["texture"].lstrip("#")],
+                }
+                for face, data in source["faces"].items()
+            },
+            "uuid": element_uuid,
+            "origin": rotation.get("origin", [8, 8, 8]),
+            "rotation": [0, 0, rotation.get("angle", 0)] if rotation else [0, 0, 0],
+            "type": "cube",
+            "rescale": False,
+            "locked": False,
+            "autouv": 0,
+            "color": index % 8,
+            "box_uv": False,
+        }
+        elements.append(element)
+        outliner.append(element_uuid)
+
+    project = {
+        "meta": {"format_version": "4.10", "model_format": "java_block", "box_uv": False},
+        "name": name,
+        "resolution": {"width": 16, "height": 16},
+        "elements": elements,
+        "outliner": outliner,
+        "textures": textures,
+        "display": model.get("display", {}),
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(project, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     portal_dir = ROOT / "models/item/portals"
     portal_dir.mkdir(parents=True, exist_ok=True)
     overrides = []
+    blockbench_dir = ROOT.parent.parent.parent.parent.parent / "models/blockbench"
     for index, (name, palette) in enumerate(MINES.items(), 1):
         save_portal_textures(name, palette)
         width, height = (16, 16) if index <= 3 else (12, 12)
@@ -171,6 +252,11 @@ def main():
             "display": {"fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [8, 8, 8]}},
         }
         (portal_dir / f"{name}.json").write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        write_blockbench_project(
+            f"MineFlux Portal - {name.title()}", portal_dir / f"{name}.json",
+            {key: ROOT / f"textures/item/portals/{name}_{key}.png"
+             for key in ("frame", "accent", "energy", "spark")},
+            blockbench_dir / "portals" / f"{name}.bbmodel")
         overrides.append({"predicate": {"mineflux:portal": index}, "model": f"mineflux:item/portals/{name}"})
     (ROOT / "models/item/portal_projection.json").write_text(json.dumps({
         "parent": "mineflux:item/portals/iron", "overrides": overrides,
@@ -194,6 +280,10 @@ def main():
                        cube("raio inferior", [6, 0, 5], [10, 3, 11], "shard", 22.5)]
         write_model(fragment_dir / f"{name}.json", {"shard": f"mineflux:item/fragments/{name}"}, pieces,
                     .38 + index * .025)
+        write_blockbench_project(
+            f"MineFlux Fragment - {name.title()}", fragment_dir / f"{name}.json",
+            {"shard": ROOT / f"textures/item/fragments/{name}.png"},
+            blockbench_dir / "fragments" / f"{name}.bbmodel")
         overrides.append({"predicate": {"mineflux:fragment": index}, "model": f"mineflux:item/fragments/{name}"})
     (ROOT / "models/item/fragment_projection.json").write_text(json.dumps({
         "parent": "mineflux:item/fragments/common", "overrides": overrides,
@@ -205,7 +295,7 @@ def main():
         assert data["elements"] and data["display"]["fixed"]["scale"]
         for element in data["elements"]:
             assert len(element["from"]) == len(element["to"]) == 3 and element["faces"]
-    print(f"world visuals ok: {len(MINES)} portais, {len(RARITIES)} fragmentos 3D")
+    print(f"world visuals ok: {len(MINES)} portais, {len(RARITIES)} fragmentos 3D, projetos Blockbench texturizados")
 
 
 if __name__ == "__main__":

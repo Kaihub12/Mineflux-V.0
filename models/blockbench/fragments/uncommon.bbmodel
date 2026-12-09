@@ -1,0 +1,397 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "MineFlux Fragment - Uncommon",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "corpo facetado",
+      "from": [
+        5,
+        3,
+        4
+      ],
+      "to": [
+        11,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "6450da74-7f42-5b43-b720-1d20103be832",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 0,
+      "box_uv": false
+    },
+    {
+      "name": "ponta prismática",
+      "from": [
+        7,
+        10,
+        5
+      ],
+      "to": [
+        9,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "2fe00a68-bbbe-5236-83f4-7c7cbb3f32fa",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 1,
+      "box_uv": false
+    },
+    {
+      "name": "base lapidada",
+      "from": [
+        4,
+        1,
+        5
+      ],
+      "to": [
+        12,
+        5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "108078f3-635c-5345-8404-9664a4e71b46",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 2,
+      "box_uv": false
+    },
+    {
+      "name": "lasca satélite esquerda",
+      "from": [
+        2,
+        5,
+        6
+      ],
+      "to": [
+        7,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "uuid": "c1d6fd5d-85b9-537e-a46d-d0e9559fd443",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        -22.5
+      ],
+      "type": "cube",
+      "rescale": false,
+      "locked": false,
+      "autouv": 0,
+      "color": 3,
+      "box_uv": false
+    }
+  ],
+  "outliner": [
+    "6450da74-7f42-5b43-b720-1d20103be832",
+    "2fe00a68-bbbe-5236-83f4-7c7cbb3f32fa",
+    "108078f3-635c-5345-8404-9664a4e71b46",
+    "c1d6fd5d-85b9-537e-a46d-d0e9559fd443"
+  ],
+  "textures": [
+    {
+      "name": "uncommon.png",
+      "id": "0",
+      "namespace": "mineflux",
+      "folder": "item",
+      "uuid": "0e89bc9b-8bc2-5db0-9bf5-3e94de46d829",
+      "mode": "bitmap",
+      "uv_width": 16,
+      "uv_height": 16,
+      "frame_time": 1,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvElEQVR4nGNgIAAUk4P+E1KDV3Pq62X/8RnCgk8ziC4VcWZg6GBg2MPA8P/+3HWM6OqYsGmEaXbpCGGAG4LDO0zYbMUGYIahq2EiRjPMFdgMYSJkIwx0v9kL9wpWF9zHEkDowD0lE0MtE7G24wJMhGzFpxmrARpuagykABZkDsRvkBCWcdJDUbinYg2SGjwuYGBgYLix6xbDk32XiHIBhgEwG5ANgdlOlAHIhoC8gawZW1TjjXvkFIcrnQAA/wNRtFQ5MigAAAAASUVORK5CYII="
+    }
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.43,
+        0.43,
+        0.43
+      ]
+    }
+  }
+}

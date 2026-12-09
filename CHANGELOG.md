@@ -4,6 +4,8 @@ Coletas confirmadas fragmentam visualmente o recurso aceito e atraem as partícu
 
 Iteração visual da mesma entrega: os oito portais ganharam armações voxel 3D autorais com paletas e silhuetas próprias. Fragmentos 3D de Flux agora giram e convergem ao jogador como displays locais sem colisão. O marcador de montagem foi adicionado de forma compatível ao SavedData do HUB; os gatilhos de portal, perfis, economia e modelos existentes permanecem.
 
+Os doze projetos editáveis do Blockbench agora incorporam os PNGs e abrem sem referências externas de textura. Adicionada a textura de brilho dos portais que faltava.
+
 ## 0.10.3 — Combo System
 
 Cada quebra manual com coleta aceita soma um passo ao combo. A janela padrão é de 60 ticks do servidor (`comboWindowTicks`). A cada cinco passos, a rodada concede uma carga, até três. Para gastar uma carga e garantir um crítico de integridade, mine um minério especial agachado com a ferramenta da rodada. A pausa encerra a sequência e conserva as cargas até o fim da rodada. Quebras derivadas e golpes parciais não avançam o contador.
