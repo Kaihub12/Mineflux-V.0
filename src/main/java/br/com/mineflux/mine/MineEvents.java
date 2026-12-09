@@ -36,6 +36,7 @@ public final class MineEvents {
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
         bus.addListener(br.com.mineflux.net.MiningFeedback::send);
+        bus.addListener(MineEvents::onCollectCombo);
         bus.addListener(MineEvents::onBreak);
         bus.addListener(MineEvents::onDrops);
         bus.addListener(MineEvents::onUseBlock);
@@ -112,6 +113,16 @@ public final class MineEvents {
                 && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt();
     }
 
+    private static void onCollectCombo(MiningResultEvent event) {
+        var chamber = MineManager.chamber(event.miner);
+        if (chamber == null || !Profile.of(event.miner).round().id().equals(event.roundId)) return;
+        var combo = chamber.combo();
+        if (combo.collect(event.miner.serverLevel().getGameTime(), event.origin == MiningResultEvent.Origin.MANUAL,
+                event.accepted)) {
+            br.com.mineflux.net.ComboState.send(event.miner, event.roundId, combo);
+        }
+    }
+
     private static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || !MineManager.inMines(player)) return;
         if (!allowed(player, event.getPos())) {
@@ -133,9 +144,11 @@ public final class MineEvents {
         boolean loan = MineManager.validLoan(player, player.getMainHandItem());
         boolean manual = !GearMining.derived(player);
         var attributes = chamber.attributes();
+        boolean charged = manual && loan && player.isShiftKeyDown() && chamber.combo().spend();
+        if (charged) br.com.mineflux.net.ComboState.send(player, Profile.of(player).round().id(), chamber.combo());
         var hit = chamber.resistance().strike(event.getPos().asLong(), maximum,
                 loan ? attributes.power() : 1, loan && manual ? attributes.criticalChance() : 0,
-                loan && manual ? player.getRandom().nextDouble() : 1);
+                charged ? 0 : loan && manual ? player.getRandom().nextDouble() : 1);
         if (hit.remaining() > 0) event.setCanceled(true);
         if (manual) {
             var label = net.minecraft.network.chat.Component.translatable(

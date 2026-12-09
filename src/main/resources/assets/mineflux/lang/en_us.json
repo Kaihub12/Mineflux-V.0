@@ -1,4 +1,5 @@
 {
+  "hud.mineflux.combo": "Combo %s · %ss · Charges %s/3",
   "hud.mineflux.integrity": "Integrity %s/%s",
   "hud.mineflux.integrity_critical": "Critical! · Integrity %s/%s",
   "npc.mineflux.interact": "%s to talk",

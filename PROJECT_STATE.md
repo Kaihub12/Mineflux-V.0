@@ -1,4 +1,8 @@
-## Estado atual — v0.10.2 Mineral Resistance
+## Estado atual — v0.10.3 Combo System
+
+Combo isolado por rodada no servidor, preservado ao regenerar o poço. Protocolo 10. Testes do núcleo cobrem expiração, cargas e exclusão das quebras derivadas. Validação em jogo pendente.
+
+## Histórico — v0.10.2 Mineral Resistance
 
 Integridade temporária por posição e geração da câmara. Protocolo 9 e formato dos saves preservados. Testes de núcleo cobrem golpes, isolamento por posição, quebra final e bloco comum. Validação interativa no cliente pendente.
 

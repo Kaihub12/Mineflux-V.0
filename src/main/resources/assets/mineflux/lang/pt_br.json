@@ -1,4 +1,5 @@
 {
+  "hud.mineflux.combo": "Combo %s · %ss · Cargas %s/3",
   "hud.mineflux.integrity": "Integridade %s/%s",
   "hud.mineflux.integrity_critical": "Crítico! · Integridade %s/%s",
   "npc.mineflux.interact": "%s para conversar",

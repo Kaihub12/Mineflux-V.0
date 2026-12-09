@@ -225,7 +225,8 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("9");
+        PayloadRegistrar registrar = event.registrar("10");
+        ComboState.register(registrar);
         MiningFeedback.register(registrar);
         Curator.register(registrar);
         registrar.playToClient(WorkshopState.TYPE, WorkshopState.CODEC, (p, ctx) -> ClientHandlers.workshop(p));

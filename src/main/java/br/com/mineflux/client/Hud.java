@@ -36,6 +36,16 @@ public final class Hud {
 
         if (mining && state != null && state.round().active()) {
             var round = state.round();
+            var combo = ClientHandlers.combo;
+            if (combo != null && combo.round().equals(round.id())) {
+                long left = Math.max(0, combo.expires() - mc.level.getGameTime());
+                int count = left > 0 ? combo.count() : 0;
+                if (count > 0 || combo.charges() > 0) {
+                    lines.add(new Line(Component.translatable("hud.mineflux.combo", count, (left + 19) / 20,
+                            combo.charges()), count > 0 && count % br.com.mineflux.core.MiningCombo.MILESTONE == 0
+                            ? 0xFFFFD773 : 0xFFE6B6FF));
+                }
+            }
             int s = state.secondsLeft();
             lines.add(new Line(Component.translatable("hud.mineflux.round", RoundScreen.clock(s)),
                     s <= 10 ? 0xFFF87171 : 0xFF4ADE80));

@@ -14,6 +14,8 @@ public final class ClientHandlers {
     static long nextExperience=100;
     static int skillPoints;
     static Network.MineState mining;
+    static br.com.mineflux.net.ComboState combo;
+    public static void combo(br.com.mineflux.net.ComboState state) { combo = state; }
     static Network.ProgressionView progression;
     private static boolean openRound;
 
@@ -50,6 +52,7 @@ public final class ClientHandlers {
     }
 
     static void disconnect() {
+        combo = null;
         CardWall.clear();
         openRound = false;
         mining = null;

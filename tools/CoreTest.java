@@ -296,7 +296,20 @@ public class CoreTest {
         return atLimit.album()==six&&unlocked.album().slots()==7;
     }
 
+    static void testCombo() {
+        var combo = new br.com.mineflux.core.MiningCombo(60);
+        check(!combo.spend() && !combo.collect(0, true, 0), "mochila sem coleta");
+        check(combo.collect(0, true, 20) && combo.countAt(0)==1, "uma quebra por coleta");
+        check(!combo.collect(0, true, 1) && !combo.collect(55, false, 3), "reentrada e quebra derivada");
+        check(combo.countAt(60)==1 && combo.countAt(61)==0, "expiração exata");
+        for (int i=1;i<=20;i++) combo.collect(60+i, true, 1);
+        check(combo.countAt(80)==20 && combo.charges()==3, "marcos e limite");
+        check(combo.countAt(141)==0 && combo.charges()==3, "cargas duram a rodada");
+        check(combo.spend() && combo.spend() && combo.spend() && !combo.spend(), "consumo único por carga");
+    }
+
     public static void main(String[] args) throws Exception {
+        testCombo();
         check(Economy.totalMultiplier(2, 2, 3) == 12.0, "2x2x3 != 12");
         check(Economy.totalMultiplier() == 1.0, "vazio != 1");
         check(Economy.payout(7, 1.5) == 10, "payout");

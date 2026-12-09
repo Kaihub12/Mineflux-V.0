@@ -1,3 +1,7 @@
+## 0.10.3 — Combo System
+
+Cada quebra manual com coleta aceita soma um passo ao combo. A janela padrão é de 60 ticks do servidor (`comboWindowTicks`). A cada cinco passos, a rodada concede uma carga, até três. Para gastar uma carga e garantir um crítico de integridade, mine um minério especial agachado com a ferramenta da rodada. A pausa encerra a sequência e conserva as cargas até o fim da rodada. Quebras derivadas e golpes parciais não avançam o contador.
+
 ## 0.10.2 — Mineral Resistance
 
 Nos poços privados, diamante de ardósia, esmeralda de ardósia e detritos ancestrais têm 4, 6 e 8 pontos de integridade. Cada tentativa completa de quebra aplica potência. A picareta de serviço aplica 1 ponto e tem 5% de crítico. Equipamentos evolutivos aplicam 2 a 4 pontos e têm 7% a 15% de crítico conforme o nível. O crítico dobra o dano de integridade. Área e cadeia aplicam potência sem sortear críticos. A coleta ocorre pela quebra final habitual.

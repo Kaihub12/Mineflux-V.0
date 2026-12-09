@@ -1,4 +1,8 @@
-# Próxima tarefa — 0.10.3 Mining Combos
+# Próxima tarefa proposta — 0.10.4 Mining Abilities
+
+Definir ativações das ferramentas usando a reserva de cargas da rodada. Reutilizar a validação de origem, distinguir gasto de coleta e verificar isolamento entre câmaras. Validar em jogo combo, HUD e consumo por crítico antes de ampliar as habilidades.
+
+## Histórico — 0.10.3 Mining Combos
 
 Projetar a janela de combo em ticks do servidor. Usar a origem manual e a coleta aceita para avançar a sequência. Testar expiração, expansões e término da rodada. Validar também em jogo a integridade após golpe parcial, regeneração e troca de mina.
 

@@ -37,6 +37,8 @@ public final class MiningConfig {
     private static final ModConfigSpec.DoubleValue EQUIPMENT_BONUS = BUILDER.defineInRange("equipmentBonusPerUpgrade", 0.10, 0, 5);
     private static final ModConfigSpec.IntValue HUB_PARTICLE_INTENSITY = BUILDER.defineInRange("hubParticleIntensity", 2, 0, 3);
     private static final ModConfigSpec.BooleanValue HUB_AMBIENT_SOUND = BUILDER.define("hubAmbientSound", true);
+    private static final ModConfigSpec.IntValue COMBO_WINDOW = BUILDER.defineInRange("comboWindowTicks", 60, 1, 1200);
+    public static int comboWindow() { return COMBO_WINDOW.get(); }
     public static final ModConfigSpec SPEC = BUILDER.build();
     public static final int MAX_TIER = 10;
 
