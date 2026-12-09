@@ -2,7 +2,7 @@
 
 ## HUB e Galeria de Portais
 
-O Nexus ocupa agora um disco de 145×145 blocos. A galeria reúne os oito portais em uma fileira espaçada, com molduras de 11×12 blocos, campos maiores e displays 3D ampliados. Os centros de interação, as minas, os perfis e os recibos são preservados durante a migração do layout 8 para 9. O corredor norte permanece livre; a reconstrução limpa blocos de terreno deixados dentro da área do HUB.
+O Nexus ocupa agora um disco de 145×145 blocos. A galeria reúne os oito portais em uma fileira espaçada, com molduras de 11×12 blocos, campos maiores e displays 3D ampliados. Os gatilhos acompanham os novos centros durante a migração do layout 8 para 9; perfis e recibos são preservados. O corredor norte permanece livre; a reconstrução limpa blocos de terreno deixados dentro da área do HUB.
 
 Use **V** para o poder da ferramenta ou **B** para o da carta durante a rodada. Reconfigure ambos em **Opções → Controles → MineFlux**. Segure a ferramenta emprestada na mão principal. O HUD mostra energia, custo e tempo até cada poder recarregar. A primeira carta compatível na ordem do deck fornece o poder de B.
 
