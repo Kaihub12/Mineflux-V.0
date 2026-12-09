@@ -7,7 +7,6 @@ import br.com.mineflux.player.Profile;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.ProgressionCatalog;
-import br.com.mineflux.core.ProgressionCatalog.Effect;
 import br.com.mineflux.net.ProgressionService;
 import br.com.mineflux.item.ServicePickaxe;
 import java.util.LinkedHashMap;
@@ -32,6 +31,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Portais, proteção das câmaras, coleta virtual e resgate. */
 public final class MineEvents {
+    private static final java.util.Set<java.util.UUID> NOTIFYING = new java.util.HashSet<>();
+
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
         bus.addListener(MineEvents::onBreak);
@@ -106,7 +107,7 @@ public final class MineEvents {
     static boolean allowed(ServerPlayer player, BlockPos pos) {
         MineManager.Chamber chamber = MineManager.chamber(player);
         var round = Profile.of(player).round();
-        return !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
+        return !NOTIFYING.contains(player.getUUID()) && !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
                 && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt();
     }
 
@@ -140,19 +141,19 @@ public final class MineEvents {
         }
         long beforeTotal = drops.values().stream().mapToLong(Integer::longValue).sum();
         int diamondsBefore = drops.getOrDefault("minecraft:diamond", 0);
-        var progression=Profile.of(player).progression();
-        double fortune=Math.max(0,progression.skillBonus(Effect.FORTUNE)+progression.upgradeBonus(Effect.FORTUNE));
+        var attributes = chamber.attributes();
+        double fortune=attributes.fortuneBonus();
         if(fortune>0) drops.replaceAll((id,count)->{
             if(!Economy.PRICES.containsKey(id))return count;
             double expected=Math.max(0,count)*fortune;
             long extra=(long)Math.floor(expected)+(player.getRandom().nextDouble()<expected-Math.floor(expected)?1:0);
             return (int)Math.min(Integer.MAX_VALUE,(long)count+extra);
         });
-        double rareChance=Math.max(0,progression.skillBonus(Effect.RARE)+progression.upgradeBonus(Effect.RARE));
+        double rareChance=attributes.luck();
         if(player.getRandom().nextDouble()<rareChance)addRareDrop(drops,chamber.mine().ordinal());
         chamber.deck().applyDrops(drops,player.getRandom()::nextDouble);
-        var synergy=ProgressionService.activeSynergy(Profile.of(player));
-        boolean synergyActivated=ProgressionService.tryActivateSynergy(player,synergy,progression);
+        var synergy=attributes.synergy();
+        boolean synergyActivated=ProgressionService.tryActivateSynergy(player,synergy,attributes.progression());
         if(synergyActivated) {
             if(synergy.extraDrops>0)addBonusToBestResource(drops,synergy.extraDrops);
             if(synergy.rareChance>0&&player.getRandom().nextDouble()<synergy.rareChance)addRareDrop(drops,chamber.mine().ordinal());
@@ -169,7 +170,18 @@ public final class MineEvents {
                     event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5,
                     8, 0.25, 0.25, 0.25, 0.03);
         }
-        MineManager.collect(player, drops);
+        String roundId = Profile.of(player).round().id();
+        int accepted = MineManager.collect(player, drops);
+        if (accepted > 0) {
+            var origin = GearMining.derived(player) ? MiningResultEvent.Origin.DERIVED : MiningResultEvent.Origin.MANUAL;
+            NOTIFYING.add(player.getUUID());
+            try {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                        new MiningResultEvent(player.getUUID(), roundId, event.getPos(), accepted, origin));
+            } finally {
+                NOTIFYING.remove(player.getUUID());
+            }
+        }
         if (MineManager.validLoan(player,event.getTool())) {
             GearMining.expand(player, chamber, event.getPos(), event.getState(),synergyActivated?synergy:null);
         }

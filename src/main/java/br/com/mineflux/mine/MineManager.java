@@ -2,6 +2,7 @@ package br.com.mineflux.mine;
 
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
@@ -42,7 +43,10 @@ public final class MineManager {
     private static final Map<MinecraftServer, Map<UUID, Chamber>> CHAMBERS = new WeakHashMap<>();
     private static final int FIRST_PRIVATE_X = 1024;
 
-    record Chamber(Mine mine, int x, long resetAt, int cycle, Gear gear, int gearLevel, CardAlbum deck) {
+    record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes) {
+        Gear gear() { return attributes.gear(); }
+        int gearLevel() { return attributes.gearLevel(); }
+        CardAlbum deck() { return attributes.deck(); }
         int offset() { return x - mine.originX(); }
 
         boolean contains(ServerPlayer player) {
@@ -99,26 +103,16 @@ public final class MineManager {
         while (occupied(active, x)) x += MineLayout.SPACING;
         Gear gear = profile.gear().active();
         int gearLevel = gear == null ? 0 : profile.gear().level(gear);
+        var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), profile.cards(),
+                ProgressionService.activeSynergy(profile));
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, gear, gearLevel, profile.cards());
+                0, attributes);
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         String id = UUID.randomUUID().toString();
         fill(level, chamber, id);
         long now = System.currentTimeMillis();
-        var progression=profile.progression();
-        var synergy=ProgressionService.activeSynergy(profile);
-        int capacity=capacity(profile);
-        double durationBonus=progression.skillBonus(Effect.DURATION)+progression.upgradeBonus(Effect.DURATION);
-        double durationFactor=synergy!=null&&synergy==ProgressionCatalog.Synergy.HYPERDRIVE?synergy.saleFactor:1;
-        long durationSeconds=Math.max(1,(long)Math.ceil((MiningConfig.roundSeconds(mine)+durationBonus)
-                *chamber.deck().factor(FluxCard.TIME)*durationFactor));
-        double progressionSale=1+progression.skillBonus(Effect.SALE)+progression.upgradeBonus(Effect.SALE);
-        MiningRound round = new MiningRound(id, mine.ordinal(), now, Economy.saturatedAdd(now,Math.min(Long.MAX_VALUE/1000,durationSeconds)*1000L),
-                capacity, MiningConfig.mineMultiplier(mine),
-                Economy.totalMultiplier(MiningConfig.equipmentMultiplier(profile.tier()),
-                        gear == null ? 1.0 : gear.stats(gearLevel).payout()), Map.of(), -1, 0, false,
-                gear == null ? "" : gear.id, gearLevel, chamber.deck().sale(),
-                progressionSale,synergy==null?1:synergy.saleFactor,synergy==null?"":synergy.id);
+        MiningRound round = attributes.start(id, mine.ordinal(), now, MiningConfig.roundSeconds(mine),
+                capacity(profile), MiningConfig.mineMultiplier(mine), MiningConfig.equipmentMultiplier(profile.tier()));
         Profile.save(player, profile.withRound(round));
         active.put(player.getUUID(), chamber);
         player.stopRiding();
@@ -127,8 +121,7 @@ public final class MineManager {
                 : EvolvingTool.display(gear, gearLevel);
         var component = net.minecraft.core.component.DataComponents.TOOL;
         var properties = tool.get(component);
-        double speedBonus=progression.skillBonus(Effect.SPEED)+progression.upgradeBonus(Effect.SPEED);
-        double acceleration=Economy.totalMultiplier(chamber.deck().factor(FluxCard.SPEED),1+speedBonus,durationFactor);
+        double acceleration = attributes.acceleration();
         if(properties!=null && acceleration>1) {
             var rules=properties.rules().stream().map(r -> new net.minecraft.world.item.component.Tool.Rule(
                     r.blocks(),r.speed().map(v -> (float)(v*acceleration)),r.correctForDrops())).toList();
@@ -137,7 +130,7 @@ public final class MineManager {
         if (gear == Gear.CRYSTAL) {
             var fortune = player.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
                     .getHolderOrThrow(Enchantments.FORTUNE);
-            tool.enchant(fortune, gear.stats(gearLevel).fortune());
+            tool.enchant(fortune, attributes.fortuneLevel());
         }
         player.getInventory().add(ServicePickaxe.bind(tool, id));
         show(player, false);
@@ -169,11 +162,11 @@ public final class MineManager {
         player.resetFallDistance();
     }
 
-    static void collect(ServerPlayer player, Map<String, Integer> drops) {
+    static int collect(ServerPlayer player, Map<String, Integer> drops) {
         Profile profile = Profile.of(player);
         int before=profile.round().used();
         MiningRound result = profile.round().collect(drops, System.currentTimeMillis());
-        if (result == profile.round()) return;
+        if (result == profile.round()) return 0;
         int accepted=Math.max(0,result.used()-before);
         Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine()).withRound(result);
         Profile.save(player,awarded);
@@ -184,6 +177,7 @@ public final class MineManager {
         } else {
             player.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.22F, 1.4F);
         }
+        return accepted;
     }
 
     static void tick(ServerPlayer player) {
@@ -207,7 +201,7 @@ public final class MineManager {
                 spawn(player, level, chamber);
             }
             Chamber reset = new Chamber(chamber.mine(), chamber.x(),
-                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.gear(), chamber.gearLevel(), chamber.deck());
+                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.attributes());
             fill(level, reset, round.id());
             chambers(player.server).put(player.getUUID(), reset);
             hint(player, "regenerated");

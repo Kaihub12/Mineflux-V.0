@@ -5,6 +5,8 @@ A revisão visual do HUD integra a base da v0.9.10.
 Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
 
 - [ ] 0.10.x Mining Revolution
+  - [x] 0.10.0 Mining Core — atributos congelados e evento de coleta.
+  - [ ] 0.10.1 Mining Feedback — feedback a partir dos resultados do servidor.
 - [ ] 0.11.x Exponential Growth
 - [ ] 0.12.x Flux Builds
 - [ ] 0.13.x Advanced Arsenal

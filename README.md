@@ -1,8 +1,8 @@
-# MineFlux 0.9.10 — Alpha Fix
+# MineFlux 0.10.0 — Mining Core
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
-A próxima entrega planejada é **0.10.0 Mining Core**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+A próxima entrega planejada é **0.10.1 Mining Feedback**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha.
 
@@ -15,7 +15,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.9.10.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.10.0.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 

@@ -1,4 +1,8 @@
-# Próxima tarefa — 0.10.0 Mining Core
+# Próxima tarefa — 0.10.1 Mining Feedback
+
+Consumir o resultado confirmado no servidor para sincronizar impacto visual e sonoro. Distinguir golpe manual de coleta derivada, limitar partículas de expansões e conferir a correspondência entre efeito, posição e quantidade aceita. Validar ambas as mãos, mochila cheia, reconexão e duas câmaras simultâneas.
+
+## Planejamento anterior — 0.10.0 Mining Core
 
 Na validação do Mining Core, conferir o HUD violeta nas escalas de interface do cliente.
 

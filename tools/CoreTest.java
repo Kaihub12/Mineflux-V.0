@@ -174,6 +174,15 @@ public class CoreTest {
         var pack=a.change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0);
         check(new HashSet<>(pack.revealed()).size()==3 && pack.album().packs()==0
                 && pack.album().copies().isEmpty(), "três opções distintas sem premiar antes da escolha");
+        var base = new br.com.mineflux.core.MiningAttributes(null, 0, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
+        check(base.speed()==1 && base.area()==0 && base.chain()==0 && base.fortuneBonus()==0
+                && base.power()==1 && base.criticalChance()==0 && base.energyCost()==0, "perfil legado neutro");
+        for (Gear gear : Gear.values()) {
+            var attrs = new br.com.mineflux.core.MiningAttributes(gear, 3, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
+            var round = attrs.start("core", 0, 1000, 20, 50, 2, 1.5);
+            check(attrs.speed()==gear.stats(3).speed() && round.endsAt()==21000
+                    && Math.abs(round.totalMultiplier()-3*gear.stats(3).payout())<1e-8, "composição sem reaplicar equipamento");
+        }
         a = pack.album();
         check(a.change(CardAlbum.Action.CHOOSE, FluxCard.DUPLICATION, 0, CardAlbum.EMPTY.revision(), n->0).album()==a,
                 "clique de uma revisão anterior não escolhe carta");
@@ -192,6 +201,9 @@ public class CoreTest {
         a=a.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,a.revision(),n->0).album();
         for(var card:List.of(FluxCard.DUPLICATION,FluxCard.TRIPLICATION))
             a=a.change(CardAlbum.Action.EQUIP,card,0,a.revision(),n->0).album();
+        var stacked = new br.com.mineflux.core.MiningAttributes(null, 0, ProgressionData.EMPTY, a, null);
+        var frozen = stacked.start("deck", 0, 1000, 10, 20, 2, 1);
+        check(frozen.cardMultiplier()==12 && frozen.totalMultiplier()==24, "fatores separados no recibo");
         check(a.sale()==12,"2 × 2 × 3");
         check(a.change(CardAlbum.Action.EQUIP,FluxCard.DUPLICATION,0,a.revision(),n->0).album()==a,"slots cheios");
         var round=new MiningRound("snapshot",0,0,20000,3,1,1,Map.of(),-1,0,false,"",0,a.sale());

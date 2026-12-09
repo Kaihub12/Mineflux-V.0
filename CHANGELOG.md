@@ -1,3 +1,7 @@
+## 0.10.0 — Mining Core
+
+Na entrada da câmara, MiningAttributes captura equipamento, progressão, sinergia e deck. MiningRound guarda os fatores do recibo no formato existente. Cada coleta aceita emite MiningResultEvent no servidor com origem manual ou derivada e quantidade efetiva. Potência, críticos e custo de energia têm valores neutros.
+
 ## 2026-12-09 — Replanejamento estratégico (documentação)
 
 Atualização visual do HUD de jogo com cristal pixelado, coordenadas, progresso e dados da rodada.

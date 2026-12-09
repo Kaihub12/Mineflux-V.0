@@ -1,4 +1,8 @@
-## Estado atual — v0.9.10 Alpha Fix
+## Estado atual — v0.10.0 Mining Core
+
+Na entrada da câmara, MiningAttributes captura equipamento, progressão, sinergia e deck. MiningRound guarda os fatores do recibo no formato existente. Cada coleta aceita emite MiningResultEvent no servidor com origem manual ou derivada e quantidade efetiva. Potência, críticos e custo de energia têm valores neutros. Testes de núcleo aprovados. Teste em jogo pendente.
+
+## Histórico — v0.9.10 Alpha Fix
 
 HUD atualizado com identificação central e painéis laterais. A inspeção visual em cliente continua pendente.
 

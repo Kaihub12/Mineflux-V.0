@@ -9,7 +9,6 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.ProgressionCatalog;
-import br.com.mineflux.core.ProgressionCatalog.Effect;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -25,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 final class GearMining {
     private static final Set<UUID> EXPANDING = new HashSet<>();
 
+    static boolean derived(ServerPlayer player) { return EXPANDING.contains(player.getUUID()); }
+
     static void expand(ServerPlayer player, MineManager.Chamber chamber, BlockPos origin, BlockState state,
                        ProgressionCatalog.Synergy synergy) {
         Gear gear = chamber.gear();
@@ -37,13 +38,8 @@ final class GearMining {
         try {
             Point center = new Point(origin.getX(), origin.getY(), origin.getZ());
             var deck=chamber.deck();
-            var progression=Profile.of(player).progression();
-            double areaBoost=1+progression.skillBonus(Effect.AREA);
-            double chainBoost=1+progression.skillBonus(Effect.CHAIN);
-            int radius=(int)Math.min(3,Math.ceil((gear==Gear.VOLCANIC ? gear.stats(chamber.gearLevel()).radius()+1 : 1)
-                    *deck.factor(FluxCard.FRACTURE)*areaBoost)-1);
-            int chain=(int)Math.min(32,Math.ceil((gear==Gear.ABYSSAL ? gear.stats(chamber.gearLevel()).chainLimit()+1 : 1)
-                    *deck.factor(FluxCard.DOMINO)*chainBoost)-1);
+            int radius = chamber.attributes().area();
+            int chain = chamber.attributes().chain();
             if(synergy==ProgressionCatalog.Synergy.ERUPTION) radius=Math.min(3,radius+1);
             if(synergy==ProgressionCatalog.Synergy.ABYSSAL_COLLAPSE) chain=Math.min(32,chain+synergy.extraChain);
             var points=new LinkedHashSet<Point>();
