@@ -53,6 +53,8 @@ public final class ModContent {
     public static final Supplier<ServicePickaxe> SERVICE_PICKAXE = ITEMS.register("service_pickaxe", ServicePickaxe::new);
 
     public static final Supplier<net.minecraft.world.item.Item> CARD_PROJECTION = ITEMS.registerSimpleItem("card_projection");
+    public static final Supplier<net.minecraft.world.item.Item> PORTAL_PROJECTION = ITEMS.registerSimpleItem("portal_projection");
+    public static final Supplier<net.minecraft.world.item.Item> FRAGMENT_PROJECTION = ITEMS.registerSimpleItem("fragment_projection");
 
     private static final Map<Gear, Supplier<EvolvingTool>> GEAR = new EnumMap<>(Gear.class);
     static {

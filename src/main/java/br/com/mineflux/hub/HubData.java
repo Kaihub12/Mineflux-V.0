@@ -10,6 +10,7 @@ public class HubData extends SavedData {
     private int version;
     private int generation;
     private boolean gearDisplaysMounted;
+    private boolean portalDisplaysMounted;
 
     public static HubData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HubData::new, HubData::load), "mineflux_hub");
@@ -20,6 +21,7 @@ public class HubData extends SavedData {
         data.version = tag.getInt("version");
         data.generation = tag.getInt("generation");
         data.gearDisplaysMounted = tag.getBoolean("gearDisplaysMounted");
+        data.portalDisplaysMounted = tag.getBoolean("portalDisplaysMounted");
         return data;
     }
 
@@ -28,6 +30,7 @@ public class HubData extends SavedData {
         tag.putInt("version", version);
         tag.putInt("generation", generation);
         tag.putBoolean("gearDisplaysMounted", gearDisplaysMounted);
+        tag.putBoolean("portalDisplaysMounted", portalDisplaysMounted);
         return tag;
     }
 
@@ -41,8 +44,15 @@ public class HubData extends SavedData {
         setDirty();
     }
 
+    boolean portalDisplaysMounted() { return portalDisplaysMounted; }
+    void markPortalDisplaysMounted() {
+        portalDisplaysMounted = true;
+        setDirty();
+    }
+
     void markBuilt(int newVersion) {
         gearDisplaysMounted = false;
+        portalDisplaysMounted = false;
         version = newVersion;
         generation++;
         setDirty();

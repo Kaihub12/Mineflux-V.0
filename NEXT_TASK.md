@@ -4,7 +4,7 @@ Definir ativações das ferramentas usando a reserva de cargas da rodada. Reutil
 
 ## Histórico — 0.10.4 Visual Collection
 
-Emitir fragmentos locais a partir do recurso aceito pela mochila, atraí-los visualmente ao jogador e distinguir quatro faixas de raridade por cor, som e rótulo. Preservar a coleta virtual e não gerar drops econômicos físicos.
+Emitir fragmentos 3D locais de Flux a partir da coleta confirmada, atraí-los ao jogador e distinguir quatro raridades por cor, som e rótulo. Criar armações 3D autorais para os oito portais sem substituir gatilhos existentes. Preservar a coleta virtual e não gerar drops econômicos físicos.
 
 ## Histórico — 0.10.3 Mining Combos
 

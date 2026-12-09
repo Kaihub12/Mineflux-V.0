@@ -1,0 +1,29 @@
+{
+  "parent": "mineflux:item/fragments/common",
+  "overrides": [
+    {
+      "predicate": {
+        "mineflux:fragment": 1
+      },
+      "model": "mineflux:item/fragments/common"
+    },
+    {
+      "predicate": {
+        "mineflux:fragment": 2
+      },
+      "model": "mineflux:item/fragments/uncommon"
+    },
+    {
+      "predicate": {
+        "mineflux:fragment": 3
+      },
+      "model": "mineflux:item/fragments/rare"
+    },
+    {
+      "predicate": {
+        "mineflux:fragment": 4
+      },
+      "model": "mineflux:item/fragments/epic"
+    }
+  ]
+}

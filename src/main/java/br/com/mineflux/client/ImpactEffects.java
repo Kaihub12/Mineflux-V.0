@@ -5,10 +5,8 @@ import br.com.mineflux.net.MiningFeedback;
 import br.com.mineflux.core.CollectionVisuals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +29,10 @@ public final class ImpactEffects {
     private static final ModConfigSpec.BooleanValue CAMERA = B.define("cameraEffects", false);
     public static final ModConfigSpec SPEC = B.build();
     private record Label(Display.TextDisplay entity, Vec3 start, long born) {}
+    private record Fragment(Display.ItemDisplay entity, Vec3 start, Vec3 burst, long born,
+                            int lifetime, float spin, float phase) {}
     private static final ArrayList<Label> LABELS = new ArrayList<>();
+    private static final ArrayList<Fragment> FRAGMENTS = new ArrayList<>();
     private static ClientLevel level;
     private static long impulse = -10;
 
@@ -41,18 +42,18 @@ public final class ImpactEffects {
         if (level == null || mc.player == null || level.dimension() != MineManager.MINES
                 || !mc.player.position().closerThan(p.pos().getCenter(), 16)) return;
         Vec3 pos = p.pos().getCenter();
-        var stack = new ItemStack(BuiltInRegistries.ITEM.get(p.resource()));
         var rarity = CollectionVisuals.rarity(p.resource().toString());
         int intensity = p.derived() ? Math.min(INTENSITY.get(), 1) : INTENSITY.get();
         int count = CollectionVisuals.fragments(p.quantity(), intensity);
-        Vec3 pull = mc.player.getEyePosition().subtract(pos).normalize().scale(.34);
         DustParticleOptions glint = glint(rarity);
         for (int i = 0; i < count; i++) {
-            double dx = (level.random.nextDouble() - .5) * .16 + pull.x;
-            double dy = (level.random.nextDouble() - .5) * .12 + pull.y + .08;
-            double dz = (level.random.nextDouble() - .5) * .16 + pull.z;
-            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), pos.x, pos.y, pos.z, dx, dy, dz);
-            if (i < Math.min(8, count)) level.addParticle(glint, pos.x, pos.y, pos.z, dx * .25, dy * .25, dz * .25);
+            double angle = level.random.nextDouble() * Math.PI * 2;
+            double vertical = level.random.nextDouble() * 2 - 1;
+            double radial = Math.sqrt(Math.max(0, 1 - vertical * vertical));
+            Vec3 burst = new Vec3(Math.cos(angle) * radial, vertical, Math.sin(angle) * radial);
+            addFragment(pos, rarity, burst);
+            if (i < Math.min(8, count))
+                level.addParticle(glint, pos.x, pos.y, pos.z, burst.x * .04, burst.y * .04, burst.z * .04);
         }
         if (SOUNDS.get()) {
             var sound = switch (rarity) {
@@ -109,10 +110,29 @@ public final class ImpactEffects {
         if (level != current) {
             LABELS.forEach(label -> label.entity.discard());
             LABELS.clear();
+            FRAGMENTS.forEach(fragment -> fragment.entity.discard());
+            FRAGMENTS.clear();
             level = current;
             impulse = -10;
         }
         if (level == null) return;
+        var player = Minecraft.getInstance().player;
+        FRAGMENTS.removeIf(fragment -> {
+            long age = level.getGameTime() - fragment.born;
+            if (age >= fragment.lifetime || player == null) {
+                fragment.entity.discard();
+                return true;
+            }
+            double t = age / (double) fragment.lifetime;
+            double eased = t * t * (3 - 2 * t);
+            Vec3 target = player.position().add(0, .85, 0);
+            Vec3 path = fragment.start.lerp(target, eased);
+            Vec3 drift = fragment.burst.scale(.34 * Math.sin(Math.PI * t));
+            fragment.entity.setPos(path.x + drift.x, path.y + drift.y + .42 * Math.sin(Math.PI * t), path.z + drift.z);
+            fragment.entity.setYRot(fragment.phase + age * fragment.spin);
+            fragment.entity.setXRot((float) (Math.sin(age * .38 + fragment.phase) * 36));
+            return false;
+        });
         LABELS.removeIf(label -> {
             long age = level.getGameTime() - label.born;
             if (age >= 16 || !NUMBERS.get()) {
@@ -122,6 +142,24 @@ public final class ImpactEffects {
             label.entity.setPos(label.start.x, label.start.y + .035 * age, label.start.z);
             return false;
         });
+    }
+
+    private static void addFragment(Vec3 pos, CollectionVisuals.Rarity rarity, Vec3 burst) {
+        while (FRAGMENTS.size() >= 96) FRAGMENTS.removeFirst().entity.discard();
+        var item = new ItemStack(br.com.mineflux.registry.ModContent.FRAGMENT_PROJECTION.get());
+        item.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                new net.minecraft.world.item.component.CustomModelData(rarity.ordinal() + 1));
+        var entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+        var style = new CompoundTag();
+        style.putString("item_display", "fixed");
+        style.putFloat("view_range", 1.0F);
+        style.put("item", item.save(level.registryAccess()));
+        entity.load(style);
+        entity.setId(-entity.getId());
+        entity.setPos(pos.x, pos.y, pos.z);
+        level.addEntity(entity);
+        FRAGMENTS.add(new Fragment(entity, pos, burst, level.getGameTime(), 14,
+                15 + level.random.nextFloat() * 22, level.random.nextFloat() * 360));
     }
 
     static void camera(ViewportEvent.ComputeCameraAngles event) {

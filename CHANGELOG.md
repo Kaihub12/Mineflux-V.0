@@ -1,6 +1,8 @@
 ## 0.10.4 — Visual Collection
 
-Coletas confirmadas fragmentam visualmente o recurso aceito e atraem as partículas ao jogador. O tamanho do efeito acompanha a quantidade aceita, tem limite por evento e expansões usam intensidade reduzida. Quatro faixas de valor base recebem cores, sons e rótulos de raridade localizados. Os efeitos não criam entidades de item nem drops econômicos físicos; mochila, recibo, preços, multiplicadores e saves permanecem no fluxo existente. Nenhuma mudança de protocolo ou formato de save.
+Coletas confirmadas fragmentam visualmente o recurso aceito e atraem as partículas ao jogador. O tamanho do efeito acompanha a quantidade aceita, tem limite por evento e expansões usam intensidade reduzida. Quatro faixas de valor base recebem cores, sons e rótulos de raridade localizados. Os efeitos não criam `ItemEntity` nem drops econômicos físicos; mochila, recibo, preços, multiplicadores e saves permanecem no fluxo existente. Nenhuma mudança de protocolo ou formato de save.
+
+Iteração visual da mesma entrega: os oito portais ganharam armações voxel 3D autorais com paletas e silhuetas próprias. Fragmentos 3D de Flux agora giram e convergem ao jogador como displays locais sem colisão. O marcador de montagem foi adicionado de forma compatível ao SavedData do HUB; os gatilhos de portal, perfis, economia e modelos existentes permanecem.
 
 ## 0.10.3 — Combo System
 

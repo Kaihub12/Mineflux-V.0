@@ -2,6 +2,7 @@ package br.com.mineflux.hub;
 
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.entity.HubNpc;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.Display;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
@@ -44,6 +47,10 @@ public final class HubManager {
         if (!data.gearDisplaysMounted()) {
             spawnGearDisplays(level);
             data.markGearDisplaysMounted();
+        }
+        if (!data.portalDisplaysMounted()) {
+            spawnPortalDisplays(level);
+            data.markPortalDisplaysMounted();
         }
         return level;
     }
@@ -99,6 +106,30 @@ public final class HubManager {
             display.setItem(new ItemStack(ModContent.gearItem(point.gear())),false);
             display.addTag("mineflux_wall_mounted");
             display.setInvulnerable(true);display.addTag("mineflux_nexus_gear_display");
+            level.addFreshEntity(display);
+        }
+    }
+
+    private static void spawnPortalDisplays(ServerLevel level) {
+        AABB bounds = new AABB(-HubLayout.HALF - 8, level.getMinBuildHeight(), -HubLayout.HALF - 8,
+                HubLayout.HALF + 8, level.getMaxBuildHeight(), HubLayout.HALF + 8);
+        for (Display.ItemDisplay old : level.getEntitiesOfClass(Display.ItemDisplay.class, bounds))
+            if (old.getTags().contains("mineflux_nexus_portal_display")) old.discard();
+        for (MineLayout.Mine mine : MineLayout.Mine.values()) {
+            int[] center = MineLayout.portalCenter(mine);
+            int planeZ = center[1] - (mine.ordinal() < 3 ? 0 : 1);
+            ItemStack stack = new ItemStack(ModContent.PORTAL_PROJECTION.get());
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                    new net.minecraft.world.item.component.CustomModelData(mine.ordinal() + 1));
+            Display.ItemDisplay display = new Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY, level);
+            CompoundTag style = new CompoundTag();
+            style.putString("item_display", "fixed");
+            style.putFloat("view_range", 1.0F);
+            style.put("item", stack.save(level.registryAccess()));
+            display.load(style);
+            display.addTag("mineflux_nexus_portal_display");
+            display.setInvulnerable(true);
+            display.setPos(center[0] + .5, HubLayout.FLOOR + 1, planeZ + .5);
             level.addFreshEntity(display);
         }
     }

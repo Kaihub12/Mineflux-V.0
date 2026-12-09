@@ -53,6 +53,16 @@ public final class ClientSetup {
                         (stack, level, entity, seed) -> stack.getOrDefault(
                                 net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                                 new net.minecraft.world.item.component.CustomModelData(0)).value())));
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            ItemProperties.register(ModContent.PORTAL_PROJECTION.get(), MineFlux.id("portal"),
+                    (stack, level, entity, seed) -> stack.getOrDefault(
+                            net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                            new net.minecraft.world.item.component.CustomModelData(0)).value());
+            ItemProperties.register(ModContent.FRAGMENT_PROJECTION.get(), MineFlux.id("fragment"),
+                    (stack, level, entity, seed) -> stack.getOrDefault(
+                            net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                            new net.minecraft.world.item.component.CustomModelData(0)).value());
+        }));
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
                 (net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) -> {
                     if (!e.getLevel().isClientSide() || e.getLevel().dimension() != br.com.mineflux.hub.HubManager.HUB

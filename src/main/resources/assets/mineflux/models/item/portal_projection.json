@@ -1,0 +1,53 @@
+{
+  "parent": "mineflux:item/portals/iron",
+  "overrides": [
+    {
+      "predicate": {
+        "mineflux:portal": 1
+      },
+      "model": "mineflux:item/portals/iron"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 2
+      },
+      "model": "mineflux:item/portals/crystal"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 3
+      },
+      "model": "mineflux:item/portals/magma"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 4
+      },
+      "model": "mineflux:item/portals/glacial"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 5
+      },
+      "model": "mineflux:item/portals/radioactive"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 6
+      },
+      "model": "mineflux:item/portals/abyssal"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 7
+      },
+      "model": "mineflux:item/portals/cosmic"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 8
+      },
+      "model": "mineflux:item/portals/flux"
+    }
+  ]
+}

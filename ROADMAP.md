@@ -9,7 +9,7 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.1 Mining Feedback — feedback a partir dos resultados do servidor.
   - [x] 0.10.2 Mineral Resistance
   - [x] 0.10.3 Combo System
-  - [x] 0.10.4 Visual Collection — fragmentação, atração e raridade sem drops físicos.
+  - [x] 0.10.4 Visual Collection — fragmentação, atração e raridade sem drops físicos; oito portais e quatro fragmentos com modelos 3D autorais.
   - [ ] 0.10.5 Mining Abilities — ativação de habilidades com cargas da rodada.
 - [ ] 0.11.x Exponential Growth
 - [ ] 0.12.x Flux Builds

@@ -2,6 +2,8 @@
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
+A Galeria agora exibe oito portais com armações voxel 3D autorais, cada uma com silhueta e paleta próprias. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais continuam usando as posições e interações existentes, e os fragmentos não são itens coletáveis.
+
 A próxima entrega planejada é **0.10.5 Mining Abilities**. As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho apresenta nome, raridade e efeito. O servidor confere a mira, o alcance e a revisão antes de aceitar a escolha.
@@ -46,7 +48,9 @@ Nos poços privados, diamante de ardósia, esmeralda de ardósia e detritos ance
 
 ## Feedback de mineração
 
-Cada coleta confirmada pela mochila envia fragmentos cosméticos do recurso de maior valor aceito em direção ao jogador. A quantidade de fragmentos acompanha a quantidade aceita, com limite por evento; expansões usam intensidade reduzida. Faixas de valor base dão feedback próprio: comum, incomum, rara e épica, com cor, som e rótulo acima da coleta. Esses efeitos são partículas locais e não criam itens/drop físicos. O servidor continua limpando os drops do bloco e somente a mochila virtual e o recibo registram valor econômico. O envio é privado, limitado a 16 blocos e usa os intervalos de impacto já existentes. Em `config/mineflux-client.toml`, ajuste partículas com `particleIntensity` (0–3), áudio com `impactSounds`, números com `floatingNumbers` e movimento de câmera com `cameraEffects` (desligado por padrão).
+Cada coleta confirmada pela mochila envia fragmentos 3D de Flux na cor do recurso aceito de maior valor base. Eles se fragmentam visualmente e convergem ao jogador; a quantidade acompanha o total aceito com limite por evento, e expansões usam intensidade reduzida. As quatro faixas de valor têm cores, sons e rótulos próprios. Os fragmentos são displays locais sem colisão, não `ItemEntity` nem drops econômicos. O servidor continua limpando os drops do bloco e somente a mochila virtual e o recibo registram valor econômico. O envio é privado, limitado a 16 blocos e usa os intervalos de impacto existentes. Em `config/mineflux-client.toml`, ajuste partículas com `particleIntensity` (0–3), áudio com `impactSounds`, números com `floatingNumbers` e movimento de câmera com `cameraEffects` (desligado por padrão).
+
+[Prévia dos modelos 3D autorais dos portais e fragmentos](docs/preview_portais_fragmentos.png)
 
 ## Configuração
 
