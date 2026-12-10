@@ -1,3 +1,7 @@
+## Nexus Reborn — visualizador estrutural
+
+Nexus Reborn — fase 1, visualizador estrutural (2026-12-10). O exportador `tools/NexusPreview.java` usa diretamente `HubLayout.build(Sink)` e resolve a última escrita de cada coordenada, descartando ar. `tools/preview_nexus.sh` gera `build/nexus-preview/index.html` autocontido, com WebGL, planta superior, corte por altura, órbita, zoom e marcadores de spawn/NPCs/portais. CI publica `nexus-preview`. Testa geração determinística, limites e piso dos pontos de serviço. Não altera mundo, versão de layout, coordenadas de serviços ou protocolo. Blocos são cubos de cor aproximada, sem modelos/entidades/texturas, regras físicas ou iluminação real. Validação visual no navegador e cliente Minecraft pendente; nova arquitetura de ilhas ainda não iniciada.
+
 ## Arcana Luz e Sombra — etapa 4
 
 Etapa 4 (candidato, 2026-12-10): animação de revelação por pacote dedicado, giro da arte e inversão em Sombra, aura Cósmica e feedback sonoro. Sombra permanece pendente se rodada terminar antes de 30s; purificação não cósmica resolve. Limites de venda 24x e mochila 3x por cartas nas novas rodadas, recibos já congelados inalterados; chances máximas de eco 50%, transmutação 25% e detonação 35%. Mago e Imperador têm passivas distintas adicionais. ArcanaSim modela 10 mil aquisições e coleta fixa; não substitui playtest ou simulação integral. Protocolo 22. CI das etapas 1–2 aprovado; etapas 3–4 pendentes. Referência: https://tarotfarm.com.br/arcanos-maiores-tarot/ e https://tarotfarm.com.br/significados-das-78-cartas-do-tarot/.

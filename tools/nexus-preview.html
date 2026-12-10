@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MineFlux — Nexus Preview</title>
+<style>
+:root{color-scheme:dark;font:14px system-ui,sans-serif;background:#0d111b;color:#e0e6ef}*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100dvh}header{padding:16px 22px;border-bottom:1px solid #30374a;background:#151b28}h1{font-size:19px;margin:0 0 5px;letter-spacing:.05em}small{color:#aab6c8}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px 22px;background:#111723}button,input,select{font:inherit;accent-color:#ad8aec}button{background:#222c3d;border:1px solid #46546e;color:#e5eafa;padding:8px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{border-color:#b9a0ef;background:#34274b}label{display:flex;align-items:center;gap:7px}#stage{position:relative;flex:1;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#map{display:none;image-rendering:auto}#labels{position:absolute;inset:0;pointer-events:none}#labels span{position:absolute;transform:translate(-50%,-100%);font-size:11px;background:#111827e8;border:1px solid #746791;border-radius:4px;padding:4px 6px;white-space:nowrap;color:#f3e6ff}#message{position:absolute;top:10px;left:12px;background:#131a29c9;padding:8px 12px;pointer-events:none;border-radius:4px}footer{padding:9px 22px;border-top:1px solid #30374a;color:#aab6c8;font-size:12px}#error{color:#ff9f9f}
+</style></head><body>
+<header><h1>MINEFLUX / NEXUS PREVIEW</h1><small id="stats"></small></header>
+<div class="toolbar"><button id="orbit" aria-pressed="true">Visão 3D</button><button id="top" aria-pressed="false">Planta superior</button><button id="inside">Interior</button><button id="full">Mapa completo</button><button id="reset">Redefinir câmera</button><label>Corte Y <input id="cut" type="range"><output id="height"></output></label><label><input type="checkbox" id="showMarkers" checked> Pontos de interesse</label></div>
+<div id="stage"><canvas id="scene"></canvas><canvas id="map"></canvas><div id="labels"></div><div id="message">Arraste para orbitar · roda do mouse para aproximar</div><div id="error"></div></div>
+<footer>Geometria final do HubLayout · cores aproximadas, blocos representados como cubos · sem entidades, texturas, shaders, estados de conexão ou colisões reais.</footer>
+<script>
+"use strict";
+const D=/*__NEXUS_DATA__*/null;
+const $=id=>document.getElementById(id);
+if(!D){$("error").textContent="Execute o exportador Java antes de abrir o arquivo.";throw Error("Sem dados");}
+$("stats").textContent="Layout v"+D.version+" · "+D.count.toLocaleString("pt-BR")+" blocos · "+D.palette.length+" estados · "+D.commit.slice(0,12);
+const W=D.half*2+1,H=D.maxY-D.minY+1,vox=new Int32Array(W*W*H).fill(-1),raw=atob(D.voxels),buf=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+const dv=new DataView(buf.buffer);
+const idx=(x,y,z)=>((y-D.minY)*W+z+D.half)*W+x+D.half;
+const inside=(x,y,z)=>x>=-D.half&&x<=D.half&&z>=-D.half&&z<=D.half&&y>=D.minY&&y<=D.maxY;
+const blocks=[];
+for(let i=0;i<buf.length;i+=8){const x=dv.getInt16(i),y=dv.getInt16(i+2),z=dv.getInt16(i+4),p=dv.getUint16(i+6);vox[idx(x,y,z)]=p;blocks.push([x,y,z,p]);}
+const shades={white:"#dddfe5",orange:"#d99036",magenta:"#c15cbb",light_blue:"#62aee2",yellow:"#e6c84c",lime:"#94c84f",pink:"#df8bb2",gray:"#646a70",light_gray:"#a4abb5",cyan:"#47aab7",purple:"#8d60ba",blue:"#5373bd",brown:"#79583d",green:"#64845b",red:"#bd5953",black:"#343740"};
+function colorOf(s){
+ let n=s.split("[")[0].replace("minecraft:",""),c;
+ for(const k of Object.keys(shades).sort((a,b)=>b.length-a.length))if(n.startsWith(k+"_")){c=shades[k];break;}
+ if(!c){if(/amethyst|purpur|chorus/.test(n))c="#a27bd1";else if(/oxidized|prismarine/.test(n))c="#4b9b91";else if(/copper/.test(n))c="#b57958";else if(/gold|lantern|glowstone|magma|fire/.test(n))c="#e7b65a";else if(/ice|sea_lantern|quartz|end_rod/.test(n))c="#9bd1dd";else if(/leaves|moss|grass/.test(n))c="#648b59";else if(/log|planks|barrel|chest|wood/.test(n))c="#80674e";else if(/blackstone|obsidian/.test(n))c="#33313f";else if(/deepslate/.test(n))c="#4a4c58";else if(/water/.test(n))c="#467eb7";else if(/glass/.test(n))c="#a7c8d4";else c="#8b939b";}
+ return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
+}
+const colors=D.palette.map(colorOf), cut=$("cut");
+cut.min=D.minY;cut.max=D.maxY;cut.value=Math.min(D.floor+18,D.maxY);
+const canvas=$("scene"),map=$("map"),ctx=map.getContext("2d");
+const gl=canvas.getContext("webgl",{antialias:true,alpha:false});
+let az=.76,el=.59,zoom=1,mode="3d",nverts=0,program,buffer,camU,camV,camN,scale,centerY=D.floor+7,dirty=true;
+const faces=[
+ [[1,0,0],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],.77],
+ [[-1,0,0],[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],.68],
+ [[0,1,0],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],1],
+ [[0,-1,0],[[0,0,1],[0,0,0],[1,0,0],[1,0,1]],.48],
+ [[0,0,1],[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],.88],
+ [[0,0,-1],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],.72]];
+function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+if(gl)try{
+ program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 col; uniform vec3 u; uniform vec3 v; uniform vec3 n; uniform vec2 scale; uniform float cy; varying vec3 color; void main(){vec3 p=pos-vec3(0.,cy,0.);gl_Position=vec4(dot(p,u)*scale.x,dot(p,v)*scale.y,-dot(p,n)/400.,1.);color=col;}"));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec3 color; void main(){gl_FragColor=vec4(color,1.);}"));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);buffer=gl.createBuffer();gl.enable(gl.DEPTH_TEST);
+}catch(e){$("error").textContent="WebGL: "+e.message;program=null}
+if(!program){$("orbit").disabled=true;mode="map";}
+function rebuild(){
+ if(!program)return;
+ let top=+cut.value,count=0;
+ function walk(emit){for(const [x,y,z,p] of blocks){if(y>top)continue;for(const [d,c,light] of faces){
+ let nx=x+d[0],ny=y+d[1],nz=z+d[2];
+ if(ny<=top&&inside(nx,ny,nz)&&vox[idx(nx,ny,nz)]>=0)continue;
+ emit(x,y,z,p,c,light);
+ }}}
+ walk(()=>count++);
+ const a=new Float32Array(count*36);let i=0;
+ walk((x,y,z,p,c,l)=>{const rgb=colors[p];for(const k of [0,1,2,0,2,3]){a[i++]=x+c[k][0];a[i++]=y+c[k][1];a[i++]=z+c[k][2];a[i++]=rgb[0]*l;a[i++]=rgb[1]*l;a[i++]=rgb[2]*l;}});
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);nverts=i/6;
+ for(const [name,off] of [["pos",0],["col",12]]){const p=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,3,gl.FLOAT,false,24,off);}
+}
+let topCanvas=document.createElement("canvas");topCanvas.width=topCanvas.height=W;
+function drawMap(){
+ const c=topCanvas.getContext("2d"),im=c.createImageData(W,W),max=+cut.value;
+ for(const [x,y,z,p] of blocks){if(y>max)continue;let i=((z+D.half)*W+x+D.half)*4,rgb=colors[p];im.data[i]=rgb[0]*255;im.data[i+1]=rgb[1]*255;im.data[i+2]=rgb[2]*255;im.data[i+3]=255;}
+ c.putImageData(im,0,0);ctx.fillStyle="#0d111b";ctx.fillRect(0,0,map.width,map.height);
+ let size=Math.min(map.width,map.height)*.92;ctx.imageSmoothingEnabled=false;ctx.drawImage(topCanvas,(map.width-size)/2,(map.height-size)/2,size,size);
+}
+function projection(){let w=canvas.clientWidth,h=canvas.clientHeight,span=D.half*1.7/zoom;camU=[Math.cos(az),0,-Math.sin(az)];camN=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];camV=[-Math.sin(az)*Math.sin(el),Math.cos(el),-Math.cos(az)*Math.sin(el)];scale=[1/span*Math.min(1,h/w),1/span*Math.min(1,w/h)];}
+const dot=(a,b)=>a.reduce((s,n,i)=>s+n*b[i],0);
+function labels(){
+ $("labels").replaceChildren();if(!$("showMarkers").checked)return;
+ let w=$("stage").clientWidth,h=$("stage").clientHeight,size=Math.min(w,h)*.92;
+ for(const [name,x,y,z] of D.markers){if(y>+cut.value+1)continue;let a,b;
+ if(mode==="map"){a=w/2+(x+.5)*size/W;b=h/2+(z+.5)*size/W;}
+ else{const p=[x+.5,y+2-centerY,z+.5];a=w*(.5+dot(p,camU)*scale[0]/2);b=h*(.5-dot(p,camV)*scale[1]/2);}
+ if(a<0||b<0||a>w||b>h)continue;let label=document.createElement("span");label.textContent=name;label.style.left=a+"px";label.style.top=b+"px";$("labels").append(label);}
+}
+function draw(){
+ $("height").textContent=cut.value;
+ const active=mode==="map"?map:canvas,dpr=Math.min(2,window.devicePixelRatio||1);
+ active.width=Math.max(1,Math.round(active.clientWidth*dpr));active.height=Math.max(1,Math.round(active.clientHeight*dpr));
+ if(mode==="map"){drawMap();labels();return;}
+ if(dirty){rebuild();dirty=false;}projection();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.055,.067,.106,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ for(const [name,val] of [["u",camU],["v",camV],["n",camN]])gl.uniform3fv(gl.getUniformLocation(program,name),val);
+ gl.uniform2fv(gl.getUniformLocation(program,"scale"),scale);gl.uniform1f(gl.getUniformLocation(program,"cy"),centerY);gl.drawArrays(gl.TRIANGLES,0,nverts);labels();
+}
+let pending=false;function redraw(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
+function setMode(next){mode=next;canvas.style.display=next==="3d"?"block":"none";map.style.display=next==="map"?"block":"none";$("orbit").setAttribute("aria-pressed",String(next==="3d"));$("top").setAttribute("aria-pressed",String(next==="map"));$("message").textContent=next==="3d"?"Arraste para orbitar · roda do mouse para aproximar":"Norte ↑ · cada pixel corresponde a um bloco";redraw()}
+$("orbit").onclick=()=>setMode("3d");$("top").onclick=()=>setMode("map");$("inside").onclick=()=>{cut.value=Math.min(D.floor+18,D.maxY);dirty=true;redraw()};$("full").onclick=()=>{cut.value=D.maxY;dirty=true;redraw()};$("reset").onclick=()=>{az=.76;el=.59;zoom=1;redraw()};
+cut.oninput=()=>{dirty=true;redraw()};$("showMarkers").onchange=redraw;window.addEventListener("resize",redraw);
+let last=null;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};canvas.onpointerup=canvas.onpointercancel=()=>last=null;
+canvas.onpointermove=e=>{if(!last)return;az-=(e.clientX-last[0])*.007;el=Math.max(.06,Math.min(1.55,el+(e.clientY-last[1])*.007));last=[e.clientX,e.clientY];redraw()};
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.35,Math.min(5,zoom*Math.exp(-e.deltaY*.001)));redraw()},{passive:false});
+setMode(mode);
+</script></body></html>

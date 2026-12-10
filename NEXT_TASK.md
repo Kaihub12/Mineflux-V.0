@@ -1,3 +1,9 @@
+## Nexus Reborn — visualizador estrutural
+
+Nexus Reborn — fase 1, visualizador estrutural (2026-12-10). O exportador `tools/NexusPreview.java` usa diretamente `HubLayout.build(Sink)` e resolve a última escrita de cada coordenada, descartando ar. `tools/preview_nexus.sh` gera `build/nexus-preview/index.html` autocontido, com WebGL, planta superior, corte por altura, órbita, zoom e marcadores de spawn/NPCs/portais. CI publica `nexus-preview`. Testa geração determinística, limites e piso dos pontos de serviço. Não altera mundo, versão de layout, coordenadas de serviços ou protocolo. Blocos são cubos de cor aproximada, sem modelos/entidades/texturas, regras físicas ou iluminação real. Validação visual no navegador e cliente Minecraft pendente; nova arquitetura de ilhas ainda não iniciada.
+
+Próxima entrega: validar a prévia do layout existente, congelar coordenadas funcionais e criar módulos de fundação/ilhas e pontes, com teste de acessibilidade e geração segura antes de ativar no jogo.
+
 ## Validação final do candidato Arcana
 
 - Conferir CI do último commit; executar cliente com duas câmaras, seleção por Shift+B, todos os 22 efeitos, animação, pacote, save antigo, saída antecipada e purificação.

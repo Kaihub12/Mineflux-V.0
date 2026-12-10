@@ -11,6 +11,12 @@ jobs:
           java-version: 21
       - run: python3 tools/validate_arcana.py
       - run: bash tools/test.sh
+      - run: bash tools/preview_nexus.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-preview
+          path: build/nexus-preview/index.html
+          if-no-files-found: error
       - run: bash ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
