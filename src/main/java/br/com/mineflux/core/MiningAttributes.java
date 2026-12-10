@@ -30,7 +30,7 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
     public double speed() { return (gear == null ? 1 : gear.stats(gearLevel).speed()) * acceleration(); }
     public double power() { return gear == null ? 1 : 1 + (gearLevel + 1) / 2; }
     public double criticalChance() {
-        return Math.min(.5, (gear == null ? .05 : .05 + .02 * gearLevel) + arsenal.criticalBonus(gear));
+        return Math.min(.5, (gear == null ? .05 : .05 + .02 * gearLevel) + arsenal.criticalBonus(gear) + deck.boundedBonus(FluxCard.JUSTICE,.20));
     }
     public double cooldownReduction() {
         return Math.clamp(cooldownReduction(progression) + arsenal.cooldownBonus(gear), 0, .85);

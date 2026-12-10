@@ -122,6 +122,14 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
         return new Change(new CardAlbum(inventory,ranks,equipped,space,packages,revision+1,choices,builds),cost,choices);
     }
 
+    public double firstOfferChance(FluxCard card, int maxRarity) {
+        if (card.rarity > Math.max(1,maxRarity) || owned(card)>=100000) return 0;
+        int total=Arrays.stream(FluxCard.values()).filter(c->c.rarity<=Math.max(1,maxRarity)&&owned(c)<100000).mapToInt(FluxCard::weight).sum();
+        return total==0 ? 0 : (double)card.weight()/total;
+    }
+    public double boundedBonus(FluxCard card, double cap) {
+        return Math.min(cap, Math.max(0, factor(card)-1));
+    }
     private static FluxCard draw(java.util.function.IntUnaryOperator random, List<FluxCard> available) {
         int weight = available.stream().mapToInt(FluxCard::weight).sum();
         if(weight<=0)throw new IllegalStateException("Nenhuma raridade de carta liberada");
@@ -142,6 +150,21 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
             String target=Economy.PRICES.get(id)<=6 && proc(FluxCard.ALCHEMY,random.getAsDouble())?"minecraft:diamond":id;
             result.merge(target,(int)quantity,(a,b)->(int)Math.min(Integer.MAX_VALUE,(long)a+b));
         });
+        // New effects run once, after legacy collection. No recursive collection events.
+        if(equipped(FluxCard.DEATH)>0 && random.getAsDouble()<boundedBonus(FluxCard.DEATH,.25)) {
+            String source=result.keySet().stream().filter(id->Economy.PRICES.getOrDefault(id,0L)<12 && result.get(id)>0).findFirst().orElse(null);
+            if(source!=null) {
+                result.computeIfPresent(source,(id,n)->n==1?null:n-1);
+                result.merge("minecraft:raw_gold",1,(a,b)->(int)Math.min(Integer.MAX_VALUE,(long)a+b));
+            }
+        }
+        if(equipped(FluxCard.FOOL)>0 && random.getAsDouble()<boundedBonus(FluxCard.FOOL,.30)) {
+            var options=new ArrayList<>(result.keySet());
+            if(!options.isEmpty()) {
+                String chosen=options.get(Math.min(options.size()-1,(int)(random.getAsDouble()*options.size())));
+                result.computeIfPresent(chosen,(id,n)->n==Integer.MAX_VALUE?n:n+1);
+            }
+        }
         drops.clear(); drops.putAll(result);
     }
 }

@@ -119,7 +119,7 @@ public final class MineManager {
                 ProgressionService.activeSynergy(profile), profile.gear().arsenal());
         String id = UUID.randomUUID().toString();
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow()),
+                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow() + (int)Math.round(MiningConfig.comboWindow()*attributes.deck().boundedBonus(FluxCard.STAR,.50))),
                 new ActivePowers(attributes), new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1);
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         fill(level, chamber, id);
@@ -183,7 +183,7 @@ public final class MineManager {
         MiningRound result = profile.round().collect(drops, System.currentTimeMillis());
         if (result == profile.round()) return 0;
         int accepted=Math.max(0,result.used()-before);
-        Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine()).withRound(result);
+        Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine(),chamber(player).deck()).withRound(result);
         Profile.save(player,awarded);
         show(player, false);
         if (result.used() == result.capacity()) {
@@ -318,7 +318,7 @@ public final class MineManager {
                 return;
             }
             case ENERGY -> {
-                hint(player, "power_energy", power.energy);
+                hint(player, "power_energy", powers.cost(power));
                 return;
             }
             case READY -> { }
