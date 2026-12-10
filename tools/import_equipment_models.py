@@ -17,6 +17,13 @@ ITEMS = {
     "plasma": ("plasma_drill", "plasma_drill"),
     "abissal": ("abyssal_extractor", "abyssal_extractor"),
 }
+RUNTIME_CLIPS = {
+    "industrial": ("idle", "walk", "sprint", "mining"),
+    "cristalina": ("idle", "walk", "sprint", "mining", "break_pulse"),
+    "vulcanica": ("idle", "walk", "sprint", "mining", "heat_surge"),
+    "plasma": ("idle", "mining_spin", "hit_recoil"),
+    "abissal": ("idle_breath", "walk", "sprint", "channel", "bite"),
+}
 
 
 def main():
@@ -39,13 +46,24 @@ def main():
         copyfile(source_texture, tex_out / f"{texture}.png")
         paths = converter.outliner_paths(data)
         clips = {clip["name"]: clip for clip in data.get("animations", [])}
-        idle_name = next((n for n in ("idle", "idle_breath", "idle_pulse") if n in clips), None)
+        names = [name for name in RUNTIME_CLIPS[stem] if name in clips]
+        if not names:
+            names = [next(iter(clips))] if clips else []
         converter.TEXTURE = f"mineflux:item/{texture}"
-        model = converter.build_model(data, paths, clips.get(idle_name), 0)
-        if stem == "plasma":
-            model["overrides"] = [{"predicate": {"mineflux:rotor": frame / 4},
-                                   "model": f"mineflux:item/plasma_drill_rotor_{frame}"}
-                                  for frame in range(1, 4)]
+        model = converter.build_model(data, paths, clips.get(names[0]) if names else None, 0)
+        overrides = []
+        for state, clip_name in enumerate(names):
+            for frame in range(converter.FRAMES):
+                if state == 0 and frame == 0:
+                    continue
+                name = f"{item}_anim_{clip_name}_{frame}"
+                frame_model = converter.build_model(data, paths, clips[clip_name], frame)
+                (out / f"{name}.json").write_text(
+                    json.dumps(frame_model, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+                threshold = (state + frame / converter.FRAMES) / max(1, len(names))
+                overrides.append({"predicate": {"mineflux:animation": round(threshold, 6)},
+                                  "model": f"mineflux:item/{name}"})
+        model["overrides"] = overrides
         target = out / f"{item}.json"
         target.write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"{stem}: {len(model['elements'])} cubos -> {target.name}")

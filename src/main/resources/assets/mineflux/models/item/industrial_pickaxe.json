@@ -2717,5 +2717,193 @@
         0.5
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mineflux:animation": 0.03125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.0625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.09375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.15625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.1875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.21875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_idle_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.25
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.28125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.3125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.34375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.40625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.4375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.46875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_walk_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.5
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.53125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.5625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.59375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.65625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.6875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.71875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_sprint_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.75
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.78125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.8125
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.84375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.90625
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.9375
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.96875
+      },
+      "model": "mineflux:item/industrial_pickaxe_anim_mining_7"
+    }
+  ]
 }

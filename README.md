@@ -2,7 +2,7 @@
 
 ## Fragmentador Quântico V2
 
-Os cinco equipamentos usam os novos meshes e texturas, convertidos para modelos vanilla de Minecraft 1.21.1. Os JSONs de animação originais ficam em `models/blockbench/animations`; a reprodução runtime desses clips nos cinco modelos ainda está pendente. O Fragmentador usa o V2 de 275 cubos e oito poses para `idle`, `mining` e `charged`; rotações multi-eixo são aproximadas pelo eixo dominante na conversão.
+Os cinco equipamentos usam novos meshes/texturas e poses pré-geradas a partir dos JSONs de animação. O predicate `mineflux:animation` alterna idle, locomoção, mineração/canalização e impacto; clips `equip`/`unequip` ainda não têm gatilho. O Fragmentador usa o V2 de 275 cubos e oito poses para `idle`, `mining` e `charged`; rotações multi-eixo são aproximadas pelo eixo dominante.
 
 ![Prévia do Fragmentador Quântico V2](docs/preview_fragmentador_quantico_v2.png)
 

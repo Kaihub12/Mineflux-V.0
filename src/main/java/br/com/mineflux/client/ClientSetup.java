@@ -56,11 +56,13 @@ public final class ClientSetup {
 
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
-                ItemProperties.register(ModContent.gearItem(Gear.PLASMA), MineFlux.id("rotor"),
-                        (stack, level, entity, seed) -> level == null ? 0F : ((level.getGameTime() / 2) % 4) / 4F)));
-        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 ItemProperties.register(ModContent.gearItem(Gear.QUANTUM), MineFlux.id("animation"),
                         (stack, level, entity, seed) -> QuantumAnimation.value(stack, entity))));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            for (Gear gear : new Gear[]{Gear.INDUSTRIAL, Gear.CRYSTAL, Gear.VOLCANIC, Gear.PLASMA, Gear.ABYSSAL})
+                ItemProperties.register(ModContent.gearItem(gear), MineFlux.id("animation"),
+                        (stack, level, entity, seed) -> GearAnimation.value(stack, entity));
+        }));
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() ->
                 ItemProperties.register(ModContent.CARD_PROJECTION.get(), MineFlux.id("face"),
                         (stack, level, entity, seed) -> stack.getOrDefault(

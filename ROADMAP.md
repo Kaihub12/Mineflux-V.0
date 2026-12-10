@@ -8,7 +8,7 @@
 
 ## 0.10.10 — Equipamentos Blockbench
 
-Os cinco meshes/texturas foram atualizados e o Fragmentador V2 mantém suas poses vanilla. Clips adicionais dos outros equipamentos estão incluídos como fonte; implementar sua reprodução runtime segue pendente. Build/testes ficam para GitHub Actions; inspeção gráfica no cliente permanece pendente.
+Atualizados os cinco meshes/texturas e implementadas poses para idle, locomoção, mineração/canalização e impacto. Clips equip/unequip e inspeção visual seguem pendentes. Build/testes ficam para GitHub Actions.
 
 ## 0.10.9 — Pickaxe Awakening
 

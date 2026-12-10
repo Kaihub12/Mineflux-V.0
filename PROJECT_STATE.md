@@ -1,6 +1,6 @@
 ## Estado atual — v0.10.10 Quantum Shredder V2
 
-Os cinco equipamentos receberam novos meshes/texturas Blockbench convertidos para modelos vanilla; seus JSONs de animação foram preservados junto às fontes. Ainda não há reprodução runtime desses clips nos cinco modelos. O Fragmentador Quântico V2 (275 cubos) tem textura e clips `idle`, `mining` e `charged` convertidos em oito quadros por predicate; o conversor aproxima rotações multi-eixo pelo eixo dominante. [Prévia do conjunto](docs/preview_equipamentos_blockbench.png). Nenhum save, recibo, preço ou multiplicador foi alterado nesta entrega. Testes/build ficam para GitHub Actions; inspeção visual no jogo está pendente.
+Os cinco equipamentos receberam meshes/texturas Blockbench e poses pré-geradas por clip. `GearAnimation` seleciona idle, caminhada, corrida, mineração/canalização e impacto conforme movimento/ação; a Broca usa `mining_spin`. O Fragmentador V2 mantém os clips `idle`, `mining` e `charged`. Conversão vanilla aproxima rotações multi-eixo pelo eixo dominante. [Prévia do conjunto](docs/preview_equipamentos_blockbench.png). Testes/build ficam para GitHub Actions; inspeção visual pendente.
 
 ## Estado anterior — v0.10.9 Pickaxe Awakening
 

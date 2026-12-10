@@ -7017,5 +7017,241 @@
         0.5
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mineflux:animation": 0.025
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.05
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.075
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.1
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.125
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.15
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.175
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_idle_breath_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.2
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.225
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.25
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.275
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.3
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.325
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.35
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.375
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_walk_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.4
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.425
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.45
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.475
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.5
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.525
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.55
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.575
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_sprint_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.6
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.625
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.65
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.675
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.7
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.725
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.75
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.775
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_channel_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.8
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.825
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.85
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.875
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.9
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.925
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.95
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.975
+      },
+      "model": "mineflux:item/abyssal_extractor_anim_bite_7"
+    }
+  ]
 }

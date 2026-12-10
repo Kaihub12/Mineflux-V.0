@@ -3,7 +3,7 @@
 - Atualizados os cinco equipamentos com novos meshes/texturas Blockbench; mantido o Fragmentador Quântico V2 de 275 cubos.
 - Os clips `idle`, `mining` e `charged` foram convertidos em oito poses cada, selecionadas por predicate de item. O cliente usa o modo `mining` durante a quebra válida e `charged` após `QUANTUM_PULSE`.
 - A conversão para item vanilla aproxima o núcleo multi-eixo pelo eixo dominante; o BBModel completo permanece como fonte editável.
-- Incluídos os BBModels e JSONs de animação editáveis em `models/blockbench/`, conversores em `tools/` e prévias em `docs/`. Os clips externos ficam preservados como fonte; poses dos cinco modelos novos ainda são estáticas no runtime.
+- Incluídos os BBModels e JSONs de animação editáveis em `models/blockbench/`, conversores em `tools/` e prévias em `docs/`. Os cinco modelos usam poses runtime para idle, movimento, mineração/canalização e impacto; equip/unequip ainda não têm gatilho.
 - Nenhum save, recibo, protocolo, preço, atributo, multiplicador ou regra server-authoritative foi alterado.
 - Verificação: build/testes não executados localmente a pedido do usuário; ficam para GitHub Actions. Inspeção gráfica no Minecraft permanece pendente.
 - Próximo módulo proposto: v0.10.11 Skill Tree.

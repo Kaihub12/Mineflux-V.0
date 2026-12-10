@@ -3777,5 +3777,241 @@
         0.5
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mineflux:animation": 0.025
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.05
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.075
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.1
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.125
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.15
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.175
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_idle_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.2
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.225
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.25
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.275
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.3
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.325
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.35
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.375
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_walk_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.4
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.425
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.45
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.475
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.5
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.525
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.55
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.575
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_sprint_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.6
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.625
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.65
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.675
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.7
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.725
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.75
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.775
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_mining_7"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.8
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_0"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.825
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_1"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.85
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_2"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.875
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_3"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.9
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_4"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.925
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_5"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.95
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_6"
+    },
+    {
+      "predicate": {
+        "mineflux:animation": 0.975
+      },
+      "model": "mineflux:item/volcanic_pickaxe_anim_heat_surge_7"
+    }
+  ]
 }

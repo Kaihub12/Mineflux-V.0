@@ -1,6 +1,6 @@
 ## Entrega recente — v0.10.10 Quantum Shredder V2
 
-Atualizados os cinco meshes/texturas e incluídas fontes de animação. O Fragmentador V2 usa oito poses por clip; a reprodução runtime dos novos clips dos outros cinco modelos é a próxima tarefa visual. Testes/build ficam para GitHub Actions; inspeção visual no jogo continua pendente.
+Atualizados os cinco meshes/texturas e implementadas poses runtime para movimento, mineração/canalização e impacto. O Fragmentador V2 usa oito poses por clip. Clips equip/unequip não têm gatilho; testes/build ficam para GitHub Actions e inspeção visual no jogo continua pendente.
 
 ## Entrega anterior — v0.10.9 Pickaxe Awakening
 
