@@ -349,7 +349,7 @@ public class CoreTest {
         var effects=new CardAlbum(Map.of(),Map.of(),List.of("echo","fortune","alchemy"),3,0,0);
         var drops=new HashMap<>(Map.of("minecraft:coal",2));
         effects.applyDrops(drops,()->0.0);
-        check(drops.equals(Map.of("minecraft:diamond",6)),"eco, fortuna e alquimia uma vez");
+        check(drops.equals(Map.of("minecraft:diamond",4)),"eco e alquimia uma vez; Fortuna usa ciclos fora da coleta base");
         check(FluxCard.byId("duplication") == FluxCard.DUPLICATION && FluxCard.byId("inexistente") == null, "FluxCard.byId");
         var triple = new MiningRound("triple", 0, 0, 20000, 10, 2.0, 2.0, Map.of(), -1, 0, false, "", 0, 3.0)
                 .collect(Map.of("minecraft:diamond", 1), 100)
