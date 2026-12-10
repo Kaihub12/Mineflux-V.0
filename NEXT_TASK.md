@@ -1,3 +1,11 @@
+## Próxima etapa imediata — 0.15.0 Arcana Revolution
+
+- Importar as 22 texturas aprovadas (128×176) no caminho de recursos do álbum; nenhuma carta pode usar textura faltante.
+- Validar catálogo, projeções, UI, tradução e teste de economia, incluindo 12× e efeitos acumulados.
+- Validar CoreTest e Gradle/CI; testar migração de save e cliente quando disponíveis. Não marcar a release pronta até confirmar os recursos.
+- Atualizar mod_version para 0.15.0 somente após incorporar as artes; gerar JAR.
+- Próxima versão após Arcana Revolution: 0.15.1 Nexus Reborn. Mastery & Contracts permanece planejada para etapa posterior.
+
 ## Próxima etapa — 0.15.x Mastery & Contracts
 
 Planejar objetivos de maestria e contratos usando resultados confirmados pelo servidor. Distinguir progresso por mineração aceita de quebras derivadas, permitir objetivos simultâneos sem duplicar recompensas e persistir resgates idempotentes. Definir limites econômicos, requisitos visíveis no HUB e testes de reconexão antes de implementar. Validações manuais pendentes da v0.13/v0.14 continuam registradas, mas não bloqueiam esta etapa sem risco crítico.

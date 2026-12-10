@@ -223,6 +223,37 @@ public class CoreTest {
                 && result.toolLevel() == 5 && result.sold(), "efeito, limite e recibo conservam o equipamento");
     }
 
+    static void arcana() {
+        check(FluxCard.values().length==22,"22 Arcanos");
+        var numbers=new HashSet<Integer>(); var ids=new HashSet<String>();
+        for(var card:FluxCard.values()){
+            check(numbers.add(card.arcanaNumber())&&card.arcanaNumber()>=0&&card.arcanaNumber()<=21,"numeração única");
+            check(ids.add(card.id())&&FluxCard.byId(card.id())==card,"ID persistente");
+            var bought=CardAlbum.EMPTY.change(CardAlbum.Action.BUY,card,100000,0,n->0).album();
+            var equipped=bought.change(CardAlbum.Action.EQUIP,card,0,bought.revision(),n->0).album();
+            check(equipped.owned(card)==1&&equipped.equipped(card)==1,"compra e deck: "+card);
+            check(card.factor(5)>card.factor(1),"evolução: "+card);
+        }
+        for(int rarity=0;rarity<7;rarity++){
+            double sum=0;for(var card:FluxCard.values())sum+=CardAlbum.EMPTY.firstOfferChance(card,rarity);
+            check(Math.abs(sum-1)<1e-9,"probabilidades da primeira oferta");
+        }
+        var legacy=new CardAlbum(Map.of("duplication",2,"triplication",1),Map.of(),List.of("duplication","duplication","triplication"),3,0,0);
+        check(legacy.sale()==12&&legacy.owned(FluxCard.DUPLICATION)==2,"save legado e 12x");
+        var seven=new CardAlbum(Map.of(),Map.of(),List.of("fool","death","justice","hermit","judgement","star","hierophant"),7,0,0);
+        var drops=new HashMap<>(Map.of("minecraft:coal",2));
+        seven.applyDrops(drops,()->0);
+        check(drops.values().stream().mapToInt(Integer::intValue).sum()==3 && drops.containsKey("minecraft:raw_gold"),"Louco e Morte, sem recursão");
+        var attrs=new MiningAttributes(Gear.INDUSTRIAL,1,ProgressionData.EMPTY,seven,null);
+        check(attrs.criticalChance()>.07&&attrs.comboWindow(100)==115,"Justiça e Estrela");
+        check(Economy.payout(100,1+seven.boundedBonus(FluxCard.HIEROPHANT,.50))==110,"Hierofante");
+        var powers=new ActivePowers(attrs);
+        int initial=powers.energy();powers.recharge();
+        check(powers.energy()==initial+6&&powers.cost(powers.tool)==powers.tool.energy-1,"Eremita e Julgamento");
+        var extreme=new CardAlbum(Map.of(),Map.of("justice",5),Collections.nCopies(12,"justice"),12,0,0);
+        check(extreme.boundedBonus(FluxCard.JUSTICE,.20)<=.20,"limite de crítico");
+    }
+
     static void cards() {
         var a=CardAlbum.EMPTY;
         var pack=a.change(CardAlbum.Action.OPEN,FluxCard.TIME,0,0,n->0);
@@ -599,6 +630,7 @@ public class CoreTest {
         equipment();
         arsenal();
         cards();
+        arcana();
         fluxBuilds();
         progression();
         frenzy();

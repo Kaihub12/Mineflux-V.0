@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public record PowerState(String round, ActivePower tool, ActivePower card, int energy,
-                         long toolReadyAt, long cardReadyAt) implements CustomPacketPayload {
+                         long toolReadyAt, long cardReadyAt, int toolCost, int cardCost) implements CustomPacketPayload {
     private static final Type<PowerState> TYPE = new Type<>(MineFlux.id("power_state"));
     private static final StreamCodec<FriendlyByteBuf, PowerState> CODEC = StreamCodec.of((buf, state) -> {
         buf.writeUtf(state.round, 36);
@@ -22,14 +22,16 @@ public record PowerState(String round, ActivePower tool, ActivePower card, int e
         buf.writeVarInt(state.energy);
         buf.writeVarLong(state.toolReadyAt);
         buf.writeVarLong(state.cardReadyAt);
+        buf.writeVarInt(state.toolCost);
+        buf.writeVarInt(state.cardCost);
     }, buf -> new PowerState(buf.readUtf(36), buf.readEnum(ActivePower.class), buf.readEnum(ActivePower.class),
-            buf.readVarInt(), buf.readVarLong(), buf.readVarLong()));
+            buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarInt(), buf.readVarInt()));
 
     public Type<PowerState> type() { return TYPE; }
 
     public static void send(ServerPlayer player, String round, ActivePowers powers) {
         PacketDistributor.sendToPlayer(player, new PowerState(round, powers.tool, powers.card, powers.energy(),
-                powers.readyAt(Slot.TOOL), powers.readyAt(Slot.CARD)));
+                powers.readyAt(Slot.TOOL), powers.readyAt(Slot.CARD), powers.cost(powers.tool), powers.cost(powers.card)));
     }
 
     static void register(PayloadRegistrar registrar) {

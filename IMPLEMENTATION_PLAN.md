@@ -1,5 +1,7 @@
 # Plano de implementação proposto
 
+**Revisão:** 0.15.0 Arcana Revolution precede 0.15.1 Nexus Reborn. Mastery & Contracts fica para uma etapa posterior. A tabela abaixo mantém os marcos históricos.
+
 Cada linha depende dos resultados aceitos na etapa anterior. A base desta sequência começou na v0.9.10; a v0.10.10 usa protocolo 14 e preserva layout, saves e economia.
 
 | Marco | Dependência e entrega | Risco principal | Critério de aceitação |

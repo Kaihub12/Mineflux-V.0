@@ -210,7 +210,7 @@ public final class CardScreen extends Screen {
         if(cards.isEmpty())g.drawString(font,"Nenhuma carta corresponde à pesquisa.",left+14,top+130,0xFFB8C7D2);
         for(int i=0;i<cards.size();i++){
             int col=i%7,row=i/7,x=left+8+col*33,y=top+114+row*41;FluxCard c=cards.get(i);
-            int border=COLORS[c.rarity];g.fill(x,y,x+31,y+39,0xFF172330);g.renderOutline(x,y,43,48,border);
+            int border=COLORS[c.rarity];g.fill(x,y,x+31,y+39,0xFF172330);g.renderOutline(x,y,31,39,border);
             if(c.rarity>=3){int alpha=(int)(28+18*Math.sin(net.minecraft.Util.getMillis()/280.0+i));g.renderOutline(x-1,y-1,33,41,(alpha<<24)|(border&0xFFFFFF));}
             if(i==selected)g.renderOutline(x-1,y-1,33,41,0xFFFFE68A);
             g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+5,y+1,21,29,0,0,128,176,128,176);

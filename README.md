@@ -2,6 +2,10 @@
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
 
+## Branch Arcana Revolution (0.15.0 em desenvolvimento)
+
+Os 22 Arcanos substituem as cartas antigas por identidade persistente. As texturas novas ainda precisam ser incorporadas; esta branch não é uma release pronta. Veja [PROJECT_STATE.md](PROJECT_STATE.md) e [NEXT_TASK.md](NEXT_TASK.md).
+
 ## Recursos
 
 - Oito minas com câmaras privadas e progressão por nível e Fluxcoins.

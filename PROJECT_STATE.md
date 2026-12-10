@@ -1,3 +1,9 @@
+## Em desenvolvimento — v0.15.0 Arcana Revolution (branch de trabalho; não publicada)
+
+O catálogo passa a ter 22 Arcanos Maiores com numeração de Marselha (0–XXI). Os 15 IDs e ordinais anteriores permanecem estáveis: a migração é por identidade, sem reescrever coleção, deck, presets ou sorteios. Os sete IDs novos são fool, hierophant, justice, hermit, death, star e judgement. Novos efeitos capturados no deck: coleta aleatória, XP, crítico, energia, transformação em ouro, janela de combo e desconto de poder. Tetos respectivos: 30% por coleta, +50% XP, +20 p.p. crítico, +100% recarga, 25% conversão, +50% janela e 3 energia. Multiplicadores antigos preservados. Protocolo 18.
+
+A tela lista 22 cartas na ordem do Tarot, distingue não descobertas e informa chance da primeira oferta (sorteio ponderado sem reposição, não probabilidade de aparecer entre três). Projeções mapeiam 22 IDs. A arte aprovada foi preparada em 22 PNGs de 128×176 em um ZIP separado; os binários ainda NÃO estão incluídos nesta branch. Não lançar até importá-los em src/main/resources/assets/mineflux/textures/gui/cards/. CoreTest e build do primeiro commit de código passaram no Actions 48608504887; alterações posteriores precisam de novo resultado. Testes reais de cliente, multiplayer, save e balanceamento integral pendentes. A reconstrução do Nexus fica na 0.15.1.
+
 ## Estado atual — v0.14.0 Dynamic Mines
 
 Cristal e Magma ganharam ciclos locais à câmara, iniciados com o UUID da rodada: quatro setores espaciais, aviso de 4 s e fase ativa de 12 s a cada 60 s. Cristal concede +20% de velocidade de quebra no setor ativo; Magma aplica -15%. HUD, avisos localizados, som e partículas sinalizam a zona e a fase. O efeito atua apenas em blocos mineráveis da câmara, sem mudar drops, preços, capacidade, duração, recibos ou formato de saves. O estado mantém-se após regeneração do poço; outras minas não são afetadas. Protocolo 17.

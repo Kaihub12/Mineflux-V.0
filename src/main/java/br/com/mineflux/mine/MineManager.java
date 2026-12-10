@@ -119,7 +119,7 @@ public final class MineManager {
                 ProgressionService.activeSynergy(profile), profile.gear().arsenal());
         String id = UUID.randomUUID().toString();
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow() + (int)Math.round(MiningConfig.comboWindow()*attributes.deck().boundedBonus(FluxCard.STAR,.50))),
+                0, attributes, new MineralResistance(), new MiningCombo(attributes.comboWindow(MiningConfig.comboWindow())),
                 new ActivePowers(attributes), new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1);
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         fill(level, chamber, id);

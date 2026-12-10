@@ -1,3 +1,11 @@
+## Planejamento revisado — Arcana Revolution
+
+- [ ] 0.15.0 Arcana Revolution — substituir as 15 cartas por 22 Arcanos, preservando IDs legados. Código e projeções em desenvolvimento; texturas, testes e lançamento pendentes.
+- [ ] 0.15.1 Nexus Reborn — reconstrução arquitetônica, mapa, distritos, portais, NPCs e identidade visual.
+- [ ] Etapas posteriores: Depths Awakening, Mastery & Contracts, Ascension, Infinite Depths, Living Nexus e polimento.
+
+O roteiro histórico abaixo permanece como registro das propostas anteriores; a ordem imediata acima prevalece.
+
 ## 0.10.11 — Skill Tree
 
 Cinco ramos visuais com nós conectados, progresso do ramo e painel de detalhes. IDs, efeitos, pontos e validação de compra existentes preservados. Inspeção visual no cliente Minecraft e validação de save anterior pendentes.
