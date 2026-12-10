@@ -1,3 +1,7 @@
+## Atualização documental — README
+
+README reduzido a visão geral, instalação, atalhos, compilação/testes e links para documentação detalhada. O histórico anterior continua em CHANGELOG; nenhuma alteração de jogo ou versão. As limitações de build e validação abaixo permanecem.
+
 ## Entrega recente — v0.13.0 Advanced Arsenal
 
 Seis projetos são comprados uma vez e podem ser instalados por ferramenta em cabeça, núcleo e soquete. As escolhas alteram crítico/área, velocidade/venda e prospecção/recarga. Perfil antigo recebe configurações vazias; os módulos são capturados na entrada e valor de venda permanece no recibo. Presets existentes continuam selecionando ferramentas sem apagar módulos. Protocolo 16. `CoreTest` passou e os idiomas têm 385 chaves correspondentes. O build Gradle segue bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validação visual/multiplayer e migração de save continuam pendentes.

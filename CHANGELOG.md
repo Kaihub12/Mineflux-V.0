@@ -6,6 +6,7 @@
 - Protocolo de rede atualizado para 16. Adicionadas traduções PT-BR/EN e testes puros de instalação, efeitos, persistência de configuração e recibo congelado.
 - `CoreTest` passou com JDK 21 (`573.983 posições, 12.157 caminháveis`); PT-BR/EN-US têm 385 chaves idênticas.
 - Build Gradle executado, mas bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validação visual/multiplayer e migração de save pendentes.
+- README reorganizado como guia conciso de apresentação, instalação, controles e desenvolvimento; histórico detalhado mantido neste changelog.
 
 ## 0.12.0 — Flux Builds
 

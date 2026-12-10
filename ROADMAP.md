@@ -54,6 +54,7 @@ A revisão visual do HUD integra a base da v0.9.10.
 - [x] Implementar seis projetos permanentes e três encaixes por ferramenta, com compra e instalação validadas no servidor.
 - [x] Preservar arsenal em saves antigos, troca/evolução de ferramenta e aplicação de presets; congelar bônus no início da rodada e no recibo.
 - [x] Executar CoreTest com JDK 21 (`573.983 posições, 12.157 caminháveis`) e validar paridade dos idiomas (385 chaves).
+- [x] Enxugar o README para apresentação, instalação, controles e desenvolvimento; manter o histórico de versões no CHANGELOG.
 - [ ] Build Gradle bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
 - [ ] Validar oficina no cliente, multiplayer e migração de save anterior.
 

@@ -1,3 +1,7 @@
+## Atualização documental — README
+
+README reorganizado como guia curto de apresentação, instalação, controles e desenvolvimento. O histórico de versões permanece no CHANGELOG; não houve alteração de código, versão, protocolo ou comportamento do mod. Build Gradle, validação visual, multiplayer e migração de save mantêm o estado descrito abaixo.
+
 ## Estado atual — v0.13.0 Advanced Arsenal
 
 A Oficina oferece seis projetos permanentes em três categorias de encaixe, compráveis uma vez e instaláveis por ferramenta. Cabeça: lente de precisão (+10 p.p. de crítico) ou varredura (+1 raio de área, teto 3); núcleo: overclock (+10% velocidade) ou valor (×1,08 venda); soquete: prospector (+5 p.p. de recurso raro) ou capacitor (-10% recarga). Custos por categoria: 900/1.800/3.600 FC. Configurações vivem em `GearLoadout`; perfil legado começa vazio. A configuração e o deck são capturados na entrada, com o fator de venda modular congelado no recibo. Presets v0.12 continuam selecionando ferramenta sem sobrescrever seus módulos. Protocolo 16.
