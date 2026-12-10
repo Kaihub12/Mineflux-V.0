@@ -1,5 +1,7 @@
 # MineFlux — direção de jogo proposta
 
+A próxima entrega é Arcana Revolution: 22 Arcanos substituem as cartas antigas, com arte temática Minecraft e habilidades inspiradas no Tarot. A reconstrução do Nexus será feita na 0.15.1.
+
 A v0.14.0 oferece rodadas individuais cronometradas, oito minas, mochila virtual, recibos, ferramentas evolutivas, cartas, módulos e progressão no Nexus. As decisões futuras partem da escolha que o jogador faz diante de um veio enquanto o relógio corre.
 
 ## Uma rodada e o intervalo entre rodadas

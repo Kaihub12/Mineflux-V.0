@@ -22,12 +22,12 @@ import net.minecraft.network.chat.Component;
 public final class Hud {
     private record Line(Component text, int color) {}
 
-    private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int charges, long remainingTicks) {
+    private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
         if (power == ActivePower.NONE) return;
-        boolean affordable = energy >= power.energy;
+        boolean affordable = energy >= cost;
         Component status = remainingTicks > 0
                 ? Component.translatable("hud.mineflux.power_cooldown", (remainingTicks + 19) / 20)
-                : Component.translatable("hud.mineflux.power_cost", power.energy);
+                : Component.translatable("hud.mineflux.power_cost", cost);
         int color = remainingTicks > 0 ? 0xFF94A3B8 : affordable ? 0xFFE6B6FF : 0xFFF87171;
         lines.add(new Line(Component.translatable("hud.mineflux.power", key.getTranslatedKeyMessage(),
                 Component.translatable(power.nameKey()), status), color));
@@ -80,8 +80,8 @@ public final class Hud {
                 lines.add(new Line(Component.translatable("hud.mineflux.energy", powers.energy(), ActivePowers.MAX_ENERGY), 0xFF67E8F9));
                 long tick = mc.level.getGameTime();
                 int charges = combo != null && combo.round().equals(round.id()) ? combo.charges() : 0;
-                addPower(lines, powers.tool(), ClientSetup.TOOL_POWER_KEY, powers.energy(), charges, powers.toolReadyAt() - tick);
-                addPower(lines, powers.card(), ClientSetup.CARD_POWER_KEY, powers.energy(), charges, powers.cardReadyAt() - tick);
+                addPower(lines, powers.tool(), ClientSetup.TOOL_POWER_KEY, powers.energy(), powers.toolCost(), charges, powers.toolReadyAt() - tick);
+                addPower(lines, powers.card(), ClientSetup.CARD_POWER_KEY, powers.energy(), powers.cardCost(), charges, powers.cardReadyAt() - tick);
             }
             int s = state.secondsLeft();
             lines.add(new Line(Component.translatable("hud.mineflux.round", RoundScreen.clock(s)),

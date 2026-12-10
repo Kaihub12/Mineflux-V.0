@@ -90,6 +90,48 @@
         "mineflux:face": 15
       },
       "model": "mineflux:item/card_projection/infinite"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 16
+      },
+      "model": "mineflux:item/card_projection/fool"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 17
+      },
+      "model": "mineflux:item/card_projection/hierophant"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 18
+      },
+      "model": "mineflux:item/card_projection/justice"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 19
+      },
+      "model": "mineflux:item/card_projection/hermit"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 20
+      },
+      "model": "mineflux:item/card_projection/death"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 21
+      },
+      "model": "mineflux:item/card_projection/star"
+    },
+    {
+      "predicate": {
+        "mineflux:face": 22
+      },
+      "model": "mineflux:item/card_projection/judgement"
     }
   ]
 }

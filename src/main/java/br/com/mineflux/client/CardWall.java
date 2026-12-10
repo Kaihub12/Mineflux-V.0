@@ -31,6 +31,7 @@ final class CardWall {
 
     static void click(int slot) {
         if (view == null) return;
+        if (choosing() && level!=null && level.getGameTime()-revealTime<20) { revealTime=level.getGameTime()-40; return; }
         var action = choosing() ? CardAlbum.Action.CHOOSE : CardAlbum.Action.OPEN;
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 new Curator.Request(action.ordinal(), slot, view.album().revision()));
@@ -85,7 +86,7 @@ final class CardWall {
                 FluxCard card = FluxCard.byId(choices.get(slot));
                 if (card != null) {
                     addArt(slot, card);
-                    add(slot, Component.literal(card.title + "\n" + FluxCard.RARITIES[card.rarity] + " · " + card.ability + " ×"
+                    add(slot, Component.literal(card.numeral+" · "+card.title + "\n" + FluxCard.RARITIES[card.rarity] + " · " + card.ability + " ×"
                             + RoundScreen.multiplier(card.factor(album.level(card)))).withColor(COLORS[card.rarity]));
                 }
             }

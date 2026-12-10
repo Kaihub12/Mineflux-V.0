@@ -20,7 +20,7 @@ public final class CardScreen extends Screen {
     private boolean buildMode;
     private EditBox search;
     private static final List<String> ABILITIES=Arrays.stream(FluxCard.values()).map(c->c.ability).distinct().toList();
-    private CardScreen(Curator.View view){super(Component.literal("MineFlux · Inventário de Cartas"));this.view=view;}
+    private CardScreen(Curator.View view){super(Component.literal("MineFlux · Álbum dos Arcanos"));this.view=view;}
     public static void receive(Curator.View view){
         CardWall.receive(view);var mc=Minecraft.getInstance();
         if(view.open())mc.setScreen(new CardScreen(view));
@@ -28,7 +28,7 @@ public final class CardScreen extends Screen {
     }
     private List<FluxCard> filtered(){
         String query=search==null?"":search.getValue().trim().toLowerCase(Locale.ROOT);
-        return Arrays.stream(FluxCard.values()).filter(c->view.album().owned(c)>0)
+        return Arrays.stream(FluxCard.values()).sorted(java.util.Comparator.comparingInt(FluxCard::arcanaNumber))
                 .filter(c->rarity<0||c.rarity==rarity).filter(c->effect<0||c.ability.equals(ABILITIES.get(effect)))
                 .filter(c->rank<0||view.album().level(c)==rank+1)
                 .filter(c->query.isEmpty()||c.title.toLowerCase(Locale.ROOT).contains(query)||c.ability.toLowerCase(Locale.ROOT).contains(query)||c.id().contains(query))
@@ -110,10 +110,10 @@ public final class CardScreen extends Screen {
         int slot=(int)((x-left-12)/STEP);return slot>=0&&slot<12?slot:-1;
     }
     private int cardCell(double x,double y){
-        if(x<left+8||x>=left+243||y<top+111||y>=top+265)return -1;
-        int col=(int)((x-left-8)/47),row=(int)((y-top-111)/51);
-        if(col<0||col>=5||row<0||row>=3)return -1;
-        int i=row*5+col;return i<filtered().size()?i:-1;
+        if(x<left+8||x>=left+243||y<top+114||y>=top+278)return -1;
+        int col=(int)((x-left-8)/33),row=(int)((y-top-114)/41);
+        if(col<0||col>=7||row<0||row>=4)return -1;
+        int i=row*7+col;return i<filtered().size()?i:-1;
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(super.mouseClicked(mx,my,button))return true;
@@ -142,7 +142,7 @@ public final class CardScreen extends Screen {
         int target=deckSlot(mx,my);int cell=cardCell(mx,my);
         if(dragSource==0&&target>=0&&dragIndex<filtered().size())send(0,0,target,filtered().get(dragIndex).id());
         else if(dragSource==1&&target>=0)send(1,dragIndex,target,"");
-        else if(dragSource==1&&(cell>=0||(mx>=left+8&&mx<left+243&&my>=top+111&&my<top+265)))send(1,dragIndex,-1,"");
+        else if(dragSource==1&&(cell>=0||(mx>=left+8&&mx<left+243&&my>=top+111&&my<top+278)))send(1,dragIndex,-1,"");
         dragSource=-1;dragIndex=-1;return true;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
@@ -160,6 +160,13 @@ public final class CardScreen extends Screen {
             case FRACTURE->"Amplia o corte da ferramenta. Fator ×"+fmt(factor)+".";
             case DOMINO->"Encadeia minérios iguais. Fator ×"+fmt(factor)+".";
             case SINGULARITY->"Atrai minérios próximos. Fator ×"+fmt(factor)+".";
+            case FOOL->"Chance por coleta de +1 unidade aleatória (teto 30%).";
+            case HIEROPHANT->"XP adicional, até +50%.";
+            case JUSTICE->"Chance crítica adicional, até +20 pontos percentuais.";
+            case HERMIT->"Energia por golpe aceito, até +100%.";
+            case DEATH->"Chance de trocar 1 recurso comum por ouro (teto 25%).";
+            case STAR->"Janela de combo ampliada, até +50%.";
+            case JUDGEMENT->"Reduz custo de poderes em até 3 pontos de energia.";
             default->c.ability+" ×"+fmt(factor)+" por cópia equipada.";};
     }
     private void cardTooltip(GuiGraphics g,FluxCard c){
@@ -185,7 +192,7 @@ public final class CardScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
         super.render(g,mx,my,dt);var a=view.album();
         if(buildMode){renderBuilds(g);return;}
-        g.drawString(font,"MINEFLUX · INVENTÁRIO DE CARTAS",left+10,top+9,0xFF75F0D7);
+        g.drawString(font,"MINEFLUX · ARCANOS MAIORES",left+10,top+9,0xFF75F0D7);
         g.drawString(font,"Deck "+a.deck().size()+"/"+Math.min(a.slots(),view.maxSlots())+"   Venda ×"+fmt(a.sale())+"   Fluxcoins "+Economy.abbreviated(view.coins()),left+10,top+19,0xFFFFD773);
         for(int i=0;i<12;i++){
             int x=left+12+i*STEP,y=top+34;boolean unlocked=i<Math.min(a.slots(),view.maxSlots());
@@ -194,7 +201,7 @@ public final class CardScreen extends Screen {
             g.fill(x,y,x+CELL,y+38,0xFF172330);g.renderOutline(x,y,CELL,38,color);
             if(!unlocked){g.renderOutline(x+13,y+13,9,12,0xFF9AA4B2);g.fill(x+11,y+21,x+24,y+30,0xFF727D89);g.fill(x+16,y+23,x+19,y+27,0xFF17212C);}
             else if(i<a.deck().size()){
-                FluxCard c=equipped;if(c!=null){g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+1,y+1,0,0,33,36,64,88);
+                FluxCard c=equipped;if(c!=null){g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+4,y+1,26,36,0,0,128,176,128,176);
                     g.fill(x+1,y+32,x+34,y+37,0xCC10151D);g.drawCenteredString(font,"×"+a.equipped(c),x+17,y+30,COLORS[c.rarity]);}
             }else g.drawCenteredString(font,"+",x+17,y+13,0xFF90A0B2);
         }
@@ -202,25 +209,25 @@ public final class CardScreen extends Screen {
         var cards=filtered();FluxCard hover=null;
         if(cards.isEmpty())g.drawString(font,"Nenhuma carta corresponde à pesquisa.",left+14,top+130,0xFFB8C7D2);
         for(int i=0;i<cards.size();i++){
-            int col=i%5,row=i/5,x=left+8+col*47,y=top+114+row*51;FluxCard c=cards.get(i);
-            int border=COLORS[c.rarity];g.fill(x,y,x+43,y+48,0xFF172330);g.renderOutline(x,y,43,48,border);
-            if(c.rarity>=3){int alpha=(int)(28+18*Math.sin(net.minecraft.Util.getMillis()/280.0+i));g.renderOutline(x-1,y-1,45,50,(alpha<<24)|(border&0xFFFFFF));}
-            if(i==selected)g.renderOutline(x-1,y-1,45,50,0xFFFFE68A);
-            g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+5,y+2,0,0,33,34,64,88);
-            g.fill(x+1,y+36,x+42,y+47,0xD810141D);
-            g.drawString(font,"Disp "+(a.owned(c)-a.equipped(c)),x+2,y+36,0xFFB6E3FF);
-            g.drawString(font,"Eq "+a.equipped(c),x+2,y+42,border);
-            if(mx>=x&&mx<x+43&&my>=y&&my<y+48)hover=c;
+            int col=i%7,row=i/7,x=left+8+col*33,y=top+114+row*41;FluxCard c=cards.get(i);
+            int border=COLORS[c.rarity];g.fill(x,y,x+31,y+39,0xFF172330);g.renderOutline(x,y,31,39,border);
+            if(c.rarity>=3){int alpha=(int)(28+18*Math.sin(net.minecraft.Util.getMillis()/280.0+i));g.renderOutline(x-1,y-1,33,41,(alpha<<24)|(border&0xFFFFFF));}
+            if(i==selected)g.renderOutline(x-1,y-1,33,41,0xFFFFE68A);
+            g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+5,y+1,21,29,0,0,128,176,128,176);
+            if(a.owned(c)==0)g.fill(x+5,y+1,x+26,y+30,0xAA15101F);
+            g.fill(x+1,y+30,x+30,y+38,0xD810141D);
+            g.drawString(font,a.owned(c)==0?"?":(a.owned(c)-a.equipped(c))+"/"+a.equipped(c),x+2,y+30,border);
+            if(mx>=x&&mx<x+31&&my>=y&&my<y+39)hover=c;
         }
         FluxCard c=selected();
         if(c!=null){
-            int x=left+258;g.drawString(font,c.title,x,top+114,COLORS[c.rarity]);
+            int x=left+258;g.drawString(font,c.numeral+" · "+c.title,x,top+114,COLORS[c.rarity]);
             g.drawString(font,FluxCard.RARITIES[c.rarity]+" · Nv."+a.level(c),x,top+127,0xFFE4D7F1);
             g.drawString(font,"Cópias: "+a.owned(c)+" · disponíveis: "+(a.owned(c)-a.equipped(c))+" · equipadas: "+a.equipped(c),x,top+140,0xFFB9CEDD);
             g.drawString(font,"Efeito: "+c.ability,x,top+153,0xFF78E4D3);
             g.drawWordWrap(font,Component.literal(description(c,a.level(c))),x,top+166,198,0xFFE0E9EF);
             g.drawString(font,"Fator no deck: ×"+fmt(a.factor(c)),x,top+204,0xFFFFD773);
-            g.drawString(font,"Venda total: ×"+fmt(a.sale()),x,top+217,0xFFFFD773);
+            g.drawString(font,"1ª oferta: "+fmt(100*a.firstOfferChance(c,view.maxRarity()))+"%",x,top+217,0xFFFFD773);
             if(!view.activeSynergy().isEmpty()){
                 var synergy=ProgressionCatalog.synergy(view.activeSynergy());
                 if(synergy!=null){g.drawString(font,"Sinergia: "+Component.translatable(synergy.nameKey()).getString(),x,top+232,0xFF67E8F9);

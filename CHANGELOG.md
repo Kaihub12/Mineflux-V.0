@@ -1,3 +1,10 @@
+## Em desenvolvimento — 0.15.0 Arcana Revolution
+
+- Catálogo de 22 Arcanos com 15 IDs legados preservados; sete novos efeitos limitados e deck congelado por rodada.
+- Álbum em ordem de Tarot, coleção não descoberta, probabilidade da primeira oferta, descrições e 22 mapeamentos de projeção.
+- HUD recebe custo de energia real; protocolo 18. Novos testes de catálogo, efeitos e compatibilidade de IDs.
+- 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e publicação do JAR ainda pendentes. Não publicado na main.
+
 ## 0.14.0 — Dynamic Mines
 
 - Cristal agora alterna quatro setores por câmara em ciclos de 60 s: aviso de 4 s e ressonância de 12 s, com +20% de velocidade de quebra no setor ativo.
