@@ -6,9 +6,17 @@
 - [x] Build Gradle isolado com JDK 21 e NeoForge 21.1.244.
 - [ ] Inspeção visual no cliente Minecraft.
 
+## 0.10.10 — Equipamentos Blockbench
+
+Os cinco meshes/texturas foram atualizados e o Fragmentador V2 mantém suas poses vanilla. Clips adicionais dos outros equipamentos estão incluídos como fonte; implementar sua reprodução runtime segue pendente. Build/testes ficam para GitHub Actions; inspeção gráfica no cliente permanece pendente.
+
+## 0.10.9 — Pickaxe Awakening
+
+Maestria persistente por ferramenta com metas de blocos manuais, unidades aceitas e valor-base extraído. A Oficina mostra os requisitos e pede confirmação antes de evoluir; compra paga segue disponível. Protocolo 14; campos opcionais preservam leitura de saves anteriores.
+
 ## 0.10.5 — Active Powers
 
-Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. O próximo módulo planejado é **0.11.x Exponential Growth**.
+Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. Após a v0.10.10, a próxima proposta intermediária é a árvore visual; Exponential Growth permanece depois dela.
 
 ## 0.10.5 — Sondagem Industrial (registro de desenvolvimento, consolidado em 0.10.5)
 
@@ -30,6 +38,9 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.6 Portal Gallery Scale — HUB 145×145, galeria ampliada e acesso desobstruído aos oito portais.
   - [x] 0.10.8 Great Rebalance — quebra, XP, cartas, árvore, mochila e poderes sem detecção (validação em jogo pendente).
   - [x] 0.10.7 Mining Frenzy & Card Inventory — coleção virtual arrastável, build consultável durante rodadas, frenesi sincronizado e progressão.
+  - [x] 0.10.9 Pickaxe Awakening — maestria por mineração aceita e evolução confirmada na Oficina.
+  - [x] 0.10.10 Quantum Shredder V2 — Fragmentador V2, textura e clips animados importados.
+  - [ ] 0.10.11 Skill Tree — cinco ramos visuais com painel de nó.
 - [ ] 0.11.0 Exponential Growth
 - [ ] 0.12.x Flux Builds
 - [ ] 0.13.x Advanced Arsenal

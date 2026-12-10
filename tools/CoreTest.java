@@ -7,6 +7,7 @@ import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
+import br.com.mineflux.core.GearMastery;
 import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
@@ -145,6 +146,14 @@ public class CoreTest {
         var equipped = purchased.select(Gear.INDUSTRIAL);
         check(equipped.active() == Gear.INDUSTRIAL && equipped.advance(Gear.INDUSTRIAL, 1).level(Gear.INDUSTRIAL) == 2,
                 "seleção e evolução");
+        check(GearMastery.eligible(100, 80, 1_000, 2), "primeira meta de maestria");
+        check(!GearMastery.eligible(99, 80, 1_000, 2)
+                && !GearMastery.eligible(100, 79, 1_000, 2)
+                && !GearMastery.eligible(100, 80, 999, 2), "as três condições são obrigatórias");
+        check(!GearMastery.eligible(10_000, 10_000, 1_000_000, 1), "nível inicial não evolui por maestria");
+        check(equipped.withLevel(Gear.INDUSTRIAL, 2).level(Gear.INDUSTRIAL) == 2
+                && equipped.withLevel(Gear.INDUSTRIAL, 3).level(Gear.INDUSTRIAL) == 1,
+                "confirmação usa nível esperado e não permite salto");
         check(Economy.totalMultiplier(2, Economy.totalMultiplier(2, 1)) == 4
                 && Economy.totalMultiplier(2, 2, 3) == 12, "composição multiplicativa");
 

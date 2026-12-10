@@ -14,6 +14,13 @@ public record GearLoadout(String selected, Map<String, Integer> levels) {
 
     public int level(Gear gear) { return levels.getOrDefault(gear.id, 0); }
 
+    public GearLoadout withLevel(Gear gear, int level) {
+        if (gear == null || level != this.level(gear) + 1 || level > Gear.MAX_LEVEL) return this;
+        Map<String, Integer> next = new HashMap<>(levels);
+        if (level == 0) next.remove(gear.id); else next.put(gear.id, level);
+        return new GearLoadout(selected, next);
+    }
+
     public Gear active() { return Gear.byId(selected); }
 
     public GearLoadout select(Gear gear) {

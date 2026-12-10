@@ -1,3 +1,22 @@
+## 0.10.10 — Quantum Shredder V2
+
+- Atualizados os cinco equipamentos com novos meshes/texturas Blockbench; mantido o Fragmentador Quântico V2 de 275 cubos.
+- Os clips `idle`, `mining` e `charged` foram convertidos em oito poses cada, selecionadas por predicate de item. O cliente usa o modo `mining` durante a quebra válida e `charged` após `QUANTUM_PULSE`.
+- A conversão para item vanilla aproxima o núcleo multi-eixo pelo eixo dominante; o BBModel completo permanece como fonte editável.
+- Incluídos os BBModels e JSONs de animação editáveis em `models/blockbench/`, conversores em `tools/` e prévias em `docs/`. Os clips externos ficam preservados como fonte; poses dos cinco modelos novos ainda são estáticas no runtime.
+- Nenhum save, recibo, protocolo, preço, atributo, multiplicador ou regra server-authoritative foi alterado.
+- Verificação: build/testes não executados localmente a pedido do usuário; ficam para GitHub Actions. Inspeção gráfica no Minecraft permanece pendente.
+- Próximo módulo proposto: v0.10.11 Skill Tree.
+
+## 0.10.9 — Pickaxe Awakening
+
+- Adicionada maestria persistente por ferramenta: blocos quebrados manualmente, unidades aceitas pela mochila e valor-base em Fluxcoins.
+- A Oficina exibe os requisitos do próximo nível e pede confirmação; o servidor revalida nível e metas antes de evoluir. Partículas e som confirmam a evolução. A evolução paga original permanece.
+- Metas progressivas por nível: blocos 100/350/800/1600, unidades 80/280/650/1300 e valor-base 1.000/4.000/12.000/30.000 Fluxcoins.
+- Dados novos usam campos opcionais; perfis anteriores mantêm saldo, equipamento, cartas, recibos e fatores. Protocolo atualizado para 14.
+- Verificação: CoreTest passou (`OK: 573983 posições, 12157 caminháveis`); build Gradle 8.14.3/NeoForge 21.1.244 passou com JDK 21 e gerou `mineflux-0.10.9.jar`. A tarefa Gradle `test` é `NO-SOURCE`; JSONs PT/EN têm 332 chaves correspondentes. Validação gráfica e leitura de save real anterior pendentes.
+- Próximo módulo proposto após esta atualização: v0.10.11 Skill Tree.
+
 ## 0.10.8 — Great Rebalance
 
 - Quebra mais lenta: fator global 0,60 nas minas (cliente e servidor), teto de 1,75× para a aceleração acumulada e Frenesi de +75% para +40%. Velocidades das picaretas reduzidas (ex.: Plasma 2,10 → 1,50; Industrial 1,35 → 1,00).

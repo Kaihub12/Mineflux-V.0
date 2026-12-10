@@ -1,2907 +1,3669 @@
 {
+  "parent": "minecraft:item/generated",
   "gui_light": "side",
   "textures": {
     "atlas": "mineflux:item/volcanic_pickaxe",
-    "pulse": "mineflux:item/volcanic_pickaxe_pulse",
     "particle": "mineflux:item/volcanic_pickaxe"
   },
   "elements": [
     {
-      "name": "Corpo do cabo",
+      "name": "shaft",
       "from": [
-        6.74,
-        1.8,
-        6.9
+        6.85,
+        1.0,
+        6.85
       ],
       "to": [
-        9.26,
-        11.2,
-        9.1
+        9.15,
+        15.0,
+        9.15
       ],
       "faces": {
         "north": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            2.1,
-            11.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            2.05,
-            8.1,
-            3.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            10.05,
-            10.1,
-            11.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            12.1,
-            3.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
-      }
+      },
+      "shade": true
     },
     {
-      "name": "Empunhadura",
+      "name": "grip",
       "from": [
-        6.7,
-        2.2,
+        6.5,
+        1.5,
+        6.5
+      ],
+      "to": [
+        9.5,
+        7.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "collar",
+      "from": [
+        6.25,
+        1.0,
+        6.25
+      ],
+      "to": [
+        9.75,
+        1.65,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "collar",
+      "from": [
+        6.25,
+        7.0,
+        6.25
+      ],
+      "to": [
+        9.75,
+        7.65,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "collar",
+      "from": [
+        6.25,
+        12.5,
+        6.25
+      ],
+      "to": [
+        9.75,
+        13.15,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "pommel",
+      "from": [
+        6.2,
+        0.0,
+        6.2
+      ],
+      "to": [
+        9.8,
+        1.2,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "energy_inlay",
+      "from": [
+        7.52,
+        8.0,
+        6.66
+      ],
+      "to": [
+        8.48,
+        12.4,
+        6.96
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "energy_inlay",
+      "from": [
+        7.52,
+        8.0,
+        9.04
+      ],
+      "to": [
+        8.48,
+        12.4,
+        9.34
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "housing",
+      "from": [
+        5.4,
+        12.8,
+        5.85
+      ],
+      "to": [
+        10.6,
+        17.5,
+        10.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "top_plate",
+      "from": [
+        5.9,
+        17.3,
+        6.2
+      ],
+      "to": [
+        10.1,
+        18.25,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "core_frame",
+      "from": [
+        6.35,
+        14.0,
+        5.51
+      ],
+      "to": [
+        9.65,
+        17.0,
+        5.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "core",
+      "from": [
+        6.85,
+        14.45,
+        5.32
+      ],
+      "to": [
+        9.15,
+        16.55,
+        6.18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "fastener",
+      "from": [
+        6.28,
+        14.05,
+        5.44
+      ],
+      "to": [
+        6.72,
+        14.48,
+        6.06
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "fastener",
+      "from": [
+        9.28,
+        14.05,
+        5.44
+      ],
+      "to": [
+        9.72,
+        14.48,
+        6.06
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "core_frame",
+      "from": [
+        6.35,
+        14.0,
+        10.01
+      ],
+      "to": [
+        9.65,
+        17.0,
+        10.49
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "core",
+      "from": [
+        6.85,
+        14.45,
+        9.82
+      ],
+      "to": [
+        9.15,
+        16.55,
+        10.68
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "fastener",
+      "from": [
+        6.28,
+        14.05,
+        9.94
+      ],
+      "to": [
+        6.72,
+        14.48,
+        10.56
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "fastener",
+      "from": [
+        9.28,
+        14.05,
+        9.94
+      ],
+      "to": [
+        9.72,
+        14.48,
+        10.56
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            12.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true
+    },
+    {
+      "name": "magma_spine",
+      "from": [
+        3.2853,
+        14.95,
         6.6
       ],
       "to": [
-        9.3,
-        5.85,
+        6.0147,
+        17.45,
         9.4
       ],
       "faces": {
         "north": {
           "uv": [
-            14.05,
-            0.1,
-            15.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            6.05,
-            4.1,
-            7.95,
-            5.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            14.05,
-            6.1,
-            15.95,
-            7.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            6.05,
-            10.1,
-            7.95,
-            11.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
-        "up": {
+        "south": {
           "uv": [
-            14.05,
-            12.1,
-            15.95,
-            13.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            14.05,
-            0.1,
-            15.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          4.65,
+          16.2,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -8.427,
+        "rescale": false
       }
     },
     {
-      "name": "Trilho traseiro",
+      "name": "obsidian_fragment",
       "from": [
-        7.5,
-        5.3,
+        4.736,
+        15.388,
+        6.53
+      ],
+      "to": [
+        6.076,
+        16.848,
+        9.47
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          5.406,
+          16.118,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -15.0,
+        "rescale": false
+      }
+    },
+    {
+      "name": "obsidian_fragment",
+      "from": [
+        3.386,
+        15.588,
+        6.53
+      ],
+      "to": [
+        4.726,
+        17.048,
+        9.47
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          4.056,
+          16.318,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -15.0,
+        "rescale": false
+      }
+    },
+    {
+      "name": "molten_edge",
+      "from": [
+        3.2853,
+        15.2,
+        7.275
+      ],
+      "to": [
+        6.0147,
+        15.7,
+        8.725
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          4.65,
+          15.45,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -8.427,
+        "rescale": false
+      }
+    },
+    {
+      "name": "magma_spine",
+      "from": [
+        0.4468,
+        14.55,
+        6.825
+      ],
+      "to": [
+        3.5532,
+        16.55,
+        9.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          2.0,
+          15.55,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 33.1785,
+        "rescale": false
+      }
+    },
+    {
+      "name": "obsidian_fragment",
+      "from": [
+        2.058,
+        15.326,
         6.65
       ],
       "to": [
-        8.5,
-        10.4,
-        6.9
+        3.398,
+        16.786,
+        9.35
       ],
       "faces": {
         "north": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            4.05,
-            6.1,
-            5.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            12.05,
-            8.1,
-            13.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            4.05,
-            12.1,
-            5.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          2.728,
+          16.056,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -30.0,
+        "rescale": false
       }
     },
     {
-      "name": "Canal de energia",
+      "name": "obsidian_fragment",
       "from": [
-        7.63,
-        5.9,
-        9.1
+        0.758,
+        14.476,
+        6.65
       ],
       "to": [
-        8.37,
-        10.15,
-        9.48
+        2.098,
+        15.936,
+        9.35
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
         },
         "west": {
           "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "up": {
           "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          1.428,
+          15.206,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -30.0,
+        "rescale": false
       }
     },
     {
-      "name": "Abraçadeira do cabo",
+      "name": "molten_edge",
       "from": [
-        6.48,
-        2,
-        6.4
+        0.4468,
+        14.55,
+        7.275
       ],
       "to": [
-        9.52,
-        2.52,
-        9.62
+        3.5532,
+        15.05,
+        8.725
       ],
       "faces": {
         "north": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            14.05,
-            2.1,
-            15.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            6.05,
-            6.1,
-            7.95,
-            7.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            14.05,
-            8.1,
-            15.95,
-            9.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
-        "up": {
+        "south": {
           "uv": [
-            6.05,
-            12.1,
-            7.95,
-            13.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          2.0,
+          14.8,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 33.1785,
+        "rescale": false
       }
     },
     {
-      "name": "Abraçadeira do cabo",
+      "name": "magma_spine",
       "from": [
-        6.48,
-        5.2,
-        6.4
+        -1.65,
+        10.1388,
+        7.05
       ],
       "to": [
-        9.52,
-        5.720000000000001,
-        9.62
+        -0.15,
+        15.2612,
+        8.95
       ],
       "faces": {
         "north": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            14.05,
-            2.1,
-            15.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            6.05,
-            6.1,
-            7.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            14.05,
-            8.1,
-            15.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            6.05,
-            12.1,
-            7.95,
-            13.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          -0.9,
+          12.7,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -38.6598,
+        "rescale": false
       }
     },
     {
-      "name": "Abraçadeira do cabo",
+      "name": "obsidian_fragment",
       "from": [
-        6.48,
-        9.7,
-        6.4
+        -0.674,
+        13.12,
+        6.77
       ],
       "to": [
-        9.52,
-        10.219999999999999,
-        9.62
+        0.666,
+        14.58,
+        9.23
       ],
       "faces": {
         "north": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            14.05,
-            2.1,
-            15.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            6.05,
-            6.1,
-            7.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            14.05,
-            8.1,
-            15.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            6.05,
-            12.1,
-            7.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          -0.004,
+          13.85,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -45.0,
+        "rescale": false
       }
     },
     {
-      "name": "Ponteira fundida",
+      "name": "obsidian_fragment",
       "from": [
-        6.48,
-        0.5,
-        6.38
+        -2.274,
+        11.12,
+        6.77
       ],
       "to": [
-        9.52,
-        1.95,
-        9.62
+        -0.934,
+        12.58,
+        9.23
       ],
       "faces": {
         "north": {
           "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            4.1,
-            11.95,
-            5.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            2.05,
-            8.1,
-            3.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            10.05,
-            10.1,
-            11.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          -1.604,
+          11.85,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -45.0,
+        "rescale": false
       }
     },
     {
-      "name": "Célula inferior",
+      "name": "molten_edge",
       "from": [
-        7.05,
-        0.15,
-        6.86
+        -1.15,
+        9.3888,
+        7.275
       ],
       "to": [
-        8.95,
-        1.08,
-        9.14
+        -0.65,
+        14.5112,
+        8.725
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          -0.9,
+          11.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -38.6598,
+        "rescale": false
       }
     },
     {
-      "name": "Carcaça da cabeça",
+      "name": "obsidian_horn",
       "from": [
-        5.9,
-        10.1,
-        6.0
+        3.9,
+        17.3165,
+        7.4
       ],
       "to": [
-        10.1,
-        14.0,
-        10.0
+        4.75,
+        19.0835,
+        8.6
       ],
       "faces": {
         "north": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            2.1,
-            11.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            0.05,
-            8.1,
-            1.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            8.05,
-            10.1,
-            9.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Blindagem frontal",
-      "from": [
-        6.5,
-        10.55,
-        5.65
-      ],
-      "to": [
-        9.5,
-        13.6,
-        6.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            14.05,
-            2.1,
-            15.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            6.05,
-            6.1,
-            7.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            14.05,
-            8.1,
-            15.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            6.05,
-            12.1,
-            7.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Janela do núcleo",
-      "from": [
-        7,
-        11.1,
-        5.28
-      ],
-      "to": [
-        9,
-        13.1,
-        5.69
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.05,
-            2.1,
-            5.95,
-            3.9
-          ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            12.05,
-            4.1,
-            13.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            4.05,
-            8.1,
-            5.95,
-            9.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            12.05,
-            10.1,
-            13.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            4.05,
-            14.1,
-            5.95,
-            15.9
-          ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            4.05,
-            2.1,
-            5.95,
-            3.9
-          ],
-          "texture": "#pulse"
-        }
-      }
-    },
-    {
-      "name": "Travessa da janela",
-      "from": [
-        6.58,
-        10.5,
-        5.28
-      ],
-      "to": [
-        9.42,
-        10.92,
-        5.69
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            4.1,
-            11.95,
-            5.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            8.1,
-            3.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            10.05,
-            10.1,
-            11.95,
-            11.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Travessa da janela",
-      "from": [
-        6.58,
-        13.28,
-        5.28
-      ],
-      "to": [
-        9.42,
-        13.7,
-        5.69
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            4.1,
-            11.95,
-            5.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            2.05,
-            8.1,
-            3.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            10.05,
-            10.1,
-            11.95,
-            11.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          4.325,
+          18.2,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 25.1148,
+        "rescale": false
       }
     },
     {
-      "name": "Blindagem frontal",
+      "name": "obsidian_horn",
       "from": [
-        6.5,
-        10.55,
-        10.0
-      ],
-      "to": [
-        9.5,
-        13.6,
-        10.35
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            14.05,
-            2.1,
-            15.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            6.05,
-            6.1,
-            7.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            14.05,
-            8.1,
-            15.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            6.05,
-            12.1,
-            7.95,
-            13.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            6.05,
-            0.1,
-            7.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Janela do núcleo",
-      "from": [
-        7,
-        11.1,
-        10.31
-      ],
-      "to": [
-        9,
-        13.1,
-        10.72
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.05,
-            2.1,
-            5.95,
-            3.9
-          ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            12.05,
-            4.1,
-            13.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            4.05,
-            8.1,
-            5.95,
-            9.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            12.05,
-            10.1,
-            13.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            4.05,
-            14.1,
-            5.95,
-            15.9
-          ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            4.05,
-            2.1,
-            5.95,
-            3.9
-          ],
-          "texture": "#pulse"
-        }
-      }
-    },
-    {
-      "name": "Travessa da janela",
-      "from": [
-        6.58,
-        10.5,
-        10.31
-      ],
-      "to": [
-        9.42,
-        10.92,
-        10.72
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            4.1,
-            11.95,
-            5.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            8.1,
-            3.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            10.05,
-            10.1,
-            11.95,
-            11.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Travessa da janela",
-      "from": [
-        6.58,
-        13.28,
-        10.31
-      ],
-      "to": [
-        9.42,
-        13.7,
-        10.72
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            10.05,
-            4.1,
-            11.95,
-            5.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            8.1,
-            3.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            10.05,
-            10.1,
-            11.95,
-            11.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            2.1,
-            3.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Segmento da lâmina",
-      "from": [
-        0.8,
-        9.5,
-        6.7
+        1.9,
+        16.6965,
+        7.4
       ],
       "to": [
         2.75,
-        12.8,
-        9.3
+        18.4635,
+        8.6
       ],
       "faces": {
         "north": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            6.1,
-            3.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            10.05,
-            8.1,
-            11.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Fio da lâmina",
-      "from": [
-        0.9,
-        9.14,
-        7.32
-      ],
-      "to": [
-        2.69,
-        9.62,
-        8.68
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
-          ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        }
-      }
-    },
-    {
-      "name": "Nervura da lâmina",
-      "from": [
-        0.92,
-        12.4,
-        7.24
-      ],
-      "to": [
-        2.66,
-        12.82,
-        8.76
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            0.05,
-            6.1,
-            1.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          2.325,
+          17.58,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 25.1148,
+        "rescale": false
       }
     },
     {
-      "name": "Segmento da lâmina",
+      "name": "obsidian_horn",
       "from": [
-        2.35,
-        10.4,
-        6.35
+        -0.1,
+        16.0765,
+        7.4
       ],
       "to": [
-        4.7,
-        13.9,
-        9.65
+        0.75,
+        17.8435,
+        8.6
       ],
       "faces": {
         "north": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            6.1,
-            3.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            10.05,
-            8.1,
-            11.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Fio da lâmina",
-      "from": [
-        2.45,
-        10.040000000000001,
-        7.32
-      ],
-      "to": [
-        4.640000000000001,
-        10.52,
-        8.68
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
         },
         "west": {
           "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
-        "up": {
+        "east": {
           "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          0.325,
+          16.96,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 25.1148,
+        "rescale": false
       }
     },
     {
-      "name": "Segmento da lâmina",
+      "name": "magma_spine",
       "from": [
-        4.35,
-        11.65,
-        6.11
+        9.9853,
+        14.95,
+        6.6
       ],
       "to": [
-        6.8,
-        14.25,
-        9.89
+        12.7147,
+        17.45,
+        9.4
       ],
       "faces": {
         "north": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            6.1,
-            3.95,
-            7.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            10.05,
-            8.1,
-            11.95,
-            9.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          11.5786,
+          16.2498,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 7.227,
+        "rescale": false
       }
     },
     {
-      "name": "Fio da lâmina",
+      "name": "obsidian_fragment",
       "from": [
-        4.449999999999999,
-        11.290000000000001,
-        7.32
+        9.924,
+        15.388,
+        6.53
       ],
       "to": [
-        6.74,
-        11.77,
-        8.68
+        11.264,
+        16.848,
+        9.47
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
-          ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        }
-      }
-    },
-    {
-      "name": "Nervura da lâmina",
-      "from": [
-        4.47,
-        13.85,
-        7.24
-      ],
-      "to": [
-        6.71,
-        14.27,
-        8.76
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            0.05,
-            6.1,
-            1.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          10.649,
+          16.1387,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 13.8,
+        "rescale": false
       }
     },
     {
-      "name": "Segmento da lâmina",
+      "name": "obsidian_fragment",
       "from": [
-        9.3,
-        11.65,
-        6.12
+        11.274,
+        15.588,
+        6.53
       ],
       "to": [
-        11.9,
-        14.25,
-        9.879999999999999
+        12.614,
+        17.048,
+        9.47
       ],
       "faces": {
         "north": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            6.1,
-            3.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            10.05,
-            8.1,
-            11.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          12.1179,
+          16.3406,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 13.8,
+        "rescale": false
       }
     },
     {
-      "name": "Fio da lâmina",
+      "name": "molten_edge",
       "from": [
-        9.4,
-        11.290000000000001,
-        7.32
-      ],
-      "to": [
-        11.84,
-        11.77,
-        8.68
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
-          ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        }
-      }
-    },
-    {
-      "name": "Segmento da lâmina",
-      "from": [
-        11.55,
-        10.6,
-        6.36
-      ],
-      "to": [
-        14.0,
-        13.64,
-        9.64
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            2.05,
-            6.1,
-            3.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            10.05,
-            8.1,
-            11.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Fio da lâmina",
-      "from": [
-        11.65,
-        10.24,
-        7.32
-      ],
-      "to": [
-        13.94,
-        10.719999999999999,
-        8.68
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
-          ],
-          "texture": "#pulse"
-        },
-        "down": {
-          "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
-          ],
-          "texture": "#pulse"
-        }
-      }
-    },
-    {
-      "name": "Nervura da lâmina",
-      "from": [
-        11.67,
-        13.24,
-        7.24
-      ],
-      "to": [
-        13.91,
-        13.66,
-        8.76
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            0.05,
-            6.1,
-            1.95,
-            7.9
-          ],
-          "texture": "#atlas"
-        },
-        "west": {
-          "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
-          ],
-          "texture": "#atlas"
-        },
-        "down": {
-          "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        }
-      }
-    },
-    {
-      "name": "Segmento da lâmina",
-      "from": [
-        13.4,
-        9.6,
-        6.74
-      ],
-      "to": [
+        9.9853,
         15.2,
-        12.55,
-        9.26
+        7.275
+      ],
+      "to": [
+        12.7147,
+        15.7,
+        8.725
       ],
       "faces": {
         "north": {
           "uv": [
-            4.05,
-            0.1,
-            5.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            12.05,
-            2.1,
-            13.95,
-            3.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            2.05,
-            6.1,
-            3.95,
-            7.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            10.05,
-            8.1,
-            11.95,
-            9.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.05,
-            14.1,
-            3.95,
-            15.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.05,
-            0.1,
-            3.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          11.5694,
+          15.3755,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 7.227,
+        "rescale": false
       }
     },
     {
-      "name": "Fio da lâmina",
+      "name": "magma_spine",
       "from": [
-        13.5,
-        9.24,
-        7.32
+        12.4468,
+        14.55,
+        6.825
       ],
       "to": [
-        15.139999999999999,
-        9.719999999999999,
-        8.68
+        15.5532,
+        16.55,
+        9.175
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
         },
         "west": {
           "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "up": {
           "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          13.8616,
+          15.518,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -34.3785,
+        "rescale": false
       }
     },
     {
-      "name": "Câmara térmica",
+      "name": "obsidian_fragment",
       "from": [
-        3.1,
-        12,
-        9.36
+        12.602,
+        15.326,
+        6.65
       ],
       "to": [
-        4.1,
-        13.1,
-        9.8
+        13.942,
+        16.786,
+        9.35
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
         },
         "west": {
           "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "up": {
           "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          13.4079,
+          16.0308,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 28.8,
+        "rescale": false
       }
     },
     {
-      "name": "Câmara térmica",
+      "name": "obsidian_fragment",
       "from": [
-        5.3,
-        12,
-        9.36
+        13.902,
+        14.476,
+        6.65
       ],
       "to": [
-        6.3,
-        13.1,
-        9.8
+        15.242,
+        15.936,
+        9.35
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
         },
         "west": {
           "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "up": {
           "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          14.7515,
+          15.132,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 28.8,
+        "rescale": false
       }
     },
     {
-      "name": "Câmara térmica",
+      "name": "molten_edge",
       "from": [
-        10,
-        12,
-        9.36
+        12.4468,
+        14.55,
+        7.275
       ],
       "to": [
-        11,
-        13.1,
-        9.8
+        15.5532,
+        15.05,
+        8.725
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
         },
         "west": {
           "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "up": {
           "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          13.854,
+          14.7935,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -34.3785,
+        "rescale": false
       }
     },
     {
-      "name": "Câmara térmica",
+      "name": "magma_spine",
       "from": [
-        12.3,
-        12,
-        9.36
+        15.9757,
+        9.9552,
+        7.05
       ],
       "to": [
-        13.3,
-        13.1,
-        9.8
+        17.4757,
+        15.0777,
+        8.95
       ],
       "faces": {
         "north": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
-        },
-        "south": {
-          "uv": [
-            2.05,
-            4.1,
-            3.95,
-            5.9
-          ],
-          "texture": "#pulse"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            2.05,
-            10.1,
-            3.95,
-            11.9
-          ],
-          "texture": "#pulse"
-        },
-        "up": {
-          "uv": [
-            10.05,
-            12.1,
-            11.95,
-            13.9
-          ],
-          "texture": "#pulse"
+          "texture": "#atlas"
         },
         "down": {
           "uv": [
-            10.05,
-            0.1,
-            11.95,
-            1.9
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          16.7211,
+          12.6954,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 37.4598,
+        "rescale": false
       }
     },
     {
-      "name": "Tampa das câmaras",
+      "name": "obsidian_fragment",
       "from": [
-        5.9,
-        14,
-        6.3
+        15.334,
+        13.12,
+        6.77
       ],
       "to": [
-        10.1,
-        14.67,
-        9.7
+        16.674,
+        14.58,
+        9.23
       ],
       "faces": {
         "north": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            0.05,
-            6.1,
-            1.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            0.05,
-            14.1,
-            1.95,
-            15.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          16.1388,
+          13.7349,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 43.8,
+        "rescale": false
       }
     },
     {
-      "name": "Escama de obsidiana",
+      "name": "obsidian_fragment",
       "from": [
-        2.9,
-        12.9,
-        6.05
+        16.934,
+        11.12,
+        6.77
       ],
       "to": [
-        3.9,
-        14.35,
-        9.95
+        18.274,
+        12.58,
+        9.23
       ],
       "faces": {
         "north": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#pulse"
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
         },
         "west": {
           "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          17.7588,
+          11.6658,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 43.8,
+        "rescale": false
       }
     },
     {
-      "name": "Escama de obsidiana",
+      "name": "molten_edge",
       "from": [
-        5,
-        12.9,
-        6.05
+        16.452,
+        9.2135,
+        7.275
       ],
       "to": [
-        6,
-        14.35,
-        9.95
+        16.952,
+        14.336,
+        8.725
       ],
       "faces": {
         "north": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
-          ],
-          "texture": "#atlas"
-        },
-        "up": {
-          "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          16.7134,
+          11.9614,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 37.4598,
+        "rescale": false
       }
     },
     {
-      "name": "Escama de obsidiana",
+      "name": "obsidian_horn",
       "from": [
-        10.4,
-        12.9,
-        6.05
+        11.326,
+        17.2852,
+        7.4
       ],
       "to": [
-        11.4,
-        14.35,
-        9.95
+        12.176,
+        19.0523,
+        8.6
       ],
       "faces": {
         "north": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          11.7286,
+          18.2224,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -26.3148,
+        "rescale": false
       }
     },
     {
-      "name": "Escama de obsidiana",
+      "name": "obsidian_horn",
       "from": [
-        12.45,
-        12.9,
-        6.05
+        13.3212,
+        16.6066,
+        7.4
       ],
       "to": [
-        13.45,
-        14.35,
-        9.95
+        14.1712,
+        18.3737,
+        8.6
       ],
       "faces": {
         "north": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
-          ],
-          "texture": "#atlas"
-        },
-        "south": {
-          "uv": [
-            8.05,
-            2.1,
-            9.95,
-            3.9
-          ],
-          "texture": "#atlas"
-        },
-        "east": {
-          "uv": [
-            10.05,
-            6.1,
-            11.95,
-            7.9
-          ],
-          "texture": "#pulse"
-        },
-        "west": {
-          "uv": [
-            8.05,
-            8.1,
-            9.95,
-            9.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            0.05,
-            12.1,
-            1.95,
-            13.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.05,
-            0.1,
-            1.95,
-            1.9
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
           "texture": "#atlas"
         }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          13.7555,
+          17.5707,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -26.3148,
+        "rescale": false
+      }
+    },
+    {
+      "name": "obsidian_horn",
+      "from": [
+        15.3164,
+        15.9281,
+        7.4
+      ],
+      "to": [
+        16.1664,
+        17.6951,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#atlas"
+        }
+      },
+      "shade": true,
+      "rotation": {
+        "origin": [
+          15.7824,
+          16.919,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -26.3148,
+        "rescale": false
       }
     }
   ],
@@ -2918,9 +3680,9 @@
         0
       ],
       "scale": [
-        0.88,
-        0.88,
-        0.88
+        0.58,
+        0.58,
+        0.58
       ]
     },
     "ground": {
@@ -2930,9 +3692,9 @@
         0
       ],
       "scale": [
-        0.48,
-        0.48,
-        0.48
+        0.36,
+        0.36,
+        0.36
       ]
     },
     "fixed": {
@@ -2942,9 +3704,9 @@
         -11
       ],
       "scale": [
-        0.92,
-        0.92,
-        0.92
+        0.55,
+        0.55,
+        0.55
       ]
     },
     "thirdperson_righthand": {
@@ -2959,9 +3721,9 @@
         0.5
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.9
+        0.55,
+        0.55,
+        0.55
       ]
     },
     "thirdperson_lefthand": {
@@ -2976,9 +3738,9 @@
         0.5
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.9
+        0.55,
+        0.55,
+        0.55
       ]
     },
     "firstperson_righthand": {
@@ -2993,9 +3755,9 @@
         0.5
       ],
       "scale": [
-        0.76,
-        0.76,
-        0.76
+        0.5,
+        0.5,
+        0.5
       ]
     },
     "firstperson_lefthand": {
@@ -3010,9 +3772,9 @@
         0.5
       ],
       "scale": [
-        0.76,
-        0.76,
-        0.76
+        0.5,
+        0.5,
+        0.5
       ]
     }
   }

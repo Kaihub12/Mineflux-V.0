@@ -1,6 +1,7 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.GearMastery;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.item.EvolvingTool;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 final class WorkshopScreen extends Screen {
-    private static final int W = 314, H = 222;
+    private static final int W = 314, H = 236;
     private static final int TEXT = 0xFFE4EDF3;
     private static final int SUBTLE = 0xFF9FB2C2;
     private static final int ACCENT = 0xFFFFBD68;
@@ -59,7 +60,13 @@ final class WorkshopScreen extends Screen {
             button(140, 189, 164, rank == Gear.MAX_LEVEL ? t("max") : t("evolve", Economy.abbreviated(viewed.upgradeCost(rank))),
                     () -> request(Workshop.EVOLVE, rank), rank < Gear.MAX_LEVEL && state.coins() >= viewed.upgradeCost(rank));
         }
-        button(8, 167, 106, t("service"), () -> request(Workshop.SERVICE, 0), state.loadout().active() != null);
+        int next = rank + 1;
+        boolean masteryReady = rank > 0 && rank < Gear.MAX_LEVEL
+                && state.masteryBlocks().getOrDefault(viewed.id, 0L) >= GearMastery.blocksFor(next)
+                && state.masteryOres().getOrDefault(viewed.id, 0L) >= GearMastery.oresFor(next)
+                && state.masteryFlux().getOrDefault(viewed.id, 0L) >= GearMastery.fluxFor(next);
+        button(140, 211, 164, t("mastery_confirm"), () -> request(Workshop.CONFIRM_MASTERY, rank), masteryReady);
+        button(8, 211, 106, t("service"), () -> request(Workshop.SERVICE, 0), state.loadout().active() != null);
         button(8, 189, 106, Component.translatable("gui.done"), this::onClose, true);
     }
 
@@ -120,6 +127,13 @@ final class WorkshopScreen extends Screen {
         } else {
             line(g, 125, t("max"), SUBTLE);
         }
+        int nextRank = Math.min(Gear.MAX_LEVEL, rank + 1);
+        line(g, 166, t("mastery_blocks", state.masteryBlocks().getOrDefault(viewed.id, 0L),
+                GearMastery.blocksFor(nextRank)), SUBTLE);
+        line(g, 178, t("mastery_ores", state.masteryOres().getOrDefault(viewed.id, 0L),
+                GearMastery.oresFor(nextRank)), SUBTLE);
+        line(g, 190, t("mastery_flux", Economy.abbreviated(state.masteryFlux().getOrDefault(viewed.id, 0L)),
+                Economy.abbreviated(GearMastery.fluxFor(nextRank))), SUBTLE);
     }
 
     private void line(GuiGraphics g, int y, Component line, int color) {

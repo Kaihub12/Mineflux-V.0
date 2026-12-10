@@ -158,7 +158,9 @@ public final class Network {
         public Type<WorkshopAction> type() { return TYPE; }
     }
 
-    public record WorkshopState(long coins, int bagTier, int eligible, GearLoadout loadout, boolean open)
+    public record WorkshopState(long coins, int bagTier, int eligible, GearLoadout loadout,
+                                Map<String, Long> masteryBlocks, Map<String, Long> masteryOres,
+                                Map<String, Long> masteryFlux, boolean open)
             implements CustomPacketPayload {
         public static final Type<WorkshopState> TYPE = new Type<>(MineFlux.id("workshop_state"));
         public static final StreamCodec<FriendlyByteBuf, WorkshopState> CODEC =
@@ -170,6 +172,9 @@ public final class Network {
             buf.writeVarInt(eligible);
             buf.writeUtf(loadout.selected(), 32);
             for (Gear gear : Gear.values()) buf.writeVarInt(loadout.level(gear));
+            for (Gear gear : Gear.values()) buf.writeVarLong(masteryBlocks.getOrDefault(gear.id, 0L));
+            for (Gear gear : Gear.values()) buf.writeVarLong(masteryOres.getOrDefault(gear.id, 0L));
+            for (Gear gear : Gear.values()) buf.writeVarLong(masteryFlux.getOrDefault(gear.id, 0L));
             buf.writeBoolean(open);
         }
 
@@ -182,7 +187,11 @@ public final class Network {
                 int level = buf.readVarInt();
                 if (level > 0) levels.put(gear.id, level);
             }
-            return new WorkshopState(coins, tier, eligible, new GearLoadout(selected, levels), buf.readBoolean());
+            Map<String, Long> blocks = new LinkedHashMap<>(), ores = new LinkedHashMap<>(), flux = new LinkedHashMap<>();
+            for (Gear gear : Gear.values()) blocks.put(gear.id, buf.readVarLong());
+            for (Gear gear : Gear.values()) ores.put(gear.id, buf.readVarLong());
+            for (Gear gear : Gear.values()) flux.put(gear.id, buf.readVarLong());
+            return new WorkshopState(coins, tier, eligible, new GearLoadout(selected, levels), blocks, ores, flux, buf.readBoolean());
         }
 
         @Override
@@ -225,7 +234,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("13");
+        PayloadRegistrar registrar = event.registrar("14");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);

@@ -324,5 +324,8 @@ def quantum():
 
 
 if __name__ == "__main__":
-    for design in (industrial, crystalline, volcanic, plasma, abyssal, quantum):
+    # Quantum V2 is sourced from its complete Blockbench file and has a dedicated importer.
+    for design in (industrial, crystalline, volcanic, plasma, abyssal):
         design().write()
+    from import_quantum_v2 import main as import_quantum_v2
+    import_quantum_v2()

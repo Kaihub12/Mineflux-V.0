@@ -17,7 +17,10 @@ public final class ClientHandlers {
     static br.com.mineflux.net.ComboState combo;
     static br.com.mineflux.net.FrenzyState frenzy;
     static br.com.mineflux.net.PowerState powers;
-    public static void powers(br.com.mineflux.net.PowerState state) { powers = state; }
+    public static void powers(br.com.mineflux.net.PowerState state) {
+        QuantumAnimation.powerState(powers, state);
+        powers = state;
+    }
     public static void combo(br.com.mineflux.net.ComboState state) { combo = state; }
     public static void frenzy(br.com.mineflux.net.FrenzyState state) { frenzy=state; }
     static Network.ProgressionView progression;
@@ -56,6 +59,7 @@ public final class ClientHandlers {
     }
 
     static void disconnect() {
+        QuantumAnimation.reset();
         combo = null;
         frenzy = null;
         powers = null;

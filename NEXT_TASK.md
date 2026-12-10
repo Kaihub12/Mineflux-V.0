@@ -1,4 +1,12 @@
-## Entrega recente — v0.10.8 Great Rebalance
+## Entrega recente — v0.10.10 Quantum Shredder V2
+
+Atualizados os cinco meshes/texturas e incluídas fontes de animação. O Fragmentador V2 usa oito poses por clip; a reprodução runtime dos novos clips dos outros cinco modelos é a próxima tarefa visual. Testes/build ficam para GitHub Actions; inspeção visual no jogo continua pendente.
+
+## Entrega anterior — v0.10.9 Pickaxe Awakening
+
+Maestria persistente por picareta: contar quebras manuais, unidades aceitas e valor-base coletado. Confirmar a evolução na Oficina; a compra paga segue disponível. Validar progresso em jogo, isolamento de jogador/câmara e leitura de save anterior.
+
+## Entrega anterior — v0.10.8 Great Rebalance
 
 Constantes em `core/Balance.java`, simulador `tools/BalanceSim.java`. Validar em jogo: ritmo de quebra, XP até o nível 18, HUD e efeito de Golpe Reforçado e Estilhaço Cristalino, compra de mochila e save anterior. Próximos módulos propostos: 0.10.9 evolução espontânea das picaretas (condição de blocos, minérios e fluxcoins, confirmação e animação) e 0.10.10 árvore em skill tree (referência: cinco ramos Extração, Poder, Tecnologia, Economia e Utilidade com painel de nó), antes da v0.11.0.
 
@@ -6,7 +14,11 @@ Constantes em `core/Balance.java`, simulador `tools/BalanceSim.java`. Validar em
 
 Álbum virtual de cartas com arraste, Shift+clique, filtros, prévia e revisão server-authoritative; consulta preserva a build congelada da expedição. Frenesi carregado por mineração manual aceita, ativação G, bônus de velocidade visível, partículas, som, cooldown e upgrade de progressão. CoreTest e build Gradle passaram com JDK 21. Validação gráfica, multiplayer real e migração em save real anterior continuam pendentes.
 
-# Próximo módulo — v0.11.0 Exponential Growth
+# Próximo módulo proposto — v0.10.11 Skill Tree
+
+Transformar a árvore existente em cinco ramos visuais (Extração, Poder, Tecnologia, Economia e Utilidade), com painel de nó e prévia de requisito, custo e efeito. Reutilizar progressão, validação server-authoritative e pontos existentes; preservar saves e efeitos ativos.
+
+## Depois — v0.11.0 Exponential Growth
 
 1. Medir a renda por rodada e por minuto com os preços atuais e comparar precisão, volume e valor sob o mesmo tempo, nível e investimento.
 2. Simular as primeiras compras a partir de Ferro com a Picareta de Serviço. Testar a hipótese de até três rodadas para a primeira melhoria e registrar os coeficientes antes de alterar preços.

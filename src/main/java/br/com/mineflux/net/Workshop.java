@@ -17,6 +17,7 @@ public final class Workshop {
     public static final int SELECT = 1;
     public static final int EVOLVE = 2;
     public static final int SERVICE = 3;
+    public static final int CONFIRM_MASTERY = 4;
 
     public static void show(ServerPlayer player, boolean open) {
         if (!ServerActions.near(player, HubLayout.Role.ENGINEER)) return;
@@ -26,7 +27,8 @@ public final class Workshop {
             if (meetsRequirements(profile, gear)) eligible |= 1 << gear.ordinal();
         }
         PacketDistributor.sendToPlayer(player, new Network.WorkshopState(
-                profile.coins(), profile.tier(), eligible, profile.gear(), open));
+                profile.coins(), profile.tier(), eligible, profile.gear(), profile.masteryBlocks(),
+                profile.masteryOres(), profile.masteryFlux(), open));
     }
 
     static void handle(ServerPlayer player, Network.WorkshopAction request) {
@@ -37,6 +39,14 @@ public final class Workshop {
         if (request.action() == SERVICE) {
             if (loadout.active() != null) Profile.save(player, profile.withGear(
                     new GearLoadout("", loadout.levels()), 0));
+            show(player, false);
+            return;
+        }
+        if (request.action() == CONFIRM_MASTERY) {
+            Gear gear = Gear.byId(request.item());
+            if (gear != null && loadout.level(gear) == request.level() && GearMasteryService.ready(profile, gear)) {
+                GearMasteryService.confirm(player, gear);
+            }
             show(player, false);
             return;
         }

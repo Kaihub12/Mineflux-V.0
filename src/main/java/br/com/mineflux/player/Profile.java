@@ -19,15 +19,31 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public record Profile(long coins, boolean visited, int previousMode,
                       String returnDimension, double returnX, double returnY, double returnZ, int unlocked, int tier,
-                      MiningRound round, GearLoadout gear, CardAlbum cards, ProgressionData progression) {
+                      MiningRound round, GearLoadout gear, CardAlbum cards, ProgressionData progression,
+                      Map<String, Long> masteryBlocks, Map<String, Long> masteryOres, Map<String, Long> masteryFlux) {
     public static final Profile EMPTY = new Profile(0, false, -1, "minecraft:overworld", 0, 0, 0, 0, 0,
-            MiningRound.EMPTY, GearLoadout.EMPTY, CardAlbum.EMPTY, ProgressionData.EMPTY);
+            MiningRound.EMPTY, GearLoadout.EMPTY, CardAlbum.EMPTY, ProgressionData.EMPTY, Map.of(), Map.of(), Map.of());
 
     public Profile(long coins, boolean visited, int previousMode, String returnDimension,
                    double returnX, double returnY, double returnZ, int unlocked, int tier,
                    MiningRound round, GearLoadout gear, CardAlbum cards) {
         this(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ,
-                unlocked, tier, round, gear, cards, ProgressionData.EMPTY);
+                unlocked, tier, round, gear, cards, ProgressionData.EMPTY, Map.of(), Map.of(), Map.of());
+    }
+
+    public Profile {
+        masteryBlocks = validMastery(masteryBlocks);
+        masteryOres = validMastery(masteryOres);
+        masteryFlux = validMastery(masteryFlux);
+    }
+
+    private static Map<String, Long> validMastery(Map<String, Long> source) {
+        Map<String, Long> valid = new java.util.HashMap<>();
+        for (Gear gear : Gear.values()) {
+            long value = source.getOrDefault(gear.id, 0L);
+            if (value > 0) valid.put(gear.id, value);
+        }
+        return Map.copyOf(valid);
     }
 
     private record RoundAdvancement(double progressionMultiplier, double synergyMultiplier, String activeSynergy) {
@@ -89,10 +105,11 @@ public record Profile(long coins, boolean visited, int previousMode,
             Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 1)).fieldOf("skills").forGetter(ProgressionData::skills),
             Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 20)).fieldOf("upgrades").forGetter(ProgressionData::upgrades)
     ).apply(i, ProgressionData::new));
+    private static final Codec<Map<String, Long>> MASTERY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.LONG);
 
     public Profile withCards(CardAlbum next,long cost) {
         return new Profile(coins-cost,visited,previousMode,returnDimension,returnX,returnY,returnZ,
-                unlocked,tier,round,gear,next,progression);
+                unlocked,tier,round,gear,next,progression,masteryBlocks,masteryOres,masteryFlux);
     }
 
     public static final Codec<Profile> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -108,45 +125,54 @@ public record Profile(long coins, boolean visited, int previousMode,
             ROUND_CODEC.optionalFieldOf("round", MiningRound.EMPTY).forGetter(Profile::round),
             GEAR_CODEC.optionalFieldOf("gear", GearLoadout.EMPTY).forGetter(Profile::gear),
             CARDS.optionalFieldOf("fluxCards",CardAlbum.EMPTY).forGetter(Profile::cards),
-            PROGRESSION_CODEC.optionalFieldOf("progression", ProgressionData.EMPTY).forGetter(Profile::progression)
+            PROGRESSION_CODEC.optionalFieldOf("progression", ProgressionData.EMPTY).forGetter(Profile::progression),
+            MASTERY_CODEC.optionalFieldOf("masteryBlocks", Map.of()).forGetter(Profile::masteryBlocks),
+            MASTERY_CODEC.optionalFieldOf("masteryOres", Map.of()).forGetter(Profile::masteryOres),
+            MASTERY_CODEC.optionalFieldOf("masteryFlux", Map.of()).forGetter(Profile::masteryFlux)
     ).apply(i, Profile::new));
 
     public Profile withCoins(long value) {
-        return new Profile(value, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards, progression);
+        return new Profile(value, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile withVisited() {
-        return new Profile(coins, true, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards, progression);
+        return new Profile(coins, true, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile withPreviousMode(int mode) {
-        return new Profile(coins, visited, mode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards, progression);
+        return new Profile(coins, visited, mode, returnDimension, returnX, returnY, returnZ, unlocked, tier, round, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile withReturn(String dimension, double x, double y, double z) {
-        return new Profile(coins, visited, previousMode, dimension, x, y, z, unlocked, tier, round, gear, cards, progression);
+        return new Profile(coins, visited, previousMode, dimension, x, y, z, unlocked, tier, round, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile withUnlocked(int mask) {
-        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ, mask, tier, round, gear, cards, progression);
+        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ, mask, tier, round, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile withRound(MiningRound value) {
-        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, value, gear, cards, progression);
+        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier, value, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile upgraded(long cost) {
-        return new Profile(coins - cost, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier + 1, round, gear, cards, progression);
+        return new Profile(coins - cost, visited, previousMode, returnDimension, returnX, returnY, returnZ, unlocked, tier + 1, round, gear, cards, progression, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public Profile withGear(GearLoadout loadout, long cost) {
         return new Profile(coins - cost, visited, previousMode, returnDimension, returnX, returnY, returnZ,
-                unlocked, tier, round, loadout, cards, progression);
+                unlocked, tier, round, loadout, cards, progression, masteryBlocks, masteryOres, masteryFlux);
+    }
+
+    public Profile withMastery(GearLoadout loadout, java.util.Map<String, Long> blocks,
+                               java.util.Map<String, Long> ores, java.util.Map<String, Long> flux) {
+        return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ,
+                unlocked, tier, round, loadout, cards, progression, blocks, ores, flux);
     }
 
     public Profile withProgression(ProgressionData value) {
         return new Profile(coins, visited, previousMode, returnDimension, returnX, returnY, returnZ,
-                unlocked, tier, round, gear, cards, value);
+                unlocked, tier, round, gear, cards, value, masteryBlocks, masteryOres, masteryFlux);
     }
 
     public static Profile of(ServerPlayer player) {

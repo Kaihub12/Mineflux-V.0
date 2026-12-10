@@ -8,6 +8,7 @@ import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.net.ProgressionService;
+import br.com.mineflux.net.GearMasteryService;
 import br.com.mineflux.item.ServicePickaxe;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -223,6 +224,16 @@ public final class MineEvents {
                         new MiningResultEvent(player, before.id(), event.getPos(), accepted, origin, resource, rare));
             } finally {
                 NOTIFYING.remove(player.getUUID());
+            }
+            if (origin == MiningResultEvent.Origin.MANUAL && gear != null) {
+                long minedValue = 0;
+                for (var entry : after.resources().entrySet()) {
+                    int gained = Math.max(0, entry.getValue() - before.resources().getOrDefault(entry.getKey(), 0));
+                    minedValue = Economy.saturatedAdd(minedValue, Economy.saturatedMultiply(
+                            Economy.PRICES.getOrDefault(entry.getKey(), 0L), gained));
+                }
+                GearMasteryService.recordAcceptedBlock(player, after.toolId(), after.toolLevel(), accepted,
+                        minedValue);
             }
         }
         if (MineManager.validLoan(player,event.getTool())) {

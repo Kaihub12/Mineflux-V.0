@@ -1,12 +1,15 @@
 # Plano de implementação proposto
 
-Cada linha depende dos resultados aceitos na etapa anterior. A base jogável registrada começou na v0.9.10; o protocolo atual é 10 e o layout é preservado.
+Cada linha depende dos resultados aceitos na etapa anterior. A base desta sequência começou na v0.9.10; a v0.10.10 usa protocolo 14 e preserva layout, saves e economia.
 
 | Marco | Dependência e entrega | Risco principal | Critério de aceitação |
 |---|---|---|---|
 | 0.10.0–0.10.3 Mining Revolution | Núcleo de coleta, feedback, resistência e combo | Área inflar o combo | Resultados do servidor, saves e limites de coleta testados no núcleo; validação interativa ainda é pendente |
 | 0.10.4 Visual Collection | Fragmentos 3D autorais atraídos, sinais de raridade e oito armações 3D para portais existentes | Criar drops físicos, sobrecarregar partículas ou ocultar gatilhos | Displays sem colisão; fragmentos limitados; mochila/recibo mantêm economia e gatilhos/coordenadas, com leitura compatível do marcador do HUB |
 | 0.10.5 Mining Abilities | Usar cargas da rodada para ativar ferramentas | Confundir gasto de carga com coleta e interferir entre câmaras | Validar origem, consumo, HUD e duas câmaras isoladas |
+| 0.10.9 Pickaxe Awakening | Contabilizar uso manual aceito por ferramenta e oferecer evolução confirmada na Oficina | Contar quebra derivada, quantidade rejeitada ou repetir evolução | Três requisitos persistentes por nível, confirmação validada no servidor, compra paga preservada e leitura de save antigo |
+| 0.10.10 Quantum Shredder V2 | Converter o BBModel genérico e clips do Fragmentador para modelos de item 1.21.1 | Limites de rotação e quantidade de variantes | Preservar o arquivo fonte, gerar textura/modelos de item V2, selecionar `idle`/`mining`/`charged`, sem tocar nos outros cinco equipamentos nem alterar validação, saves ou economia |
+| 0.10.11 Skill Tree | Reorganizar a árvore existente em cinco ramos e painel de nó | Duplicar pontos ou alterar efeitos econômicos | Reutilizar pontos e validação existente; comparar prévia, upgrade e multiplicadores da rodada; preservar save anterior |
 | 0.11.x Exponential Growth | Usar coletas e recibos do núcleo para simular curvas e custos | Overflow e compra inalcançável | Reproduzir 12×, testar saturação e medir rodadas até cada compra de referência |
 | 0.12.x Flux Builds | Acrescentar conjuntos à coleção, usando os fatores econômicos centrais | Contar a mesma cópia para múltiplas identidades | Prévia e rodada concordam tanto no deck repetido quanto no conjunto misto |
 | 0.13.x Advanced Arsenal | Compor módulos sobre as seis ferramentas e o deck congelado | Perda de nível em save antigo | Abrir a oficina com perfil legado, trocar módulo e verificar primeira rodada e recibo |

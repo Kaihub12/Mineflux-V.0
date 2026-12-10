@@ -1,3 +1,21 @@
+# MineFlux 0.10.10 — Equipamentos Blockbench
+
+## Fragmentador Quântico V2
+
+Os cinco equipamentos usam os novos meshes e texturas, convertidos para modelos vanilla de Minecraft 1.21.1. Os JSONs de animação originais ficam em `models/blockbench/animations`; a reprodução runtime desses clips nos cinco modelos ainda está pendente. O Fragmentador usa o V2 de 275 cubos e oito poses para `idle`, `mining` e `charged`; rotações multi-eixo são aproximadas pelo eixo dominante na conversão.
+
+![Prévia do Fragmentador Quântico V2](docs/preview_fragmentador_quantico_v2.png)
+
+![Prévia dos equipamentos Blockbench](docs/preview_equipamentos_blockbench.png)
+
+Esta é a prévia fornecida com o BBModel. A inspeção do item dentro do Minecraft fica para a verificação gráfica no cliente.
+
+## Maestria das ferramentas
+
+Minere com uma picareta evolutiva para avançar três metas persistentes: blocos manuais quebrados, unidades realmente aceitas pela mochila e valor-base desses minérios em Fluxcoins. Quebras de área/cadeia, poderes ativos, coleta rejeitada e blocos fora da câmara não contam. A Oficina da Engenheira exibe o progresso e oferece **Confirmar evolução** quando as metas do próximo nível forem cumpridas. A confirmação é validada no servidor e mostra partículas e som. A evolução paga continua disponível como alternativa.
+
+Os contadores são campos opcionais do perfil; saves anteriores abrem com progresso de maestria zerado, preservando saldo, equipamentos, cartas, recibos e fatores congelados. Protocolo de rede 14.
+
 # MineFlux 0.10.8 — Great Rebalance
 
 ## Equilíbrio 0.10.8
@@ -43,7 +61,7 @@ Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual ac
 | Singularidade | Atinge até seis minérios num raio de dois passos do alvo | 30 / 9 s |
 | Núcleo Instável | Atinge o alvo e os seis vizinhos pelas faces | 35 / 10 s |
 
-Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.8 no cliente e no servidor.
+Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a mesma versão 0.10.10 no cliente e no servidor.
 
 ## Histórico — 0.10.6 Portal Gallery Scale
 
@@ -74,7 +92,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.10.8.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.10.10.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 

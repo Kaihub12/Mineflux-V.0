@@ -1,4 +1,12 @@
-## Estado atual — v0.10.8 Great Rebalance
+## Estado atual — v0.10.10 Quantum Shredder V2
+
+Os cinco equipamentos receberam novos meshes/texturas Blockbench convertidos para modelos vanilla; seus JSONs de animação foram preservados junto às fontes. Ainda não há reprodução runtime desses clips nos cinco modelos. O Fragmentador Quântico V2 (275 cubos) tem textura e clips `idle`, `mining` e `charged` convertidos em oito quadros por predicate; o conversor aproxima rotações multi-eixo pelo eixo dominante. [Prévia do conjunto](docs/preview_equipamentos_blockbench.png). Nenhum save, recibo, preço ou multiplicador foi alterado nesta entrega. Testes/build ficam para GitHub Actions; inspeção visual no jogo está pendente.
+
+## Estado anterior — v0.10.9 Pickaxe Awakening
+
+Maestria de picaretas gravada no perfil, com campos opcionais para saves antigos: blocos manuais quebrados, unidades aceitas pela mochila e valor-base aceito calculado pelos preços existentes. Só resultados manuais positivos com ferramenta emprestada contam; eventos derivados/ativos e coletas rejeitadas ficam de fora. A Oficina mostra os três requisitos por próximo nível e oferece confirmação explícita server-authoritative. Evolução paga continua presente. Ao confirmar, atualiza o nível persistido e toca partículas/som. Protocolo 14; recibos e fatores cumulativos não foram alterados. `CoreTest` passou (`OK: 573983 posições, 12157 caminháveis`), Gradle 8.14.3/NeoForge 21.1.244 passou com JDK 21 e gerou `build/libs/mineflux-0.10.9.jar`; `gradle test` é `NO-SOURCE`. Traduções PT/EN têm 332 chaves correspondentes. Validação gráfica e abertura de save real anterior permanecem pendentes.
+
+## Estado anterior — v0.10.8 Great Rebalance
 
 Reequilíbrio de quebra, progressão, cartas, árvore, melhorias e mochila (ver CHANGELOG). Constantes centrais em `core/Balance.java`; simulador em `tools/BalanceSim.java`. Poderes de detecção removidos, com Golpe Reforçado e Estilhaço Cristalino no lugar. CoreTest passou com JDK 21; build Gradle e testes em jogo (quebra, XP, HUD dos poderes novos, dois clientes, save anterior) pendentes. Limitação: a calibração usa um modelo de 45 blocos/min a velocidade 1,0 e deve ser ajustada após jogar.
 
@@ -140,7 +148,7 @@ A fonte aberta nesta tarefa era a base v0.7.0 do RAR e do repositório público.
 
 ### Próxima versão
 
-A próxima atualização é **v0.11.0 — Exponential Growth**. Ver [NEXT_TASK.md](NEXT_TASK.md) para a simulação de renda, as primeiras compras e a validação pendentes. O plano de prestígio foi substituído pela sequência 0.10.x e não é mais a próxima etapa.
+A próxima atualização proposta é **v0.10.11 — Skill Tree**. Depois dela, vem **v0.11.0 — Exponential Growth**. Ver [NEXT_TASK.md](NEXT_TASK.md) para o painel de nós e os critérios de validação. O plano de prestígio foi substituído pela sequência 0.10.x e não é mais a próxima etapa.
 
 ## Auditoria da v0.8.0 — Nexus Expansion (2026-12-08)
 
