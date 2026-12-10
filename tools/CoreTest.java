@@ -225,6 +225,36 @@ public class CoreTest {
 
     static void arcana() {
         check(FluxCard.values().length==22,"22 Arcanos");
+        check(Arrays.stream(FluxCard.values()).filter(c->ActivePower.fromCard(c)!=ActivePower.NONE).count()==11,"11 poderes para raridades superiores");
+        check(Arrays.stream(FluxCard.values()).filter(c->c.rarity>=3).map(ActivePower::fromCard).distinct().count()==11,"poderes exclusivos");
+        var boon=new br.com.mineflux.core.ArcanaBoon();
+        check(boon.start(ActivePower.GREED_PACT,1000)&&boon.yield(1000)==2&&boon.yield(16000)==.75&&boon.yield(31000)==1,"pacto e consequência");
+        check(!boon.start(ActivePower.ABUNDANCE,2000)&&boon.start(ActivePower.REBIRTH,31000),"não sobrepõe bênçãos");
+        var ores=new HashMap<>(Map.of("minecraft:coal",15));
+        boon.applyDrops(ores,32000,()->0);
+        check(ores.equals(Map.of("minecraft:coal",3,"minecraft:raw_gold",12)),"transmutação limitada");
+        var rng=new java.util.Random(2100);int shadows=0;
+        for(int i=0;i<100000;i++)if(rng.nextDouble()<br.com.mineflux.core.ArcanaAspect.SHADOW_CHANCE)shadows++;
+        check(shadows>2700&&shadows<3300,"simulação 100 mil aquisições");
+        var multi=new CardAlbum(Map.of(),Map.of(),List.of("fracture","star"),3,0,0);
+        var active=new ActivePowers(new MiningAttributes(null,0,ProgressionData.EMPTY,multi,null));
+        check(active.spend(ActivePowers.Slot.CARD,0)&&active.cycleCard()&&active.card==ActivePower.GUIDING_STAR
+                &&active.readyAt(ActivePowers.Slot.CARD)==0&&active.cycleCard()&&active.readyAt(ActivePowers.Slot.CARD)>0,"ciclo mantém recarga independente");
+        for(var c:FluxCard.values()) {
+            check(!br.com.mineflux.core.ArcanaAspect.description(c).isEmpty(),"Sombra definida: "+c);
+            var light=CardAlbum.EMPTY.reveal(c,.03);
+            check(light==CardAlbum.EMPTY,"limiar de Luz");
+            var dark=light.reveal(c,.0299);
+            check(dark.nextShadow()==c && dark.consumeShadow().nextShadow()==null,"Sombra de aquisição e consumo");
+            check(dark.reveal(c,0)==dark,"não duplica Sombra pendente");
+            var aspect=new br.com.mineflux.core.ArcanaAspect(c);
+            aspect.begin(1000);
+            check(aspect.active(30999)&&!aspect.active(31000),"prazo da Sombra");
+        }
+        var wheel=new CardAlbum(Map.of(),Map.of(),List.of("fortune"),3,0,0);
+        check(br.com.mineflux.core.ArcanaAspect.wheelSpeed(wheel,0)>1 && br.com.mineflux.core.ArcanaAspect.wheelYield(wheel,30000)>1,"ciclos da Roda");
+        var queue=CardAlbum.EMPTY.reveal(FluxCard.FOOL,0).reveal(FluxCard.TIME,0);
+        check(queue.consumeShadow().nextShadow()==FluxCard.TIME,"fila preserva próximas sombras");
         check(FluxCard.TIME.rarity==6 && Arrays.stream(FluxCard.values()).filter(c->c.rarity==6).count()==1,"Enforcado é a única Cósmica");
         check(FluxCard.INFINITE.rarity==5 && FluxCard.OVERLOAD.rarity==2,"redistribuição preserva sete faixas");
         for (var c : FluxCard.values()) if (c.rarity<3) check(ActivePower.fromCard(c)==ActivePower.NONE,"raridade baixa é passiva");
@@ -255,6 +285,11 @@ public class CoreTest {
         }
         var legacy=new CardAlbum(Map.of("duplication",2,"triplication",1),Map.of(),List.of("duplication","duplication","triplication"),3,0,0);
         check(legacy.sale()==12&&legacy.owned(FluxCard.DUPLICATION)==2,"save legado e 12x");
+        var maxSale=new CardAlbum(Map.of(),Map.of("infinite",5),Collections.nCopies(12,"infinite"),12,0,0);
+        check(maxSale.sale()==CardAlbum.SALE_CAP,"teto de venda");
+        var pendingShadow=new br.com.mineflux.core.ArcanaAspect(FluxCard.FOOL);
+        pendingShadow.begin(1000);
+        check(!pendingShadow.settle(2000)&&pendingShadow.settle(31000)&&!pendingShadow.settle(32000),"sombra não some com saída antecipada");
         var seven=new CardAlbum(Map.of(),Map.of(),List.of("fool","death","justice","hermit","judgement","star","hierophant"),7,0,0);
         var drops=new HashMap<>(Map.of("minecraft:coal",2));
         seven.applyDrops(drops,()->0);
@@ -334,7 +369,7 @@ public class CoreTest {
         var effects=new CardAlbum(Map.of(),Map.of(),List.of("echo","fortune","alchemy"),3,0,0);
         var drops=new HashMap<>(Map.of("minecraft:coal",2));
         effects.applyDrops(drops,()->0.0);
-        check(drops.equals(Map.of("minecraft:diamond",6)),"eco, fortuna e alquimia uma vez");
+        check(drops.equals(Map.of("minecraft:diamond",4)),"eco e alquimia uma vez; Fortuna usa ciclos fora da coleta base");
         check(FluxCard.byId("duplication") == FluxCard.DUPLICATION && FluxCard.byId("inexistente") == null, "FluxCard.byId");
         var triple = new MiningRound("triple", 0, 0, 20000, 10, 2.0, 2.0, Map.of(), -1, 0, false, "", 0, 3.0)
                 .collect(Map.of("minecraft:diamond", 1), 100)
@@ -533,7 +568,7 @@ public class CoreTest {
 
     static void testActivePowers() {
         var deck = new CardAlbum(Map.of(), Map.of(),
-                List.of(FluxCard.DUPLICATION.id(), FluxCard.DOMINO.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
+                List.of(FluxCard.JUSTICE.id(), FluxCard.DOMINO.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
         var progression = new ProgressionData(1, 0, 0, Map.of(), Map.of("ability_cooldown", 20));
         var attributes = new MiningAttributes(Gear.INDUSTRIAL, 1, progression, deck, null);
         var powers = new ActivePowers(attributes);

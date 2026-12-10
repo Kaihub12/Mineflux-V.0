@@ -25,7 +25,7 @@ public final class Hud {
     private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
         if (power == ActivePower.NONE) return;
         boolean affordable = energy >= cost;
-        Component status = power == ActivePower.COSMIC_SACRIFICE && remainingTicks > 1_000_000
+        Component status = (power == ActivePower.COSMIC_SACRIFICE || power==ActivePower.AWAKENING) && remainingTicks > 1_000_000
                 ? Component.translatable("msg.mineflux.cosmic_spent") : remainingTicks > 0
                 ? Component.translatable("hud.mineflux.power_cooldown", (remainingTicks + 19) / 20)
                 : Component.translatable("hud.mineflux.power_cost", cost);
@@ -98,7 +98,7 @@ public final class Hud {
             if(!round.activeSynergy().isEmpty())lines.add(new Line(Component.translatable("hud.mineflux.synergy",
                     Component.translatable("synergy.mineflux."+round.activeSynergy()+".name")),0xFF67E8F9));
             Component bonus = formatDeckBonus(state.deckBonus());
-            if (bonus != null) lines.add(new Line(bonus, 0xFFA6C8DC));
+            if (bonus != null) lines.add(new Line(bonus, state.deckBonus().startsWith("!")?0xFFE879F9:0xFFA6C8DC));
         } else if (!mining && state != null && state.round().pending()) {
             lines.add(new Line(Component.translatable("hud.mineflux.pending", state.round().payout()), 0xFF75F0D7));
         }
@@ -143,6 +143,7 @@ public final class Hud {
             }
         }
         g.pose().popPose();
+        if(mc.screen==null)ArcanaReveal.render(g);
         if(mining&&state!=null&&state.round().active()){
             var frenzy=ClientHandlers.frenzy;
             if(frenzy!=null&&frenzy.round().equals(state.round().id())){
@@ -196,7 +197,17 @@ public final class Hud {
 
     private static Component formatDeckBonus(String raw) {
         if (raw == null || raw.isEmpty()) return null;
+        if(raw.startsWith("#"))return Component.translatable("hud.mineflux.cosmic."+raw.substring(1).toLowerCase(Locale.ROOT));
         int sep = raw.indexOf('|');
+        if(raw.startsWith("@") && sep>1) {
+            try {var power=ActivePower.valueOf(raw.substring(1,sep));
+                return Component.translatable(power.nameKey()).append(" · "+raw.substring(sep+1)+"s");
+            }catch(IllegalArgumentException ignored){}
+        }
+        if(raw.startsWith("!") && sep>1) {
+            FluxCard card=FluxCard.byId(raw.substring(1,sep));
+            if(card!=null)return Component.literal("Sombra: "+card.title+" · "+raw.substring(sep+1)+"s");
+        }
         if (sep > 0) {
             FluxCard card = FluxCard.byId(raw.substring(0, sep));
             String factor = raw.substring(sep + 1);

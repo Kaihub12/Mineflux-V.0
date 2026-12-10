@@ -10,6 +10,18 @@ Os 22 Arcanos substituem as cartas antigas por identidade persistente. Os 22 PNG
 
 Candidato Arcana Luz e Sombra — etapa 1 (2026-12-10): Enforcado (TIME) torna-se a única Cósmica, Mundo Mítica e Imperador Rara, sem alterar IDs/ordinais. Cartas até Rara não oferecem poder manual (Enamorados mantém cadeia passiva). O Enforcado usa B, 40 EN, uma vez por rodada, 10 s sem minerar; sorteio de 97% Luz (30 s de suspensão do cronômetro e coleta 3x) ou 3% Sombra (30 s de coleta 0,5x). Sua antiga extensão passiva é substituída por rendimento de +25% no nível 1, teto +40%, fora da manifestação. A mochila continua limitando a coleta. Protocolo 19. O sorteio desta etapa é na ativação, não na coleta: Tarot Farm, manifestações dos outros 21 Arcanos, animações e balanceamento integral ainda pendentes. CI, cliente e saves reais não validados nesta sessão.
 
+## Arcana Luz e Sombra — etapa 2
+
+Arcana Luz e Sombra — etapa 2 (candidato, 2026-12-10). TarotFarm é referência simbólica, não mecânica de obtenção. Mantidos pacotes e compras existentes. Compra ou escolha validada sorteia 97% Luz/3% Sombra no servidor; sombra pendente por ID persistida no álbum, FIFO uma por rodada, mesmo sem equipar, sem rerrolar ao trocar presets. A sombra bloqueia o bônus da carta nessa rodada (exceto poder Cósmico) e aplica penalidade por 30s. Enforcado usa a manifestação já decidida, sem novo sorteio; Roda alterna velocidade e coleta a cada 30s. Protocolo 20. Implementação inicial das 22 sombras; passivas em Luz restantes e habilidades especiais adicionais precisam revisão de balanceamento, tradução e testes. Fonte simbólica: https://tarotfarm.com.br/arcanos-maiores-tarot/ e https://tarotfarm.com.br/significados-das-78-cartas-do-tarot/. CI da etapa 1 aprovado (48626066301); etapa 2 ainda não validada.
+
+## Arcana Luz e Sombra — etapa 3
+
+Etapa 3: 11 poderes ativos distintos para Épica–Cósmica, 11 passivas sem ativação, alternância Shift+B com recarga independente. Novas bênçãos temporárias com teto de coleta 3x antes da mochila; pacto com fase negativa, transmutação limitada, segunda oportunidade uma vez, purificação não cósmica. Feedback sonoro/partículas na aquisição, destaque de Sombra e descrições do álbum. Mantidos multiplicadores de venda legados e IDs, protocolo 21. Referência simbólica TarotFarm; numeração de Marselha preservada no projeto. CI e playtest pendentes; animação cinematográfica de cartas e balanceamento real ainda não validados.
+
+## Arcana Luz e Sombra — etapa 4
+
+Etapa 4 (candidato, 2026-12-10): animação de revelação por pacote dedicado, giro da arte e inversão em Sombra, aura Cósmica e feedback sonoro. Sombra permanece pendente se rodada terminar antes de 30s; purificação não cósmica resolve. Limites de venda 24x e mochila 3x por cartas nas novas rodadas, recibos já congelados inalterados; chances máximas de eco 50%, transmutação 25% e detonação 35%. Mago e Imperador têm passivas distintas adicionais. ArcanaSim modela 10 mil aquisições e coleta fixa; não substitui playtest ou simulação integral. Protocolo 22. CI das etapas 1–2 aprovado; etapas 3–4 pendentes. Referência: https://tarotfarm.com.br/arcanos-maiores-tarot/ e https://tarotfarm.com.br/significados-das-78-cartas-do-tarot/.
+
 ## Recursos
 
 - Oito minas com câmaras privadas e progressão por nível e Fluxcoins.
@@ -33,6 +45,7 @@ Atalhos padrão (podem ser reconfigurados em **Opções → Controles → MineFl
 | `C` | Álbum de cartas |
 | `G` | Ativar Frenesi |
 | `V` / `B` | Poder da ferramenta / da carta |
+| `Shift+B` | Alternar entre poderes das cartas equipadas |
 
 No Nexus, use o Operador ou um portal para iniciar uma rodada. Minere recursos aceitos pela mochila e retorne ao HUB para vender o recibo e acessar melhorias.
 

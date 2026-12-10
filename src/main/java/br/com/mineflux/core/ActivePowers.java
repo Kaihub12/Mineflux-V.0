@@ -10,47 +10,67 @@ public final class ActivePowers {
     public enum Readiness { READY, UNAVAILABLE, COOLDOWN, ENERGY }
 
     public final ActivePower tool;
-    public final ActivePower card;
+    public ActivePower card;
+    public final ArcanaBoon boon=new ArcanaBoon();
+    private final java.util.List<ActivePower> cardPowers;
+    private final java.util.EnumMap<ActivePower,Long> cardReady=new java.util.EnumMap<>(ActivePower.class);
     public final CosmicSacrifice cosmic = new CosmicSacrifice();
+    public final ArcanaAspect aspect;
     private final double cooldownReduction;
     private final long[] readyAt = new long[Slot.values().length];
     private int energy = INITIAL_ENERGY;
     private final int rechargePerBreak;
     private final int energyDiscount;
 
-    public ActivePowers(MiningAttributes attributes) {
+    public ActivePowers(MiningAttributes attributes) { this(attributes,null); }
+    public ActivePowers(MiningAttributes attributes, FluxCard shadow) {
+        aspect=new ArcanaAspect(shadow);
         tool = ActivePower.fromTool(attributes.gear());
         card = ActivePower.fromDeck(attributes.deck());
+        cardPowers=attributes.deck().deck().stream().map(FluxCard::byId).map(ActivePower::fromCard)
+                .filter(power->power!=ActivePower.NONE).distinct().toList();
         cooldownReduction = attributes.cooldownReduction();
         rechargePerBreak=ENERGY_PER_BREAK+(int)Math.round(ENERGY_PER_BREAK*attributes.deck().boundedBonus(FluxCard.HERMIT,1));
-        energyDiscount=(int)Math.round(10*attributes.deck().boundedBonus(FluxCard.JUDGEMENT,.30));
+        energyDiscount=(int)Math.round(10*attributes.deck().boundedBonus(FluxCard.JUDGEMENT,.30))
+                +(int)Math.round(2*attributes.deck().boundedBonus(FluxCard.DUPLICATION,1));
     }
 
     public ActivePower power(Slot slot) { return slot == Slot.TOOL ? tool : card; }
     public int energy() { return energy; }
-    public long readyAt(Slot slot) { return readyAt[slot.ordinal()]; }
-
-    public boolean recharge() {
-        if (energy == MAX_ENERGY || (tool == ActivePower.NONE && card == ActivePower.NONE)) return false;
-        energy = Math.min(MAX_ENERGY, energy + rechargePerBreak);
+    public long readyAt(Slot slot) { return slot==Slot.CARD?cardReady.getOrDefault(card,0L):readyAt[slot.ordinal()]; }
+    public boolean cycleCard() {
+        if(cardPowers.size()<2)return false;
+        card=cardPowers.get((cardPowers.indexOf(card)+1)%cardPowers.size());
         return true;
     }
 
-    public Readiness readiness(Slot slot, long tick) {
+    public boolean recharge() { return recharge(Long.MIN_VALUE); }
+    public boolean recharge(long now) {
+        if (energy == MAX_ENERGY || (tool == ActivePower.NONE && card == ActivePower.NONE)) return false;
+        energy = Math.min(MAX_ENERGY, energy + aspect.recharge(rechargePerBreak,now)+boon.energyBonus(now));
+        return true;
+    }
+
+    public Readiness readiness(Slot slot, long tick) {return readiness(slot,tick,Long.MIN_VALUE);}
+    public Readiness readiness(Slot slot, long tick,long now) {
         var power = power(slot);
         if (power == ActivePower.NONE) return Readiness.UNAVAILABLE;
         if (tick < readyAt(slot)) return Readiness.COOLDOWN;
-        return energy >= cost(power) ? Readiness.READY : Readiness.ENERGY;
+        return energy >= cost(power,now) ? Readiness.READY : Readiness.ENERGY;
     }
 
     public int cost(ActivePower power) { return power==ActivePower.NONE?0:Math.max(1,power.energy-energyDiscount); }
+    public int cost(ActivePower power,long now) { return power==ActivePower.NONE?0:Math.max(1,cost(power)+aspect.energyExtra(now)-boon.energyDiscount(now)); }
 
-    public boolean spend(Slot slot, long tick) {
-        if (readiness(slot, tick) != Readiness.READY) return false;
+    public boolean spend(Slot slot, long tick) { return spend(slot,tick,Long.MIN_VALUE); }
+    public boolean spend(Slot slot, long tick, long now) {
+        if (power(slot)==ActivePower.NONE || tick<readyAt(slot) || aspect.suppressPower(now)
+                || energy < cost(power(slot),now)) return false;
         var power = power(slot);
-        energy -= cost(power);
-        readyAt[slot.ordinal()] = power == ActivePower.COSMIC_SACRIFICE ? Long.MAX_VALUE / 2
+        energy -= cost(power,now);
+        long next = power == ActivePower.COSMIC_SACRIFICE || power == ActivePower.AWAKENING ? Long.MAX_VALUE / 2
                 : tick + (long)Math.ceil(power.cooldownTicks * (1 - cooldownReduction));
+        if(slot==Slot.CARD)cardReady.put(power,next);else readyAt[slot.ordinal()]=next;
         return true;
     }
 }

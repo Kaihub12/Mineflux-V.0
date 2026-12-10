@@ -404,5 +404,19 @@
   "msg.mineflux.cosmic_light": "Luz: tempo suspenso e coleta triplicada por 30 segundos.",
   "msg.mineflux.cosmic_shadow": "Sombra: coleta reduzida pela metade por 30 segundos.",
   "msg.mineflux.cosmic_spent": "Sacrifício já utilizado",
-  "msg.mineflux.cosmic_time": "É necessário ter mais de 10 segundos restantes."
+  "msg.mineflux.cosmic_time": "É necessário ter mais de 10 segundos restantes.",
+  "power.mineflux.abundance": "Colheita Próspera",
+  "power.mineflux.rebirth": "Renascimento Mineral",
+  "power.mineflux.guiding_star": "Constelação da Esperança",
+  "power.mineflux.harmony": "Harmonia Arcana",
+  "power.mineflux.solar_apogee": "Apogeu Solar",
+  "power.mineflux.awakening": "Segunda Oportunidade",
+  "power.mineflux.convergence": "Convergência dos Arcanos",
+  "power.mineflux.greed_pact": "Pacto da Ganância",
+  "msg.mineflux.boon_active": "Já existe uma bênção ativa.",
+  "hud.mineflux.reveal.light": "MANIFESTAÇÃO DA LUZ",
+  "hud.mineflux.reveal.shadow": "MANIFESTAÇÃO DA SOMBRA",
+  "hud.mineflux.cosmic.sacrifice": "Enforcado: sacrifício",
+  "hud.mineflux.cosmic.light": "Enforcado: tempo suspenso",
+  "hud.mineflux.cosmic.shadow": "Enforcado: estagnação"
 }
