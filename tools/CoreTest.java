@@ -237,6 +237,9 @@ public class CoreTest {
         for(int rarity=0;rarity<7;rarity++){
             double sum=0;for(var card:FluxCard.values())sum+=CardAlbum.EMPTY.firstOfferChance(card,rarity);
             check(Math.abs(sum-1)<1e-9,"probabilidades da primeira oferta");
+            double inclusion=0;for(var card:FluxCard.values())inclusion+=CardAlbum.EMPTY.offerChance(card,rarity);
+            check(Math.abs(inclusion-3)<1e-9,"três ofertas distintas: soma das inclusões");
+            for(var card:FluxCard.values())check(CardAlbum.EMPTY.offerChance(card,rarity)>=CardAlbum.EMPTY.firstOfferChance(card,rarity)-1e-9,"inclusão inclui primeira oferta");
         }
         var legacy=new CardAlbum(Map.of("duplication",2,"triplication",1),Map.of(),List.of("duplication","duplication","triplication"),3,0,0);
         check(legacy.sale()==12&&legacy.owned(FluxCard.DUPLICATION)==2,"save legado e 12x");
@@ -580,7 +583,7 @@ public class CoreTest {
         }
         for(int[] secret:new int[][]{{-40,0},{-38,9},{-38,-9},{39,0}})
             check(seen.contains(secret[0]+","+secret[1]),"área secreta inacessível: "+Arrays.toString(secret));
-        check(HubLayout.VERSION == 9 && HubLayout.gearDisplays().size()==Gear.values().length,
+        check(HubLayout.VERSION == 10 && HubLayout.gearDisplays().size()==Gear.values().length,
                 "Galeria ampliada migra layout e expõe todas as ferramentas");
         Set<String> displays=new HashSet<>();
         for(var d:HubLayout.gearDisplays()){
@@ -591,6 +594,9 @@ public class CoreTest {
         for (var r : HubLayout.Role.values())
             check(HubLayout.Sector.at(r.pos.x(), r.pos.z()) != null, "setor nulo");
         check(HubLayout.HALF == 72, "Nexus ocupa diâmetro de 145 blocos");
+        check(!air(0,HubLayout.FLOOR+12,18)&&!air(0,HubLayout.FLOOR+9,24),"arco e cobertura do santuário");
+        check(air(0,HubLayout.FLOOR+1,18)&&air(0,HubLayout.FLOOR+2,18),"passagem sob o arco");
+        check(!air(0,HubLayout.FLOOR+20,9),"halo do reator");
         check(!air(72,HubLayout.FLOOR,0)&&!air(-72,HubLayout.FLOOR,0)
                 &&!air(0,HubLayout.FLOOR,72)&&!air(0,HubLayout.FLOOR,-72),"anel periférico 145x145");
         check(W.values().stream().noneMatch(b -> b.equals("minecraft:dirt") || b.equals("minecraft:grass_block")

@@ -127,6 +127,28 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
         int total=Arrays.stream(FluxCard.values()).filter(c->c.rarity<=Math.max(1,maxRarity)&&owned(c)<100000).mapToInt(FluxCard::weight).sum();
         return total==0 ? 0 : (double)card.weight()/total;
     }
+    /** Probability of appearing in any of the three distinct weighted offers.
+     *  No pack can be opened if fewer than three eligible cards remain.
+     */
+    public double offerChance(FluxCard card, int maxRarity) {
+        var pool=Arrays.stream(FluxCard.values())
+                .filter(c->c.rarity<=Math.max(1,maxRarity)&&owned(c)<100000).toList();
+        if(pool.size()<3 || !pool.contains(card)) return 0;
+        int total=pool.stream().mapToInt(FluxCard::weight).sum();
+        double chance=(double)card.weight()/total;
+        for(var first:pool) {
+            if(first==card) continue;
+            int remaining=total-first.weight();
+            double firstProbability=(double)first.weight()/total;
+            chance+=firstProbability*card.weight()/remaining;
+            for(var second:pool) {
+                if(second==card || second==first) continue;
+                chance+=firstProbability*((double)second.weight()/remaining)
+                        *card.weight()/(remaining-second.weight());
+            }
+        }
+        return Math.min(1,chance);
+    }
     public double boundedBonus(FluxCard card, double cap) {
         return Math.min(cap, Math.max(0, factor(card)-1));
     }

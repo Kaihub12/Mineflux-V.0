@@ -1,7 +1,12 @@
 ## Planejamento revisado — Arcana Revolution
 
-- [ ] 0.15.0 Arcana Revolution — substituir as 15 cartas por 22 Arcanos, preservando IDs legados. Catálogo, projeções e 22 texturas incorporados; validação final e lançamento pendentes.
-- [ ] 0.15.1 Nexus Reborn — reconstrução arquitetônica, mapa, distritos, portais, NPCs e identidade visual.
+- [x] 0.15.0 Arcana Revolution — substituir as 15 cartas por 22 Arcanos, preservando IDs legados. Catálogo, projeções e 22 texturas incorporados à main; CI aprovado.
+- [ ] 0.15.1 Nexus Reborn — primeira etapa: marcos, arcos, reator, Santuário e álbum ampliado; CI e cliente pendentes.
+- [ ] 0.15.2 Arcana Experience — feedback de poderes, tradução, especialização e balanceamento com simulação.
+- [ ] 0.15.3 Weapon Overhaul — empunhadura e animações.
+- [ ] 0.15.4 Dimensional Gates — identidade de portais.
+- [ ] 0.15.5 Nexus Inhabitants — NPCs e distritos.
+- [ ] 0.15.6 First Journey — tutorial interativo.
 - [ ] Etapas posteriores: Depths Awakening, Mastery & Contracts, Ascension, Infinite Depths, Living Nexus e polimento.
 
 O roteiro histórico abaixo permanece como registro das propostas anteriores; a ordem imediata acima prevalece.

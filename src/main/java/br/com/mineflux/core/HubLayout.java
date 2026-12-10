@@ -5,7 +5,7 @@ import java.util.List;
 /** Geração procedural do Nexus Flux. O salão ocupa 145x145 blocos no vazio subterrâneo. */
 public final class HubLayout {
     /** Incrementado para reconstruir o mapa sem mexer em perfis/rodadas dos jogadores. */
-    public static final int VERSION = 9;
+    public static final int VERSION = 10;
     public static final int FLOOR = 64;
     public static final int HALF = 72;
     public static final int CEIL = FLOOR + 30;
@@ -44,7 +44,7 @@ public final class HubLayout {
     public static void build(Sink s){
         clearPrevious(s); foundation(s); floor(s); shell(s); dome(s); supports(s); reactor(s);
         conduits(s); walkways(s); portals(s); market(s); workshop(s); archive(s);
-        progressionStation(s); plaza(s); expansionBays(s); hiddenNexus(s); accessPads(s);
+        progressionStation(s); plaza(s); expansionBays(s); hiddenNexus(s); arcaneArchitecture(s); accessPads(s);
     }
     private static void set(Sink s,int x,int y,int z,String b){s.set(x,y,z,b);}
     private static void fill(Sink s,int x1,int y1,int z1,int x2,int y2,int z2,String b){
@@ -308,6 +308,51 @@ public final class HubLayout {
             set(s,x-1,FLOOR+2,z,"minecraft:iron_bars");set(s,x+1,FLOOR+2,z,"minecraft:iron_bars");
         }
     }
+    /** Arcane-industrial district landmarks. Ground-level routes and all interaction coordinates remain unchanged. */
+    private static void arcaneArchitecture(Sink s){
+        // Gold-inlaid radial wayfinding; keep the central reactor and portal collision volume intact.
+        String[] accents={"minecraft:amethyst_block","minecraft:cut_copper","minecraft:gilded_blackstone","minecraft:oxidized_copper"};
+        for(int axis=0;axis<4;axis++){
+            for(int d=12;d<=19;d++)for(int side:new int[]{-3,3}){
+                int x=axis<2?side:(axis==2?d:-d),z=axis<2?(axis==0?d:-d):side;
+                set(s,x,FLOOR,z,d%2==0?accents[axis]:"minecraft:polished_blackstone");
+            }
+        }
+        // Tall framed entry arches distinguish the existing four districts.
+        for(int axis=0;axis<4;axis++){
+            int dist=18; String accent=accents[axis];
+            for(int side:new int[]{-1,1})for(int h=1;h<=9;h++){
+                // Pillars are outside the seven-block main route.
+                int q=side*7;
+                int x=axis<2?q:(axis==2?dist:-dist),z=axis<2?(axis==0?dist:-dist):q;
+                set(s,x,FLOOR+h,z,h==2||h==8?accent:"minecraft:polished_blackstone_bricks");
+                if(h==1||h==7){int dx=axis<2?side:0,dz=axis<2?0:side;set(s,x+dx,FLOOR+h,z+dz,"minecraft:chiseled_polished_blackstone");}
+            }
+            for(int q=-7;q<=7;q++){
+                int h=9+(7-Math.abs(q))/2;
+                int x=axis<2?q:(axis==2?dist:-dist),z=axis<2?(axis==0?dist:-dist):q;
+                set(s,x,FLOOR+h,z,accent);
+                set(s,x,FLOOR+h-1,z,"minecraft:polished_blackstone_bricks");
+                if(q%3==0)set(s,x,FLOOR+h-2,z,"minecraft:sea_lantern");
+            }
+        }
+        // Suspended second halo and crystal crown retain existing core and walkway clearance.
+        ring(s,FLOOR+20,9,"minecraft:gilded_blackstone");
+        ring(s,FLOOR+21,8,"minecraft:amethyst_block");
+        for(int[] p:new int[][]{{0,8},{0,-8},{8,0},{-8,0}}){
+            for(int h=19;h<=23;h++)set(s,p[0],FLOOR+h,p[1],h%2==0?"minecraft:sea_lantern":"minecraft:purple_stained_glass");
+        }
+        // Sanctuary canopy over the three interactive niches, not a new gameplay wall.
+        for(int x=-10;x<=10;x++)for(int z=24;z<=31;z++){
+            if(z==24||z==31||Math.abs(x)==10||x%5==0)
+                set(s,x,FLOOR+9,z,"minecraft:gilded_blackstone");
+            else if((x+z)%2==0)set(s,x,FLOOR+9,z,"minecraft:purple_stained_glass");
+        }
+        for(int x:new int[]{-10,10})for(int z:new int[]{24,31})for(int h=1;h<=8;h++)
+            set(s,x,FLOOR+h,z,h%3==0?"minecraft:gilded_blackstone":"minecraft:polished_blackstone_bricks");
+        for(int x=-8;x<=8;x+=4)set(s,x,FLOOR+8,27,"minecraft:sea_lantern");
+    }
+
     private static void expansionBays(Sink s){
         // Três alcovas temáticas futuras; são cenário, não novos menus ou sistemas.
         int[][] centers={{-22,30},{0,42},{22,30}};

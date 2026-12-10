@@ -1,4 +1,11 @@
-## Próxima etapa imediata — 0.15.0 Arcana Revolution
+## Próxima etapa após o candidato 0.15.1
+
+- Validar CI, inspecionar HUB e álbum no cliente quando disponível e migrar mundo de teste com backup.
+- Completar a ambientação dos distritos e a identidade dos oito portais.
+- 0.15.2: feedback de efeitos, traduções, simulação de builds com multiplicadores preservados e prévias de atributos.
+- Não declarar playtest ou compatibilidade real sem execução.
+
+## Histórico — 0.15.0 Arcana Revolution
 
 - [x] Incorporar as 22 texturas aprovadas (128×176) no caminho de recursos do álbum.
 - Validar catálogo, projeções, UI, tradução e teste de economia, incluindo 12× e efeitos acumulados.

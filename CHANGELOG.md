@@ -1,11 +1,17 @@
 > Datas em `AAAA-MM-DD`, no fuso America/Sao_Paulo (UTC−03:00 em dezembro de 2026). Datas acrescentadas refletem o registro de implementação no histórico Git, não publicação de release. Para 0.4.1 e 0.5.0, 2026-12-08 é o primeiro registro encontrado no repositório (commit `ce0106f`), não a data original de criação. A 0.10.11 já consta no histórico em 2026-12-10 (commit `58fcacf`). A 0.15.1, quando presente, tem data de início do candidato, não de lançamento. Consulte o histórico do Git para os horários e commits completos.
 
-## Em desenvolvimento — 0.15.0 Arcana Revolution — 2026-12-10
+## 0.15.1 — Nexus Reborn (candidato) — 2026-12-10
+
+- Layout v10: arcos de distrito, trilhas de cor, halo do reator e cobertura do Santuário, preservando os acessos existentes.
+- Álbum paginado com miniaturas maiores e prévia de arte, probabilidade exata de inclusão entre três cartas, correções de arraste e verificações locais de compra.
+- Testes de probabilidade e geometria adicionados. CI e validações reais do candidato pendentes.
+
+## 0.15.0 — Arcana Revolution — 2026-12-10
 
 - Catálogo de 22 Arcanos com 15 IDs legados preservados; sete novos efeitos limitados e deck congelado por rodada.
 - Álbum em ordem de Tarot, coleção não descoberta, probabilidade da primeira oferta, descrições e 22 mapeamentos de projeção.
 - HUD recebe custo de energia real; protocolo 18. Novos testes de catálogo, efeitos e compatibilidade de IDs.
-- 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e publicação do JAR ainda pendentes. Não publicado na main.
+- 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e validações em cliente ainda pendentes. Integrado à main com CI aprovado e artefato gerado.
 
 ## 0.14.0 — Dynamic Mines — 2026-12-10
 
