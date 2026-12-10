@@ -1,12 +1,22 @@
-## Atualização documental — README
+## Estado atual — v0.14.0 Dynamic Mines
 
-README reorganizado como guia curto de apresentação, instalação, controles e desenvolvimento. O histórico de versões permanece no CHANGELOG; não houve alteração de código, versão, protocolo ou comportamento do mod. Build Gradle, validação visual, multiplayer e migração de save mantêm o estado descrito abaixo.
+Cristal e Magma ganharam ciclos locais à câmara, iniciados com o UUID da rodada: quatro setores espaciais, aviso de 4 s e fase ativa de 12 s a cada 60 s. Cristal concede +20% de velocidade de quebra no setor ativo; Magma aplica -15%. HUD, avisos localizados, som e partículas sinalizam a zona e a fase. O efeito atua apenas em blocos mineráveis da câmara, sem mudar drops, preços, capacidade, duração, recibos ou formato de saves. O estado mantém-se após regeneração do poço; outras minas não são afetadas. Protocolo 17.
 
-## Estado atual — v0.13.0 Advanced Arsenal
+`CoreTest` passou com JDK 21, cobrindo fases e limites, setores neutros, alternância/isolamento de sementes e multiplicadores. `gradlew.bat build` passou e gerou `mineflux-0.14.0.jar`; `gradle test` continua `NO-SOURCE`. PT-BR/EN-US têm 400 chaves idênticas. Validação visual em cliente, multiplayer real, save anterior e playtest seguem pendentes.
+
+## Correção do build e CI — 2026-12-10
+
+As animações agora leem `swinging` somente após verificar `LivingEntity`, seu tipo proprietário no Minecraft 1.21.1; o fluxo de animação dos outros tipos de entidade permanece neutro. `CoreTest` passou (`573.983 posições, 12.157 caminháveis`) e `gradlew.bat build` passou com JDK 21. A tarefa Gradle `test` é `NO-SOURCE`. A workflow foi habilitada para `pull_request` além de `push` e `workflow_dispatch`; tornar o check obrigatório requer configurar a proteção da branch no GitHub. O README continua como guia conciso e o histórico permanece no CHANGELOG. Validação visual, multiplayer e migração de save seguem pendentes.
+
+## Auditoria da sprint de validação — 2026-12-10
+
+Não foram encontradas fontes GameTest/JUnit no projeto (`gradle test` é `NO-SOURCE`) nem saves de mundo de teste dentro do repositório. `CoreTest` e o build Gradle já passaram. HUB em cliente, venda/recibo interativo, persistência após relog, save anterior, duas câmaras em multiplayer e playtest de 3–5 pessoas não foram executados; exigem cliente gráfico, save de teste e participantes. Nenhum desses itens foi marcado como aprovado.
+
+## Estado anterior — v0.13.0 Advanced Arsenal
 
 A Oficina oferece seis projetos permanentes em três categorias de encaixe, compráveis uma vez e instaláveis por ferramenta. Cabeça: lente de precisão (+10 p.p. de crítico) ou varredura (+1 raio de área, teto 3); núcleo: overclock (+10% velocidade) ou valor (×1,08 venda); soquete: prospector (+5 p.p. de recurso raro) ou capacitor (-10% recarga). Custos por categoria: 900/1.800/3.600 FC. Configurações vivem em `GearLoadout`; perfil legado começa vazio. A configuração e o deck são capturados na entrada, com o fator de venda modular congelado no recibo. Presets v0.12 continuam selecionando ferramenta sem sobrescrever seus módulos. Protocolo 16.
 
-`CoreTest` passou com JDK 21 (`OK: 573983 posições, 12157 caminháveis`), incluindo casos para arsenal legado vazio, compra/instalação, efeitos mutuamente exclusivos, persistência nos presets e fator de venda congelado. Os JSONs PT-BR/EN-US têm 385 chaves idênticas. O build Gradle foi executado, mas falha em `GearAnimation.java` e `QuantumAnimation.java` por referências preexistentes a `Entity.swinging`; nenhum outro erro de compilação foi reportado. Validação visual, multiplayer e migração de save anterior continuam pendentes.
+`CoreTest` passou com JDK 21 (`OK: 573983 posições, 12157 caminháveis`), incluindo casos para arsenal legado vazio, compra/instalação, efeitos mutuamente exclusivos, persistência nos presets e fator de venda congelado. Os JSONs PT-BR/EN-US têm 385 chaves idênticas. Após corrigir o acesso a `swinging` nas animações de cliente, `gradlew.bat build` passou com JDK 21; `gradle test` continua `NO-SOURCE`. Validação visual, multiplayer e migração de save anterior continuam pendentes.
 
 ## Estado anterior — v0.12.0 Flux Builds
 

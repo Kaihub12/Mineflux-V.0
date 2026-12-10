@@ -7,8 +7,10 @@ import net.minecraft.client.KeyMapping;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
+import br.com.mineflux.net.Network;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -88,6 +90,8 @@ public final class Hud {
                     round.used() >= round.capacity() ? 0xFFF87171 : 0xFFCBD5E1));
             lines.add(new Line(Component.translatable("hud.mineflux.reset", RoundScreen.clock(state.resetLeft())),
                     0xFF94A3B8));
+            Line dynamic = dynamicLine(state);
+            if (dynamic != null) lines.add(dynamic);
             lines.add(new Line(Component.translatable("hud.mineflux.multiplier",
                     RoundScreen.multiplier(round.totalMultiplier())), 0xFFA78BFA));
             if(!round.activeSynergy().isEmpty())lines.add(new Line(Component.translatable("hud.mineflux.synergy",
@@ -201,6 +205,34 @@ public final class Hud {
             }
         }
         return Component.literal(raw);
+    }
+
+    private static Line dynamicLine(Network.MineState state) {
+        int zone = state.dynamicZone();
+        if (zone < 0 || zone > 3) return null;
+        var mine = MineLayout.Mine.byId(state.round().mine());
+        var phase = MineDynamics.Phase.byId(state.dynamicPhase());
+        String key = switch (mine) {
+            case CRYSTAL -> switch (phase) {
+                case WAITING -> "hud.mineflux.dynamic.crystal.next";
+                case WARNING -> "hud.mineflux.dynamic.crystal.warning";
+                case ACTIVE -> "hud.mineflux.dynamic.crystal.active";
+                default -> null;
+            };
+            case MAGMA -> switch (phase) {
+                case WAITING -> "hud.mineflux.dynamic.magma.next";
+                case WARNING -> "hud.mineflux.dynamic.magma.warning";
+                case ACTIVE -> "hud.mineflux.dynamic.magma.active";
+                default -> null;
+            };
+            default -> null;
+        };
+        if (key == null) return null;
+        int color = phase == MineDynamics.Phase.ACTIVE
+                ? (mine == MineLayout.Mine.CRYSTAL ? 0xFF67E8F9 : 0xFFFF8157)
+                : phase == MineDynamics.Phase.WARNING ? 0xFFFFD773 : 0xFFCBD5E1;
+        return new Line(Component.translatable(key,
+                Component.translatable(MineDynamics.zoneNameKey(zone)), state.dynamicSeconds()), color);
     }
 
     private Hud() {}

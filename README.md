@@ -1,4 +1,4 @@
-# MineFlux 0.13.0 — Advanced Arsenal
+# MineFlux 0.14.0 — Dynamic Mines
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
 
@@ -7,6 +7,7 @@ MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **Neo
 - Oito minas com câmaras privadas e progressão por nível e Fluxcoins.
 - Mochila virtual e recibos: recursos da rodada não viram drops nem itens vendáveis no inventário comum.
 - Seis ferramentas evolutivas, arsenal modular, cartas colecionáveis, presets e árvore de habilidades.
+- Cristal e Magma têm fases e setores dinâmicos que alteram temporariamente a velocidade de mineração.
 - Poderes ativos, combos, frenesi, sinergias e um HUB com oficinas, comércio e portais.
 - As ações normais acontecem por menus, HUD, atalhos, NPCs, portais e itens — não exigem comandos no chat.
 
@@ -39,7 +40,7 @@ gradlew.bat runServer
 
 No Linux/macOS, use `./gradlew` com os mesmos argumentos. Após um build bem-sucedido, o JAR fica em `build/libs/`. Os testes do núcleo podem ser executados com `bash tools/test.sh` (incluindo Git Bash no Windows).
 
-**Estado conhecido:** `CoreTest` passou na v0.13.0. O build Gradle local está bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; a validação visual no cliente, multiplayer real e migração de save anterior continuam pendentes. Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para os detalhes atualizados.
+**Verificação v0.14.0:** `CoreTest` e `gradlew.bat build` passaram com JDK 21. `gradle test` continua `NO-SOURCE`; validação visual no cliente, multiplayer real, save anterior e playtest permanecem pendentes. Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para detalhes.
 
 ## Documentação
 

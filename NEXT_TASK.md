@@ -1,6 +1,10 @@
-## Atualização documental — README
+## Próxima etapa — 0.15.x Mastery & Contracts
 
-README reduzido a visão geral, instalação, atalhos, compilação/testes e links para documentação detalhada. O histórico anterior continua em CHANGELOG; nenhuma alteração de jogo ou versão. As limitações de build e validação abaixo permanecem.
+Planejar objetivos de maestria e contratos usando resultados confirmados pelo servidor. Distinguir progresso por mineração aceita de quebras derivadas, permitir objetivos simultâneos sem duplicar recompensas e persistir resgates idempotentes. Definir limites econômicos, requisitos visíveis no HUB e testes de reconexão antes de implementar. Validações manuais pendentes da v0.13/v0.14 continuam registradas, mas não bloqueiam esta etapa sem risco crítico.
+
+## Correção do build e CI — 2026-12-10
+
+Corrigido o uso de `Entity.swinging` nas animações, com guarda de tipo para `LivingEntity`. `CoreTest` e `gradlew.bat build` passaram com JDK 21. A workflow também roda em `pull_request`; ainda falta exigir o check `build` pela proteção da branch no GitHub. README curto e histórico no CHANGELOG.
 
 ## Entrega recente — v0.13.0 Advanced Arsenal
 
@@ -18,9 +22,19 @@ Evoluções de mochila e ferramentas seguem `ceil(P0 × 1,65^n)`, preservando cu
 
 Reorganizada a árvore existente em cinco ramos visuais (Extração, Poder, Tecnologia, Economia e Utilidade), com oito nós conectados por ramo, progresso visível e painel de detalhes. IDs, pontos, efeitos, validação server-authoritative, saves e protocolo preservados. Conferência gráfica no Minecraft e migração de save anterior pendentes.
 
-## Próxima etapa — v0.14.x Dynamic Mines
+## Pendências manuais — v0.13.0
 
-Adicionar regras variáveis às minas existentes, preservando isolamento de câmaras, rota acessível, coleta autorizada e fatores congelados. Começar por mudanças anunciadas de zona/ressonância em Cristal e Magma; medir rota e tempo de tick no núcleo e validar duas câmaras simultâneas.
+Congelar novas funcionalidades até validar a versão existente. Fazer checklist em cliente e servidor:
+
+- [x] Reexecutar CoreTest e build Gradle com JDK 21; ambos passaram.
+- [ ] Entrar no HUB, iniciar uma rodada, minerar e encerrar pelo fluxo normal.
+- [ ] Vender o recibo e conferir saldo, itens e tentativa de venda repetida.
+- [ ] Comprar/equipar ferramenta, cartas e módulos; confirmar persistência após relogar.
+- [ ] Abrir uma cópia de save anterior e verificar perfil, progressão e recibos.
+- [ ] Testar dois jogadores em câmaras simultâneas e validar isolamento.
+- [ ] Fazer playtest com 3–5 pessoas e registrar tempos/observações antes de ampliar o escopo da v0.15.
+
+Não há fontes GameTest/JUnit nem saves de mundo de teste no repositório; `gradle test` é `NO-SOURCE`. As verificações manuais requerem cliente gráfico, save anterior e participantes, indisponíveis nesta sessão. Permanecem pendentes e não bloqueiam as próximas sprints, salvo descoberta de risco crítico.
 
 ## Entrega anterior — v0.10.10 Quantum Shredder V2
 

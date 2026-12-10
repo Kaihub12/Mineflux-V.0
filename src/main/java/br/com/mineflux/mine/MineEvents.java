@@ -134,6 +134,12 @@ public final class MineEvents {
         if(!(event.getEntity() instanceof ServerPlayer player)||!MineManager.inMines(player))return;
         float speed=event.getNewSpeed()*br.com.mineflux.core.Balance.BREAK_SPEED_SCALE;
         if(FrenzyService.active(player))speed*=br.com.mineflux.core.Balance.FRENZY_SPEED;
+        var chamber = MineManager.chamber(player);
+        var target = event.getPosition().orElse(null);
+        if (chamber != null && target != null && chamber.mineable(target)) {
+            speed *= chamber.dynamics().breakSpeedMultiplier(target.getX() - chamber.x(),
+                    target.getZ(), player.serverLevel().getGameTime());
+        }
         event.setNewSpeed(speed);
     }
 

@@ -9,6 +9,7 @@ import br.com.mineflux.net.PowerState;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.MineralResistance;
+import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.core.MiningCombo;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.CardAlbum;
@@ -51,11 +52,14 @@ public final class MineManager {
     private static final int FIRST_PRIVATE_X = 1024;
 
     record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes, MineralResistance resistance,
-                   MiningCombo combo, ActivePowers powers) {
+                   MiningCombo combo, ActivePowers powers, MineDynamics dynamics, int lastDynamicSignal) {
         Gear gear() { return attributes.gear(); }
         int gearLevel() { return attributes.gearLevel(); }
         CardAlbum deck() { return attributes.deck(); }
         int offset() { return x - mine.originX(); }
+        Chamber withLastDynamicSignal(int signal) {
+            return new Chamber(mine, x, resetAt, cycle, attributes, resistance, combo, powers, dynamics, signal);
+        }
 
         boolean contains(ServerPlayer player) {
             return Math.abs(player.getX() - x - 0.5) <= MineLayout.ROOM + 1
@@ -113,10 +117,11 @@ public final class MineManager {
         int gearLevel = gear == null ? 0 : profile.gear().level(gear);
         var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), profile.cards(),
                 ProgressionService.activeSynergy(profile), profile.gear().arsenal());
-        Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow()), new ActivePowers(attributes));
-        HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         String id = UUID.randomUUID().toString();
+        Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
+                0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow()),
+                new ActivePowers(attributes), new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1);
+        HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         fill(level, chamber, id);
         long now = System.currentTimeMillis();
         MiningRound round = attributes.start(id, mine.ordinal(), now, MiningConfig.roundSeconds(mine),
@@ -211,17 +216,53 @@ public final class MineManager {
                 spawn(player, level, chamber);
             }
             Chamber reset = new Chamber(chamber.mine(), chamber.x(),
-                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1, chamber.attributes(), new MineralResistance(), chamber.combo(), chamber.powers());
+                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1,
+                    chamber.attributes(), new MineralResistance(), chamber.combo(), chamber.powers(),
+                    chamber.dynamics(), chamber.lastDynamicSignal());
             fill(level, reset, round.id());
             chambers(player.server).put(player.getUUID(), reset);
+            chamber = reset;
             hint(player, "regenerated");
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.6F, 1.4F);
         } else if ((chamber.resetAt() - level.getGameTime() + 19) / 20 == 10) {
             hint(player, "reset_soon", 10);
         }
+        chamber = updateDynamics(player, chamber, level.getGameTime());
+        chambers(player.server).put(player.getUUID(), chamber);
         int seconds = round.secondsLeft(now);
         if (seconds <= 5) player.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.7F, 1.5F);
         show(player, false);
+    }
+
+    private static Chamber updateDynamics(ServerPlayer player, Chamber chamber, long gameTime) {
+        var state = chamber.dynamics().state(gameTime);
+        if (state.signalKey() != chamber.lastDynamicSignal()) {
+            chamber = chamber.withLastDynamicSignal(state.signalKey());
+            if (state.phase() == MineDynamics.Phase.WARNING || state.phase() == MineDynamics.Phase.ACTIVE) {
+                var zone = Component.translatable(MineDynamics.zoneNameKey(state.zone()));
+                String mine = chamber.mine() == Mine.CRYSTAL ? "crystal" : "magma";
+                String phase = state.phase() == MineDynamics.Phase.WARNING ? "warning" : "active";
+                hint(player, "dynamic." + mine + "." + phase, zone, state.secondsRemaining());
+                player.playNotifySound(state.phase() == MineDynamics.Phase.WARNING
+                                ? SoundEvents.NOTE_BLOCK_HAT.value() : SoundEvents.PLAYER_LEVELUP,
+                        SoundSource.BLOCKS, 0.55F, chamber.mine() == Mine.CRYSTAL ? 1.45F : 0.75F);
+            }
+        }
+
+        if (state.phase() == MineDynamics.Phase.WARNING || state.phase() == MineDynamics.Phase.ACTIVE) {
+            var particle = chamber.mine() == Mine.CRYSTAL
+                    ? (state.phase() == MineDynamics.Phase.WARNING
+                            ? net.minecraft.core.particles.ParticleTypes.WITCH
+                            : net.minecraft.core.particles.ParticleTypes.END_ROD)
+                    : net.minecraft.core.particles.ParticleTypes.FLAME;
+            player.serverLevel().sendParticles(player, particle, false,
+                    chamber.x() + MineDynamics.zoneCenterX(state.zone()) + 0.5,
+                    MineLayout.FLOOR + 1.2,
+                    MineDynamics.zoneCenterZ(state.zone()) + 0.5,
+                    state.phase() == MineDynamics.Phase.WARNING ? 5 : 10,
+                    1.2, 0.1, 1.2, 0.01);
+        }
+        return chamber;
     }
 
     public static void finish(ServerPlayer player, boolean returnToHub) {
@@ -365,6 +406,8 @@ public final class MineManager {
         Profile profile = Profile.of(player);
         MiningRound round = profile.round();
         Chamber chamber = chamber(player);
+        var dynamic = chamber == null ? MineDynamics.State.NONE
+                : chamber.dynamics().state(player.serverLevel().getGameTime());
         int reset = chamber == null ? 0 : (int) Math.max(0,
                 (chamber.resetAt() - player.serverLevel().getGameTime() + 19) / 20);
         String deckBonus="";
@@ -379,7 +422,8 @@ public final class MineManager {
         PacketDistributor.sendToPlayer(player, new Network.MineState(
                 round, round.secondsLeft(System.currentTimeMillis()), reset, profile.tier(),
                 round.exists()?round.capacity():capacity(profile), MiningConfig.upgradeCost(profile.tier()),
-                MiningConfig.prices(), java.util.Arrays.stream(Mine.values()).map(MiningConfig::unlockCost).toList(), deckBonus, open));
+                MiningConfig.prices(), java.util.Arrays.stream(Mine.values()).map(MiningConfig::unlockCost).toList(),
+                deckBonus, dynamic.phase().ordinal(), dynamic.zone(), dynamic.secondsRemaining(), open));
     }
 
     static void hint(ServerPlayer player, String key, Object... args) {

@@ -5,6 +5,7 @@ import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.registry.ModContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /** Drives the pre-baked Blockbench poses through vanilla item predicates. */
@@ -34,7 +35,7 @@ final class GearAnimation {
         int action = states - 1;
         Minecraft mc = Minecraft.getInstance();
         boolean inMine = entity.level().dimension().equals(MineManager.MINES);
-        if (entity.swinging && inMine) {
+        if (entity instanceof LivingEntity living && living.swinging && inMine) {
             state = action;
         } else if (entity == mc.player && mc.level != null && inMine && mc.screen == null
                 && mc.options.keyAttack.isDown() && ClientHandlers.mining != null

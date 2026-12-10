@@ -55,8 +55,21 @@ A revisão visual do HUD integra a base da v0.9.10.
 - [x] Preservar arsenal em saves antigos, troca/evolução de ferramenta e aplicação de presets; congelar bônus no início da rodada e no recibo.
 - [x] Executar CoreTest com JDK 21 (`573.983 posições, 12.157 caminháveis`) e validar paridade dos idiomas (385 chaves).
 - [x] Enxugar o README para apresentação, instalação, controles e desenvolvimento; manter o histórico de versões no CHANGELOG.
-- [ ] Build Gradle bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
-- [ ] Validar oficina no cliente, multiplayer e migração de save anterior.
+- [x] Corrigir as animações para ler `LivingEntity.swinging`; `gradlew.bat build` passa com JDK 21.
+- [x] Executar CI em pushes e pull requests.
+- [ ] Configurar a proteção da branch `main` para exigir o check `build` antes do merge.
+- [ ] Validar HUB, mineração, recibo/venda e persistência no cliente.
+- [ ] Testar save anterior, dois jogadores em câmaras simultâneas e playtest com 3–5 pessoas.
+- [ ] Adicionar testes de integração apropriados; atualmente `gradle test` é `NO-SOURCE` e não há fontes GameTest.
+
+## 0.14.0 — Dynamic Mines
+
+- [x] Cristal: alternar quatro setores por câmara em ciclos de 60 s, com aviso de 4 s e ressonância ativa de 12 s; +20% de velocidade de quebra no setor.
+- [x] Magma: avisar 4 s antes de uma zona quente de 12 s, iniciada no segundo 36 de cada ciclo; -15% de velocidade de quebra no setor.
+- [x] Sincronizar fase/setor no HUD e sinalizar as transições com mensagens, áudio e partículas; manter o efeito restrito ao poço e à câmara do jogador.
+- [x] Testar limites das fases, setores neutros, alternância por rodada, multiplicadores e minas não afetadas em `CoreTest`.
+- [x] Compilar o mod com JDK 21/NeoForge 21.1.244 e conferir paridade de 400 chaves PT-BR/EN-US.
+- [ ] Validar sinalização, ritmo e quebra no cliente; testar duas câmaras reais, save anterior e playtest.
 
 Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
 
@@ -77,7 +90,7 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
 - [x] 0.12.0 Flux Builds
 - [x] 0.13.0 Advanced Arsenal — projetos globais persistentes, três encaixes por ferramenta, comparação/instalação na Oficina e bônus congelados na entrada.
 - [ ] Validar CoreTest, build Gradle, visual, multiplayer e migração de save.
-- [ ] 0.14.x Dynamic Mines
+- [x] 0.14.0 Dynamic Mines — regras implementadas; validação manual segue pendente.
 - [ ] 0.15.x Mastery & Contracts
 - [ ] 0.16.x Nexus Living
 - [ ] 0.17.x Ascension

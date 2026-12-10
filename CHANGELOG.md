@@ -1,3 +1,11 @@
+## 0.14.0 — Dynamic Mines
+
+- Cristal agora alterna quatro setores por câmara em ciclos de 60 s: aviso de 4 s e ressonância de 12 s, com +20% de velocidade de quebra no setor ativo.
+- Magma inicia um aviso no segundo 36 de cada ciclo; a zona quente dura 12 s após 4 s de aviso e aplica -15% de velocidade de quebra.
+- Zona e ciclo são derivados do ID da rodada e ficam isolados por câmara; a regeneração do poço preserva a fase. As outras minas não recebem efeitos.
+- HUD, avisos PT-BR/EN-US, som e partículas comunicam fases e setores. O protocolo de rede foi atualizado para 17.
+- Sem alterações em drops, preços, capacidade, duração, recibos ou formato de saves. `CoreTest` e `gradlew.bat build` passaram com JDK 21; `gradle test` permanece `NO-SOURCE`. PT-BR/EN-US têm 400 chaves idênticas. Cliente gráfico, multiplayer, save anterior e playtest seguem pendentes.
+
 ## 0.13.0 — Advanced Arsenal
 
 - Adicionados seis projetos permanentes: cabeça de precisão ou área; núcleo de velocidade ou venda; soquete de prospecção ou recarga.
@@ -5,7 +13,9 @@
 - Bônus são capturados por rodada; fator de venda modular entra no recibo. Saves antigos recebem arsenal vazio e presets existentes preservam as configurações.
 - Protocolo de rede atualizado para 16. Adicionadas traduções PT-BR/EN e testes puros de instalação, efeitos, persistência de configuração e recibo congelado.
 - `CoreTest` passou com JDK 21 (`573.983 posições, 12.157 caminháveis`); PT-BR/EN-US têm 385 chaves idênticas.
-- Build Gradle executado, mas bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validação visual/multiplayer e migração de save pendentes.
+- Corrigidas as animações para consultar `LivingEntity.swinging` após guarda de tipo. `CoreTest` e `gradlew.bat build` passaram com JDK 21; `gradle test` permanece `NO-SOURCE`. Validação visual/multiplayer e migração de save pendentes.
+- Workflow de CI passa a executar também em pull requests. A exigência do check para merge depende da proteção de branch no GitHub.
+- Auditoria da sprint confirmou que não há fontes GameTest/JUnit ou saves de teste no repositório; cliente, multiplayer, migração de save e playtest seguem sem validação.
 - README reorganizado como guia conciso de apresentação, instalação, controles e desenvolvimento; histórico detalhado mantido neste changelog.
 
 ## 0.12.0 — Flux Builds

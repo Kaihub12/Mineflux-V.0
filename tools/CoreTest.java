@@ -16,6 +16,7 @@ import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.MiningFrenzy;
 import br.com.mineflux.core.ProgressionCatalog;
@@ -96,6 +97,42 @@ public class CoreTest {
     }
 
     static final List<Map<String, String>> MINE_DUMP = new ArrayList<>();
+
+    static void dynamicMines() {
+        var crystal = new MineDynamics(MineLayout.Mine.CRYSTAL, 100, 0);
+        check(crystal.state(100).phase() == MineDynamics.Phase.WARNING
+                && crystal.state(100).secondsRemaining() == 4, "aviso da ressonância");
+        check(crystal.state(180).phase() == MineDynamics.Phase.ACTIVE
+                && crystal.state(180).secondsRemaining() == 12, "janela da ressonância");
+        check(crystal.state(420).phase() == MineDynamics.Phase.WAITING
+                && crystal.state(420).secondsRemaining() == 44, "recarga da ressonância");
+        check(crystal.state(1300).zone() == 1, "zona de cristal alterna por ciclo");
+
+        var magma = new MineDynamics(MineLayout.Mine.MAGMA, 50, 0);
+        check(magma.state(770).phase() == MineDynamics.Phase.WARNING
+                && magma.state(770).secondsRemaining() == 4, "aviso térmico");
+        check(magma.state(850).phase() == MineDynamics.Phase.ACTIVE
+                && magma.state(850).secondsRemaining() == 12, "janela de calor");
+        check(magma.state(1090).phase() == MineDynamics.Phase.WAITING
+                && magma.state(1090).secondsRemaining() == 44, "intervalo após calor");
+        check(magma.state(1250).zone() == 1, "zona de magma alterna por ciclo");
+
+        check(MineDynamics.zoneAt(-5, -5) == 0
+                && MineDynamics.zoneAt(5, -5) == 1
+                && MineDynamics.zoneAt(-5, 5) == 2
+                && MineDynamics.zoneAt(5, 5) == 3, "quadrantes da mina");
+        check(MineDynamics.zoneAt(0, -5) == -1
+                && MineDynamics.zoneAt(9, 5) == -1, "corredores neutros");
+        check(crystal.breakSpeedMultiplier(-5, -5, 180) == 1.20
+                && crystal.breakSpeedMultiplier(5, -5, 180) == 1.0, "bônus apenas no veio ativo");
+        check(magma.breakSpeedMultiplier(-5, -5, 850) == 0.85
+                && magma.breakSpeedMultiplier(5, -5, 850) == 1.0, "calor apenas na zona ativa");
+        var other = new MineDynamics(MineLayout.Mine.IRON, 0, 3);
+        check(other.state(180).phase() == MineDynamics.Phase.NONE
+                && other.breakSpeedMultiplier(-5, -5, 180) == 1.0, "demais minas sem alteração");
+        var isolated = new MineDynamics(MineLayout.Mine.CRYSTAL, 100, 1);
+        check(crystal.state(100).zone() != isolated.state(100).zone(), "fases isoladas por câmara");
+    }
 
     static void rounds() {
         var open = new MiningRound("first", 1, 1000, 11000, 5, 1.25, 1.20,
@@ -557,6 +594,7 @@ public class CoreTest {
         HubLayout.build((x,y,z,b)->rebuilt.put(key(x,y,z),b));
         check(rebuilt.equals(W),"reconstrução do layout não é determinística");
         mines();
+        dynamicMines();
         rounds();
         equipment();
         arsenal();

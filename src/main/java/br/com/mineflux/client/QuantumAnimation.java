@@ -7,6 +7,7 @@ import br.com.mineflux.net.PowerState;
 import br.com.mineflux.registry.ModContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /** Selects the precompiled Blockbench V2 animation frames for this item. */
@@ -32,7 +33,8 @@ final class QuantumAnimation {
         Minecraft mc = Minecraft.getInstance();
         float idle = phase(entity, IDLE_TICKS) * .30F;
         if (entity != mc.player) {
-            return entity.swinging && entity.level().dimension().equals(MineManager.MINES)
+            return entity instanceof LivingEntity living && living.swinging
+                    && entity.level().dimension().equals(MineManager.MINES)
                     ? .33F + phase(entity, MINING_TICKS) * .33F : idle;
         }
         if (mc.level == null) return idle;

@@ -383,5 +383,20 @@
   "module.mineflux.prospector_socket.name": "Soquete Prospector",
   "module.mineflux.prospector_socket.desc": "Acrescenta 5 pontos percentuais à chance de recurso raro.",
   "module.mineflux.capacitor_socket.name": "Soquete Capacitor",
-  "module.mineflux.capacitor_socket.desc": "Reduz em 10% a recarga dos poderes ativos."
+  "module.mineflux.capacitor_socket.desc": "Reduz em 10% a recarga dos poderes ativos.",
+  "hud.mineflux.dynamic.crystal.next": "Ressonância: %s · %s s",
+  "hud.mineflux.dynamic.crystal.warning": "Ressonância chegando: %s · %s s",
+  "hud.mineflux.dynamic.crystal.active": "Ressonância ativa: %s · %s s",
+  "hud.mineflux.dynamic.magma.next": "Próxima onda: %s · %s s",
+  "hud.mineflux.dynamic.magma.warning": "Calor em %s · %s s",
+  "hud.mineflux.dynamic.magma.active": "Zona quente: %s · %s s",
+  "hud.mineflux.dynamic.zone.northwest": "noroeste",
+  "hud.mineflux.dynamic.zone.northeast": "nordeste",
+  "hud.mineflux.dynamic.zone.southwest": "sudoeste",
+  "hud.mineflux.dynamic.zone.southeast": "sudeste",
+  "hud.mineflux.dynamic.zone.unknown": "desconhecido",
+  "msg.mineflux.dynamic.crystal.warning": "Cristal ressoará no setor %s em %s segundos.",
+  "msg.mineflux.dynamic.crystal.active": "Ressonância ativa em %s por %s segundos.",
+  "msg.mineflux.dynamic.magma.warning": "Calor previsto em %s em %s segundos; prepare outra rota.",
+  "msg.mineflux.dynamic.magma.active": "Zona quente em %s por %s segundos; mude de setor."
 }

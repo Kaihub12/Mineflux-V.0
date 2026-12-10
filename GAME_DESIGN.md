@@ -1,6 +1,6 @@
 # MineFlux — direção de jogo proposta
 
-A v0.9.10 já oferece rodadas individuais cronometradas, oito minas, mochila virtual, recibos, seis ferramentas evolutivas, quinze cartas e progressão no Nexus. As decisões abaixo orientam versões futuras. O ponto de partida é a escolha que o jogador faz diante de um veio enquanto o relógio corre.
+A v0.14.0 oferece rodadas individuais cronometradas, oito minas, mochila virtual, recibos, ferramentas evolutivas, cartas, módulos e progressão no Nexus. As decisões futuras partem da escolha que o jogador faz diante de um veio enquanto o relógio corre.
 
 ## Uma rodada e o intervalo entre rodadas
 
@@ -20,7 +20,7 @@ Propomos começar pelo Ferro. Uma quebra manual válida produz impacto curto ali
 
 Os conjuntos propostos premiam combinar identidades de cartas distintas. Cópias repetidas continuam acumulando seu efeito individual. Desde a v0.13, a Oficina permite comparar cabeça, núcleo e soquete modular antes da compra do projeto. Precisão compete com alcance, cadência com valor e prospecção com recarga. Projetos comprados podem ser instalados em ferramentas possuídas; ferramentas e níveis adquiridos continuam sendo a base do equipamento.
 
-Propomos dar regras próprias às minas existentes antes de ampliar o catálogo. Cristal pode oferecer uma breve janela de ressonância indicada no veio. Magma pode alternar zonas quentes, exigindo mudança de rota. Sinais visuais e sonoros devem anteceder cada mudança e deixar uma rota acessível. A maestria acompanha o uso de uma ferramenta ao longo de várias rodadas. Contratos podem pedir, ao mesmo tempo, extrair uma quantidade e manter um combo. A tela deve discriminar os dois avanços e informar quando resgatar a recompensa.
+A v0.14 introduz regras próprias sem ampliar o catálogo: Cristal alterna quatro setores em ciclos de 60 s, com aviso de 4 s e +20% de velocidade por 12 s; Magma avisa 4 s antes de aquecer um setor por 12 s, aplicando -15% de velocidade. HUD, mensagens, áudio e partículas comunicam a fase, e as demais áreas do poço permanecem sem penalidade. O sinal e a janela curta incentivam reposicionar-se, sem exigir comandos no chat. Próximas etapas podem ligar maestria ao uso da ferramenta e contratos a objetivos simultâneos; a tela deve discriminar avanços e resgates.
 
 ## Jornada
 

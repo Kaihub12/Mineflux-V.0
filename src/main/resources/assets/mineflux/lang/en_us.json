@@ -383,5 +383,20 @@
   "module.mineflux.prospector_socket.name": "Prospector Socket",
   "module.mineflux.prospector_socket.desc": "Adds 5 percentage points to rare-resource chance.",
   "module.mineflux.capacitor_socket.name": "Capacitor Socket",
-  "module.mineflux.capacitor_socket.desc": "Reduces active-power cooldown by 10%."
+  "module.mineflux.capacitor_socket.desc": "Reduces active-power cooldown by 10%.",
+  "hud.mineflux.dynamic.crystal.next": "Resonance: %s · %s s",
+  "hud.mineflux.dynamic.crystal.warning": "Resonance starting: %s · %s s",
+  "hud.mineflux.dynamic.crystal.active": "Resonance active: %s · %s s",
+  "hud.mineflux.dynamic.magma.next": "Next heat wave: %s · %s s",
+  "hud.mineflux.dynamic.magma.warning": "Heat in %s · %s s",
+  "hud.mineflux.dynamic.magma.active": "Hot zone: %s · %s s",
+  "hud.mineflux.dynamic.zone.northwest": "northwest",
+  "hud.mineflux.dynamic.zone.northeast": "northeast",
+  "hud.mineflux.dynamic.zone.southwest": "southwest",
+  "hud.mineflux.dynamic.zone.southeast": "southeast",
+  "hud.mineflux.dynamic.zone.unknown": "unknown",
+  "msg.mineflux.dynamic.crystal.warning": "Crystal resonance in sector %s in %s seconds.",
+  "msg.mineflux.dynamic.crystal.active": "Resonance active in %s for %s seconds.",
+  "msg.mineflux.dynamic.magma.warning": "Heat expected in %s in %s seconds; prepare another route.",
+  "msg.mineflux.dynamic.magma.active": "Hot zone in %s for %s seconds; move to another sector."
 }
