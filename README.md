@@ -1,10 +1,10 @@
-# MineFlux 0.14.0 — Dynamic Mines
+# MineFlux 0.15.0 — Arcana Revolution
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
 
 ## Branch Arcana Revolution (0.15.0 em desenvolvimento)
 
-Os 22 Arcanos substituem as cartas antigas por identidade persistente. As texturas novas ainda precisam ser incorporadas; esta branch não é uma release pronta. Veja [PROJECT_STATE.md](PROJECT_STATE.md) e [NEXT_TASK.md](NEXT_TASK.md).
+Os 22 Arcanos substituem as cartas antigas por identidade persistente. Os 22 PNGs aprovados estão incorporados ao projeto. A validação final do candidato está pendente. Veja [PROJECT_STATE.md](PROJECT_STATE.md) e [NEXT_TASK.md](NEXT_TASK.md).
 
 ## Recursos
 

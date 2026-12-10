@@ -3,7 +3,7 @@
 - Catálogo de 22 Arcanos com 15 IDs legados preservados; sete novos efeitos limitados e deck congelado por rodada.
 - Álbum em ordem de Tarot, coleção não descoberta, probabilidade da primeira oferta, descrições e 22 mapeamentos de projeção.
 - HUD recebe custo de energia real; protocolo 18. Novos testes de catálogo, efeitos e compatibilidade de IDs.
-- Texturas aprovadas separadas em pacote externo: importação para o Git, tradução completa, validação visual, migração em mundo real e publicação do JAR ainda pendentes. Não publicado na main.
+- 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e publicação do JAR ainda pendentes. Não publicado na main.
 
 ## 0.14.0 — Dynamic Mines
 
