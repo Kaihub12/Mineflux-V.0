@@ -1,3 +1,20 @@
+## 0.11.0 — Exponential Growth
+
+- Evoluções repetidas da mochila e das ferramentas agora custam `ceil(P0 × 1,65^n)`, alinhadas à curva exponencial existente na árvore. O primeiro custo permanece 250 FC para mochila e preço-base do equipamento para ferramenta.
+- Adicionado `tools/EconomySim.java`: modelo reproduzível da mina de Ferro, drops ponderados, capacidade, recibos, XP/recompensas e acessibilidade das primeiras compras em 10.000 cenários.
+- Modelo assumido: 45 tentativas de bloco por minuto a velocidade 1,0 e 0,60 para a ferramenta de serviço. Recibo médio de 206,36 FC/rodada; não é medição em jogo.
+- Preservados preços-base de venda, 12×, fatores congelados, saturação e venda única. Sem migração de save ou alteração de protocolo.
+- JDK 21 portátil verificado; `CoreTest` passou. Build Gradle executado, mas falhou em arquivos não alterados (`GearAnimation.java` e `QuantumAnimation.java`) por referências a `Entity.swinging`. Inspeção gráfica, multiplayer real e save anterior ainda aguardam validação.
+
+## 0.10.11 — Skill Tree
+
+- Reorganizada a tela da árvore em cinco ramos: Extração, Poder, Tecnologia, Economia e Utilidade.
+- Cada ramo apresenta oito nós conectados em sequência, estado visual, progresso e painel com efeito, nível requerido, custo, pré-requisito e desbloqueio.
+- Corrigidas descrições localizadas da árvore que divergiam dos valores efetivos do catálogo; os efeitos mecânicos não mudaram.
+- Preservados IDs e efeitos dos nós, pontos, sinergias, compras e redefinição validadas no servidor, saves e protocolo.
+- JDK 21/build/testes não disponíveis nesta sessão: o Java ativo é 8 e o NeoForge requer Java 17 ou superior. A inspeção gráfica no Minecraft e a abertura de save anterior continuam pendentes.
+- Próxima etapa proposta: v0.11.0 Exponential Growth.
+
 ## 0.10.10 — Quantum Shredder V2
 
 - Atualizados os cinco equipamentos com novos meshes/texturas Blockbench; mantido o Fragmentador Quântico V2 de 275 cubos.

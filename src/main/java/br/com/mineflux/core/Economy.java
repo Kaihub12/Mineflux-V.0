@@ -5,6 +5,8 @@ import java.util.Map;
 
 /** Regras de economia sem dependência do Minecraft. */
 public final class Economy {
+    public static final double COST_GROWTH_RATE = 1.65;
+
     /** Preço base por item, em fluxcoins. */
     public static final Map<String, Long> PRICES = new LinkedHashMap<>();
     static {
@@ -53,6 +55,13 @@ public final class Economy {
         long result = a * b;
         if (result / b != a) return (a ^ b) < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
         return result;
+    }
+
+    public static long exponentialCost(long baseCost, int level) {
+        if (baseCost < 0 || level < 0) throw new IllegalArgumentException("baseCost and level must be non-negative");
+        if (baseCost == 0) return 0;
+        double cost = baseCost * Math.pow(COST_GROWTH_RATE, level);
+        return !Double.isFinite(cost) || cost >= Long.MAX_VALUE ? Long.MAX_VALUE : (long) Math.ceil(cost);
     }
 
     public static String abbreviated(long value) {

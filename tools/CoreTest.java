@@ -275,6 +275,13 @@ public class CoreTest {
         check(second>first && ProgressionCatalog.upgrade("bag_capacity").costAt(20)==Long.MAX_VALUE,"custos progressivos");
         check(Economy.abbreviated(1_000).equals("1.00K") && Economy.abbreviated(1_000_000).equals("1.00M"),"abreviação econômica");
         check(Economy.totalMultiplier(2,2,3)==12 && Economy.totalMultiplier(1e100,1e100)>1e12,"multiplicador sem teto artificial");
+        check(Economy.exponentialCost(250,0)==250 && Economy.exponentialCost(250,1)==413
+                && Economy.exponentialCost(250,2)==681,"curva exponencial preserva custo inicial e arredonda para cima");
+        check(Economy.exponentialCost(0,60)==0,"custo base zero continua zero");
+        check(Gear.INDUSTRIAL.upgradeCost(1)==120 && Gear.INDUSTRIAL.upgradeCost(2)==198
+                && Gear.INDUSTRIAL.upgradeCost(3)==327
+                && Gear.INDUSTRIAL.upgradeCost(5)==Long.MAX_VALUE,"evolução de ferramenta exponencial e nível inválido");
+        check(Economy.exponentialCost(1_000_000,60)==Long.MAX_VALUE,"custo exponencial saturado");
         check(Economy.totalMultiplier(2,2,3,4,5)==240,"fatores novos continuam cumulativos");
         check(Economy.abbreviated(1_000_000_000_000L).equals("1.00T")
                 && Economy.abbreviated(1_000_000_000_000_000_000L).equals("1.00Qi"),"abreviação acima de T");

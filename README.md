@@ -1,4 +1,16 @@
-# MineFlux 0.10.10 — Equipamentos Blockbench
+# MineFlux 0.11.0 — Exponential Growth
+
+## Economia de progressão
+
+As evoluções da mochila e das ferramentas agora usam `ceil(P0 × 1,65^n)`, preservando o primeiro custo de cada linha. A simulação `tools/EconomySim.java` compara volume, alvo perfeito (limite superior sem tempo de busca), recibos, unidades aceitas, capacidade e primeiras compras no Ferro. No modelo inicial (45 tentativas/min a velocidade 1,0, ajustadas para 0,60 na ferramenta de serviço), o recibo médio foi 206,36 FC por rodada de 180 s; a Picareta Industrial ficou acessível em uma rodada em 99,45% de 10.000 cenários. São hipóteses reproduzíveis, não medições de jogo. Preços de venda-base, multiplicadores e recibos existentes foram preservados.
+
+`CoreTest` passou. O build Gradle foi executado com JDK 21, mas está bloqueado por erros de compilação em `GearAnimation.java` e `QuantumAnimation.java` (referência a `Entity.swinging`); esses arquivos não fazem parte da alteração econômica. Inspeção gráfica, multiplayer real e save anterior seguem pendentes.
+
+## Árvore de habilidades — v0.10.11
+
+Na tela **M → Árvore e melhorias**, a árvore foi reorganizada em cinco ramos visuais: Extração, Poder, Tecnologia, Economia e Utilidade. Cada ramo mostra seus oito nós conectados; selecione um nó para consultar efeito, nível requerido, custo em pontos, pré-requisito e estado de desbloqueio. As compras, pontos, redefinição paga e validação no servidor continuam usando a progressão existente. IDs dos nós, efeitos, protocolo e formato dos saves foram preservados.
+
+## Equipamentos Blockbench — v0.10.10
 
 ## Fragmentador Quântico V2
 
@@ -61,7 +73,7 @@ Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual ac
 | Singularidade | Atinge até seis minérios num raio de dois passos do alvo | 30 / 9 s |
 | Núcleo Instável | Atinge o alvo e os seis vizinhos pelas faces | 35 / 10 s |
 
-Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a mesma versão 0.10.10 no cliente e no servidor.
+Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a mesma versão 0.10.11 no cliente e no servidor.
 
 ## Histórico — 0.10.6 Portal Gallery Scale
 
@@ -92,8 +104,9 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.10.10.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.11.0.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
+- Para rodar a simulação de economia: compile as classes de `core/` junto de `tools/EconomySim.java` em um diretório de saída e execute `java -cp <diretório> EconomySim`.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
 ## Jogar
@@ -157,7 +170,7 @@ Na coleção ou em um pacote aberto, clique com o botão direito sobre a carta p
 
 ## Progressão Avançada
 
-Abra **M → Árvore e melhorias** no HUB ou fale com a Mentora de Fluxo. A árvore tem cinco caminhos combináveis — Velocidade, Fortuna, Destruição, Economia e Tecnologia — com oito nós conectados por caminho, requisitos de nível, pré-requisitos e custos em pontos. O painel mostra o efeito, o custo e os requisitos do nó selecionado. É possível redefinir pontos por uma taxa que cresce com o nível e a quantidade de nós comprados.
+Abra **M → Árvore e melhorias** no HUB ou fale com a Mentora de Fluxo. A árvore tem cinco ramos combináveis — Extração, Poder, Tecnologia, Economia e Utilidade — com oito nós conectados por ramo, requisitos de nível, pré-requisitos e custos em pontos. O painel mostra o efeito, o custo e os requisitos do nó selecionado. É possível redefinir pontos por uma taxa que cresce com o nível e a quantidade de nós comprados.
 
 A central oferece oito melhorias permanentes de vários níveis: capacidade da mochila, duração da rodada, velocidade, fortuna, venda, recursos raros, limite de espaços do deck e recarga de sinergias. O painel mostra o nível atual, o próximo benefício e o preço progressivo antes da compra.
 

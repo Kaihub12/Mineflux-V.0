@@ -1,3 +1,7 @@
+## 0.10.11 — Skill Tree
+
+Cinco ramos visuais com nós conectados, progresso do ramo e painel de detalhes. IDs, efeitos, pontos e validação de compra existentes preservados. Inspeção visual no cliente Minecraft e validação de save anterior pendentes.
+
 ## HUB v9 — Galeria de Portais
 
 - [x] Ampliar o Nexus para 145×145 e separar os oito portais numa galeria acessível.
@@ -16,7 +20,7 @@ Maestria persistente por ferramenta com metas de blocos manuais, unidades aceita
 
 ## 0.10.5 — Active Powers
 
-Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. Após a v0.10.10, a próxima proposta intermediária é a árvore visual; Exponential Growth permanece depois dela.
+Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. Após a árvore visual da v0.10.11, a próxima etapa é Exponential Growth.
 
 ## 0.10.5 — Sondagem Industrial (registro de desenvolvimento, consolidado em 0.10.5)
 
@@ -25,6 +29,16 @@ A Sondagem Industrial é a primeira habilidade da etapa. A versão do JAR foi at
 # Roadmap oficial
 
 A revisão visual do HUD integra a base da v0.9.10.
+
+## 0.11.0 — Exponential Growth
+
+- [x] Simular renda inicial do Ferro, unidades aceitas, saturação da mochila e primeiras compras em 10.000 cenários.
+- [x] Adotar curva de custo `ceil(P0 × 1,65^n)` para evoluções de mochila e ferramentas, preservando o primeiro custo.
+- [x] Preservar preços-base de venda, recebimento por ID, fatores congelados, saturação e venda única.
+- [x] Testar a curva exponencial e atualizar os documentos de continuidade.
+- [x] Executar `CoreTest` e o simulador com JDK 21.
+- [ ] Build Gradle: bloqueado por referências a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
+- [ ] Validar ritmo, telas e compras em cliente Minecraft; validar multiplayer e save anterior.
 
 Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
 
@@ -40,8 +54,8 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.7 Mining Frenzy & Card Inventory — coleção virtual arrastável, build consultável durante rodadas, frenesi sincronizado e progressão.
   - [x] 0.10.9 Pickaxe Awakening — maestria por mineração aceita e evolução confirmada na Oficina.
   - [x] 0.10.10 Quantum Shredder V2 — Fragmentador V2, textura e clips animados importados.
-  - [ ] 0.10.11 Skill Tree — cinco ramos visuais com painel de nó.
-- [ ] 0.11.0 Exponential Growth
+  - [x] 0.10.11 Skill Tree — cinco ramos visuais com painel de nó; validação gráfica pendente.
+- [x] 0.11.0 Exponential Growth
 - [ ] 0.12.x Flux Builds
 - [ ] 0.13.x Advanced Arsenal
 - [ ] 0.14.x Dynamic Mines

@@ -244,6 +244,9 @@ PROGRESSION_TEXT = {
  "progression.mineflux.tab.skills": ("Habilidades", "Skills"),
  "progression.mineflux.tab.upgrades": ("Melhorias", "Upgrades"),
  "progression.mineflux.tab.synergies": ("Sinergias", "Synergies"),
+ "progression.mineflux.node_chip": ("%s  %s", "%s  %s"),
+ "progression.mineflux.branch_progress": ("%s · %s/%s nós", "%s · %s/%s nodes"),
+ "progression.mineflux.node_rank": ("Nível do nó: %s/1", "Node rank: %s/1"),
  "progression.mineflux.level": ("Nível %s · XP %s/%s · Pontos %s", "Level %s · XP %s/%s · Points %s"),
  "progression.mineflux.buy_skill": ("Aprender · %s pt", "Learn · %s pt"),
  "progression.mineflux.buy_upgrade": ("Melhorar · $%s", "Upgrade · $%s"),
@@ -265,9 +268,9 @@ PROGRESSION_TEXT = {
  "progression.mineflux.preview_level": ("Requer nível %s", "Requires level %s"),
  "msg.mineflux.locked_level": ("Desbloqueie esta mina ao alcançar o nível %s.", "Reach level %s to unlock this mine."),
  "msg.mineflux.level_up": ("Nível %s alcançado · recompensa: $%s", "Level %s reached · reward: $%s"),
- "progression.mineflux.path.speed": ("Velocidade", "Speed"),
- "progression.mineflux.path.fortune": ("Fortuna", "Fortune"),
- "progression.mineflux.path.destruction": ("Destruição", "Destruction"),
+ "progression.mineflux.path.speed": ("Extração", "Extraction"),
+ "progression.mineflux.path.fortune": ("Utilidade", "Utility"),
+ "progression.mineflux.path.destruction": ("Poder", "Power"),
  "progression.mineflux.path.economy": ("Economia", "Economy"),
  "progression.mineflux.path.technology": ("Tecnologia", "Technology"),
  "progression.mineflux.upgrade.bag_capacity.name": ("Mochila ampliada", "Expanded backpack"),
@@ -326,11 +329,11 @@ for path, (names, names_en) in PATH_TITLES.items():
         if path == "destruction": effect = PATH_EFFECTS[path][(i % 2)*2:(i % 2)*2+2]
         elif path == "technology": effect = PATH_EFFECTS[path][(i % 4)*2:(i % 4)*2+2]
         else: effect = PATH_EFFECTS[path]
-        amount = ((4,4,5,5,6,6,8,10) if path == "speed" else
+        amount = ((3,3,4,4,5,5,6,8) if path == "speed" else
                   (2.5,2.5,3,3.5,4,4.5,5,6) if path == "fortune" else
                   (5,8,5,10,8,12,10,15) if path == "destruction" else
-                  (4,5,6,7,8,10,12,15) if path == "economy" else
-                  (16,8,3,1,24,12,4,1))[i]
+                  (3,3,4,5,5,6,8,10) if path == "economy" else
+                  (32,8,3,1,48,12,4,1))[i]
         T[f"progression.mineflux.node.{node_id}.desc"] = (effect[0] % amount, effect[1] % amount)
 for i, lang in enumerate(("pt_br", "en_us")):
     dump(A / f"lang/{lang}.json", {k: v[i] for k, v in T.items()})

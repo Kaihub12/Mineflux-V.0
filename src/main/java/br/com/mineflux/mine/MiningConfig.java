@@ -49,7 +49,7 @@ public final class MiningConfig {
     public static double mineMultiplier(Mine mine) { return MULTIPLIERS.get(mine).get(); }
     public static double equipmentMultiplier(int tier) { return 1.0 + tier * EQUIPMENT_BONUS.get(); }
     public static int capacity(int tier) { return BASE_CAPACITY.get() + tier * CAPACITY_STEP.get(); }
-    public static long upgradeCost(int tier) { return UPGRADE_COST.get() * (tier + 1); }
+    public static long upgradeCost(int tier) { return Economy.exponentialCost(UPGRADE_COST.get(), tier); }
     public static int hubParticleIntensity() { return HUB_PARTICLE_INTENSITY.get(); }
     public static boolean hubAmbientSound() { return HUB_AMBIENT_SOUND.get(); }
 

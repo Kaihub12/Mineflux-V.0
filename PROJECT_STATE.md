@@ -1,4 +1,12 @@
-## Estado atual — v0.10.10 Quantum Shredder V2
+## Estado atual — v0.11.0 Exponential Growth
+
+As evoluções repetidas de mochila e ferramentas seguem `ceil(P0 × 1,65^n)`, reutilizando a taxa já aplicada às melhorias da árvore. O primeiro custo de cada família e os preços-base de venda permanecem iguais; a mochila passa de 250/500/750 para 250/413/681 FC nos três primeiros tiers, e a Picareta Industrial de 120/180/240/300 para 120/198/327/540 FC. A curva de XP, as recompensas, o multiplicador 12×, a saturação, os fatores congelados e os recibos de venda única não mudaram.
+
+`tools/EconomySim.java` usa a geração ponderada real do poço de Ferro e simula 10.000 cenários. Com 45 blocos/min a velocidade 1,0 e ferramenta de serviço a 0,60, o recibo médio foi 206,36 FC por rodada de 180 s (P10 161, mediana 205, P90 254); 59,86 unidades foram aceitas em média e nenhuma mochila de 128 lotou. O rendimento médio ponderado foi 2,54 FC por acerto; mineração perfeita apenas de minérios valorizáveis renderia 6,01 FC por acerto no limite teórico, sem custo de busca. A Picareta Industrial ficou acessível após uma rodada em 99,45% dos cenários; pacote de cartas e mochila após até duas rodadas em 99,99% e 99,97%, respectivamente; a primeira melhoria da árvore após até três em 100%. Esses números são resultados do modelo, não medições de jogo; não incluem deslocamento/venda nem bônus, e configurações personalizadas alteram o resultado.
+
+O JDK 21 portátil foi verificado por SHA-256. `CoreTest` passou com 573.983 posições e 12.157 caminháveis; a compilação do simulador também passou. O build Gradle foi executado, mas falhou em dois arquivos não alterados desta tarefa: `GearAnimation.java` e `QuantumAnimation.java` referenciam o campo inexistente `Entity.swinging`. Inspeção gráfica, sessão multiplayer real e migração de save anterior continuam pendentes.
+
+## Estado anterior — v0.10.10 Quantum Shredder V2
 
 Os cinco equipamentos receberam meshes/texturas Blockbench e poses pré-geradas por clip. `GearAnimation` seleciona idle, caminhada, corrida, mineração/canalização e impacto conforme movimento/ação; a Broca usa `mining_spin`. O Fragmentador V2 mantém os clips `idle`, `mining` e `charged`. Conversão vanilla aproxima rotações multi-eixo pelo eixo dominante. [Prévia do conjunto](docs/preview_equipamentos_blockbench.png). Testes/build ficam para GitHub Actions; inspeção visual pendente.
 
@@ -148,7 +156,7 @@ A fonte aberta nesta tarefa era a base v0.7.0 do RAR e do repositório público.
 
 ### Próxima versão
 
-A próxima atualização proposta é **v0.10.11 — Skill Tree**. Depois dela, vem **v0.11.0 — Exponential Growth**. Ver [NEXT_TASK.md](NEXT_TASK.md) para o painel de nós e os critérios de validação. O plano de prestígio foi substituído pela sequência 0.10.x e não é mais a próxima etapa.
+À época da v0.10.11, a próxima atualização proposta era **v0.11.0 — Exponential Growth**, agora implementada. A Skill Tree foi reorganizada visualmente sem alterar a progressão persistida; o plano de prestígio foi substituído pela sequência 0.10.x.
 
 ## Auditoria da v0.8.0 — Nexus Expansion (2026-12-08)
 

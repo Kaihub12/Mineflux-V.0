@@ -28,8 +28,7 @@ public final class ProgressionCatalog {
     public record Upgrade(String id, int maxLevel, long baseCost, Effect effect, double amount) {
         public long costAt(int currentLevel) {
             if (currentLevel < 0 || currentLevel >= maxLevel) return Long.MAX_VALUE;
-            double cost = baseCost * Math.pow(1.65, currentLevel);
-            return !Double.isFinite(cost) || cost >= Long.MAX_VALUE ? Long.MAX_VALUE : (long) Math.ceil(cost);
+            return Economy.exponentialCost(baseCost, currentLevel);
         }
     }
     public enum Synergy {

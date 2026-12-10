@@ -58,7 +58,10 @@ public enum Gear {
                 this == ABYSSAL ? 4 + 2 * (rank - 1) : 0);
     }
 
-    public long upgradeCost(int level) { return (price * (level + 1) + 1) / 2; }
+    public long upgradeCost(int level) {
+        if (level < 1 || level >= MAX_LEVEL) return Long.MAX_VALUE;
+        return Economy.exponentialCost(price, level - 1);
+    }
 
     public int bonusCount(int count, int level, double roll) {
         if (roll >= stats(level).procChance()) return count;
