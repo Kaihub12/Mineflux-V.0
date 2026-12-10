@@ -1,3 +1,8 @@
+## Documentação — consistência 0.10.x
+
+- Registros de 0.10.6 e da Sondagem da 0.10.5 com títulos próprios; roteiro reorganizado para incluir 0.10.6 e 0.10.7 na sequência Mining Revolution.
+- Próxima versão atualizada para 0.11.0 Exponential Growth em PROJECT_STATE; referências a Prestige marcadas como substituídas. Nenhum código alterado.
+
 ## 0.10.7 — Mining Frenzy & Card Inventory
 
 - Refeito o álbum como inventário virtual compacto: espaços de deck, coleção em grade, arraste/troca, Shift+clique, pilhas e contagem de cópias, filtros, busca, tooltip e prévia de fator/sinergia. Atalho C reconfigurável; leitura durante expedições e edição bloqueada até o retorno.
@@ -6,7 +11,7 @@
 - Protocolo atualizado para 12. CoreTest e build Gradle/NeoForge 21.1.244 executados com JDK 21. Validação visual e multiplayer real pendentes.
 - Próximo marco: v0.11.0 — Exponential Growth.
 
-## HUB v9 — Galeria ampliada
+## 0.10.6 — Portal Gallery Scale (HUB v9 — Galeria ampliada)
 
 - Nexus ampliado de 101×101 para 145×145 blocos.
 - Oito portais reunidos em uma fileira com molduras de 11×12, aberturas maiores e displays 3D em escala ampliada.
@@ -20,7 +25,7 @@
 - Energia recuperada em quebras manuais aceitas no combo, recargas independentes com bônus do Nexus e atalhos configuráveis V e B.
 - Estado sincronizado no HUD pelo protocolo 11. Poderes de corte aproveitam a coleta e as proteções das câmaras existentes.
 
-## 0.10.5 em desenvolvimento — Sondagem Industrial
+## 0.10.5 — Sondagem Industrial (registro de desenvolvimento, consolidado em 0.10.5)
 
 Implementada a Sondagem da Picareta Industrial, com atalho, indicação do custo no HUD e resultado privado. Um aviso orienta a segurar a ferramenta da rodada na mão principal antes de gastar uma carga. Testes do núcleo verificam a preservação da sequência e o isolamento das cargas entre rodadas. O teste de servidor confirmou os avisos, o isolamento da sondagem em duas câmaras e a venda única de cada recibo no HUB.
 
