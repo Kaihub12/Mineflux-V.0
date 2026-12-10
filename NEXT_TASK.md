@@ -1,14 +1,18 @@
-## Entrega recente — v0.11.0 Exponential Growth
+## Entrega recente — v0.12.0 Flux Builds
 
-As evoluções de mochila e ferramentas seguem `ceil(P0 × 1,65^n)`, mantendo os custos iniciais e as vendas existentes. `tools/EconomySim.java` documenta o modelo hipotético de mineração do Ferro, as primeiras compras e a taxa em 10.000 cenários. `CoreTest` passou; o build Gradle falha em `GearAnimation.java` e `QuantumAnimation.java` por referências a `Entity.swinging`. Inspeção visual, multiplayer real e save anterior seguem pendentes.
+O álbum permite guardar até três presets de ferramenta + deck. Aplicação valida posse, requisitos, cartas e slots no servidor, sem comprar itens ou alterar cópias. Codec opcional preserva saves anteriores; protocolo 15. `CoreTest` passou (573.983 posições, 12.157 caminháveis). Build Gradle permanece bloqueado por `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; inspeção gráfica, multiplayer e save anterior seguem pendentes.
+
+## Entrega anterior — v0.11.0 Exponential Growth
+
+Evoluções de mochila e ferramentas seguem `ceil(P0 × 1,65^n)`, preservando custos iniciais e preços-base de venda. `tools/EconomySim.java` registra o modelo de renda inicial e as primeiras compras em 10.000 cenários; `CoreTest` passou. Build local bloqueado por referências a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
 
 ## Entrega anterior — v0.10.11 Skill Tree
 
 Reorganizada a árvore existente em cinco ramos visuais (Extração, Poder, Tecnologia, Economia e Utilidade), com oito nós conectados por ramo, progresso visível e painel de detalhes. IDs, pontos, efeitos, validação server-authoritative, saves e protocolo preservados. Conferência gráfica no Minecraft e migração de save anterior pendentes.
 
-## Próxima etapa — v0.12.x Flux Builds
+## Próxima etapa — v0.13.x Advanced Arsenal
 
-Detalhar o escopo de builds e presets de equipamento/cartas antes de implementar. Preservar os fatores congelados por rodada, multiplicadores cumulativos e integridade dos recibos; incluir testes server-authoritative, persistência compatível e validação gráfica/multiplayer.
+Expandir escolhas de ferramentas e habilidades sem invalidar presets, ferramentas adquiridas, fatores congelados ou recibos. Definir o arsenal avançado e as regras de aquisição/progressão antes de alterar combate/mineração; validar no núcleo, servidor e cliente.
 
 ## Entrega anterior — v0.10.10 Quantum Shredder V2
 

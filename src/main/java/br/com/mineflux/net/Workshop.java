@@ -77,7 +77,7 @@ public final class Workshop {
         show(player, false);
     }
 
-    private static boolean meetsRequirements(Profile profile, Gear gear) {
+    static boolean meetsRequirements(Profile profile, Gear gear) {
         return profile.tier() >= gear.requiredBagTier && MiningConfig.unlocked(gear.requiredMine, profile.unlocked())
                 && profile.progression().level()>=ProgressionCatalog.requiredLevelGear(gear.id)
                 && profile.progression().level()>=ProgressionCatalog.requiredLevelMine(gear.requiredMine.ordinal());

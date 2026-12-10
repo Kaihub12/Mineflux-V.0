@@ -40,6 +40,15 @@ A revisão visual do HUD integra a base da v0.9.10.
 - [ ] Build Gradle: bloqueado por referências a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
 - [ ] Validar ritmo, telas e compras em cliente Minecraft; validar multiplayer e save anterior.
 
+## 0.12.0 — Flux Builds
+
+- [x] Adicionar três presets persistentes de ferramenta e deck no álbum.
+- [x] Salvar, aplicar e apagar presets com revisão server-authoritative no HUB junto ao Curador.
+- [x] Validar posse e requisitos de ferramentas, cópias de cartas e espaços disponíveis sem compras ao aplicar.
+- [x] Tornar o campo opcional para compatibilidade com perfis anteriores e testar regras no núcleo.
+- [x] Executar CoreTest com JDK 21.
+- [ ] Build Gradle bloqueado por `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validar inspeção gráfica, multiplayer e migração de save.
+
 Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
 
 - [ ] 0.10.x Mining Revolution
@@ -56,7 +65,7 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.10 Quantum Shredder V2 — Fragmentador V2, textura e clips animados importados.
   - [x] 0.10.11 Skill Tree — cinco ramos visuais com painel de nó; validação gráfica pendente.
 - [x] 0.11.0 Exponential Growth
-- [ ] 0.12.x Flux Builds
+- [x] 0.12.0 Flux Builds
 - [ ] 0.13.x Advanced Arsenal
 - [ ] 0.14.x Dynamic Mines
 - [ ] 0.15.x Mastery & Contracts

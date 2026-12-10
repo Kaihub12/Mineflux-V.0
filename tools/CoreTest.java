@@ -8,6 +8,7 @@ import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import br.com.mineflux.core.GearMastery;
+import br.com.mineflux.core.FluxBuilds;
 import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
@@ -257,6 +258,42 @@ public class CoreTest {
         check(Economy.payout(Long.MAX_VALUE,Economy.totalMultiplier(1e100,1e100))==Long.MAX_VALUE,"saturação");
     }
 
+    static void fluxBuilds() {
+        var ownedGear=new GearLoadout("",Map.of(Gear.INDUSTRIAL.id,1,Gear.CRYSTAL.id,1));
+        var current=new CardAlbum(Map.of("fortune",1,"duplication",2),Map.of(),
+                List.of("fortune"),3,1,7);
+        var builds=FluxBuilds.EMPTY.save(0,ownedGear.select(Gear.CRYSTAL),current,0);
+        check(builds.at(0).saved()&&builds.at(0).gearId().equals(Gear.CRYSTAL.id)
+                &&builds.at(0).deck().equals(List.of("fortune"))&&builds.revision()==1,
+                "salva preset de ferramenta e deck");
+        check(builds.save(1,ownedGear,current,0)==builds,"rejeita revisão obsoleta");
+        check(builds.save(FluxBuilds.SLOT_COUNT,ownedGear,current,1)==builds,"rejeita slot inválido");
+
+        var edited=current.clearDeck(current.revision()).withBuilds(builds);
+        var applied=builds.apply(0,ownedGear,edited,3,builds.revision());
+        check(applied!=null&&applied.gear().active()==Gear.CRYSTAL
+                &&applied.album().deck().equals(List.of("fortune"))
+                &&applied.album().revision()==edited.revision()+1,"aplica preset sem recriar cartas");
+        check(applied.album().owned(FluxCard.FORTUNE)==1&&applied.album().builds().equals(builds),
+                "aplicar preset preserva coleção e presets");
+
+        var evolved=edited.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,
+                edited.revision(),n->0).album();
+        check(evolved.builds().equals(builds),"mutação normal do álbum mantém presets");
+        check(builds.apply(0,GearLoadout.EMPTY,edited,3,builds.revision())==null,
+                "rejeita preset com ferramenta não possuída");
+        check(builds.clear(0,builds.revision()).at(0).saved()==false
+                &&builds.clear(0,builds.revision()).revision()==builds.revision()+1,
+                "apaga preset e avança revisão");
+
+        var duplicateSnapshot=new FluxBuilds(List.of(new FluxBuilds.FluxBuild(true,"",
+                List.of("fortune","fortune")),FluxBuilds.EMPTY_BUILD,FluxBuilds.EMPTY_BUILD),3);
+        check(duplicateSnapshot.apply(0,ownedGear,edited,3,3)==null,
+                "rejeita preset cujo deck excede as cópias possuídas");
+        var tooManySlots=builds.apply(0,ownedGear,edited,0,builds.revision());
+        check(tooManySlots==null,"rejeita preset incompatível com o limite de espaços liberados");
+    }
+
     static void progression() {
         check(ProgressionCatalog.nodes().size()==40,"cinco caminhos com oito nós");
         check(ProgressionCatalog.upgrade("mining_frenzy").maxLevel()==5,"melhoria de frenesi em cinco níveis");
@@ -471,6 +508,7 @@ public class CoreTest {
         rounds();
         equipment();
         cards();
+        fluxBuilds();
         progression();
         frenzy();
 

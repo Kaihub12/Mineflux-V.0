@@ -6,7 +6,7 @@
 | `hub`, `entity` | Geração e persistência do HUB, NPCs, viagens e troca de modo de jogo. |
 | `mine`, `item` | Câmaras privadas, regeneração, configuração, coleta virtual e Picareta de Serviço. |
 | `player` | Perfil imutável e persistência atômica em `playerdata/mineflux/<uuid>.dat`. |
-| `registry`, `net`, `client` | Registros NeoForge, protocolo 8, HUD, menus e teclas. |
+| `registry`, `net`, `client` | Registros NeoForge, protocolo 15, HUD, menus e teclas. |
 
 O servidor valida entrada, propriedade da câmara, posição, prazo e capacidade. Os drops do poço atualizam a mochila no perfil. O inventário comum fica fora da transação. A venda verifica o ID do recibo e grava o crédito e a baixa juntos. A câmara é um slot temporário na dimensão `mineflux:mines`; o poço é preparado novamente ao alocar um slot. Depois de um reinício, o login fecha uma rodada interrompida sem reatribuir o poço antigo.
 
@@ -28,6 +28,6 @@ Os seis arquivos em `models/blockbench/` incluem os cubos, seus pivôs, UVs por 
 
 ## Flux Cards
 
-FluxCard define raridade, peso e curva de evolução. CardAlbum é um valor imutável do perfil. O Curador verifica localização, saldo, cópias livres e revisão enviada pelo cliente. Coleção e débito são gravados na mesma operação. Perfis antigos recebem o álbum inicial por campo opcional. Na entrada, Chamber retém o deck e MiningRound persiste os fatores de venda. `Economy.totalMultiplier` compõe os fatores sem teto artificial abaixo de `Double.MAX_VALUE`; o pagamento final satura no limite de `long`. Recibos antigos usam fator de cartas 1. As expansões espaciais compartilham o conjunto de posições e a proteção contra recursão da mineração de equipamento.
+FluxCard define raridade, peso e curva de evolução. CardAlbum é um valor imutável do perfil e inclui três presets opcionais de `FluxBuilds`; perfis antigos recebem três slots vazios. O Curador valida localização, saldo, cópias livres e revisões. Aplicar preset verifica ferramenta liberada, cartas possuídas e capacidade do deck, sem fazer compras. Coleção e débito são gravados na mesma operação. Na entrada, Chamber retém o deck e MiningRound persiste os fatores de venda. `Economy.totalMultiplier` compõe os fatores sem teto artificial abaixo de `Double.MAX_VALUE`; o pagamento final satura no limite de `long`. Recibos antigos usam fator de cartas 1. As expansões espaciais compartilham o conjunto de posições e a proteção contra recursão da mineração de equipamento.
 
 A chance combinada de um efeito aleatório é 1 − 1/produto dos fatores. Capacidade máxima de 100.000 recursos, raio planar máximo de 3, cadeia de até 32 blocos e atração de até 8 minérios por quebra inicial. O núcleo instável usa quebras individuais autorizadas pelo servidor.

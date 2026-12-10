@@ -3,18 +3,23 @@ package br.com.mineflux.core;
 import java.util.*;
 
 public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
-                        int slots, int packs, long revision, List<String> pending) {
+                        int slots, int packs, long revision, List<String> pending, FluxBuilds builds) {
     public static final int PACK_COST=225, MAX_SLOTS=12, MAX_LEVEL=5;
-    public static final CardAlbum EMPTY=new CardAlbum(Map.of(),Map.of(),List.of(),3,1,0);
+    public static final CardAlbum EMPTY=new CardAlbum(Map.of(),Map.of(),List.of(),3,1,0,List.of(),FluxBuilds.EMPTY);
     public enum Action { BUY, PACK, OPEN, EQUIP, REMOVE, EVOLVE, SLOT, CHOOSE }
     public record Change(CardAlbum album,long cost,List<String> revealed) {}
     public CardAlbum {
         copies=Map.copyOf(copies); levels=Map.copyOf(levels); deck=List.copyOf(deck);
         pending=List.copyOf(pending);
+        builds=builds==null?FluxBuilds.EMPTY:builds;
+    }
+    public CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
+                     int slots, int packs, long revision, List<String> pending) {
+        this(copies,levels,deck,slots,packs,revision,pending,FluxBuilds.EMPTY);
     }
     public CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
                      int slots, int packs, long revision) {
-        this(copies, levels, deck, slots, packs, revision, List.of());
+        this(copies, levels, deck, slots, packs, revision, List.of(), FluxBuilds.EMPTY);
     }
 
     public int owned(FluxCard c) { return copies.getOrDefault(c.id(),0); }
@@ -30,7 +35,7 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
             if(next.get(target).equals(cardId))return this;
             next.set(target,cardId);
         } else next.add(cardId);
-        return new CardAlbum(copies,levels,next,slots,packs,revision+1,pending);
+        return new CardAlbum(copies,levels,next,slots,packs,revision+1,pending,builds);
     }
     /** Troca dois espaços ou retira uma carta; espaços vazios são representados pela lista curta. */
     public CardAlbum moveDeck(int source,int target,long expected) {
@@ -39,7 +44,7 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
         if(target==-1||target>=next.size()) next.remove(source);
         else if(source!=target) Collections.swap(next,source,target);
         else return this;
-        return new CardAlbum(copies,levels,next,slots,packs,revision+1,pending);
+        return new CardAlbum(copies,levels,next,slots,packs,revision+1,pending,builds);
     }
     public CardAlbum quickToggle(String cardId,int maxSlots,long expected) {
         FluxCard card=FluxCard.byId(cardId);
@@ -49,7 +54,10 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
     }
     public CardAlbum clearDeck(long expected) {
         if(expected!=revision||revision==Long.MAX_VALUE||deck.isEmpty())return this;
-        return new CardAlbum(copies,levels,List.of(),slots,packs,revision+1,pending);
+        return new CardAlbum(copies,levels,List.of(),slots,packs,revision+1,pending,builds);
+    }
+    public CardAlbum withBuilds(FluxBuilds next) {
+        return next == builds ? this : new CardAlbum(copies,levels,deck,slots,packs,revision,pending,next);
     }
     public double factor(FluxCard c) {
         double total=1;
@@ -111,7 +119,7 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
                 inventory.put(c.id(),owned(c)-1); ranks.put(c.id(),level(c)+1);
             }
         }
-        return new Change(new CardAlbum(inventory,ranks,equipped,space,packages,revision+1,choices),cost,choices);
+        return new Change(new CardAlbum(inventory,ranks,equipped,space,packages,revision+1,choices,builds),cost,choices);
     }
 
     private static FluxCard draw(java.util.function.IntUnaryOperator random, List<FluxCard> available) {

@@ -34,6 +34,14 @@ public final class Curator {
                 Codec.LONG.fieldOf("revision").forGetter(Request::revision)).apply(i,Request::new));
         public Type<Request> type(){return TYPE;}
     }
+    public record BuildRequest(int action,int slot,long revision) implements CustomPacketPayload {
+        static final Type<BuildRequest> TYPE=new Type<>(MineFlux.id("build_action"));
+        static final Codec<BuildRequest> CODEC=RecordCodecBuilder.create(i->i.group(
+                Codec.intRange(0,2).fieldOf("action").forGetter(BuildRequest::action),
+                Codec.intRange(0,FluxBuilds.SLOT_COUNT-1).fieldOf("slot").forGetter(BuildRequest::slot),
+                Codec.LONG.fieldOf("revision").forGetter(BuildRequest::revision)).apply(i,BuildRequest::new));
+        public Type<BuildRequest> type(){return TYPE;}
+    }
     public static void show(ServerPlayer p,boolean open) {
         Profile profile=Profile.of(p);
         var synergy=ProgressionService.activeSynergy(profile);
@@ -71,6 +79,53 @@ public final class Curator {
             }
             if(next.deck().size()>limit)next=album;
             if(next!=album)Profile.save(player,profile.withCards(next,0));
+        }
+        show(player,false);
+    }
+    private static void build(ServerPlayer player,BuildRequest request) {
+        Profile profile=Profile.of(player);
+        CardAlbum album=profile.cards();
+        FluxBuilds builds=album.builds();
+        if(profile.round().active()||!br.com.mineflux.hub.HubManager.inHub(player)
+                ||!ServerActions.near(player,HubLayout.Role.CURATOR)
+                ||request.revision()!=builds.revision()) {
+            if(request.revision()!=builds.revision())
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.stale"),true);
+            show(player,false);
+            return;
+        }
+        FluxBuilds nextBuilds=builds;
+        if(request.action()==0) {
+            nextBuilds=builds.save(request.slot(),profile.gear(),album,request.revision());
+            if(nextBuilds!=builds) Profile.save(player,profile.withCards(album.withBuilds(nextBuilds),0));
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.saved",
+                    request.slot()+1),true);
+        } else if(request.action()==1) {
+            FluxBuilds.Applied applied=builds.apply(request.slot(),profile.gear(),album,
+                    ProgressionService.maximumCardSlots(profile.progression()),request.revision());
+            if(applied==null) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.invalid"),true);
+            } else {
+                Gear selected=applied.gear().active();
+                if(selected!=null&&!Workshop.meetsRequirements(profile,selected)) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.locked"),true);
+                } else if(!applied.gear().equals(profile.gear())||applied.album()!=album) {
+                    Profile next=profile.withGear(applied.gear(),0).withCards(applied.album(),0);
+                    Profile.save(player,next);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.applied",
+                            request.slot()+1),true);
+                } else {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.applied",
+                            request.slot()+1),true);
+                }
+            }
+        } else if(request.action()==2) {
+            nextBuilds=builds.clear(request.slot(),request.revision());
+            if(nextBuilds!=builds) {
+                Profile.save(player,profile.withCards(album.withBuilds(nextBuilds),0));
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.deleted",
+                        request.slot()+1),true);
+            }
         }
         show(player,false);
     }
@@ -135,6 +190,9 @@ public final class Curator {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
         registrar.playToServer(Open.TYPE,Open.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())show(p,true);});
         registrar.playToServer(Move.TYPE,Move.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())move(p,r);});
+        registrar.playToServer(BuildRequest.TYPE,ByteBufCodecs.fromCodec(BuildRequest.CODEC),(r,ctx)->{
+            if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())build(p,r);
+        });
         registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC),(r,ctx)->{
             if(!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
             Profile profile=Profile.of(p);

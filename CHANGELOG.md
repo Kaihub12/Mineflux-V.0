@@ -1,3 +1,12 @@
+## 0.12.0 — Flux Builds
+
+- Adicionados três slots de preset no álbum para salvar combinação atual de ferramenta selecionada e deck.
+- Ações de salvar, aplicar e apagar são validadas pelo servidor, com controle de revisão, HUB e proximidade do Curador.
+- Aplicar exige ferramenta possuída/liberada, cartas ainda possuídas e espaços disponíveis; não compra itens nem altera cópias.
+- Presets persistidos no codec opcional de `CardAlbum`; saves antigos recebem slots vazios. Protocolo de rede atualizado para 15.
+- CoreTest recebeu casos para revisão stale, seleção, posse, duplicação, limites de slots e preservação nos fluxos do álbum; passou com 573.983 posições e 12.157 caminháveis.
+- Build Gradle executado com JDK 21, mas bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`. Inspeção gráfica, multiplayer e migração de save pendentes.
+
 ## 0.11.0 — Exponential Growth
 
 - Evoluções repetidas da mochila e das ferramentas agora custam `ceil(P0 × 1,65^n)`, alinhadas à curva exponencial existente na árvore. O primeiro custo permanece 250 FC para mochila e preço-base do equipamento para ferramenta.

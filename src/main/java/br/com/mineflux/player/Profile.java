@@ -87,6 +87,17 @@ public record Profile(long coins, boolean visited, int previousMode,
             Codec.unboundedMap(Codec.STRING, Codec.intRange(1, Gear.MAX_LEVEL))
                     .optionalFieldOf("levels", Map.of()).forGetter(GearLoadout::levels)
     ).apply(i, GearLoadout::new));
+    private static final Codec<br.com.mineflux.core.FluxBuilds.FluxBuild> FLUX_BUILD_CODEC =
+            RecordCodecBuilder.create(i -> i.group(
+                    Codec.BOOL.optionalFieldOf("saved", false).forGetter(br.com.mineflux.core.FluxBuilds.FluxBuild::saved),
+                    Codec.STRING.optionalFieldOf("gear", "").forGetter(br.com.mineflux.core.FluxBuilds.FluxBuild::gearId),
+                    Codec.STRING.listOf(0, CardAlbum.MAX_SLOTS).optionalFieldOf("deck", List.of())
+                            .forGetter(br.com.mineflux.core.FluxBuilds.FluxBuild::deck)
+            ).apply(i,br.com.mineflux.core.FluxBuilds.FluxBuild::new));
+    public static final Codec<br.com.mineflux.core.FluxBuilds> BUILDS_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.list(FLUX_BUILD_CODEC).optionalFieldOf("slots",List.of()).forGetter(br.com.mineflux.core.FluxBuilds::slots),
+            Codec.LONG.optionalFieldOf("revision",0L).forGetter(br.com.mineflux.core.FluxBuilds::revision)
+    ).apply(i,br.com.mineflux.core.FluxBuilds::new));
 
     public static final Codec<CardAlbum> CARDS = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(Codec.STRING,Codec.intRange(0,100000)).fieldOf("copies").forGetter(CardAlbum::copies),
@@ -95,8 +106,11 @@ public record Profile(long coins, boolean visited, int previousMode,
             Codec.intRange(3,12).fieldOf("slots").forGetter(CardAlbum::slots),
             Codec.intRange(0,1000).fieldOf("packs").forGetter(CardAlbum::packs),
             Codec.LONG.fieldOf("revision").forGetter(CardAlbum::revision),
-            Codec.STRING.listOf(0, 3).optionalFieldOf("pending", List.of()).forGetter(CardAlbum::pending)
-    ).apply(i,CardAlbum::new));
+            Codec.STRING.listOf(0, 3).optionalFieldOf("pending", List.of()).forGetter(CardAlbum::pending),
+            BUILDS_CODEC.optionalFieldOf("builds",br.com.mineflux.core.FluxBuilds.EMPTY)
+                    .forGetter(CardAlbum::builds)
+    ).apply(i,(copies,levels,deck,slots,packs,revision,pending,builds)->
+            new CardAlbum(copies,levels,deck,slots,packs,revision,pending,builds)));
 
     private static final Codec<ProgressionData> PROGRESSION_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, Integer.MAX_VALUE).fieldOf("level").forGetter(ProgressionData::level),

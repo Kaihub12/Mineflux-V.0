@@ -1,4 +1,10 @@
-## Estado atual — v0.11.0 Exponential Growth
+## Estado atual — v0.12.0 Flux Builds
+
+O álbum oferece três slots de preset para ferramenta selecionada e deck. Salvar e apagar atualizam uma revisão própria; aplicar valida no servidor se a ferramenta já pertence ao jogador e segue liberada, se cada carta ainda está possuída e se o deck cabe nos slots atuais. Nenhuma compra ocorre ao aplicar. Os presets ficam aninhados no `CardAlbum` e são opcionais no codec, portanto saves antigos recebem três slots vazios; o protocolo de rede foi incrementado para 15.
+
+`CoreTest` passou com 573.983 posições e 12.157 caminháveis; os casos novos cobrem revisão obsoleta, slots, aplicação, cópias insuficientes e preservação dos presets. O build Gradle com JDK 21 foi executado e está bloqueado somente por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`. Inspeção gráfica, multiplayer e migração de save anterior continuam pendentes.
+
+## Estado anterior — v0.11.0 Exponential Growth
 
 As evoluções repetidas de mochila e ferramentas seguem `ceil(P0 × 1,65^n)`, reutilizando a taxa já aplicada às melhorias da árvore. O primeiro custo de cada família e os preços-base de venda permanecem iguais; a mochila passa de 250/500/750 para 250/413/681 FC nos três primeiros tiers, e a Picareta Industrial de 120/180/240/300 para 120/198/327/540 FC. A curva de XP, as recompensas, o multiplicador 12×, a saturação, os fatores congelados e os recibos de venda única não mudaram.
 

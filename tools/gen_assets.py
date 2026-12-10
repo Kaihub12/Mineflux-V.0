@@ -158,6 +158,29 @@ T = {
  "card.mineflux.kind.coleta": ("Coleta · %s ×%s", "Gather · %s ×%s"),
  "card.mineflux.kind.corte": ("Corte · %s ×%s", "Cut · %s ×%s"),
  "card.mineflux.kind.suporte": ("Suporte · %s ×%s", "Support · %s ×%s"),
+ "gui.mineflux.build.open": ("Presets de build", "Build presets"),
+ "gui.mineflux.build.title": ("MINEFLUX · PRESETS DE BUILD", "MINEFLUX · BUILD PRESETS"),
+ "gui.mineflux.build.subtitle": ("Salve e aplique ferramenta + deck", "Save and apply tool + deck"),
+ "gui.mineflux.build.slot": ("Build %s · %s", "Build %s · %s"),
+ "gui.mineflux.build.saved": ("Salva", "Saved"),
+ "gui.mineflux.build.empty": ("Vazia", "Empty"),
+ "gui.mineflux.build.save": ("Salvar atual", "Save current"),
+ "gui.mineflux.build.apply": ("Aplicar", "Apply"),
+ "gui.mineflux.build.delete": ("Apagar", "Delete"),
+ "gui.mineflux.build.back": ("Voltar", "Back"),
+ "gui.mineflux.build.empty.detail": ("Selecione um espaço e salve sua ferramenta e deck atuais.", "Choose a slot and save your current tool and deck."),
+ "gui.mineflux.build.tool": ("Ferramenta: %s", "Tool: %s"),
+ "gui.mineflux.build.deck": ("Cartas no deck: %s", "Cards in deck: %s"),
+ "gui.mineflux.build.service": ("Picareta de Serviço", "Service Pickaxe"),
+ "gui.mineflux.build.no_cards": ("Deck vazio", "Empty deck"),
+ "gui.mineflux.build.locked": ("Builds só podem ser editadas no HUB, perto do Curador.", "Builds can only be edited in the HUB near the Curator."),
+ "gui.mineflux.build.hint": ("Três espaços · presets não compram cartas nem ferramentas.", "Three slots · presets do not buy cards or tools."),
+ "build.mineflux.saved": ("Build %s salva.", "Build %s saved."),
+ "build.mineflux.applied": ("Build %s aplicada.", "Build %s applied."),
+ "build.mineflux.deleted": ("Build %s apagada.", "Build %s deleted."),
+ "build.mineflux.locked": ("A ferramenta desta build ainda não está liberada.", "The tool in this build is not unlocked yet."),
+ "build.mineflux.invalid": ("Build vazia ou incompatível com cartas/espaços atuais.", "Build is empty or incompatible with current cards/slots."),
+ "build.mineflux.stale": ("Build mudou; dados atualizados. Tente novamente.", "Build changed; data refreshed. Try again."),
  "key.categories.mineflux": ("MineFlux", "MineFlux"),
  "key.mineflux.hub": ("Ir para o HUB", "Go to HUB"),
  "key.mineflux.menu": ("Abrir menu MineFlux", "Open MineFlux menu"),
@@ -336,5 +359,8 @@ for path, (names, names_en) in PATH_TITLES.items():
                   (32,8,3,1,48,12,4,1))[i]
         T[f"progression.mineflux.node.{node_id}.desc"] = (effect[0] % amount, effect[1] % amount)
 for i, lang in enumerate(("pt_br", "en_us")):
-    dump(A / f"lang/{lang}.json", {k: v[i] for k, v in T.items()})
+    path = A / f"lang/{lang}.json"
+    translations = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    translations.update({k: v[i] for k, v in T.items()})
+    dump(path, translations)
 print("assets ok")
