@@ -1,17 +1,19 @@
-## 0.15.1 — Nexus Reborn (candidato)
+> Datas em `AAAA-MM-DD`, no fuso America/Sao_Paulo (UTC−03:00 em dezembro de 2026). Datas acrescentadas refletem o registro de implementação no histórico Git, não publicação de release. Para 0.4.1 e 0.5.0, 2026-12-08 é o primeiro registro encontrado no repositório (commit `ce0106f`), não a data original de criação. A 0.10.11 já consta no histórico em 2026-12-10 (commit `58fcacf`). A 0.15.1, quando presente, tem data de início do candidato, não de lançamento. Consulte o histórico do Git para os horários e commits completos.
+
+## 0.15.1 — Nexus Reborn (candidato) — 2026-12-10
 
 - Layout v10: arcos de distrito, trilhas de cor, halo do reator e cobertura do Santuário, preservando os acessos existentes.
 - Álbum paginado com miniaturas maiores e prévia de arte, probabilidade exata de inclusão entre três cartas, correções de arraste e verificações locais de compra.
 - Testes de probabilidade e geometria adicionados. CI e validações reais do candidato pendentes.
 
-## 0.15.0 — Arcana Revolution
+## 0.15.0 — Arcana Revolution — 2026-12-10
 
 - Catálogo de 22 Arcanos com 15 IDs legados preservados; sete novos efeitos limitados e deck congelado por rodada.
 - Álbum em ordem de Tarot, coleção não descoberta, probabilidade da primeira oferta, descrições e 22 mapeamentos de projeção.
 - HUD recebe custo de energia real; protocolo 18. Novos testes de catálogo, efeitos e compatibilidade de IDs.
 - 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e validações em cliente ainda pendentes. Integrado à main com CI aprovado e artefato gerado.
 
-## 0.14.0 — Dynamic Mines
+## 0.14.0 — Dynamic Mines — 2026-12-10
 
 - Cristal agora alterna quatro setores por câmara em ciclos de 60 s: aviso de 4 s e ressonância de 12 s, com +20% de velocidade de quebra no setor ativo.
 - Magma inicia um aviso no segundo 36 de cada ciclo; a zona quente dura 12 s após 4 s de aviso e aplica -15% de velocidade de quebra.
@@ -19,7 +21,7 @@
 - HUD, avisos PT-BR/EN-US, som e partículas comunicam fases e setores. O protocolo de rede foi atualizado para 17.
 - Sem alterações em drops, preços, capacidade, duração, recibos ou formato de saves. `CoreTest` e `gradlew.bat build` passaram com JDK 21; `gradle test` permanece `NO-SOURCE`. PT-BR/EN-US têm 400 chaves idênticas. Cliente gráfico, multiplayer, save anterior e playtest seguem pendentes.
 
-## 0.13.0 — Advanced Arsenal
+## 0.13.0 — Advanced Arsenal — 2026-12-10
 
 - Adicionados seis projetos permanentes: cabeça de precisão ou área; núcleo de velocidade ou venda; soquete de prospecção ou recarga.
 - Projetos custam 900/1.800/3.600 FC por categoria, são comprados uma vez e instalados por ferramenta na Oficina.
@@ -31,7 +33,7 @@
 - Auditoria da sprint confirmou que não há fontes GameTest/JUnit ou saves de teste no repositório; cliente, multiplayer, migração de save e playtest seguem sem validação.
 - README reorganizado como guia conciso de apresentação, instalação, controles e desenvolvimento; histórico detalhado mantido neste changelog.
 
-## 0.12.0 — Flux Builds
+## 0.12.0 — Flux Builds — 2026-12-10
 
 - Adicionados três slots de preset no álbum para salvar combinação atual de ferramenta selecionada e deck.
 - Ações de salvar, aplicar e apagar são validadas pelo servidor, com controle de revisão, HUB e proximidade do Curador.
@@ -40,7 +42,7 @@
 - CoreTest recebeu casos para revisão stale, seleção, posse, duplicação, limites de slots e preservação nos fluxos do álbum; passou com 573.983 posições e 12.157 caminháveis.
 - Build Gradle executado com JDK 21, mas bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`. Inspeção gráfica, multiplayer e migração de save pendentes.
 
-## 0.11.0 — Exponential Growth
+## 0.11.0 — Exponential Growth — 2026-12-10
 
 - Evoluções repetidas da mochila e das ferramentas agora custam `ceil(P0 × 1,65^n)`, alinhadas à curva exponencial existente na árvore. O primeiro custo permanece 250 FC para mochila e preço-base do equipamento para ferramenta.
 - Adicionado `tools/EconomySim.java`: modelo reproduzível da mina de Ferro, drops ponderados, capacidade, recibos, XP/recompensas e acessibilidade das primeiras compras em 10.000 cenários.
@@ -48,7 +50,7 @@
 - Preservados preços-base de venda, 12×, fatores congelados, saturação e venda única. Sem migração de save ou alteração de protocolo.
 - JDK 21 portátil verificado; `CoreTest` passou. Build Gradle executado, mas falhou em arquivos não alterados (`GearAnimation.java` e `QuantumAnimation.java`) por referências a `Entity.swinging`. Inspeção gráfica, multiplayer real e save anterior ainda aguardam validação.
 
-## 0.10.11 — Skill Tree
+## 0.10.11 — Skill Tree — 2026-12-10
 
 - Reorganizada a tela da árvore em cinco ramos: Extração, Poder, Tecnologia, Economia e Utilidade.
 - Cada ramo apresenta oito nós conectados em sequência, estado visual, progresso e painel com efeito, nível requerido, custo, pré-requisito e desbloqueio.
@@ -57,7 +59,7 @@
 - JDK 21/build/testes não disponíveis nesta sessão: o Java ativo é 8 e o NeoForge requer Java 17 ou superior. A inspeção gráfica no Minecraft e a abertura de save anterior continuam pendentes.
 - Próxima etapa proposta: v0.11.0 Exponential Growth.
 
-## 0.10.10 — Quantum Shredder V2
+## 0.10.10 — Quantum Shredder V2 — 2026-12-10
 
 - Atualizados os cinco equipamentos com novos meshes/texturas Blockbench; mantido o Fragmentador Quântico V2 de 275 cubos.
 - Os clips `idle`, `mining` e `charged` foram convertidos em oito poses cada, selecionadas por predicate de item. O cliente usa o modo `mining` durante a quebra válida e `charged` após `QUANTUM_PULSE`.
@@ -67,7 +69,7 @@
 - Verificação: build/testes não executados localmente a pedido do usuário; ficam para GitHub Actions. Inspeção gráfica no Minecraft permanece pendente.
 - Próximo módulo proposto: v0.10.11 Skill Tree.
 
-## 0.10.9 — Pickaxe Awakening
+## 0.10.9 — Pickaxe Awakening — 2026-12-10
 
 - Adicionada maestria persistente por ferramenta: blocos quebrados manualmente, unidades aceitas pela mochila e valor-base em Fluxcoins.
 - A Oficina exibe os requisitos do próximo nível e pede confirmação; o servidor revalida nível e metas antes de evoluir. Partículas e som confirmam a evolução. A evolução paga original permanece.
@@ -76,7 +78,7 @@
 - Verificação: CoreTest passou (`OK: 573983 posições, 12157 caminháveis`); build Gradle 8.14.3/NeoForge 21.1.244 passou com JDK 21 e gerou `mineflux-0.10.9.jar`. A tarefa Gradle `test` é `NO-SOURCE`; JSONs PT/EN têm 332 chaves correspondentes. Validação gráfica e leitura de save real anterior pendentes.
 - Próximo módulo proposto após esta atualização: v0.10.11 Skill Tree.
 
-## 0.10.8 — Great Rebalance
+## 0.10.8 — Great Rebalance — 2026-12-10
 
 - Quebra mais lenta: fator global 0,60 nas minas (cliente e servidor), teto de 1,75× para a aceleração acumulada e Frenesi de +75% para +40%. Velocidades das picaretas reduzidas (ex.: Plasma 2,10 → 1,50; Industrial 1,35 → 1,00).
 - XP por unidade passou de `5 + 4 × mina` para `2 + 2 × mina`; curva de nível `120 + 60n + 30n²`; recompensa de nível `100 + 60n + 15n²`. Simulação aponta o nível 18 em ~5 h (antes ~1 h).
@@ -85,12 +87,12 @@
 - Removidos os poderes que revelavam minério (Sondagem Industrial e Ressonância Cristalina). Novos: Golpe Reforçado (Industrial) e Estilhaço Cristalino (Cristalina). A sinergia Ressonância Cristalina não mudou. Protocolo 13.
 - Verificação: CoreTest passou com JDK 21; `tools/BalanceSim.java` adicionado. O build Gradle/NeoForge e a validação em jogo não foram executados neste ambiente (sem acesso ao Maven do NeoForge): é preciso compilar e testar o cliente e o servidor. A calibração é de modelo, não de medição.
 
-## Documentação — consistência 0.10.x
+## Documentação — consistência 0.10.x — 2026-12-10
 
 - Registros de 0.10.6 e da Sondagem da 0.10.5 com títulos próprios; roteiro reorganizado para incluir 0.10.6 e 0.10.7 na sequência Mining Revolution.
 - Próxima versão atualizada para 0.11.0 Exponential Growth em PROJECT_STATE; referências a Prestige marcadas como substituídas. Nenhum código alterado.
 
-## 0.10.7 — Mining Frenzy & Card Inventory
+## 0.10.7 — Mining Frenzy & Card Inventory — 2026-12-09
 
 - Refeito o álbum como inventário virtual compacto: espaços de deck, coleção em grade, arraste/troca, Shift+clique, pilhas e contagem de cópias, filtros, busca, tooltip e prévia de fator/sinergia. Atalho C reconfigurável; leitura durante expedições e edição bloqueada até o retorno.
 - Movimentações e remoções validadas no servidor por revisão, cópias disponíveis, espaços desbloqueados e estado da expedição. Codec persistente das cartas preservado; nenhum item de carta é criado no inventário vanilla.
@@ -98,7 +100,7 @@
 - Protocolo atualizado para 12. CoreTest e build Gradle/NeoForge 21.1.244 executados com JDK 21. Validação visual e multiplayer real pendentes.
 - Próximo marco: v0.11.0 — Exponential Growth.
 
-## 0.10.6 — Portal Gallery Scale (HUB v9 — Galeria ampliada)
+## 0.10.6 — Portal Gallery Scale (HUB v9 — Galeria ampliada) — 2026-12-09
 
 - Nexus ampliado de 101×101 para 145×145 blocos.
 - Oito portais reunidos em uma fileira com molduras de 11×12, aberturas maiores e displays 3D em escala ampliada.
@@ -106,17 +108,17 @@
 - A versão do layout subiu para 9, removendo estruturas antigas e remapeando NPCs, vitrines e projeções sem mudar perfis, minas ou recibos.
 - CoreTest JDK 21 passou: 573.983 posições e 12.157 caminháveis. Build Gradle 8.14.3 passou em cópia isolada com JDK 21 e NeoForge 21.1.244; a tarefa `test` é `NO-SOURCE`. Inspeção gráfica pendente.
 
-## 0.10.5 — Active Powers
+## 0.10.5 — Active Powers — 2026-12-09
 
 - Poderes para as seis ferramentas evolutivas e para Fratura Sísmica, Efeito Dominó, Singularidade e Núcleo Instável.
 - Energia recuperada em quebras manuais aceitas no combo, recargas independentes com bônus do Nexus e atalhos configuráveis V e B.
 - Estado sincronizado no HUD pelo protocolo 11. Poderes de corte aproveitam a coleta e as proteções das câmaras existentes.
 
-## 0.10.5 — Sondagem Industrial (registro de desenvolvimento, consolidado em 0.10.5)
+## 0.10.5 — Sondagem Industrial (registro de desenvolvimento, consolidado em 0.10.5) — 2026-12-09
 
 Implementada a Sondagem da Picareta Industrial, com atalho, indicação do custo no HUD e resultado privado. Um aviso orienta a segurar a ferramenta da rodada na mão principal antes de gastar uma carga. Testes do núcleo verificam a preservação da sequência e o isolamento das cargas entre rodadas. O teste de servidor confirmou os avisos, o isolamento da sondagem em duas câmaras e a venda única de cada recibo no HUB.
 
-## 0.10.4 — Visual Collection
+## 0.10.4 — Visual Collection — 2026-12-09
 
 Coletas confirmadas fragmentam visualmente o recurso aceito e atraem as partículas ao jogador. O tamanho do efeito acompanha a quantidade aceita, tem limite por evento e expansões usam intensidade reduzida. Quatro faixas de valor base recebem cores, sons e rótulos de raridade localizados. Os efeitos não criam `ItemEntity` nem drops econômicos físicos; mochila, recibo, preços, multiplicadores e saves permanecem no fluxo existente. Nenhuma mudança de protocolo ou formato de save.
 
@@ -130,19 +132,19 @@ Personalização restaurada conforme esclarecimento: a forma de portal vanilla f
 
 O campo interno de cada portal agora anima no Minecraft por uma folha de 12 quadros e metadados `.mcmeta`; o projeto Java do Blockbench continua exibindo seu quadro estático inicial.
 
-## 0.10.3 — Combo System
+## 0.10.3 — Combo System — 2026-12-09
 
 Cada quebra manual com coleta aceita soma um passo ao combo. A janela padrão é de 60 ticks do servidor (`comboWindowTicks`). A cada cinco passos, a rodada concede uma carga, até três. Para gastar uma carga e garantir um crítico de integridade, mine um minério especial agachado com a ferramenta da rodada. A pausa encerra a sequência e conserva as cargas até o fim da rodada. Quebras derivadas e golpes parciais não avançam o contador.
 
-## 0.10.2 — Mineral Resistance
+## 0.10.2 — Mineral Resistance — 2026-12-09
 
 Nos poços privados, diamante de ardósia, esmeralda de ardósia e detritos ancestrais têm 4, 6 e 8 pontos de integridade. Cada tentativa completa de quebra aplica potência. A picareta de serviço aplica 1 ponto e tem 5% de crítico. Equipamentos evolutivos aplicam 2 a 4 pontos e têm 7% a 15% de crítico conforme o nível. O crítico dobra o dano de integridade. Área e cadeia aplicam potência sem sortear críticos. A coleta ocorre pela quebra final habitual.
 
-## 0.10.1 — Mining Feedback
+## 0.10.1 — Mining Feedback — 2026-12-09
 
 Impactos usam a quantidade aceita na coleta e os fragmentos do recurso aceito de maior valor base. Diamante, esmeralda, fragmento de eco e detrito ancestral recebem brilho e som de descoberta. O envio é privado e limitado a 16 blocos, com intervalos separados para golpes, expansões e descobertas. Quatro controles independentes no cliente.
 
-## 0.10.0 — Mining Core
+## 0.10.0 — Mining Core — 2026-12-09
 
 Na entrada da câmara, MiningAttributes captura equipamento, progressão, sinergia e deck. MiningRound guarda os fatores do recibo no formato existente. Cada coleta aceita emite MiningResultEvent no servidor com origem manual ou derivada e quantidade efetiva. Potência, críticos e custo de energia têm valores neutros.
 
@@ -241,9 +243,9 @@ O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho a
 ## Documentação e Regras — 2026-12-08
 - Criado `AGENTS.md` na raiz do projeto (`mineflux/`) com regras permanentes de idioma, continuidade documental, estabilidade, veracidade e ausência de dependência de comandos no chat do Minecraft.
 - Atualizados `README.md`, `PROJECT_STATE.md`, `ROADMAP.md`, `NEXT_TASK.md` e `CHANGELOG.md` mantendo o histórico anterior e registrando a divergência observada entre os metadados `0.7.0` (`gradle.properties`, `neoforge.mods.toml`) e a base implementada `0.5.0` (M1–M5), além da ausência de JDK 21/`bash` no `PATH` local.
-## 0.5.0 — Flux Cards
+## 0.5.0 — Flux Cards — 2026-12-08
 - Curador, coleção persistente, 15 cartas, pacotes, filtros, evolução, slots e efeitos combinados por rodada.
-## 0.4.1 — Visual Overhaul
+## 0.4.1 — Visual Overhaul — 2026-12-08
 - Seis montagens voxel editáveis no Blockbench, atlas por face, energia animada e rotor de plasma em quatro poses.
 ## 0.4.0 — 2026-12-08
 - Oficina com seis ferramentas voxel, compra, seleção, cinco níveis e comparação de atributos.
