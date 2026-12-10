@@ -274,7 +274,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("17");
+        PayloadRegistrar registrar = event.registrar("18");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);

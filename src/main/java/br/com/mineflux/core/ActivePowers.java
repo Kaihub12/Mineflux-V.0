@@ -14,11 +14,15 @@ public final class ActivePowers {
     private final double cooldownReduction;
     private final long[] readyAt = new long[Slot.values().length];
     private int energy = INITIAL_ENERGY;
+    private final int rechargePerBreak;
+    private final int energyDiscount;
 
     public ActivePowers(MiningAttributes attributes) {
         tool = ActivePower.fromTool(attributes.gear());
         card = ActivePower.fromDeck(attributes.deck());
         cooldownReduction = attributes.cooldownReduction();
+        rechargePerBreak=ENERGY_PER_BREAK+(int)Math.round(ENERGY_PER_BREAK*attributes.deck().boundedBonus(FluxCard.HERMIT,1));
+        energyDiscount=(int)Math.round(10*attributes.deck().boundedBonus(FluxCard.JUDGEMENT,.30));
     }
 
     public ActivePower power(Slot slot) { return slot == Slot.TOOL ? tool : card; }
@@ -27,7 +31,7 @@ public final class ActivePowers {
 
     public boolean recharge() {
         if (energy == MAX_ENERGY || (tool == ActivePower.NONE && card == ActivePower.NONE)) return false;
-        energy = Math.min(MAX_ENERGY, energy + ENERGY_PER_BREAK);
+        energy = Math.min(MAX_ENERGY, energy + rechargePerBreak);
         return true;
     }
 
@@ -35,13 +39,15 @@ public final class ActivePowers {
         var power = power(slot);
         if (power == ActivePower.NONE) return Readiness.UNAVAILABLE;
         if (tick < readyAt(slot)) return Readiness.COOLDOWN;
-        return energy >= power.energy ? Readiness.READY : Readiness.ENERGY;
+        return energy >= cost(power) ? Readiness.READY : Readiness.ENERGY;
     }
+
+    public int cost(ActivePower power) { return power==ActivePower.NONE?0:Math.max(1,power.energy-energyDiscount); }
 
     public boolean spend(Slot slot, long tick) {
         if (readiness(slot, tick) != Readiness.READY) return false;
         var power = power(slot);
-        energy -= power.energy;
+        energy -= cost(power);
         readyAt[slot.ordinal()] = tick + (long)Math.ceil(power.cooldownTicks * (1 - cooldownReduction));
         return true;
     }
