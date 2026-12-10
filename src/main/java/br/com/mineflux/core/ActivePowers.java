@@ -31,7 +31,8 @@ public final class ActivePowers {
                 .filter(power->power!=ActivePower.NONE).distinct().toList();
         cooldownReduction = attributes.cooldownReduction();
         rechargePerBreak=ENERGY_PER_BREAK+(int)Math.round(ENERGY_PER_BREAK*attributes.deck().boundedBonus(FluxCard.HERMIT,1));
-        energyDiscount=(int)Math.round(10*attributes.deck().boundedBonus(FluxCard.JUDGEMENT,.30));
+        energyDiscount=(int)Math.round(10*attributes.deck().boundedBonus(FluxCard.JUDGEMENT,.30))
+                +(int)Math.round(2*attributes.deck().boundedBonus(FluxCard.DUPLICATION,1));
     }
 
     public ActivePower power(Slot slot) { return slot == Slot.TOOL ? tool : card; }

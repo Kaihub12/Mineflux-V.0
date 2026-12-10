@@ -166,8 +166,8 @@ public final class CardScreen extends Screen {
     private static String shortEffect(String value){return switch(value){case "Conversão"->"Conver.";case "Velocidade"->"Veloc.";case "Repetição"->"Repet.";case "Mochila"->"Moch.";default->value;};}
     private static String description(FluxCard c,int level){
         double factor=c.factor(level);
-        return switch(c){case FORTUNE->"Ciclos de 30s: alterna bônus de velocidade e coleta de até 25%.";case ECHO->fmt(100*(1-1/factor))+"% de chance de duplicar a coleta antes do limite da mochila.";
-            case ALCHEMY->"Passiva: "+fmt(100*(1-1/factor))+"% de transmutação. B: purifica Sombra não cósmica e reduz custo por 20s.";case UNSTABLE->"Passiva: chance de detonar. B: 15s de coleta 2x, depois 15s a 75%.";
+        return switch(c){case FORTUNE->"Ciclos de 30s: alterna bônus de velocidade e coleta de até 25%.";case ECHO->fmt(Math.min(50,100*(1-1/factor)))+"% de chance de duplicar a coleta antes do limite da mochila.";
+            case ALCHEMY->"Passiva: "+fmt(Math.min(25,100*(1-1/factor)))+"% de transmutação. B: purifica Sombra não cósmica e reduz custo por 20s.";case UNSTABLE->"Passiva: chance de detonar. B: 15s de coleta 2x, depois 15s a 75%.";
             case FRACTURE->"Passiva: amplia corte. B: colapso de até 25 blocos no plano atingido.";
             case DOMINO->"Passiva: amplia cadeias de minérios. Fator ×"+fmt(factor)+".";
             case TIME->"Passiva: rendimento extra (teto +40%). B: sacrifica 10s; Luz congela o tempo e triplica coleta por 30s; Sombra reduz coleta pela metade. Uma vez por rodada.";
@@ -182,9 +182,9 @@ public final class CardScreen extends Screen {
             case TRIPLICATION->"Passiva: venda ×"+fmt(factor)+". B: coleta +50% por 20s.";
             case MIDAS->"Passiva: venda ×"+fmt(factor)+". B: velocidade +35%, coleta +20% por 20s.";
             case INFINITE->"Passiva: venda ×"+fmt(factor)+". B: velocidade, coleta e XP +30% por 20s.";
-            case EXPANSION->"Passiva: capacidade ×"+fmt(factor)+" e +1 de potência contra resistência.";
-            case DUPLICATION->"Passiva: manifesta venda ×"+fmt(factor)+" por cópia.";
-            case OVERLOAD->"Passiva: domínio da venda ×"+fmt(factor)+" por cópia.";
+            case EXPANSION->"Passiva: capacidade ×"+fmt(factor)+" (teto global 3x) e +1 de potência.";
+            case DUPLICATION->"Passiva: venda ×"+fmt(factor)+" por cópia e desconto de até 2 EN.";
+            case OVERLOAD->"Passiva: venda ×"+fmt(factor)+" por cópia e capacidade até +15%.";
             case SPEED->"Passiva: velocidade de mineração ×"+fmt(factor)+" por cópia.";
             default->c.ability+" ×"+fmt(factor)+" por cópia equipada.";};
     }
@@ -275,6 +275,7 @@ public final class CardScreen extends Screen {
             var synergy=ProgressionCatalog.synergy(view.activeSynergy());
             if(synergy!=null)g.renderTooltip(font,List.of(Component.translatable(synergy.nameKey()),Component.translatable(synergy.descKey())),Optional.empty(),mx,my);
         }
+        ArcanaReveal.render(g);
     }
     private void renderBuilds(GuiGraphics g){
         g.drawString(font,Component.translatable("gui.mineflux.build.title"),left+10,top+9,0xFF75F0D7);

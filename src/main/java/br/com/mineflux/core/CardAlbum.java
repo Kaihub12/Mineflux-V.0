@@ -5,6 +5,7 @@ import java.util.*;
 public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
                         int slots, int packs, long revision, List<String> pending, FluxBuilds builds, List<String> shadows) {
     public static final int PACK_COST=225, MAX_SLOTS=12, MAX_LEVEL=5;
+    public static final double SALE_CAP=24, CAPACITY_CAP=3;
     public static final CardAlbum EMPTY=new CardAlbum(Map.of(),Map.of(),List.of(),3,1,0,List.of(),FluxBuilds.EMPTY);
     public enum Action { BUY, PACK, OPEN, EQUIP, REMOVE, EVOLVE, SLOT, CHOOSE }
     public record Change(CardAlbum album,long cost,List<String> revealed) {}
@@ -87,7 +88,7 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
     public double sale() {
         double total=1;
         for(var c:FluxCard.values()) if(c.kind==FluxCard.Kind.VENDA) total=Economy.totalMultiplier(total,factor(c));
-        return total;
+        return Math.min(SALE_CAP,total);
     }
     public long cost(Action action,FluxCard c) {
         return switch(action) {
@@ -180,7 +181,10 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
         throw new IllegalArgumentException("Sorteio fora do intervalo");
     }
 
-    public boolean proc(FluxCard c,double roll) { return roll < 1-1/factor(c); }
+    public boolean proc(FluxCard c,double roll) {
+        double cap=switch(c){case ECHO->.5;case ALCHEMY->.25;case UNSTABLE->.35;default->1;};
+        return roll < Math.min(cap,1-1/factor(c));
+    }
 
     public void applyDrops(Map<String,Integer> drops,java.util.function.DoubleSupplier random) {
         if(drops.isEmpty()) return;

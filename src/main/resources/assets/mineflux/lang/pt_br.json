@@ -413,5 +413,10 @@
   "power.mineflux.awakening": "Segunda Oportunidade",
   "power.mineflux.convergence": "Convergência dos Arcanos",
   "power.mineflux.greed_pact": "Pacto da Ganância",
-  "msg.mineflux.boon_active": "Já existe uma bênção ativa."
+  "msg.mineflux.boon_active": "Já existe uma bênção ativa.",
+  "hud.mineflux.reveal.light": "MANIFESTAÇÃO DA LUZ",
+  "hud.mineflux.reveal.shadow": "MANIFESTAÇÃO DA SOMBRA",
+  "hud.mineflux.cosmic.sacrifice": "Enforcado: sacrifício",
+  "hud.mineflux.cosmic.light": "Enforcado: tempo suspenso",
+  "hud.mineflux.cosmic.shadow": "Enforcado: estagnação"
 }

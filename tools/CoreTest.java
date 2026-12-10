@@ -285,6 +285,11 @@ public class CoreTest {
         }
         var legacy=new CardAlbum(Map.of("duplication",2,"triplication",1),Map.of(),List.of("duplication","duplication","triplication"),3,0,0);
         check(legacy.sale()==12&&legacy.owned(FluxCard.DUPLICATION)==2,"save legado e 12x");
+        var maxSale=new CardAlbum(Map.of(),Map.of("infinite",5),Collections.nCopies(12,"infinite"),12,0,0);
+        check(maxSale.sale()==CardAlbum.SALE_CAP,"teto de venda");
+        var pendingShadow=new br.com.mineflux.core.ArcanaAspect(FluxCard.FOOL);
+        pendingShadow.begin(1000);
+        check(!pendingShadow.settle(2000)&&pendingShadow.settle(31000)&&!pendingShadow.settle(32000),"sombra não some com saída antecipada");
         var seven=new CardAlbum(Map.of(),Map.of(),List.of("fool","death","justice","hermit","judgement","star","hierophant"),7,0,0);
         var drops=new HashMap<>(Map.of("minecraft:coal",2));
         seven.applyDrops(drops,()->0);
@@ -563,7 +568,7 @@ public class CoreTest {
 
     static void testActivePowers() {
         var deck = new CardAlbum(Map.of(), Map.of(),
-                List.of(FluxCard.DUPLICATION.id(), FluxCard.DOMINO.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
+                List.of(FluxCard.JUSTICE.id(), FluxCard.DOMINO.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
         var progression = new ProgressionData(1, 0, 0, Map.of(), Map.of("ability_cooldown", 20));
         var attributes = new MiningAttributes(Gear.INDUSTRIAL, 1, progression, deck, null);
         var powers = new ActivePowers(attributes);

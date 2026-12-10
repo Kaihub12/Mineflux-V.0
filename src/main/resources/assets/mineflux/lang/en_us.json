@@ -413,5 +413,10 @@
   "power.mineflux.awakening": "Second Chance",
   "power.mineflux.convergence": "Arcana Convergence",
   "power.mineflux.greed_pact": "Pact of Greed",
-  "msg.mineflux.boon_active": "A blessing is already active."
+  "msg.mineflux.boon_active": "A blessing is already active.",
+  "hud.mineflux.reveal.light": "MANIFESTATION OF LIGHT",
+  "hud.mineflux.reveal.shadow": "MANIFESTATION OF SHADOW",
+  "hud.mineflux.cosmic.sacrifice": "Hanged Man: sacrifice",
+  "hud.mineflux.cosmic.light": "Hanged Man: time suspended",
+  "hud.mineflux.cosmic.shadow": "Hanged Man: stagnation"
 }

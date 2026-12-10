@@ -26,6 +26,13 @@ public final class Curator {
         ).apply(i,View::new));
         public Type<View> type(){return TYPE;}
     }
+    public record Reveal(FluxCard card,boolean shadow) implements CustomPacketPayload {
+        static final Type<Reveal> TYPE=new Type<>(MineFlux.id("arcana_reveal"));
+        static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf,Reveal> CODEC=
+                net.minecraft.network.codec.StreamCodec.of((buf,value)->{buf.writeEnum(value.card());buf.writeBoolean(value.shadow());},
+                        buf->new Reveal(buf.readEnum(FluxCard.class),buf.readBoolean()));
+        public Type<Reveal> type(){return TYPE;}
+    }
     public record Request(int action,int card,long revision) implements CustomPacketPayload {
         static final Type<Request> TYPE=new Type<>(MineFlux.id("album_action"));
         static final Codec<Request> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -189,6 +196,7 @@ public final class Curator {
                 var revealed=change.album().reveal(card,roll);
                 change=new CardAlbum.Change(revealed,change.cost(),change.revealed());
                 Profile.save(player,profile.withCards(revealed,change.cost()));
+                PacketDistributor.sendToPlayer(player,new Reveal(card,shadow));
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                         card.title+" — "+(shadow?"SOMBRA: "+ArcanaAspect.description(card):"LUZ"))
                         .withColor(shadow?0xE879F9:0xFFD773),false);
@@ -202,6 +210,7 @@ public final class Curator {
 
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
+        registrar.playToClient(Reveal.TYPE,Reveal.CODEC,(v,ctx)->br.com.mineflux.client.ArcanaReveal.receive(v.card(),v.shadow()));
         registrar.playToServer(Open.TYPE,Open.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())show(p,true);});
         registrar.playToServer(Move.TYPE,Move.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())move(p,r);});
         registrar.playToServer(BuildRequest.TYPE,ByteBufCodecs.fromCodec(BuildRequest.CODEC),(r,ctx)->{

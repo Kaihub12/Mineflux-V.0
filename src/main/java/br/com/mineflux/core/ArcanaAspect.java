@@ -9,11 +9,15 @@ public final class ArcanaAspect {
     public static final long DURATION=30_000;
     public final FluxCard card;
     private long started;
-    private boolean purified;
+    private boolean purified,settled;
     public ArcanaAspect(FluxCard card) { this.card=card; }
     public void begin(long now) { started=now; }
     public boolean active(long now) { return card!=null && !purified && now>=started && now-started<DURATION; }
     public void purify() { purified=true; }
+    public boolean settle(long now) {
+        if(card==null||settled||active(now))return false;
+        settled=true;return true;
+    }
     public int remaining(long now) { return active(now)?(int)((DURATION-(now-started)+999)/1000):0; }
     public static String description(FluxCard card) {
         return switch(card) {
@@ -25,7 +29,7 @@ public final class ArcanaAspect {
             case HIEROPHANT -> "Dogmatismo: XP -20%";
             case DOMINO -> "Desunião: sem coleta derivada";
             case SPEED -> "Descontrole: velocidade -25%";
-            case EXPANSION -> "Insegurança: golpes de resistência menos fortes";
+            case EXPANSION -> "Insegurança: velocidade -10% e golpes menos fortes";
             case HERMIT -> "Isolamento: recarga de energia reduzida";
             case FORTUNE -> "Ciclo adverso: alterna velocidade e coleta -20%";
             case JUSTICE -> "Desequilíbrio: sem golpes críticos";
@@ -45,6 +49,7 @@ public final class ArcanaAspect {
         if(!active(now))return 1;
         return switch(card) {
             case OVERLOAD -> .80;
+            case EXPANSION -> .90;
             case SPEED -> .75;
             case MIDAS -> .70;
             case INFINITE -> .80;

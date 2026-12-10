@@ -143,6 +143,7 @@ public final class Hud {
             }
         }
         g.pose().popPose();
+        if(mc.screen==null)ArcanaReveal.render(g);
         if(mining&&state!=null&&state.round().active()){
             var frenzy=ClientHandlers.frenzy;
             if(frenzy!=null&&frenzy.round().equals(state.round().id())){
@@ -196,6 +197,7 @@ public final class Hud {
 
     private static Component formatDeckBonus(String raw) {
         if (raw == null || raw.isEmpty()) return null;
+        if(raw.startsWith("#"))return Component.translatable("hud.mineflux.cosmic."+raw.substring(1).toLowerCase(Locale.ROOT));
         int sep = raw.indexOf('|');
         if(raw.startsWith("@") && sep>1) {
             try {var power=ActivePower.valueOf(raw.substring(1,sep));
