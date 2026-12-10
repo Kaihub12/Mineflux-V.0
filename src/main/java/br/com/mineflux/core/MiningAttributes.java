@@ -14,7 +14,8 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
 
     /** A velocidade própria do modelo já está aplicada no componente TOOL. */
     public double acceleration() {
-        return Economy.totalMultiplier(deck.factor(FluxCard.SPEED), 1 + bonus(Effect.SPEED), hyperdrive());
+        return Math.min(Balance.ACCELERATION_CAP,
+                Economy.totalMultiplier(deck.factor(FluxCard.SPEED), 1 + bonus(Effect.SPEED), hyperdrive()));
     }
     public double speed() { return (gear == null ? 1 : gear.stats(gearLevel).speed()) * acceleration(); }
     public double power() { return gear == null ? 1 : 1 + (gearLevel + 1) / 2; }

@@ -1,3 +1,7 @@
+## Estado atual — v0.10.8 Great Rebalance
+
+Reequilíbrio de quebra, progressão, cartas, árvore, melhorias e mochila (ver CHANGELOG). Constantes centrais em `core/Balance.java`; simulador em `tools/BalanceSim.java`. Poderes de detecção removidos, com Golpe Reforçado e Estilhaço Cristalino no lugar. CoreTest passou com JDK 21; build Gradle e testes em jogo (quebra, XP, HUD dos poderes novos, dois clientes, save anterior) pendentes. Limitação: a calibração usa um modelo de 45 blocos/min a velocidade 1,0 e deve ser ajustada após jogar.
+
 ## Estado atual — v0.10.7 Mining Frenzy & Card Inventory
 
 O álbum de cartas é uma interface virtual acessível pelo atalho configurável C, em qualquer dimensão. Organiza as cartas adquiridas numa grade e espaços do deck no topo, com arraste, troca, Shift+clique, filtros/pesquisa, contagens por cópia, tooltip, prévia do fator de venda e sinergia. Desequipar/alterar build usa revisões e validação de cópias no servidor. Durante a rodada, a tela permite consulta; a câmara continua com atributos e deck congelados. O codec `CardAlbum` não mudou, então cartas, níveis, espaços, multiplicadores e sorteios pendentes mantêm o formato anterior.

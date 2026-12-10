@@ -130,8 +130,10 @@ public final class MineEvents {
     }
 
     private static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-        if(event.getEntity() instanceof ServerPlayer player&&FrenzyService.active(player))
-            event.setNewSpeed(event.getNewSpeed()*1.75F);
+        if(!(event.getEntity() instanceof ServerPlayer player)||!MineManager.inMines(player))return;
+        float speed=event.getNewSpeed()*br.com.mineflux.core.Balance.BREAK_SPEED_SCALE;
+        if(FrenzyService.active(player))speed*=br.com.mineflux.core.Balance.FRENZY_SPEED;
+        event.setNewSpeed(speed);
     }
 
     private static void onBreak(BlockEvent.BreakEvent event) {

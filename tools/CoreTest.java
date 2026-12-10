@@ -352,7 +352,7 @@ public class CoreTest {
         var other = new ActivePowers(attributes);
         var tool = ActivePowers.Slot.TOOL;
         var card = ActivePowers.Slot.CARD;
-        check(powers.tool == ActivePower.SURVEY && powers.card == ActivePower.DOMINO,
+        check(powers.tool == ActivePower.STRIKE && powers.card == ActivePower.DOMINO,
                 "poder da ferramenta e primeira carta compatível no deck");
         check(Arrays.stream(Gear.values()).map(ActivePower::fromTool).distinct().count() == Gear.values().length,
                 "cada ferramenta evolutiva tem um poder");

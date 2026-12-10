@@ -4,12 +4,12 @@ import java.util.Locale;
 
 /** Catálogo compartilhado entre servidor, oficina e tooltip. IDs persistentes. */
 public enum Gear {
-    INDUSTRIAL("industrial_pickaxe", Rarity.COMMON, 120, MineLayout.Mine.IRON, 0, 1.35, 0.15, 1.00),
-    CRYSTAL("crystalline_pickaxe", Rarity.RARE, 700, MineLayout.Mine.CRYSTAL, 1, 1.10, 0.10, 1.08),
-    VOLCANIC("volcanic_pickaxe", Rarity.EPIC, 1550, MineLayout.Mine.MAGMA, 2, 1.05, 0.08, 1.12),
-    PLASMA("plasma_drill", Rarity.EPIC, 1850, MineLayout.Mine.CRYSTAL, 3, 2.10, 0.30, 1.10),
-    ABYSSAL("abyssal_extractor", Rarity.LEGENDARY, 3400, MineLayout.Mine.MAGMA, 4, 1.25, 0.12, 1.16),
-    QUANTUM("quantum_shredder", Rarity.MYTHIC, 5600, MineLayout.Mine.MAGMA, 5, 1.45, 0.17, 1.22);
+    INDUSTRIAL("industrial_pickaxe", Rarity.COMMON, 120, MineLayout.Mine.IRON, 0, 1.00, 0.05, 1.00),
+    CRYSTAL("crystalline_pickaxe", Rarity.RARE, 700, MineLayout.Mine.CRYSTAL, 1, 0.95, 0.05, 1.08),
+    VOLCANIC("volcanic_pickaxe", Rarity.EPIC, 1550, MineLayout.Mine.MAGMA, 2, 0.90, 0.04, 1.12),
+    PLASMA("plasma_drill", Rarity.EPIC, 1850, MineLayout.Mine.CRYSTAL, 3, 1.50, 0.10, 1.10),
+    ABYSSAL("abyssal_extractor", Rarity.LEGENDARY, 3400, MineLayout.Mine.MAGMA, 4, 0.95, 0.04, 1.16),
+    QUANTUM("quantum_shredder", Rarity.MYTHIC, 5600, MineLayout.Mine.MAGMA, 5, 1.10, 0.06, 1.22);
 
     public static final int MAX_LEVEL = 5;
 

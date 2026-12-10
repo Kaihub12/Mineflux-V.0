@@ -22,11 +22,10 @@ public final class Hud {
 
     private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int charges, long remainingTicks) {
         if (power == ActivePower.NONE) return;
-        boolean survey = power == ActivePower.SURVEY;
-        boolean affordable = energy >= power.energy && (!survey || charges > 0);
+        boolean affordable = energy >= power.energy;
         Component status = remainingTicks > 0
                 ? Component.translatable("hud.mineflux.power_cooldown", (remainingTicks + 19) / 20)
-                : Component.translatable(survey ? "hud.mineflux.power_survey_cost" : "hud.mineflux.power_cost", power.energy);
+                : Component.translatable("hud.mineflux.power_cost", power.energy);
         int color = remainingTicks > 0 ? 0xFF94A3B8 : affordable ? 0xFFE6B6FF : 0xFFF87171;
         lines.add(new Line(Component.translatable("hud.mineflux.power", key.getTranslatedKeyMessage(),
                 Component.translatable(power.nameKey()), status), color));

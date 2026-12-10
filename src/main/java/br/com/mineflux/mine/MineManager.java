@@ -266,7 +266,7 @@ public final class MineManager {
         ActivePower power = powers.power(slot);
         if (power == ActivePower.NONE) return;
         if (!validLoan(player, player.getMainHandItem())) {
-            hint(player, power == ActivePower.SURVEY ? "survey_needs_tool" : "power_needs_tool");
+            hint(player, "power_needs_tool");
             return;
         }
         long now = player.serverLevel().getGameTime();
@@ -281,18 +281,6 @@ public final class MineManager {
                 return;
             }
             case READY -> { }
-        }
-
-        if (power == ActivePower.SURVEY || power == ActivePower.RESONANCE) {
-            if (power == ActivePower.SURVEY && !chamber.combo().spend()) {
-                hint(player, "survey_no_charge");
-                return;
-            }
-            powers.spend(slot, now);
-            if (power == ActivePower.SURVEY) ComboState.send(player, roundId, chamber.combo());
-            PowerState.send(player, roundId, powers);
-            survey(player, chamber, power == ActivePower.SURVEY ? 4 : 6);
-            return;
         }
 
         if (round.used() >= round.capacity()) {
@@ -311,23 +299,6 @@ public final class MineManager {
     }
 
     public static void activateFrenzy(ServerPlayer player,String roundId){FrenzyService.activate(player,roundId);}
-
-    private static void survey(ServerPlayer player, Chamber chamber, int radius) {
-        BlockPos center = player.blockPosition();
-        BlockPos closest = null;
-        double best = Double.POSITIVE_INFINITY;
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius),
-                center.offset(radius, radius, radius))) {
-            double distance = center.distSqr(pos);
-            if (distance > radius * radius || distance >= best || !chamber.mineable(pos)) continue;
-            if (!GearMining.isOre(player, chamber, pos)) continue;
-            closest = pos.immutable();
-            best = distance;
-        }
-        if (closest == null) hint(player, "survey_empty", radius);
-        else hint(player, "survey_found", player.level().getBlockState(closest).getBlock().getName(),
-                closest.getX(), closest.getY(), closest.getZ());
-    }
 
     public static void recover(ServerPlayer player) {
         if (inMines(player) || Profile.of(player).round().active()) finish(player, true);
