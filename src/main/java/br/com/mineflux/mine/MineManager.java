@@ -112,7 +112,7 @@ public final class MineManager {
         Gear gear = profile.gear().active();
         int gearLevel = gear == null ? 0 : profile.gear().level(gear);
         var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), profile.cards(),
-                ProgressionService.activeSynergy(profile));
+                ProgressionService.activeSynergy(profile), profile.gear().arsenal());
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
                 0, attributes, new MineralResistance(), new MiningCombo(MiningConfig.comboWindow()), new ActivePowers(attributes));
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));

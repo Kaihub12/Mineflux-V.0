@@ -5,7 +5,16 @@ import br.com.mineflux.core.ProgressionCatalog.Synergy;
 import java.util.Map;
 
 /** Fontes imutáveis capturadas na entrada. O recibo conserva somente os fatores de liquidação. */
-public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progression, CardAlbum deck, Synergy synergy) {
+public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progression, CardAlbum deck,
+                               Synergy synergy, Arsenal arsenal) {
+    public MiningAttributes(Gear gear, int gearLevel, ProgressionData progression, CardAlbum deck, Synergy synergy) {
+        this(gear, gearLevel, progression, deck, synergy, Arsenal.EMPTY);
+    }
+
+    public MiningAttributes {
+        arsenal = arsenal == null ? Arsenal.EMPTY : arsenal;
+    }
+
     private double bonus(Effect effect) {
         return progression.skillBonus(effect) + progression.upgradeBonus(effect);
     }
@@ -15,24 +24,30 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
     /** A velocidade própria do modelo já está aplicada no componente TOOL. */
     public double acceleration() {
         return Math.min(Balance.ACCELERATION_CAP,
-                Economy.totalMultiplier(deck.factor(FluxCard.SPEED), 1 + bonus(Effect.SPEED), hyperdrive()));
+                Economy.totalMultiplier(deck.factor(FluxCard.SPEED), 1 + bonus(Effect.SPEED), hyperdrive(),
+                        arsenal.speedFactor(gear)));
     }
     public double speed() { return (gear == null ? 1 : gear.stats(gearLevel).speed()) * acceleration(); }
     public double power() { return gear == null ? 1 : 1 + (gearLevel + 1) / 2; }
-    public double criticalChance() { return gear == null ? .05 : .05 + .02 * gearLevel; }
-    public double cooldownReduction() { return cooldownReduction(progression); }
+    public double criticalChance() {
+        return Math.min(.5, (gear == null ? .05 : .05 + .02 * gearLevel) + arsenal.criticalBonus(gear));
+    }
+    public double cooldownReduction() {
+        return Math.clamp(cooldownReduction(progression) + arsenal.cooldownBonus(gear), 0, .85);
+    }
 
     public static double cooldownReduction(ProgressionData progression) {
         return Math.clamp(progression.skillBonus(Effect.COOLDOWN) + progression.upgradeBonus(Effect.COOLDOWN), 0, .85);
     }
     public int fortuneLevel() { return gear == Gear.CRYSTAL ? gear.stats(gearLevel).fortune() : 0; }
     public double fortuneBonus() { return Math.max(0, bonus(Effect.FORTUNE)); }
-    public double luck() { return Math.max(0, bonus(Effect.RARE)); }
+    public double luck() { return Math.min(1, Math.max(0, bonus(Effect.RARE)) + arsenal.rareBonus(gear)); }
 
     public int area() {
         int base = gear == Gear.VOLCANIC ? gear.stats(gearLevel).radius() : 0;
-        return (int)Math.min(3, Math.ceil((base + 1) * deck.factor(FluxCard.FRACTURE)
+        int radius = (int)Math.min(3, Math.ceil((base + 1) * deck.factor(FluxCard.FRACTURE)
                 * (1 + progression.skillBonus(Effect.AREA))) - 1);
+        return Math.min(3, radius + arsenal.areaBonus(gear));
     }
 
     public int chain() {
@@ -47,7 +62,8 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
                 * deck.factor(FluxCard.TIME) * hyperdrive()));
         long end = Economy.saturatedAdd(now, Math.min(Long.MAX_VALUE / 1000, duration) * 1000L);
         return new MiningRound(id, mine, now, end, capacity, mineFactor,
-                Economy.totalMultiplier(bagFactor, gear == null ? 1 : gear.stats(gearLevel).payout()),
+                Economy.totalMultiplier(bagFactor, gear == null ? 1 : gear.stats(gearLevel).payout(),
+                        arsenal.saleFactor(gear)),
                 Map.of(), -1, 0, false, gear == null ? "" : gear.id, gearLevel, deck.sale(),
                 1 + bonus(Effect.SALE), synergy == null ? 1 : synergy.saleFactor, synergy == null ? "" : synergy.id);
     }

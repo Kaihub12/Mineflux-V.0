@@ -6,7 +6,7 @@
 | `hub`, `entity` | Geração e persistência do HUB, NPCs, viagens e troca de modo de jogo. |
 | `mine`, `item` | Câmaras privadas, regeneração, configuração, coleta virtual e Picareta de Serviço. |
 | `player` | Perfil imutável e persistência atômica em `playerdata/mineflux/<uuid>.dat`. |
-| `registry`, `net`, `client` | Registros NeoForge, protocolo 15, HUD, menus e teclas. |
+| `registry`, `net`, `client` | Registros NeoForge, protocolo 16, HUD, menus e teclas. |
 
 O servidor valida entrada, propriedade da câmara, posição, prazo e capacidade. Os drops do poço atualizam a mochila no perfil. O inventário comum fica fora da transação. A venda verifica o ID do recibo e grava o crédito e a baixa juntos. A câmara é um slot temporário na dimensão `mineflux:mines`; o poço é preparado novamente ao alocar um slot. Depois de um reinício, o login fecha uma rodada interrompida sem reatribuir o poço antigo.
 
@@ -15,6 +15,8 @@ Perfis antigos são carregados pelo attachment `mineflux:profile` como base para
 ## Equipamentos
 
 `Gear` define o catálogo e as curvas por nível. `GearLoadout` mantém os níveis por ID textual e a seleção. O servidor valida saldo, proximidade da Engenheira, requisitos e nível esperado. Compra, evolução e débito são gravados no mesmo perfil. Saves da v0.3.0 começam com catálogo vazio e mantêm o progresso da mochila.
+
+`Arsenal` guarda projetos de módulos globais e encaixes por ferramenta (`HEAD`, `CORE`, `SOCKET`). A compra do projeto é única; a instalação é validada pelo servidor e pode ser reutilizada entre ferramentas possuídas. O `MiningAttributes` imutável captura os módulos na entrada junto do deck. O bônus de venda compõe o multiplicador de equipamento da rodada, permanecendo no recibo; perfil legado decodifica com projetos/encaixes vazios.
 
 `MineManager` fixa a ferramenta e o nível na entrada e empresta um item vinculado ao UUID da rodada. `EvolvingTool` monta os atributos de velocidade no componente de ferramenta do NeoForge/Minecraft. Fortuna usa o encantamento vanilla. `GearMining` calcula candidatos de área ou cadeia, verifica geometria e paleta do poço e encaminha cada quebra ao mesmo GameMode utilizado no centro. As quebras adicionais passam por `MineEvents` e não disparam outra expansão. `MiningRound.collect` aplica o limite da mochila mesmo para recursos adicionais.
 

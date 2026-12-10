@@ -5,6 +5,8 @@ import br.com.mineflux.client.ClientHandlers;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
+import br.com.mineflux.core.Arsenal;
+import br.com.mineflux.core.ToolModule;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.ProgressionCatalog;
@@ -158,6 +160,22 @@ public final class Network {
         public Type<WorkshopAction> type() { return TYPE; }
     }
 
+    public record ModuleAction(int action, String gearId, String moduleId, int expectedLevel)
+            implements CustomPacketPayload {
+        public static final Type<ModuleAction> TYPE = new Type<>(MineFlux.id("module_action"));
+        public static final StreamCodec<FriendlyByteBuf, ModuleAction> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.action);
+                    buf.writeUtf(p.gearId, 32);
+                    buf.writeUtf(p.moduleId, 32);
+                    buf.writeVarInt(p.expectedLevel);
+                },
+                buf -> new ModuleAction(buf.readVarInt(), buf.readUtf(32), buf.readUtf(32), buf.readVarInt()));
+
+        @Override
+        public Type<ModuleAction> type() { return TYPE; }
+    }
+
     public record WorkshopState(long coins, int bagTier, int eligible, GearLoadout loadout,
                                 Map<String, Long> masteryBlocks, Map<String, Long> masteryOres,
                                 Map<String, Long> masteryFlux, boolean open)
@@ -172,6 +190,13 @@ public final class Network {
             buf.writeVarInt(eligible);
             buf.writeUtf(loadout.selected(), 32);
             for (Gear gear : Gear.values()) buf.writeVarInt(loadout.level(gear));
+            for (ToolModule module : ToolModule.values()) buf.writeBoolean(loadout.arsenal().owns(module));
+            for (Gear gear : Gear.values()) {
+                for (ToolModule.Slot slot : ToolModule.Slot.values()) {
+                    ToolModule module = loadout.arsenal().module(gear, slot);
+                    buf.writeUtf(module == null ? "" : module.id, 32);
+                }
+            }
             for (Gear gear : Gear.values()) buf.writeVarLong(masteryBlocks.getOrDefault(gear.id, 0L));
             for (Gear gear : Gear.values()) buf.writeVarLong(masteryOres.getOrDefault(gear.id, 0L));
             for (Gear gear : Gear.values()) buf.writeVarLong(masteryFlux.getOrDefault(gear.id, 0L));
@@ -187,11 +212,22 @@ public final class Network {
                 int level = buf.readVarInt();
                 if (level > 0) levels.put(gear.id, level);
             }
+            java.util.Set<String> blueprints = new java.util.HashSet<>();
+            for (ToolModule module : ToolModule.values()) if (buf.readBoolean()) blueprints.add(module.id);
+            Map<String, Arsenal.ModuleSet> installed = new LinkedHashMap<>();
+            for (Gear gear : Gear.values()) {
+                String[] ids = new String[ToolModule.Slot.values().length];
+                for (int i = 0; i < ids.length; i++) ids[i] = buf.readUtf(32);
+                Arsenal.ModuleSet set = new Arsenal.ModuleSet(ids[0], ids[1], ids[2]);
+                if (!set.empty()) installed.put(gear.id, set);
+            }
+            Arsenal arsenal = new Arsenal(blueprints, installed);
             Map<String, Long> blocks = new LinkedHashMap<>(), ores = new LinkedHashMap<>(), flux = new LinkedHashMap<>();
             for (Gear gear : Gear.values()) blocks.put(gear.id, buf.readVarLong());
             for (Gear gear : Gear.values()) ores.put(gear.id, buf.readVarLong());
             for (Gear gear : Gear.values()) flux.put(gear.id, buf.readVarLong());
-            return new WorkshopState(coins, tier, eligible, new GearLoadout(selected, levels), blocks, ores, flux, buf.readBoolean());
+            return new WorkshopState(coins, tier, eligible, new GearLoadout(selected, levels, arsenal),
+                    blocks, ores, flux, buf.readBoolean());
         }
 
         @Override
@@ -234,7 +270,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("15");
+        PayloadRegistrar registrar = event.registrar("16");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);
@@ -243,6 +279,9 @@ public final class Network {
         registrar.playToClient(WorkshopState.TYPE, WorkshopState.CODEC, (p, ctx) -> ClientHandlers.workshop(p));
         registrar.playToServer(WorkshopAction.TYPE, WorkshopAction.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) Workshop.handle(player, p);
+        });
+        registrar.playToServer(ModuleAction.TYPE, ModuleAction.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) Workshop.handleModule(player, p);
         });
         registrar.playToClient(ProgressionView.TYPE,ProgressionView.CODEC,(p,ctx)->ClientHandlers.progression(p));
         registrar.playToServer(ProgressionAction.TYPE,ProgressionAction.CODEC,(p,ctx)->{

@@ -1,14 +1,20 @@
-# MineFlux 0.12.0 — Flux Builds
+# MineFlux 0.13.0 — Advanced Arsenal
 
-## Presets de build
+## Arsenal modular
 
-No álbum de cartas, abra **Presets de build** para salvar até três combinações da ferramenta selecionada e do deck. Os espaços são fixos, não custam fluxcoins e não guardam níveis ou cópias de cartas: ao aplicar, o servidor confirma ferramenta possuída, requisitos atuais, espaços liberados e cópias disponíveis. Presets são persistidos dentro do álbum; saves anteriores recebem três espaços vazios. Edição/aplicação exige estar no HUB, perto do Curador e fora de uma rodada ativa.
+Na Oficina da Engenheira, abra **Módulos** para comparar seis projetos em três encaixes por ferramenta: cabeça (precisão ou área), núcleo (velocidade ou venda) e soquete (recursos raros ou recarga de poder). Projetos custam 900, 1.800 e 3.600 FC por encaixe, são comprados uma vez e podem ser instalados gratuitamente em qualquer ferramenta possuída. A troca é server-authoritative e só ocorre no HUB, perto da Engenheira e fora de uma rodada.
+
+Cada ferramenta mantém sua própria configuração. Os módulos não equipados são neutros; bônus de velocidade, crítico, área, venda, prospecção e recarga são capturados na entrada da mina. O fator de venda fica congelado no recibo, portanto trocar módulo depois não altera venda pendente. Saves antigos recebem inventário e encaixes vazios.
+
+## Presets de build — v0.12.0
+
+No álbum de cartas, abra **Presets de build** para salvar até três combinações da ferramenta selecionada e do deck. Aplicar valida ferramenta, requisitos, cartas e espaços no servidor sem comprar itens. Os presets permanecem compatíveis: selecionar um preset também preserva a configuração modular daquela ferramenta.
 
 ## Economia de progressão — v0.11.0
 
 As evoluções da mochila e das ferramentas agora usam `ceil(P0 × 1,65^n)`, preservando o primeiro custo de cada linha. A simulação `tools/EconomySim.java` compara volume, alvo perfeito (limite superior sem tempo de busca), recibos, unidades aceitas, capacidade e primeiras compras no Ferro. No modelo inicial (45 tentativas/min a velocidade 1,0, ajustadas para 0,60 na ferramenta de serviço), o recibo médio foi 206,36 FC por rodada de 180 s; a Picareta Industrial ficou acessível em uma rodada em 99,45% de 10.000 cenários. São hipóteses reproduzíveis, não medições de jogo. Preços de venda-base, multiplicadores e recibos existentes foram preservados.
 
-`CoreTest` passou (573.983 posições e 12.157 caminháveis). O build Gradle foi executado com JDK 21, mas permanece bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; os arquivos alterados desta versão não aparecem nos erros finais de compilação. Cliente visual, multiplayer real e migração de save anterior ainda precisam ser validados.
+`CoreTest` passou com JDK 21 (`OK: 573983 posições, 12157 caminháveis`), incluindo instalação, efeitos, preservação nos presets e fator de venda congelado. O build Gradle foi executado, mas permanece bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; não reportou erros nos arquivos alterados desta versão. Cliente visual, multiplayer real e migração de save anterior ainda precisam ser validados.
 
 ## Árvore de habilidades — v0.10.11
 
@@ -108,7 +114,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.12.0.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.13.0.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Para rodar a simulação de economia: compile as classes de `core/` junto de `tools/EconomySim.java` em um diretório de saída e execute `java -cp <diretório> EconomySim`.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.

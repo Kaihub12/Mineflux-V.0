@@ -18,7 +18,7 @@ Propomos começar pelo Ferro. Uma quebra manual válida produz impacto curto ali
 | Volume | Combinar área ou cadeia com espaço de mochila e procurar blocos densos | Uma mochila cheia reduz a vantagem de velocidade |
 | Valor | Reservar espaços do deck para multiplicadores de venda e selecionar alvos valiosos | Menos espaços para tempo, coleta ou capacidade |
 
-Os conjuntos propostos premiam combinar identidades de cartas distintas. Cópias repetidas continuam acumulando seu efeito individual. A oficina deve permitir comparar cabeça, núcleo e encaixe de uma ferramenta modular antes da compra. Cada módulo deve mudar uma decisão reconhecível, como alcance em troca de cadência. Ferramentas e níveis adquiridos continuam sendo a base do equipamento.
+Os conjuntos propostos premiam combinar identidades de cartas distintas. Cópias repetidas continuam acumulando seu efeito individual. Desde a v0.13, a Oficina permite comparar cabeça, núcleo e soquete modular antes da compra do projeto. Precisão compete com alcance, cadência com valor e prospecção com recarga. Projetos comprados podem ser instalados em ferramentas possuídas; ferramentas e níveis adquiridos continuam sendo a base do equipamento.
 
 Propomos dar regras próprias às minas existentes antes de ampliar o catálogo. Cristal pode oferecer uma breve janela de ressonância indicada no veio. Magma pode alternar zonas quentes, exigindo mudança de rota. Sinais visuais e sonoros devem anteceder cada mudança e deixar uma rota acessível. A maestria acompanha o uso de uma ferramenta ao longo de várias rodadas. Contratos podem pedir, ao mesmo tempo, extrair uma quantidade e manter um combo. A tela deve discriminar os dois avanços e informar quando resgatar a recompensa.
 

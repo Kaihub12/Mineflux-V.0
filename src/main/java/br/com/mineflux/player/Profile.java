@@ -4,6 +4,8 @@ import br.com.mineflux.net.Network;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
+import br.com.mineflux.core.Arsenal;
+import br.com.mineflux.core.ToolModule;
 import java.util.Map;
 import java.util.List;
 import br.com.mineflux.core.CardAlbum;
@@ -82,10 +84,22 @@ public record Profile(long coins, boolean visited, int previousMode,
                 advancement.synergyMultiplier(),advancement.activeSynergy());
     }
 
+    private static final Codec<Arsenal.ModuleSet> MODULE_SET_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.optionalFieldOf("head", "").forGetter(Arsenal.ModuleSet::head),
+            Codec.STRING.optionalFieldOf("core", "").forGetter(Arsenal.ModuleSet::core),
+            Codec.STRING.optionalFieldOf("socket", "").forGetter(Arsenal.ModuleSet::socket)
+    ).apply(i, Arsenal.ModuleSet::new));
+    private static final Codec<Arsenal> ARSENAL_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.listOf(0, ToolModule.values().length).optionalFieldOf("blueprints", List.of())
+                    .forGetter(arsenal -> arsenal.blueprints().stream().sorted().toList()),
+            Codec.unboundedMap(Codec.STRING, MODULE_SET_CODEC).optionalFieldOf("installed", Map.of())
+                    .forGetter(Arsenal::installed)
+    ).apply(i, (blueprints, installed) -> new Arsenal(java.util.Set.copyOf(blueprints), installed)));
     private static final Codec<GearLoadout> GEAR_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.optionalFieldOf("selected", "").forGetter(GearLoadout::selected),
             Codec.unboundedMap(Codec.STRING, Codec.intRange(1, Gear.MAX_LEVEL))
-                    .optionalFieldOf("levels", Map.of()).forGetter(GearLoadout::levels)
+                    .optionalFieldOf("levels", Map.of()).forGetter(GearLoadout::levels),
+            ARSENAL_CODEC.optionalFieldOf("arsenal", Arsenal.EMPTY).forGetter(GearLoadout::arsenal)
     ).apply(i, GearLoadout::new));
     private static final Codec<br.com.mineflux.core.FluxBuilds.FluxBuild> FLUX_BUILD_CODEC =
             RecordCodecBuilder.create(i -> i.group(

@@ -1,6 +1,10 @@
-## Entrega recente — v0.12.0 Flux Builds
+## Entrega recente — v0.13.0 Advanced Arsenal
 
-O álbum permite guardar até três presets de ferramenta + deck. Aplicação valida posse, requisitos, cartas e slots no servidor, sem comprar itens ou alterar cópias. Codec opcional preserva saves anteriores; protocolo 15. `CoreTest` passou (573.983 posições, 12.157 caminháveis). Build Gradle permanece bloqueado por `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; inspeção gráfica, multiplayer e save anterior seguem pendentes.
+Seis projetos são comprados uma vez e podem ser instalados por ferramenta em cabeça, núcleo e soquete. As escolhas alteram crítico/área, velocidade/venda e prospecção/recarga. Perfil antigo recebe configurações vazias; os módulos são capturados na entrada e valor de venda permanece no recibo. Presets existentes continuam selecionando ferramentas sem apagar módulos. Protocolo 16. `CoreTest` passou e os idiomas têm 385 chaves correspondentes. O build Gradle segue bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validação visual/multiplayer e migração de save continuam pendentes.
+
+## Entrega anterior — v0.12.0 Flux Builds
+
+O álbum permite guardar até três presets de ferramenta + deck. Aplicação valida posse, requisitos, cartas e slots no servidor, sem comprar itens ou alterar cópias. Codec opcional preserva saves anteriores; protocolo 15. `CoreTest` passou (573.983 posições, 12.157 caminháveis). Build Gradle bloqueado por `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
 
 ## Entrega anterior — v0.11.0 Exponential Growth
 
@@ -10,9 +14,9 @@ Evoluções de mochila e ferramentas seguem `ceil(P0 × 1,65^n)`, preservando cu
 
 Reorganizada a árvore existente em cinco ramos visuais (Extração, Poder, Tecnologia, Economia e Utilidade), com oito nós conectados por ramo, progresso visível e painel de detalhes. IDs, pontos, efeitos, validação server-authoritative, saves e protocolo preservados. Conferência gráfica no Minecraft e migração de save anterior pendentes.
 
-## Próxima etapa — v0.13.x Advanced Arsenal
+## Próxima etapa — v0.14.x Dynamic Mines
 
-Expandir escolhas de ferramentas e habilidades sem invalidar presets, ferramentas adquiridas, fatores congelados ou recibos. Definir o arsenal avançado e as regras de aquisição/progressão antes de alterar combate/mineração; validar no núcleo, servidor e cliente.
+Adicionar regras variáveis às minas existentes, preservando isolamento de câmaras, rota acessível, coleta autorizada e fatores congelados. Começar por mudanças anunciadas de zona/ressonância em Cristal e Magma; medir rota e tempo de tick no núcleo e validar duas câmaras simultâneas.
 
 ## Entrega anterior — v0.10.10 Quantum Shredder V2
 

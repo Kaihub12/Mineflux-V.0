@@ -1,4 +1,10 @@
-## Estado atual — v0.12.0 Flux Builds
+## Estado atual — v0.13.0 Advanced Arsenal
+
+A Oficina oferece seis projetos permanentes em três categorias de encaixe, compráveis uma vez e instaláveis por ferramenta. Cabeça: lente de precisão (+10 p.p. de crítico) ou varredura (+1 raio de área, teto 3); núcleo: overclock (+10% velocidade) ou valor (×1,08 venda); soquete: prospector (+5 p.p. de recurso raro) ou capacitor (-10% recarga). Custos por categoria: 900/1.800/3.600 FC. Configurações vivem em `GearLoadout`; perfil legado começa vazio. A configuração e o deck são capturados na entrada, com o fator de venda modular congelado no recibo. Presets v0.12 continuam selecionando ferramenta sem sobrescrever seus módulos. Protocolo 16.
+
+`CoreTest` passou com JDK 21 (`OK: 573983 posições, 12157 caminháveis`), incluindo casos para arsenal legado vazio, compra/instalação, efeitos mutuamente exclusivos, persistência nos presets e fator de venda congelado. Os JSONs PT-BR/EN-US têm 385 chaves idênticas. O build Gradle foi executado, mas falha em `GearAnimation.java` e `QuantumAnimation.java` por referências preexistentes a `Entity.swinging`; nenhum outro erro de compilação foi reportado. Validação visual, multiplayer e migração de save anterior continuam pendentes.
+
+## Estado anterior — v0.12.0 Flux Builds
 
 O álbum oferece três slots de preset para ferramenta selecionada e deck. Salvar e apagar atualizam uma revisão própria; aplicar valida no servidor se a ferramenta já pertence ao jogador e segue liberada, se cada carta ainda está possuída e se o deck cabe nos slots atuais. Nenhuma compra ocorre ao aplicar. Os presets ficam aninhados no `CardAlbum` e são opcionais no codec, portanto saves antigos recebem três slots vazios; o protocolo de rede foi incrementado para 15.
 

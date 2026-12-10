@@ -9,6 +9,8 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import br.com.mineflux.core.GearMastery;
 import br.com.mineflux.core.FluxBuilds;
+import br.com.mineflux.core.Arsenal;
+import br.com.mineflux.core.ToolModule;
 import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
@@ -198,6 +200,7 @@ public class CoreTest {
             check(attrs.speed()==gear.stats(3).speed() && round.endsAt()==21000
                     && Math.abs(round.totalMultiplier()-3*gear.stats(3).payout())<1e-8, "composição sem reaplicar equipamento");
         }
+
         a = pack.album();
         check(a.change(CardAlbum.Action.CHOOSE, FluxCard.DUPLICATION, 0, CardAlbum.EMPTY.revision(), n->0).album()==a,
                 "clique de uma revisão anterior não escolhe carta");
@@ -258,8 +261,56 @@ public class CoreTest {
         check(Economy.payout(Long.MAX_VALUE,Economy.totalMultiplier(1e100,1e100))==Long.MAX_VALUE,"saturação");
     }
 
+    static void arsenal() {
+        var legacy = new GearLoadout("", Map.of(Gear.INDUSTRIAL.id, 1));
+        check(legacy.arsenal().equals(Arsenal.EMPTY), "save legado inicia sem módulos");
+
+        var blueprints = Arsenal.EMPTY.unlock(ToolModule.FOCUSED_HEAD)
+                .unlock(ToolModule.WIDE_HEAD)
+                .unlock(ToolModule.OVERCLOCK_CORE)
+                .unlock(ToolModule.VALUE_CORE)
+                .unlock(ToolModule.PROSPECTOR_SOCKET)
+                .unlock(ToolModule.CAPACITOR_SOCKET);
+        check(Arsenal.EMPTY.install(Gear.INDUSTRIAL, ToolModule.WIDE_HEAD) == Arsenal.EMPTY,
+                "não instala projeto não adquirido");
+        var installed = blueprints.install(Gear.INDUSTRIAL, ToolModule.FOCUSED_HEAD)
+                .install(Gear.INDUSTRIAL, ToolModule.OVERCLOCK_CORE)
+                .install(Gear.INDUSTRIAL, ToolModule.VALUE_CORE)
+                .install(Gear.INDUSTRIAL, ToolModule.CAPACITOR_SOCKET);
+        check(installed.module(Gear.INDUSTRIAL, ToolModule.Slot.HEAD) == ToolModule.FOCUSED_HEAD
+                && installed.module(Gear.INDUSTRIAL, ToolModule.Slot.CORE) == ToolModule.VALUE_CORE,
+                "substitui somente módulo do mesmo encaixe");
+        var loadout = new GearLoadout(Gear.INDUSTRIAL.id, Map.of(Gear.INDUSTRIAL.id, 1), installed);
+        check(loadout.advance(Gear.INDUSTRIAL, 1).arsenal().equals(installed)
+                && loadout.deselect().arsenal().equals(installed)
+                && loadout.select(Gear.INDUSTRIAL).arsenal().equals(installed),
+                "seleção, evolução e ferramenta de serviço preservam módulos");
+
+        var attrs = new MiningAttributes(Gear.INDUSTRIAL, 1, ProgressionData.EMPTY, CardAlbum.EMPTY,
+                null, installed);
+        var receipt = attrs.start("module", 0, 1000, 60, 20, 1, 1);
+        check(attrs.speed() == Gear.INDUSTRIAL.stats(1).speed() && Math.abs(attrs.criticalChance() - .17) < 1e-8
+                && attrs.cooldownReduction() == .10 && receipt.equipmentMultiplier() == 1.08,
+                "módulos afetam crítico, recarga e fator congelado de venda");
+        check(installed.remove(Gear.INDUSTRIAL, ToolModule.Slot.CORE).saleFactor(Gear.INDUSTRIAL) == 1,
+                "remover módulo de valor restaura venda-base");
+
+        var overclock = blueprints.install(Gear.INDUSTRIAL, ToolModule.OVERCLOCK_CORE);
+        check(Math.abs(new MiningAttributes(Gear.INDUSTRIAL, 1, ProgressionData.EMPTY, CardAlbum.EMPTY,
+                null, overclock).speed() - Gear.INDUSTRIAL.stats(1).speed() * 1.1) < 1e-8,
+                "núcleo overclock aumenta velocidade sem acumular com núcleo de valor");
+        var prospector = blueprints.install(Gear.INDUSTRIAL, ToolModule.PROSPECTOR_SOCKET);
+        check(new MiningAttributes(Gear.INDUSTRIAL, 1, ProgressionData.EMPTY, CardAlbum.EMPTY,
+                null, prospector).luck() == .05, "soquete de prospecção aumenta chance rara");
+        var wide = blueprints.install(Gear.INDUSTRIAL, ToolModule.WIDE_HEAD);
+        check(new MiningAttributes(Gear.INDUSTRIAL, 1, ProgressionData.EMPTY, CardAlbum.EMPTY,
+                null, wide).area() == 1, "cabeça ampla aumenta raio de área");
+    }
+
     static void fluxBuilds() {
-        var ownedGear=new GearLoadout("",Map.of(Gear.INDUSTRIAL.id,1,Gear.CRYSTAL.id,1));
+        var equippedModule=Arsenal.EMPTY.unlock(ToolModule.OVERCLOCK_CORE)
+                .install(Gear.CRYSTAL,ToolModule.OVERCLOCK_CORE);
+        var ownedGear=new GearLoadout("",Map.of(Gear.INDUSTRIAL.id,1,Gear.CRYSTAL.id,1),equippedModule);
         var current=new CardAlbum(Map.of("fortune",1,"duplication",2),Map.of(),
                 List.of("fortune"),3,1,7);
         var builds=FluxBuilds.EMPTY.save(0,ownedGear.select(Gear.CRYSTAL),current,0);
@@ -276,6 +327,7 @@ public class CoreTest {
                 &&applied.album().revision()==edited.revision()+1,"aplica preset sem recriar cartas");
         check(applied.album().owned(FluxCard.FORTUNE)==1&&applied.album().builds().equals(builds),
                 "aplicar preset preserva coleção e presets");
+        check(applied.gear().arsenal().equals(equippedModule),"aplicar preset preserva módulos das ferramentas");
 
         var evolved=edited.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,
                 edited.revision(),n->0).album();
@@ -507,6 +559,7 @@ public class CoreTest {
         mines();
         rounds();
         equipment();
+        arsenal();
         cards();
         fluxBuilds();
         progression();

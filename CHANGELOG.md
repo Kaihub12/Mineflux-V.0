@@ -1,3 +1,12 @@
+## 0.13.0 — Advanced Arsenal
+
+- Adicionados seis projetos permanentes: cabeça de precisão ou área; núcleo de velocidade ou venda; soquete de prospecção ou recarga.
+- Projetos custam 900/1.800/3.600 FC por categoria, são comprados uma vez e instalados por ferramenta na Oficina.
+- Bônus são capturados por rodada; fator de venda modular entra no recibo. Saves antigos recebem arsenal vazio e presets existentes preservam as configurações.
+- Protocolo de rede atualizado para 16. Adicionadas traduções PT-BR/EN e testes puros de instalação, efeitos, persistência de configuração e recibo congelado.
+- `CoreTest` passou com JDK 21 (`573.983 posições, 12.157 caminháveis`); PT-BR/EN-US têm 385 chaves idênticas.
+- Build Gradle executado, mas bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validação visual/multiplayer e migração de save pendentes.
+
 ## 0.12.0 — Flux Builds
 
 - Adicionados três slots de preset no álbum para salvar combinação atual de ferramenta selecionada e deck.

@@ -4,6 +4,7 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearMastery;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.ToolModule;
 import br.com.mineflux.item.EvolvingTool;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.Workshop;
@@ -17,12 +18,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 final class WorkshopScreen extends Screen {
     private static final int W = 314, H = 236;
+    private static final int MODULE_W = 430, MODULE_H = 286;
     private static final int TEXT = 0xFFE4EDF3;
     private static final int SUBTLE = 0xFF9FB2C2;
     private static final int ACCENT = 0xFFFFBD68;
     private final Map<Gear, ItemStack> icons = new EnumMap<>(Gear.class);
     private Network.WorkshopState state;
     private Gear viewed;
+    private boolean moduleMode;
     private int left, top;
 
     WorkshopScreen(Network.WorkshopState state) {
@@ -38,8 +41,8 @@ final class WorkshopScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
+        left = (width - panelWidth()) / 2;
+        top = (height - panelHeight()) / 2;
         icons.clear();
         for (Gear gear : Gear.values()) {
             int rank = state.loadout().level(gear);
@@ -51,6 +54,15 @@ final class WorkshopScreen extends Screen {
         }
 
         int rank = state.loadout().level(viewed);
+        if (moduleMode) {
+            initModules(rank);
+            super.init();
+            return;
+        }
+        button(8, 167, 106, t("modules"), () -> {
+            moduleMode = true;
+            rebuildWidgets();
+        }, rank > 0);
         if (rank == 0) {
             boolean eligible = (state.eligible() & (1 << viewed.ordinal())) != 0;
             button(140, 167, 164, t("buy", Economy.abbreviated(viewed.price)), () -> request(Workshop.BUY, 0),
@@ -70,6 +82,40 @@ final class WorkshopScreen extends Screen {
         button(8, 189, 106, Component.translatable("gui.done"), this::onClose, true);
     }
 
+    private void initModules(int rank) {
+        for (ToolModule.Slot slot : ToolModule.Slot.values()) {
+            ToolModule[] options = java.util.Arrays.stream(ToolModule.values())
+                    .filter(module -> module.slot == slot).toArray(ToolModule[]::new);
+            int y = moduleRow(slot);
+            for (int i = 0; i < options.length; i++) {
+                ToolModule module = options[i];
+                boolean owned = state.loadout().arsenal().owns(module);
+                boolean installed = state.loadout().arsenal().module(viewed, slot) == module;
+                Component status = owned
+                        ? Component.translatable(installed ? "workshop.mineflux.module.equipped"
+                                : "workshop.mineflux.module.owned")
+                        : Component.translatable("workshop.mineflux.module.price",
+                                Economy.abbreviated(module.price));
+                Component label = Component.translatable("workshop.mineflux.module.option",
+                        Component.translatable(module.nameKey()), status);
+                button(i == 0 ? 139 : 279, y, 133, label,
+                        () -> requestModule(module, owned ? installed ? Workshop.REMOVE_MODULE
+                                : Workshop.INSTALL_MODULE : Workshop.BUY_MODULE),
+                        rank > 0 && (owned || state.coins() >= module.price));
+            }
+        }
+        button(139, 256, 133, t("module.back"), () -> {
+            moduleMode = false;
+            rebuildWidgets();
+        }, true);
+        button(279, 256, 133, Component.translatable("gui.done"), this::onClose, true);
+    }
+
+    private void requestModule(ToolModule module, int action) {
+        PacketDistributor.sendToServer(new Network.ModuleAction(action, viewed.id, module.id,
+                state.loadout().level(viewed)));
+    }
+
     private void button(int x, int y, int w, Component name, Runnable action, boolean enabled) {
         var button = new FluxButton(left + x, top + y, w, 18, name, b -> action.run());
         button.active = enabled;
@@ -83,16 +129,20 @@ final class WorkshopScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0xA0080D13);
-        g.fill(left, top, left + W, top + H, 0xFA121C25);
-        g.fill(left + 129, top + 29, left + W - 6, top + H - 7, 0xFF1A2834);
-        g.renderOutline(left, top, W, H, 0xFF3D5060);
-        g.fill(left + 7, top + 24, left + W - 7, top + 25, ACCENT);
+        g.fill(left, top, left + panelWidth(), top + panelHeight(), 0xFA121C25);
+        g.fill(left + 129, top + 29, left + panelWidth() - 6, top + panelHeight() - 7, 0xFF1A2834);
+        g.renderOutline(left, top, panelWidth(), panelHeight(), 0xFF3D5060);
+        g.fill(left + 7, top + 24, left + panelWidth() - 7, top + 25, ACCENT);
         g.fill(left + 7, top + row(viewed) - 1, left + 129, top + row(viewed) + 19, 0xFF635137);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        if (moduleMode) {
+            renderModules(g);
+            return;
+        }
         g.drawString(font, title, left + 10, top + 8, ACCENT);
         Component balance = t("balance", Economy.abbreviated(state.coins()));
         g.drawString(font, balance, left + W - font.width(balance) - 9, top + 8, TEXT);
@@ -103,6 +153,34 @@ final class WorkshopScreen extends Screen {
         }
         renderDetails(g);
     }
+
+    private void renderModules(GuiGraphics g) {
+        Component heading = t("module.title", Component.translatable("item.mineflux." + viewed.id).getString());
+        g.drawString(font, heading, left + 139, top + 8, ACCENT);
+        line(g, 28, t("module.subtitle", state.loadout().level(viewed)), SUBTLE);
+        for (ToolModule.Slot slot : ToolModule.Slot.values()) {
+            int y = moduleRow(slot);
+            ToolModule[] options = java.util.Arrays.stream(ToolModule.values())
+                    .filter(module -> module.slot == slot).toArray(ToolModule[]::new);
+            line(g, y - 12, t("module.slot." + slot.name().toLowerCase(java.util.Locale.ROOT)), TEXT);
+            for (int i = 0; i < options.length; i++) {
+                g.drawWordWrap(font, Component.translatable(options[i].descKey()),
+                        left + (i == 0 ? 139 : 279), top + y + 22, 132, SUBTLE);
+            }
+        }
+        line(g, 238, t("module.hint"), ACCENT);
+    }
+
+    private static int moduleRow(ToolModule.Slot slot) {
+        return switch (slot) {
+            case HEAD -> 48;
+            case CORE -> 108;
+            case SOCKET -> 168;
+        };
+    }
+
+    private int panelWidth() { return moduleMode ? MODULE_W : W; }
+    private int panelHeight() { return moduleMode ? MODULE_H : H; }
 
     private void renderDetails(GuiGraphics g) {
         int rank = state.loadout().level(viewed);

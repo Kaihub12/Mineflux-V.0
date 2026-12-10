@@ -2,6 +2,7 @@ package br.com.mineflux.net;
 
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
+import br.com.mineflux.core.ToolModule;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.mine.MiningConfig;
@@ -18,6 +19,9 @@ public final class Workshop {
     public static final int EVOLVE = 2;
     public static final int SERVICE = 3;
     public static final int CONFIRM_MASTERY = 4;
+    public static final int BUY_MODULE = 0;
+    public static final int INSTALL_MODULE = 1;
+    public static final int REMOVE_MODULE = 2;
 
     public static void show(ServerPlayer player, boolean open) {
         if (!ServerActions.near(player, HubLayout.Role.ENGINEER)) return;
@@ -37,8 +41,7 @@ public final class Workshop {
         if (profile.round().active()) return;
         var loadout = profile.gear();
         if (request.action() == SERVICE) {
-            if (loadout.active() != null) Profile.save(player, profile.withGear(
-                    new GearLoadout("", loadout.levels()), 0));
+            if (loadout.active() != null) Profile.save(player, profile.withGear(loadout.deselect(), 0));
             show(player, false);
             return;
         }
@@ -73,6 +76,46 @@ public final class Workshop {
         } else if (!next.equals(loadout)) {
             Profile.save(player, profile.withGear(next, cost));
             player.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
+        }
+        show(player, false);
+    }
+
+    static void handleModule(ServerPlayer player, Network.ModuleAction request) {
+        if (!player.isAlive() || player.isSpectator() || !ServerActions.near(player, HubLayout.Role.ENGINEER)) return;
+        Profile profile = Profile.of(player);
+        GearLoadout loadout = profile.gear();
+        Gear gear = Gear.byId(request.gearId());
+        if (profile.round().active() || gear == null || loadout.level(gear) == 0
+                || request.expectedLevel() != loadout.level(gear)) {
+            show(player, false);
+            return;
+        }
+
+        ToolModule module = ToolModule.byId(request.moduleId());
+        var arsenal = loadout.arsenal();
+        var next = arsenal;
+        long cost = 0;
+        String message = null;
+        if (request.action() == BUY_MODULE && module != null && !arsenal.owns(module)) {
+            cost = module.price;
+            next = arsenal.unlock(module);
+            message = "workshop.mineflux.module.purchased";
+        } else if (request.action() == INSTALL_MODULE && module != null && arsenal.owns(module)) {
+            next = arsenal.install(gear, module);
+            message = "workshop.mineflux.module.installed";
+        } else if (request.action() == REMOVE_MODULE && module != null
+                && arsenal.module(gear, module.slot) == module) {
+            next = arsenal.remove(gear, module.slot);
+            message = "workshop.mineflux.module.removed";
+        }
+
+        if (profile.coins() < cost) {
+            player.displayClientMessage(Component.translatable("msg.mineflux.not_enough",
+                    br.com.mineflux.core.Economy.abbreviated(cost)), true);
+        } else if (next != arsenal) {
+            Profile.save(player, profile.withGear(loadout.withArsenal(next), cost));
+            player.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
+            if (message != null) player.displayClientMessage(Component.translatable(message), true);
         }
         show(player, false);
     }

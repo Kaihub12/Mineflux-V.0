@@ -17,7 +17,7 @@ Resultados do cenário: 42,31% dos blocos do poço têm drop valorizável; volum
 | Fonte ou gasto proposto | Momento da operação | Controle |
 |---|---|---|
 | Crítico e combo | Na coleta autorizada, antes do limite da mochila | Registrar o adicional aceito uma vez e excluir quebras derivadas do gatilho |
-| Conjunto e módulos | Na entrada, junto do deck e do equipamento | Identificar origem e destino do fator. Aplicar um bônus de conjunto uma vez por limiar |
+| Módulos v0.13 | Na entrada, junto do deck e do equipamento | Congelar velocidade/critério de coleta no estado da câmara e fator de venda no recibo; nenhuma troca altera uma rodada aberta |
 | Contratos e maestria | Ao validar o objetivo e registrar o resgate | Separar recompensa de contrato e subtotal do recibo |
 | Automação | Ao executar a preparação solicitada | Debitar custo e efetivar resultado juntos, com identificador único |
 | Ascensão | Na transição confirmada e sem recibo aberto | Persistir fechamento e recompensa do ciclo na mesma transação |

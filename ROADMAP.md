@@ -49,6 +49,14 @@ A revisão visual do HUD integra a base da v0.9.10.
 - [x] Executar CoreTest com JDK 21.
 - [ ] Build Gradle bloqueado por `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`; validar inspeção gráfica, multiplayer e migração de save.
 
+## 0.13.0 — Advanced Arsenal
+
+- [x] Implementar seis projetos permanentes e três encaixes por ferramenta, com compra e instalação validadas no servidor.
+- [x] Preservar arsenal em saves antigos, troca/evolução de ferramenta e aplicação de presets; congelar bônus no início da rodada e no recibo.
+- [x] Executar CoreTest com JDK 21 (`573.983 posições, 12.157 caminháveis`) e validar paridade dos idiomas (385 chaves).
+- [ ] Build Gradle bloqueado por referências preexistentes a `Entity.swinging` em `GearAnimation.java` e `QuantumAnimation.java`.
+- [ ] Validar oficina no cliente, multiplayer e migração de save anterior.
+
 Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution é **0.10.0 Mining Core**. Dependências, riscos e critérios de aceite constam no [plano de implementação](IMPLEMENTATION_PLAN.md).
 
 - [ ] 0.10.x Mining Revolution
@@ -66,7 +74,8 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.11 Skill Tree — cinco ramos visuais com painel de nó; validação gráfica pendente.
 - [x] 0.11.0 Exponential Growth
 - [x] 0.12.0 Flux Builds
-- [ ] 0.13.x Advanced Arsenal
+- [x] 0.13.0 Advanced Arsenal — projetos globais persistentes, três encaixes por ferramenta, comparação/instalação na Oficina e bônus congelados na entrada.
+- [ ] Validar CoreTest, build Gradle, visual, multiplayer e migração de save.
 - [ ] 0.14.x Dynamic Mines
 - [ ] 0.15.x Mastery & Contracts
 - [ ] 0.16.x Nexus Living
