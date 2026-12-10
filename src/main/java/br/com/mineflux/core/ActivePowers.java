@@ -11,6 +11,7 @@ public final class ActivePowers {
 
     public final ActivePower tool;
     public final ActivePower card;
+    public final CosmicSacrifice cosmic = new CosmicSacrifice();
     private final double cooldownReduction;
     private final long[] readyAt = new long[Slot.values().length];
     private int energy = INITIAL_ENERGY;
@@ -48,7 +49,8 @@ public final class ActivePowers {
         if (readiness(slot, tick) != Readiness.READY) return false;
         var power = power(slot);
         energy -= cost(power);
-        readyAt[slot.ordinal()] = tick + (long)Math.ceil(power.cooldownTicks * (1 - cooldownReduction));
+        readyAt[slot.ordinal()] = power == ActivePower.COSMIC_SACRIFICE ? Long.MAX_VALUE / 2
+                : tick + (long)Math.ceil(power.cooldownTicks * (1 - cooldownReduction));
         return true;
     }
 }

@@ -6,6 +6,10 @@ MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **Neo
 
 Os 22 Arcanos substituem as cartas antigas por identidade persistente. Os 22 PNGs aprovados estão incorporados ao projeto. A 0.15.0 foi integrada à main e aprovada no CI (run 48611316319). A 0.15.1 acrescenta arcos, iluminação e marcos de distrito, álbum paginado com prévia maior e probabilidade real de aparecer no pacote. Validação desta nova etapa pendente. Veja [PROJECT_STATE.md](PROJECT_STATE.md) e [NEXT_TASK.md](NEXT_TASK.md).
 
+## Candidato Arcana Luz e Sombra
+
+Candidato Arcana Luz e Sombra — etapa 1 (2026-12-10): Enforcado (TIME) torna-se a única Cósmica, Mundo Mítica e Imperador Rara, sem alterar IDs/ordinais. Cartas até Rara não oferecem poder manual (Enamorados mantém cadeia passiva). O Enforcado usa B, 40 EN, uma vez por rodada, 10 s sem minerar; sorteio de 97% Luz (30 s de suspensão do cronômetro e coleta 3x) ou 3% Sombra (30 s de coleta 0,5x). Sua antiga extensão passiva é substituída por rendimento de +25% no nível 1, teto +40%, fora da manifestação. A mochila continua limitando a coleta. Protocolo 19. O sorteio desta etapa é na ativação, não na coleta: Tarot Farm, manifestações dos outros 21 Arcanos, animações e balanceamento integral ainda pendentes. CI, cliente e saves reais não validados nesta sessão.
+
 ## Recursos
 
 - Oito minas com câmaras privadas e progressão por nível e Fluxcoins.

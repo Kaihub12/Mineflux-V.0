@@ -398,5 +398,11 @@
   "msg.mineflux.dynamic.crystal.warning": "Cristal ressoará no setor %s em %s segundos.",
   "msg.mineflux.dynamic.crystal.active": "Ressonância ativa em %s por %s segundos.",
   "msg.mineflux.dynamic.magma.warning": "Calor previsto em %s em %s segundos; prepare outra rota.",
-  "msg.mineflux.dynamic.magma.active": "Zona quente em %s por %s segundos; mude de setor."
+  "msg.mineflux.dynamic.magma.active": "Zona quente em %s por %s segundos; mude de setor.",
+  "power.mineflux.cosmic_sacrifice": "Sacrifício Cósmico",
+  "msg.mineflux.cosmic_sacrifice": "O Enforcado: sacrifício de 10 segundos sem minerar.",
+  "msg.mineflux.cosmic_light": "Luz: tempo suspenso e coleta triplicada por 30 segundos.",
+  "msg.mineflux.cosmic_shadow": "Sombra: coleta reduzida pela metade por 30 segundos.",
+  "msg.mineflux.cosmic_spent": "Sacrifício já utilizado",
+  "msg.mineflux.cosmic_time": "É necessário ter mais de 10 segundos restantes."
 }

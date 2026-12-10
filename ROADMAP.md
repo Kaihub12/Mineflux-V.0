@@ -1,3 +1,8 @@
+## Arcana Luz e Sombra — candidato em desenvolvimento
+
+- Redistribuição de raridades e Sacrifício Cósmico: código da etapa 1, CI pendente.
+- Tarot Farm e demais 21 manifestações: pendentes; preservar cronograma Nexus Reborn.
+
 ## Planejamento revisado — Arcana Revolution
 
 - [x] 0.15.0 Arcana Revolution — substituir as 15 cartas por 22 Arcanos, preservando IDs legados. Catálogo, projeções e 22 texturas incorporados à main; CI aprovado.

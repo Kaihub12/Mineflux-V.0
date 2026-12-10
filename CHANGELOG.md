@@ -1,5 +1,9 @@
 > Datas em `AAAA-MM-DD`, no fuso America/Sao_Paulo (UTC−03:00 em dezembro de 2026). Datas acrescentadas refletem o registro de implementação no histórico Git, não publicação de release. Para 0.4.1 e 0.5.0, 2026-12-08 é o primeiro registro encontrado no repositório (commit `ce0106f`), não a data original de criação. A 0.10.11 já consta no histórico em 2026-12-10 (commit `58fcacf`). A 0.15.1, quando presente, tem data de início do candidato, não de lançamento. Consulte o histórico do Git para os horários e commits completos.
 
+## Arcana Luz e Sombra — etapa 1 (candidato) — 2026-12-10
+
+Candidato Arcana Luz e Sombra — etapa 1 (2026-12-10): Enforcado (TIME) torna-se a única Cósmica, Mundo Mítica e Imperador Rara, sem alterar IDs/ordinais. Cartas até Rara não oferecem poder manual (Enamorados mantém cadeia passiva). O Enforcado usa B, 40 EN, uma vez por rodada, 10 s sem minerar; sorteio de 97% Luz (30 s de suspensão do cronômetro e coleta 3x) ou 3% Sombra (30 s de coleta 0,5x). Sua antiga extensão passiva é substituída por rendimento de +25% no nível 1, teto +40%, fora da manifestação. A mochila continua limitando a coleta. Protocolo 19. O sorteio desta etapa é na ativação, não na coleta: Tarot Farm, manifestações dos outros 21 Arcanos, animações e balanceamento integral ainda pendentes. CI, cliente e saves reais não validados nesta sessão.
+
 ## 0.15.1 — Nexus Reborn (candidato) — 2026-12-10
 
 - Layout v10: arcos de distrito, trilhas de cor, halo do reator e cobertura do Santuário, preservando os acessos existentes.

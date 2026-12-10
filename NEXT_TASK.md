@@ -1,3 +1,9 @@
+## Arcana Luz e Sombra — pendências
+
+- Validar CI e playtest do Sacrifício Cósmico, incluindo relog, fim de rodada, mochila cheia e isolamento.
+- Implementar Tarot Farm: cartas encontradas na mina, sorteio único no servidor ao coletar, 97% Luz/3% Sombra para todos os 22 Arcanos; manter álbum e IDs persistentes.
+- Completar passivas e habilidades por raridade, HUD, animações, proteções e simulação econômica.
+
 ## Próxima etapa após o candidato 0.15.1
 
 - Validar CI, inspecionar HUB e álbum no cliente quando disponível e migrar mundo de teste com backup.

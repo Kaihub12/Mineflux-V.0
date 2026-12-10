@@ -14,7 +14,8 @@ public enum ActivePower {
     FRACTURE(25, 8),
     DOMINO(25, 8),
     SINGULARITY(30, 9),
-    UNSTABLE(35, 10);
+    UNSTABLE(35, 10),
+    COSMIC_SACRIFICE(40, 40);
 
     public final int energy;
     public final int cooldownTicks;
@@ -39,10 +40,10 @@ public enum ActivePower {
     }
 
     public static ActivePower fromCard(FluxCard card) {
-        if (card == null) return NONE;
+        if (card == null || card.rarity < 3) return NONE;
         return switch (card) {
             case FRACTURE -> FRACTURE;
-            case DOMINO -> DOMINO;
+            case TIME -> COSMIC_SACRIFICE;
             case SINGULARITY -> SINGULARITY;
             case UNSTABLE -> UNSTABLE;
             default -> NONE;
@@ -50,6 +51,7 @@ public enum ActivePower {
     }
 
     public static ActivePower fromDeck(CardAlbum deck) {
+        if (deck.equipped(FluxCard.TIME) > 0) return COSMIC_SACRIFICE;
         for (String id : deck.deck()) {
             ActivePower power = fromCard(FluxCard.byId(id));
             if (power != NONE) return power;
