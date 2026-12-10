@@ -39,6 +39,10 @@ Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual ac
 
 Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.7 no cliente e no servidor.
 
+## Histórico — 0.10.6 Portal Gallery Scale
+
+HUB ampliado para 145×145 blocos, com os oito portais reunidos em uma galeria acessível (molduras de 11×12 blocos e gatilhos alinhados aos novos centros).
+
 ## Histórico — 0.10.5 Active Powers e Sondagem Industrial
 
 ## Histórico de desenvolvimento — Sondagem Industrial

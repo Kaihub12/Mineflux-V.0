@@ -10,7 +10,7 @@
 
 Seis ferramentas e quatro cartas de corte oferecem poderes ativos. Energia de rodada, recarga por poder e controles configuráveis estão implementados. O próximo módulo planejado é **0.11.x Exponential Growth**.
 
-## 0.10.5 em desenvolvimento — Sondagem Industrial
+## 0.10.5 — Sondagem Industrial (registro de desenvolvimento, consolidado em 0.10.5)
 
 A Sondagem Industrial é a primeira habilidade da etapa. A versão do JAR foi atualizada para 0.10.5. O teste automatizado de servidor confirmou o isolamento de duas câmaras e a venda única dos recibos. A conferência no cliente gráfico está pendente.
 
@@ -27,8 +27,8 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.3 Combo System
   - [x] 0.10.4 Visual Collection — fragmentação, atração e raridade sem drops físicos; oito portais clássicos com interior animado e tema próprio por mina, além dos projetos Blockbench texturizados.
   - [x] 0.10.5 Active Powers — poderes de ferramenta e carta, energia, recarga e atalhos.
-- [x] 0.10.6 Portal Gallery Scale — HUB 145×145, galeria ampliada e acesso desobstruído aos oito portais.
-- [x] 0.10.7 Mining Frenzy & Card Inventory — coleção virtual arrastável, build consultável durante rodadas, frenesi sincronizado e progressão.
+  - [x] 0.10.6 Portal Gallery Scale — HUB 145×145, galeria ampliada e acesso desobstruído aos oito portais.
+  - [x] 0.10.7 Mining Frenzy & Card Inventory — coleção virtual arrastável, build consultável durante rodadas, frenesi sincronizado e progressão.
 - [ ] 0.11.0 Exponential Growth
 - [ ] 0.12.x Flux Builds
 - [ ] 0.13.x Advanced Arsenal
@@ -48,7 +48,7 @@ Os itens abaixo preservam as entregas e intenções registradas em cada época. 
 
 - [x] Recuperar eventos do HUB, corrigir golpe, apresentação e seleção da Parede.
 - [ ] Validar em jogo com duas contas e ambas as mãos principais.
-- [ ] v0.10.0 — Prestige System (planejado).
+- [ ] v0.10.0 — Prestige System (planejado; substituído pela sequência 0.10.x).
 
 ## v0.9.9 — Parede de Fluxo
 

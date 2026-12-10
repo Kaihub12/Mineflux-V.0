@@ -136,7 +136,7 @@ A fonte aberta nesta tarefa era a base v0.7.0 do RAR e do repositório público.
 
 ### Próxima versão
 
-A próxima atualização é **v0.10.0 — Prestige System**. Ver [NEXT_TASK.md](NEXT_TASK.md) para os objetivos de prestígio, migração, interface, balanceamento e validação pendentes.
+A próxima atualização é **v0.11.0 — Exponential Growth**. Ver [NEXT_TASK.md](NEXT_TASK.md) para a simulação de renda, as primeiras compras e a validação pendentes. O plano de prestígio foi substituído pela sequência 0.10.x e não é mais a próxima etapa.
 
 ## Auditoria da v0.8.0 — Nexus Expansion (2026-12-08)
 
