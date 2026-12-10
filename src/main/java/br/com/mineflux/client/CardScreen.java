@@ -18,13 +18,16 @@ public final class CardScreen extends Screen {
     private Curator.View view;
     private int left,top,rarity=-1,effect=-1,rank=-1,selected=-1,dragSource=-1,dragIndex=-1,selectedBuildSlot;
     private boolean buildMode;
+    private static final int PAGE_SIZE=10;
+    private int page;
+    private String draggedCard="";
     private EditBox search;
     private static final List<String> ABILITIES=Arrays.stream(FluxCard.values()).map(c->c.ability).distinct().toList();
     private CardScreen(Curator.View view){super(Component.literal("MineFlux · Álbum dos Arcanos"));this.view=view;}
     public static void receive(Curator.View view){
         CardWall.receive(view);var mc=Minecraft.getInstance();
         if(view.open())mc.setScreen(new CardScreen(view));
-        else if(mc.screen instanceof CardScreen screen){screen.view=view;screen.rebuildWidgets();}
+        else if(mc.screen instanceof CardScreen screen){screen.saveSearch();screen.view=view;screen.rebuildWidgets();}
     }
     private List<FluxCard> filtered(){
         String query=search==null?"":search.getValue().trim().toLowerCase(Locale.ROOT);
@@ -75,12 +78,15 @@ public final class CardScreen extends Screen {
             return;
         }
         search=new EditBox(font,left+8,top+84,105,18,Component.literal("Pesquisar cartas"));search.setMaxLength(32);search.setValue(searchValue);
+        search.setResponder(value->{searchValue=value;page=0;selected=0;});
         addRenderableWidget(search);
-        filterButton(118,72,"Rar.: "+(rarity<0?"Todas":rarityLabel(rarity)),()->{saveSearch();rarity=(rarity+2)%(FluxCard.RARITIES.length+1)-1;});
-        filterButton(193,74,"Efeito: "+(effect<0?"Todos":shortEffect(ABILITIES.get(effect))),()->{saveSearch();effect=(effect+2)%(ABILITIES.size()+1)-1;});
-        filterButton(270,67,"Nv.: "+(rank<0?"Todos":""+(rank+1)),()->{saveSearch();rank=(rank+2)%6-1;});
+        filterButton(118,72,"Rar.: "+(rarity<0?"Todas":rarityLabel(rarity)),()->{saveSearch();page=0;selected=0;rarity=(rarity+2)%(FluxCard.RARITIES.length+1)-1;});
+        filterButton(193,74,"Efeito: "+(effect<0?"Todos":shortEffect(ABILITIES.get(effect))),()->{saveSearch();page=0;selected=0;effect=(effect+2)%(ABILITIES.size()+1)-1;});
+        filterButton(270,67,"Nv.: "+(rank<0?"Todos":""+(rank+1)),()->{saveSearch();page=0;selected=0;rank=(rank+2)%6-1;});
         var clear=new FluxButton(left+340,top+84,120,18,Component.literal("Desequipar tudo"),b->send(3,0,0,""));
         clear.active=view.editable()&&!view.album().deck().isEmpty();addRenderableWidget(clear);
+        addRenderableWidget(new FluxButton(left+8,top+264,32,16,Component.literal("<"),b->turnPage(-1)));
+        addRenderableWidget(new FluxButton(left+207,top+264,32,16,Component.literal(">"),b->turnPage(1)));
         var close=new FluxButton(left+418,top+305,42,17,Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
         var buy=new FluxButton(left+8,top+305,70,17,Component.literal("Comprar"),b->request(CardAlbum.Action.BUY));
         buy.active=view.editable()&&view.canShop()&&selected()!=null&&selected().rarity<=view.maxRarity()
@@ -95,10 +101,15 @@ public final class CardScreen extends Screen {
                 b->{buildMode=true;rebuildWidgets();});addRenderableWidget(builds);
         super.init();
     }
+    private int pageCount(){return Math.max(1,(filtered().size()+PAGE_SIZE-1)/PAGE_SIZE);}
+    private void turnPage(int delta){saveSearch();page=Math.clamp(page+delta,0,pageCount()-1);selected=page*PAGE_SIZE;rebuildWidgets();}
     private String searchValue="";
     @Override public void resize(Minecraft mc,int w,int h){if(search!=null)searchValue=search.getValue();super.resize(mc,w,h);}
     private void request(CardAlbum.Action action){
-        FluxCard c=selected();if(c==null)return;
+        FluxCard c=selected();if(c==null||!view.editable()||!view.canShop())return;
+        var album=view.album();
+        if(action==CardAlbum.Action.BUY&&(c.rarity>view.maxRarity()||view.coins()<c.price()||album.owned(c)>=100000))return;
+        if(action==CardAlbum.Action.EVOLVE&&(album.level(c)>=CardAlbum.MAX_LEVEL||album.owned(c)<=Math.max(1,album.equipped(c))||view.coins()<album.cost(action,c)))return;
         PacketDistributor.sendToServer(new Curator.Request(action.ordinal(),c.ordinal(),view.album().revision()));
     }
     private void sendBuild(int action){
@@ -106,14 +117,15 @@ public final class CardScreen extends Screen {
         PacketDistributor.sendToServer(new Curator.BuildRequest(action,selectedBuildSlot,view.album().builds().revision()));
     }
     private int deckSlot(double x,double y){
-        if(y<top+31||y>top+75)return -1;
+        if(x<left+12||x>=left+12+12*STEP||y<top+31||y>top+75)return -1;
         int slot=(int)((x-left-12)/STEP);return slot>=0&&slot<12?slot:-1;
     }
     private int cardCell(double x,double y){
-        if(x<left+8||x>=left+243||y<top+114||y>=top+278)return -1;
-        int col=(int)((x-left-8)/33),row=(int)((y-top-114)/41);
-        if(col<0||col>=7||row<0||row>=4)return -1;
-        int i=row*7+col;return i<filtered().size()?i:-1;
+        if(x<left+8||x>=left+243||y<top+120||y>=top+260)return -1;
+        int col=(int)((x-left-8)/47),row=(int)((y-top-120)/70);
+        if(col<0||col>=5||row<0||row>=2)return -1;
+        if((x-left-8)%47>=44||(y-top-120)%70>=68)return -1;
+        int i=page*PAGE_SIZE+row*5+col;return i<filtered().size()?i:-1;
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(super.mouseClicked(mx,my,button))return true;
@@ -129,21 +141,19 @@ public final class CardScreen extends Screen {
         if(cell>=0){
             var cards=filtered();var c=cards.get(cell);selected=cell;
             if(button==0&&hasShiftDown())send(2,0,0,c.id());
-            else if(button==0){saveSearch();dragSource=0;dragIndex=cell;rebuildWidgets();}
+            else if(button==0){saveSearch();dragSource=0;dragIndex=cell;draggedCard=c.id();rebuildWidgets();}
             return true;
         }
         return false;
     }
     private void saveSearch(){if(search!=null)searchValue=search.getValue();}
     @Override public boolean mouseReleased(double mx,double my,int button){
-        if(super.mouseReleased(mx,my,button))return true;
-        if(buildMode)return false;
-        if(button!=0||dragSource<0)return false;
+        if(buildMode||button!=0||dragSource<0)return super.mouseReleased(mx,my,button);
         int target=deckSlot(mx,my);int cell=cardCell(mx,my);
-        if(dragSource==0&&target>=0&&dragIndex<filtered().size())send(0,0,target,filtered().get(dragIndex).id());
+        if(dragSource==0&&target>=0&&!draggedCard.isEmpty())send(0,0,target,draggedCard);
         else if(dragSource==1&&target>=0)send(1,dragIndex,target,"");
         else if(dragSource==1&&(cell>=0||(mx>=left+8&&mx<left+243&&my>=top+111&&my<top+278)))send(1,dragIndex,-1,"");
-        dragSource=-1;dragIndex=-1;return true;
+        dragSource=-1;dragIndex=-1;draggedCard="";return true;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(search!=null&&search.isFocused())return super.keyPressed(key,scan,mods);
@@ -179,8 +189,8 @@ public final class CardScreen extends Screen {
         g.renderTooltip(font,lines,Optional.empty(),net.minecraft.util.Mth.clamp((int)g.pose().last().pose().m30(),0,width),0);
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt){
-        g.fill(0,0,width,height,0xB8081018);g.fill(left,top,left+W,top+H,0xFF111B28);
-        g.fill(left+1,top+1,left+W-1,top+2,0xFFDE91FF);g.renderOutline(left,top,W,H,0xFF79539A);
+        g.fill(0,0,width,height,0xB8081018);g.fill(left,top,left+W,top+H,0xFF1C1729);
+        g.fill(left+1,top+1,left+W-1,top+2,0xFFE0BB73);g.renderOutline(left,top,W,H,0xFF957345);
         if(buildMode){
             g.fill(left+8,top+76,left+W-8,top+77,0xFF344553);
             g.fill(left+8,top+290,left+W-8,top+291,0xFF344553);
@@ -205,34 +215,34 @@ public final class CardScreen extends Screen {
                     g.fill(x+1,y+32,x+34,y+37,0xCC10151D);g.drawCenteredString(font,"×"+a.equipped(c),x+17,y+30,COLORS[c.rarity]);}
             }else g.drawCenteredString(font,"+",x+17,y+13,0xFF90A0B2);
         }
-        g.drawString(font,"COLEÇÃO · clique seleciona, Shift+clique equipa/retira, arraste para o deck",left+8,top+108,0xFF9BB8C8);
+        g.drawString(font,"COLEÇÃO · "+Arrays.stream(FluxCard.values()).filter(c->a.owned(c)>0).count()+"/22 descobertos",left+8,top+108,0xFFE4C983);
         var cards=filtered();FluxCard hover=null;
         if(cards.isEmpty())g.drawString(font,"Nenhuma carta corresponde à pesquisa.",left+14,top+130,0xFFB8C7D2);
-        for(int i=0;i<cards.size();i++){
-            int col=i%7,row=i/7,x=left+8+col*33,y=top+114+row*41;FluxCard c=cards.get(i);
-            int border=COLORS[c.rarity];g.fill(x,y,x+31,y+39,0xFF172330);g.renderOutline(x,y,31,39,border);
-            if(c.rarity>=3){int alpha=(int)(28+18*Math.sin(net.minecraft.Util.getMillis()/280.0+i));g.renderOutline(x-1,y-1,33,41,(alpha<<24)|(border&0xFFFFFF));}
-            if(i==selected)g.renderOutline(x-1,y-1,33,41,0xFFFFE68A);
-            g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+5,y+1,21,29,0,0,128,176,128,176);
-            if(a.owned(c)==0)g.fill(x+5,y+1,x+26,y+30,0xAA15101F);
-            g.fill(x+1,y+30,x+30,y+38,0xD810141D);
-            g.drawString(font,a.owned(c)==0?"?":(a.owned(c)-a.equipped(c))+"/"+a.equipped(c),x+2,y+30,border);
-            if(mx>=x&&mx<x+31&&my>=y&&my<y+39)hover=c;
+        page=Math.clamp(page,0,pageCount()-1);
+        for(int i=page*PAGE_SIZE;i<Math.min(cards.size(),(page+1)*PAGE_SIZE);i++){
+            int local=i-page*PAGE_SIZE,col=local%5,row=local/5,x=left+8+col*47,y=top+120+row*70;FluxCard c=cards.get(i);
+            int border=COLORS[c.rarity];g.fill(x,y,x+44,y+68,0xFF211A31);g.renderOutline(x,y,44,68,border);
+            if(i==selected)g.renderOutline(x-1,y-1,46,70,0xFFFFE68A);
+            g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+2,y+2,40,55,0,0,128,176,128,176);
+            if(a.owned(c)==0)g.fill(x+2,y+2,x+42,y+57,0xAA15101F);
+            g.drawCenteredString(font,a.owned(c)==0?"?":(a.owned(c)-a.equipped(c))+"/"+a.equipped(c),x+22,y+58,border);
+            if(mx>=x&&mx<x+44&&my>=y&&my<y+68)hover=c;
         }
+        g.drawCenteredString(font,(page+1)+" / "+pageCount(),left+124,top+268,0xFFE4C983);
         FluxCard c=selected();
         if(c!=null){
-            int x=left+258;g.drawString(font,c.numeral+" · "+c.title,x,top+114,COLORS[c.rarity]);
-            g.drawString(font,FluxCard.RARITIES[c.rarity]+" · Nv."+a.level(c),x,top+127,0xFFE4D7F1);
-            g.drawString(font,"Cópias: "+a.owned(c)+" · disponíveis: "+(a.owned(c)-a.equipped(c))+" · equipadas: "+a.equipped(c),x,top+140,0xFFB9CEDD);
-            g.drawString(font,"Efeito: "+c.ability,x,top+153,0xFF78E4D3);
-            g.drawWordWrap(font,Component.literal(description(c,a.level(c))),x,top+166,198,0xFFE0E9EF);
-            g.drawString(font,"Fator no deck: ×"+fmt(a.factor(c)),x,top+204,0xFFFFD773);
-            g.drawString(font,"1ª oferta: "+fmt(100*a.firstOfferChance(c,view.maxRarity()))+"%",x,top+217,0xFFFFD773);
-            if(!view.activeSynergy().isEmpty()){
-                var synergy=ProgressionCatalog.synergy(view.activeSynergy());
-                if(synergy!=null){g.drawString(font,"Sinergia: "+Component.translatable(synergy.nameKey()).getString(),x,top+232,0xFF67E8F9);
-                    g.drawWordWrap(font,Component.translatable(synergy.descKey()),x,top+244,198,0xFFB8D8E8);}
-            }else g.drawWordWrap(font,Component.literal("Teste combinações de cartas e ferramenta na Mentora de Fluxo para ativar sinergias."),x,top+232,198,0xFF9FB2C2);
+            int x=left+258;
+            g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x,top+116,80,110,0,0,128,176,128,176);
+            g.renderOutline(x-1,top+115,82,112,COLORS[c.rarity]);
+            int d=x+87;
+            g.drawWordWrap(font,Component.literal(c.numeral+" · "+c.title),d,top+116,113,COLORS[c.rarity]);
+            g.drawString(font,FluxCard.RARITIES[c.rarity]+" · Nv."+a.level(c),d,top+144,0xFFE4D7F1);
+            g.drawString(font,"Cópias: "+a.owned(c),d,top+157,0xFFB9CEDD);
+            g.drawString(font,"Equipadas: "+a.equipped(c),d,top+168,0xFFB9CEDD);
+            g.drawString(font,"Pacote: "+fmt(100*a.offerChance(c,view.maxRarity()))+"%",d,top+181,0xFFE4C983);
+            g.drawString(font,"Preço: "+c.price()+" FC",d,top+194,0xFFFFD773);
+            g.drawWordWrap(font,Component.literal(description(c,a.level(c))),x,top+232,198,0xFFE0E9EF);
+            g.drawString(font,"Fator equipado: ×"+fmt(a.factor(c)),x,top+270,0xFFFFD773);
         }
         if(!view.editable())g.drawCenteredString(font,"EXPEDIÇÃO ATIVA · coleção em consulta; build congelada",width/2,top+282,0xFFFFC46B);
         else g.drawString(font,"Atalho: " + ClientSetup.CARD_INVENTORY_KEY.getTranslatedKeyMessage()+" · arraste carta equipada à coleção para retirar",left+8,top+284,0xFF91A7B6);

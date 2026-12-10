@@ -1,8 +1,12 @@
-## Em desenvolvimento — v0.15.0 Arcana Revolution (branch de trabalho; não publicada)
+## Candidato v0.15.1 — Nexus Reborn (primeira etapa)
+
+Layout v10: arcos de entrada, halo e coroa do reator, cobertura iluminada do Santuário e marcação dos caminhos; mantém coordenadas, oito portais e seis NPCs. Álbum paginado em 10 cartas, arte 40×55 e prévia 80×110, probabilidade de inclusão em uma das três ofertas sem reposição, correções de seleção/arraste e validação de compra. Mantidos IDs, multiplicadores e protocolo 18. Testes geométricos e probabilísticos adicionados; CI do candidato pendente. Não equivale à reconstrução completa de todos os distritos; cliente, saves reais, multiplayer e balanceamento continuam pendentes.
+
+## Histórico — v0.15.0 Arcana Revolution (integrada à main, CI 48611316319 aprovado)
 
 O catálogo passa a ter 22 Arcanos Maiores com numeração de Marselha (0–XXI). Os 15 IDs e ordinais anteriores permanecem estáveis: a migração é por identidade, sem reescrever coleção, deck, presets ou sorteios. Os sete IDs novos são fool, hierophant, justice, hermit, death, star e judgement. Novos efeitos capturados no deck: coleta aleatória, XP, crítico, energia, transformação em ouro, janela de combo e desconto de poder. Tetos respectivos: 30% por coleta, +50% XP, +20 p.p. crítico, +100% recarga, 25% conversão, +50% janela e 3 energia. Multiplicadores antigos preservados. Protocolo 18.
 
-A tela lista 22 cartas na ordem do Tarot, distingue não descobertas e informa chance da primeira oferta (sorteio ponderado sem reposição, não probabilidade de aparecer entre três). Projeções mapeiam 22 IDs. A arte aprovada está incorporada em 22 PNGs de 128×176 em src/main/resources/assets/mineflux/textures/gui/cards/, com hashes Git conferidos contra os originais. CoreTest e build do primeiro commit de código passaram no Actions 48608504887; alterações posteriores precisam de novo resultado. Testes reais de cliente, multiplayer, save e balanceamento integral pendentes. A reconstrução do Nexus fica na 0.15.1.
+A tela lista 22 cartas na ordem do Tarot, distingue não descobertas e informa chance da primeira oferta (sorteio ponderado sem reposição, não probabilidade de aparecer entre três). Projeções mapeiam 22 IDs. A arte aprovada está incorporada em 22 PNGs de 128×176 em src/main/resources/assets/mineflux/textures/gui/cards/, com hashes Git conferidos contra os originais. CoreTest, validação de assets e Gradle passaram no Actions 48611316319; artefato 16435323164 gerado. Testes reais de cliente, multiplayer, save e balanceamento integral pendentes. A reconstrução do Nexus fica na 0.15.1.
 
 ## Estado atual — v0.14.0 Dynamic Mines
 

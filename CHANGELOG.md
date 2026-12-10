@@ -1,9 +1,15 @@
-## Em desenvolvimento — 0.15.0 Arcana Revolution
+## 0.15.1 — Nexus Reborn (candidato)
+
+- Layout v10: arcos de distrito, trilhas de cor, halo do reator e cobertura do Santuário, preservando os acessos existentes.
+- Álbum paginado com miniaturas maiores e prévia de arte, probabilidade exata de inclusão entre três cartas, correções de arraste e verificações locais de compra.
+- Testes de probabilidade e geometria adicionados. CI e validações reais do candidato pendentes.
+
+## 0.15.0 — Arcana Revolution
 
 - Catálogo de 22 Arcanos com 15 IDs legados preservados; sete novos efeitos limitados e deck congelado por rodada.
 - Álbum em ordem de Tarot, coleção não descoberta, probabilidade da primeira oferta, descrições e 22 mapeamentos de projeção.
 - HUD recebe custo de energia real; protocolo 18. Novos testes de catálogo, efeitos e compatibilidade de IDs.
-- 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e publicação do JAR ainda pendentes. Não publicado na main.
+- 22 texturas aprovadas de 128×176 incorporadas ao Git, hashes verificados; tradução completa, validação visual, migração em mundo real e validações em cliente ainda pendentes. Integrado à main com CI aprovado e artefato gerado.
 
 ## 0.14.0 — Dynamic Mines
 

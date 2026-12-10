@@ -6,7 +6,7 @@
 | `hub`, `entity` | Geração e persistência do HUB, NPCs, viagens e troca de modo de jogo. |
 | `mine`, `item` | Câmaras privadas, regeneração, configuração, coleta virtual e Picareta de Serviço. |
 | `player` | Perfil imutável e persistência atômica em `playerdata/mineflux/<uuid>.dat`. |
-| `registry`, `net`, `client` | Registros NeoForge, protocolo 17, HUD, menus e teclas. |
+| `registry`, `net`, `client` | Registros NeoForge, protocolo 18, HUD, menus e teclas. |
 
 O servidor valida entrada, propriedade da câmara, posição, prazo e capacidade. Os drops do poço atualizam a mochila no perfil. O inventário comum fica fora da transação. A venda verifica o ID do recibo e grava o crédito e a baixa juntos. A câmara é um slot temporário na dimensão `mineflux:mines`; o poço é preparado novamente ao alocar um slot. Depois de um reinício, o login fecha uma rodada interrompida sem reatribuir o poço antigo.
 
