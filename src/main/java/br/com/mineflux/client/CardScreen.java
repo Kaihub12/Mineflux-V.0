@@ -21,6 +21,7 @@ public final class CardScreen extends Screen {
     private static final int PAGE_SIZE=10;
     private int page;
     private String draggedCard="";
+    private FluxButton buyButton,evolveButton;
     private EditBox search;
     private static final List<String> ABILITIES=Arrays.stream(FluxCard.values()).map(c->c.ability).distinct().toList();
     private CardScreen(Curator.View view){super(Component.literal("MineFlux · Álbum dos Arcanos"));this.view=view;}
@@ -88,10 +89,10 @@ public final class CardScreen extends Screen {
         addRenderableWidget(new FluxButton(left+8,top+264,32,16,Component.literal("<"),b->turnPage(-1)));
         addRenderableWidget(new FluxButton(left+207,top+264,32,16,Component.literal(">"),b->turnPage(1)));
         var close=new FluxButton(left+418,top+305,42,17,Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
-        var buy=new FluxButton(left+8,top+305,70,17,Component.literal("Comprar"),b->request(CardAlbum.Action.BUY));
+        var buy=buyButton=new FluxButton(left+8,top+305,70,17,Component.literal("Comprar"),b->request(CardAlbum.Action.BUY));
         buy.active=view.editable()&&view.canShop()&&selected()!=null&&selected().rarity<=view.maxRarity()
                 &&view.coins()>=selected().price();addRenderableWidget(buy);
-        var evolve=new FluxButton(left+82,top+305,76,17,Component.literal("Evoluir"),b->request(CardAlbum.Action.EVOLVE));
+        var evolve=evolveButton=new FluxButton(left+82,top+305,76,17,Component.literal("Evoluir"),b->request(CardAlbum.Action.EVOLVE));
         evolve.active=view.editable()&&view.canShop()&&selected()!=null&&view.album().level(selected())<CardAlbum.MAX_LEVEL
                 &&view.album().owned(selected())>Math.max(1,view.album().equipped(selected()))
                 &&view.coins()>=view.album().cost(CardAlbum.Action.EVOLVE,selected());addRenderableWidget(evolve);
@@ -165,18 +166,18 @@ public final class CardScreen extends Screen {
     private static String shortEffect(String value){return switch(value){case "Conversão"->"Conver.";case "Velocidade"->"Veloc.";case "Repetição"->"Repet.";case "Mochila"->"Moch.";default->value;};}
     private static String description(FluxCard c,int level){
         double factor=c.factor(level);
-        return switch(c){case FORTUNE->"Chance de acrescentar 1 unidade coletada.";case ECHO->"Chance de duplicar o resultado aceito.";
-            case ALCHEMY->"Chance de converter minério comum em diamante.";case UNSTABLE->"Chance de detonar blocos do poço.";
+        return switch(c){case FORTUNE->fmt(100*(1-1/factor))+"% de chance de acrescentar 1 unidade.";case ECHO->fmt(100*(1-1/factor))+"% de chance de duplicar a coleta antes do limite da mochila.";
+            case ALCHEMY->fmt(100*(1-1/factor))+"% de chance de converter recurso comum em diamante.";case UNSTABLE->fmt(100*(1-1/factor))+"% de chance de detonar blocos do poço.";
             case FRACTURE->"Amplia o corte da ferramenta. Fator ×"+fmt(factor)+".";
             case DOMINO->"Encadeia minérios iguais. Fator ×"+fmt(factor)+".";
             case SINGULARITY->"Atrai minérios próximos. Fator ×"+fmt(factor)+".";
-            case FOOL->"Chance por coleta de +1 unidade aleatória (teto 30%).";
-            case HIEROPHANT->"XP adicional, até +50%.";
-            case JUSTICE->"Chance crítica adicional, até +20 pontos percentuais.";
-            case HERMIT->"Energia por golpe aceito, até +100%.";
-            case DEATH->"Chance de trocar 1 recurso comum por ouro (teto 25%).";
-            case STAR->"Janela de combo ampliada, até +50%.";
-            case JUDGEMENT->"Reduz custo de poderes em até 3 pontos de energia.";
+            case FOOL->fmt(Math.min(.30,factor-1)*100)+"% de chance por coleta: +1 unidade aleatória.";
+            case HIEROPHANT->"+"+fmt(Math.min(.50,factor-1)*100)+"% de XP por cópia (teto +50%).";
+            case JUSTICE->"+"+fmt(Math.min(.20,factor-1)*100)+" p.p. de crítico (teto +20 p.p.).";
+            case HERMIT->"+"+Math.round(5*Math.min(1,factor-1))+" energia por golpe com uma cópia.";
+            case DEATH->fmt(Math.min(.25,factor-1)*100)+"% de chance de trocar 1 recurso comum por ouro.";
+            case STAR->"+"+fmt(Math.min(.50,factor-1)*100)+"% à janela do combo (teto +50%).";
+            case JUDGEMENT->"Reduz "+Math.round(10*Math.min(.30,factor-1))+" energia por ativação (teto 3).";
             default->c.ability+" ×"+fmt(factor)+" por cópia equipada.";};
     }
     private void cardTooltip(GuiGraphics g,FluxCard c){
@@ -200,6 +201,14 @@ public final class CardScreen extends Screen {
         g.fill(left+247,top+108,left+248,top+294,0xFF344553);g.fill(left+8,top+295,left+W-8,top+296,0xFF344553);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
+        // Search changes selection without rebuilding the screen: keep controls consistent with it.
+        if(!buildMode && buyButton!=null && evolveButton!=null){
+            var c=selected(); var album=view.album();
+            buyButton.active=view.editable()&&view.canShop()&&c!=null&&c.rarity<=view.maxRarity()
+                    &&album.owned(c)<100000&&view.coins()>=c.price();
+            evolveButton.active=view.editable()&&view.canShop()&&c!=null&&album.level(c)<CardAlbum.MAX_LEVEL
+                    &&album.owned(c)>Math.max(1,album.equipped(c))&&view.coins()>=album.cost(CardAlbum.Action.EVOLVE,c);
+        }
         super.render(g,mx,my,dt);var a=view.album();
         if(buildMode){renderBuilds(g);return;}
         g.drawString(font,"MINEFLUX · ARCANOS MAIORES",left+10,top+9,0xFF75F0D7);
@@ -241,12 +250,18 @@ public final class CardScreen extends Screen {
             g.drawString(font,"Equipadas: "+a.equipped(c),d,top+168,0xFFB9CEDD);
             g.drawString(font,"Pacote: "+fmt(100*a.offerChance(c,view.maxRarity()))+"%",d,top+181,0xFFE4C983);
             g.drawString(font,"Preço: "+c.price()+" FC",d,top+194,0xFFFFD773);
+            var synergy=ProgressionCatalog.synergy(view.activeSynergy());
+            if(synergy!=null)g.drawString(font,"Sinergia ativa [?]",d,top+207,0xFF67E8F9);
             g.drawWordWrap(font,Component.literal(description(c,a.level(c))),x,top+232,198,0xFFE0E9EF);
             g.drawString(font,"Fator equipado: ×"+fmt(a.factor(c)),x,top+270,0xFFFFD773);
         }
         if(!view.editable())g.drawCenteredString(font,"EXPEDIÇÃO ATIVA · coleção em consulta; build congelada",width/2,top+282,0xFFFFC46B);
         else g.drawString(font,"Atalho: " + ClientSetup.CARD_INVENTORY_KEY.getTranslatedKeyMessage()+" · arraste carta equipada à coleção para retirar",left+8,top+284,0xFF91A7B6);
         if(hover!=null)g.renderTooltip(font,tooltip(hover),Optional.empty(),mx,my);
+        else if(mx>=left+345&&mx<left+460&&my>=top+205&&my<top+226&&!view.activeSynergy().isEmpty()){
+            var synergy=ProgressionCatalog.synergy(view.activeSynergy());
+            if(synergy!=null)g.renderTooltip(font,List.of(Component.translatable(synergy.nameKey()),Component.translatable(synergy.descKey())),Optional.empty(),mx,my);
+        }
     }
     private void renderBuilds(GuiGraphics g){
         g.drawString(font,Component.translatable("gui.mineflux.build.title"),left+10,top+9,0xFF75F0D7);
