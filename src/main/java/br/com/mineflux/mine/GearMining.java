@@ -96,7 +96,7 @@ final class GearMining {
         switch (power) {
             case VOLCANIC_WAVE, FRACTURE -> {
                 targets.add(origin);
-                int radius = power == ActivePower.VOLCANIC_WAVE ? chamber.gear().stats(chamber.gearLevel()).radius() : 1;
+                int radius = power == ActivePower.VOLCANIC_WAVE ? chamber.gear().stats(chamber.gearLevel()).radius() : 2;
                 var axis = Axis.valueOf(hit.getDirection().getAxis().name());
                 MiningPattern.area(center, axis, radius, p -> eligible(player, chamber, position(p), null))
                         .stream().map(GearMining::position).forEach(targets::add);

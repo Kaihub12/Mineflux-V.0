@@ -31,7 +31,7 @@ public record PowerState(String round, ActivePower tool, ActivePower card, int e
 
     public static void send(ServerPlayer player, String round, ActivePowers powers) {
         PacketDistributor.sendToPlayer(player, new PowerState(round, powers.tool, powers.card, powers.energy(),
-                powers.readyAt(Slot.TOOL), powers.readyAt(Slot.CARD), powers.cost(powers.tool), powers.cost(powers.card)));
+                powers.readyAt(Slot.TOOL), powers.readyAt(Slot.CARD), powers.cost(powers.tool,System.currentTimeMillis()), powers.cost(powers.card,System.currentTimeMillis())));
     }
 
     static void register(PayloadRegistrar registrar) {

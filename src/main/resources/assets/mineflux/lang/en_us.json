@@ -404,5 +404,14 @@
   "msg.mineflux.cosmic_light": "Light: time suspended and drops tripled for 30 seconds.",
   "msg.mineflux.cosmic_shadow": "Shadow: half drops for 30 seconds.",
   "msg.mineflux.cosmic_spent": "Sacrifice already used",
-  "msg.mineflux.cosmic_time": "More than 10 seconds must remain."
+  "msg.mineflux.cosmic_time": "More than 10 seconds must remain.",
+  "power.mineflux.abundance": "Prosperous Harvest",
+  "power.mineflux.rebirth": "Mineral Rebirth",
+  "power.mineflux.guiding_star": "Constellation of Hope",
+  "power.mineflux.harmony": "Arcane Harmony",
+  "power.mineflux.solar_apogee": "Solar Apogee",
+  "power.mineflux.awakening": "Second Chance",
+  "power.mineflux.convergence": "Arcana Convergence",
+  "power.mineflux.greed_pact": "Pact of Greed",
+  "msg.mineflux.boon_active": "A blessing is already active."
 }

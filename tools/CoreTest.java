@@ -225,6 +225,21 @@ public class CoreTest {
 
     static void arcana() {
         check(FluxCard.values().length==22,"22 Arcanos");
+        check(Arrays.stream(FluxCard.values()).filter(c->ActivePower.fromCard(c)!=ActivePower.NONE).count()==11,"11 poderes para raridades superiores");
+        check(Arrays.stream(FluxCard.values()).filter(c->c.rarity>=3).map(ActivePower::fromCard).distinct().count()==11,"poderes exclusivos");
+        var boon=new br.com.mineflux.core.ArcanaBoon();
+        check(boon.start(ActivePower.GREED_PACT,1000)&&boon.yield(1000)==2&&boon.yield(16000)==.75&&boon.yield(31000)==1,"pacto e consequência");
+        check(!boon.start(ActivePower.ABUNDANCE,2000)&&boon.start(ActivePower.REBIRTH,31000),"não sobrepõe bênçãos");
+        var ores=new HashMap<>(Map.of("minecraft:coal",15));
+        boon.applyDrops(ores,32000,()->0);
+        check(ores.equals(Map.of("minecraft:coal",3,"minecraft:raw_gold",12)),"transmutação limitada");
+        var rng=new java.util.Random(2100);int shadows=0;
+        for(int i=0;i<100000;i++)if(rng.nextDouble()<br.com.mineflux.core.ArcanaAspect.SHADOW_CHANCE)shadows++;
+        check(shadows>2700&&shadows<3300,"simulação 100 mil aquisições");
+        var multi=new CardAlbum(Map.of(),Map.of(),List.of("fracture","star"),3,0,0);
+        var active=new ActivePowers(new MiningAttributes(null,0,ProgressionData.EMPTY,multi,null));
+        check(active.spend(ActivePowers.Slot.CARD,0)&&active.cycleCard()&&active.card==ActivePower.GUIDING_STAR
+                &&active.readyAt(ActivePowers.Slot.CARD)==0&&active.cycleCard()&&active.readyAt(ActivePowers.Slot.CARD)>0,"ciclo mantém recarga independente");
         for(var c:FluxCard.values()) {
             check(!br.com.mineflux.core.ArcanaAspect.description(c).isEmpty(),"Sombra definida: "+c);
             var light=CardAlbum.EMPTY.reveal(c,.03);

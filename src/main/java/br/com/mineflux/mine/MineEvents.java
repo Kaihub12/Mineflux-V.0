@@ -144,7 +144,7 @@ public final class MineEvents {
         }
         if(chamber!=null) {
             long now=System.currentTimeMillis();
-            speed*=chamber.powers().aspect.speed(now)*br.com.mineflux.core.ArcanaAspect.wheelSpeed(chamber.deck(),now-Profile.of(player).round().startedAt());
+            speed*=chamber.powers().boon.speed(now)*chamber.powers().aspect.speed(now)*br.com.mineflux.core.ArcanaAspect.wheelSpeed(chamber.deck(),now-Profile.of(player).round().startedAt());
         }
         event.setNewSpeed(speed);
     }
@@ -170,10 +170,10 @@ public final class MineEvents {
         boolean loan = MineManager.validLoan(player, player.getMainHandItem());
         boolean manual = !GearMining.derived(player);
         var attributes = chamber.attributes();
-        boolean charged = manual && loan && player.isShiftKeyDown() && chamber.combo().spend();
+        boolean charged = manual && loan && player.isShiftKeyDown() && !chamber.powers().aspect.suppressCritical(System.currentTimeMillis()) && chamber.combo().spend();
         if (charged) br.com.mineflux.net.ComboState.send(player, Profile.of(player).round().id(), chamber.combo());
         var hit = chamber.resistance().strike(event.getPos().asLong(), maximum,
-                loan ? chamber.powers().aspect.resistancePower(attributes.power(),System.currentTimeMillis()) : 1,
+                loan ? chamber.powers().aspect.resistancePower(attributes.power()+ (chamber.deck().equipped(br.com.mineflux.core.FluxCard.EXPANSION)>0?1:0),System.currentTimeMillis()) : 1,
                 loan && manual && !chamber.powers().aspect.suppressCritical(System.currentTimeMillis()) ? attributes.criticalChance() : 0,
                 charged ? 0 : loan && manual ? player.getRandom().nextDouble() : 1);
         if (hit.remaining() > 0) event.setCanceled(true);

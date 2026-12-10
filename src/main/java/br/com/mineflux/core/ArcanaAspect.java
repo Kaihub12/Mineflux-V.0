@@ -9,9 +9,11 @@ public final class ArcanaAspect {
     public static final long DURATION=30_000;
     public final FluxCard card;
     private long started;
+    private boolean purified;
     public ArcanaAspect(FluxCard card) { this.card=card; }
     public void begin(long now) { started=now; }
-    public boolean active(long now) { return card!=null && now>=started && now-started<DURATION; }
+    public boolean active(long now) { return card!=null && !purified && now>=started && now-started<DURATION; }
+    public void purify() { purified=true; }
     public int remaining(long now) { return active(now)?(int)((DURATION-(now-started)+999)/1000):0; }
     public static String description(FluxCard card) {
         return switch(card) {

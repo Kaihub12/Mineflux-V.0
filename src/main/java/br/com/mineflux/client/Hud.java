@@ -25,7 +25,7 @@ public final class Hud {
     private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
         if (power == ActivePower.NONE) return;
         boolean affordable = energy >= cost;
-        Component status = power == ActivePower.COSMIC_SACRIFICE && remainingTicks > 1_000_000
+        Component status = (power == ActivePower.COSMIC_SACRIFICE || power==ActivePower.AWAKENING) && remainingTicks > 1_000_000
                 ? Component.translatable("msg.mineflux.cosmic_spent") : remainingTicks > 0
                 ? Component.translatable("hud.mineflux.power_cooldown", (remainingTicks + 19) / 20)
                 : Component.translatable("hud.mineflux.power_cost", cost);
@@ -197,6 +197,11 @@ public final class Hud {
     private static Component formatDeckBonus(String raw) {
         if (raw == null || raw.isEmpty()) return null;
         int sep = raw.indexOf('|');
+        if(raw.startsWith("@") && sep>1) {
+            try {var power=ActivePower.valueOf(raw.substring(1,sep));
+                return Component.translatable(power.nameKey()).append(" · "+raw.substring(sep+1)+"s");
+            }catch(IllegalArgumentException ignored){}
+        }
         if(raw.startsWith("!") && sep>1) {
             FluxCard card=FluxCard.byId(raw.substring(1,sep));
             if(card!=null)return Component.literal("Sombra: "+card.title+" · "+raw.substring(sep+1)+"s");

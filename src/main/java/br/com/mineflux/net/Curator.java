@@ -192,6 +192,9 @@ public final class Curator {
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                         card.title+" — "+(shadow?"SOMBRA: "+ArcanaAspect.description(card):"LUZ"))
                         .withColor(shadow?0xE879F9:0xFFD773),false);
+                player.serverLevel().sendParticles(player,shadow?net.minecraft.core.particles.ParticleTypes.WITCH:net.minecraft.core.particles.ParticleTypes.END_ROD,false,
+                        player.getX(),player.getY()+1,player.getZ(),card.rarity==6?64:24,.55,.8,.55,.08);
+                player.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.PLAYERS,.8F,shadow?.55F:card.rarity==6?1.1F:1.5F);
             } else Profile.save(player, profile.withCards(change.album(), change.cost()));
         }
         return change;

@@ -15,7 +15,10 @@ public enum ActivePower {
     DOMINO(25, 8),
     SINGULARITY(30, 9),
     UNSTABLE(35, 10),
-    COSMIC_SACRIFICE(40, 40);
+    COSMIC_SACRIFICE(40, 40),
+    ABUNDANCE(25, 35), REBIRTH(25, 35), GUIDING_STAR(20, 35),
+    HARMONY(25, 40), SOLAR_APOGEE(30, 40), AWAKENING(35, 40),
+    CONVERGENCE(40, 45), GREED_PACT(35, 45);
 
     public final int energy;
     public final int cooldownTicks;
@@ -45,7 +48,14 @@ public enum ActivePower {
             case FRACTURE -> FRACTURE;
             case TIME -> COSMIC_SACRIFICE;
             case SINGULARITY -> SINGULARITY;
-            case UNSTABLE -> UNSTABLE;
+            case UNSTABLE -> GREED_PACT;
+            case TRIPLICATION -> ABUNDANCE;
+            case DEATH -> REBIRTH;
+            case STAR -> GUIDING_STAR;
+            case ALCHEMY -> HARMONY;
+            case MIDAS -> SOLAR_APOGEE;
+            case JUDGEMENT -> AWAKENING;
+            case INFINITE -> CONVERGENCE;
             default -> NONE;
         };
     }

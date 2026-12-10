@@ -5,6 +5,7 @@ import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.ActivePowers;
 import br.com.mineflux.core.CosmicSacrifice;
 import br.com.mineflux.core.ArcanaAspect;
+import br.com.mineflux.core.ArcanaBoon;
 import br.com.mineflux.core.ActivePowers.Slot;
 import br.com.mineflux.net.ComboState;
 import br.com.mineflux.net.PowerState;
@@ -192,14 +193,15 @@ public final class MineManager {
         double factor = chamber.powers().cosmic.yieldFactor(now);
         if (factor == 1 && chamber.powers().aspect.card != FluxCard.TIME && chamber.deck().equipped(FluxCard.TIME) > 0)
             factor += chamber.deck().boundedBonus(FluxCard.TIME, .40);
-        final double yield = Math.min(3,factor*ArcanaAspect.wheelYield(chamber.deck(),now-profile.round().startedAt()));
+        final double yield = Math.min(3,factor*ArcanaAspect.wheelYield(chamber.deck(),now-profile.round().startedAt())*chamber.powers().boon.yield(now));
         if (yield != 1) drops.replaceAll((key, count) -> CosmicSacrifice.scale(count, yield, player.getRandom().nextDouble()));
+        chamber.powers().boon.applyDrops(drops,now,player.getRandom()::nextDouble);
         chamber.powers().aspect.applyDrops(drops,now,player.getRandom()::nextDouble);
         int before=profile.round().used();
         MiningRound result = profile.round().collect(drops, now);
         if (result == profile.round()) return 0;
         int accepted=Math.max(0,result.used()-before);
-        Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine(),chamber(player).deck(),chamber.powers().aspect.xp(now)).withRound(result);
+        Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine(),chamber(player).deck(),chamber.powers().aspect.xp(now)*chamber.powers().boon.xp(now)).withRound(result);
         Profile.save(player,awarded);
         show(player, false);
         if (result.used() == result.capacity()) {
@@ -226,6 +228,7 @@ public final class MineManager {
         advanceCosmic(player, chamber, now);
         round = Profile.of(player).round();
         if (player.tickCount % 20 != 0) return;
+        PowerState.send(player,round.id(),chamber.powers());
         ServerLevel level = player.serverLevel();
         if (level.getGameTime() >= chamber.resetAt()) {
             if (MineLayout.inPit(chamber.mine(), player.getBlockX() - chamber.offset(),
@@ -338,6 +341,10 @@ public final class MineManager {
                 || chamber == null || !chamber.contains(player)) return;
 
         ActivePowers powers = chamber.powers();
+        if(slot==Slot.CARD && player.isShiftKeyDown()) {
+            if(powers.cycleCard()) PowerState.send(player,roundId,powers);
+            return;
+        }
         if (powers.cosmic.blocked(System.currentTimeMillis()) || powers.aspect.suppressPower(System.currentTimeMillis())) {
             player.displayClientMessage(Component.literal("Poder temporariamente indisponível"),true); return;
         }
@@ -351,14 +358,14 @@ public final class MineManager {
             return;
         }
         long now = player.serverLevel().getGameTime();
-        switch (powers.readiness(slot, now)) {
+        switch (powers.readiness(slot, now,System.currentTimeMillis())) {
             case UNAVAILABLE -> { return; }
             case COOLDOWN -> {
                 hint(player, "power_cooldown", (powers.readyAt(slot) - now + 19) / 20);
                 return;
             }
             case ENERGY -> {
-                hint(player, "power_energy", powers.cost(power));
+                hint(player, "power_energy", powers.cost(power,System.currentTimeMillis()));
                 return;
             }
             case READY -> { }
@@ -378,6 +385,24 @@ public final class MineManager {
             PowerState.send(player, roundId, powers);
             hint(player, "cosmic_sacrifice");
             return;
+        }
+        if(ArcanaBoon.supports(power)) {
+            long wallNow=System.currentTimeMillis();
+            if(!powers.boon.canStart(power,wallNow)) {
+                player.displayClientMessage(Component.translatable("msg.mineflux.boon_active"),true);return;
+            }
+            if(!powers.spend(slot,now,wallNow))return;
+            powers.boon.start(power,wallNow);
+            if(power==ActivePower.AWAKENING) {
+                Profile current=Profile.of(player);
+                Profile.save(player,current.withRound(current.round().extend(25_000)));
+            }
+            if(power==ActivePower.HARMONY && powers.aspect.card!=FluxCard.TIME)powers.aspect.purify();
+            player.serverLevel().sendParticles(player,net.minecraft.core.particles.ParticleTypes.END_ROD,false,
+                    player.getX(),player.getY()+1,player.getZ(),24,.5,.8,.5,.04);
+            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.8F,1.25F);
+            hint(player,"power_activated",Component.translatable(power.nameKey()));
+            PowerState.send(player,roundId,powers);show(player,false);return;
         }
         var targets = GearMining.activeTargets(player, chamber, power);
         if (targets.isEmpty()) {
@@ -470,6 +495,10 @@ public final class MineManager {
             if (card != null) {
                 deckBonus = card.id() + "|" + Economy.abbreviated(deck.factor(card));
             }
+        }
+        if(chamber!=null && chamber.powers().boon.active(System.currentTimeMillis())) {
+            var boon=chamber.powers().boon; long time=System.currentTimeMillis();
+            deckBonus="@"+boon.power(time).name()+"|"+boon.remaining(time);
         }
         if(chamber!=null && chamber.powers().aspect.active(System.currentTimeMillis())) {
             var aspect=chamber.powers().aspect;

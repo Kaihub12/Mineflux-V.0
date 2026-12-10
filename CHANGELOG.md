@@ -1,3 +1,7 @@
+## Arcana Luz e Sombra — etapa 3
+
+Etapa 3 (candidato, 2026-12-10): 11 poderes ativos distintos para Épica–Cósmica, 11 passivas sem ativação, alternância Shift+B com recargas independentes, bênçãos temporárias e coleta limitada pela mochila. Feedback de revelação com partículas/som e HUD. Multiplicadores de venda legados preservados. Protocolo 21; validação CI, cliente, multiplayer e economia pendentes.
+
 > Datas em `AAAA-MM-DD`, no fuso America/Sao_Paulo (UTC−03:00 em dezembro de 2026). Datas acrescentadas refletem o registro de implementação no histórico Git, não publicação de release. Para 0.4.1 e 0.5.0, 2026-12-08 é o primeiro registro encontrado no repositório (commit `ce0106f`), não a data original de criação. A 0.10.11 já consta no histórico em 2026-12-10 (commit `58fcacf`). A 0.15.1, quando presente, tem data de início do candidato, não de lançamento. Consulte o histórico do Git para os horários e commits completos.
 
 ## Arcana Luz e Sombra — etapa 2 (candidato) — 2026-12-10

@@ -167,18 +167,25 @@ public final class CardScreen extends Screen {
     private static String description(FluxCard c,int level){
         double factor=c.factor(level);
         return switch(c){case FORTUNE->"Ciclos de 30s: alterna bônus de velocidade e coleta de até 25%.";case ECHO->fmt(100*(1-1/factor))+"% de chance de duplicar a coleta antes do limite da mochila.";
-            case ALCHEMY->fmt(100*(1-1/factor))+"% de chance de converter recurso comum em diamante.";case UNSTABLE->fmt(100*(1-1/factor))+"% de chance de detonar blocos do poço.";
-            case FRACTURE->"Amplia o corte da ferramenta. Fator ×"+fmt(factor)+".";
+            case ALCHEMY->"Passiva: "+fmt(100*(1-1/factor))+"% de transmutação. B: purifica Sombra não cósmica e reduz custo por 20s.";case UNSTABLE->"Passiva: chance de detonar. B: 15s de coleta 2x, depois 15s a 75%.";
+            case FRACTURE->"Passiva: amplia corte. B: colapso de até 25 blocos no plano atingido.";
             case DOMINO->"Passiva: amplia cadeias de minérios. Fator ×"+fmt(factor)+".";
             case TIME->"Passiva: rendimento extra (teto +40%). B: sacrifica 10s; Luz congela o tempo e triplica coleta por 30s; Sombra reduz coleta pela metade. Uma vez por rodada.";
-            case SINGULARITY->"Atrai minérios próximos. Fator ×"+fmt(factor)+".";
+            case SINGULARITY->"Passiva: atrai minérios próximos. B: singularidade em até 6 minérios.";
             case FOOL->fmt(Math.min(.30,factor-1)*100)+"% de chance por coleta: +1 unidade aleatória.";
             case HIEROPHANT->"+"+fmt(Math.min(.50,factor-1)*100)+"% de XP por cópia (teto +50%).";
             case JUSTICE->"+"+fmt(Math.min(.20,factor-1)*100)+" p.p. de crítico (teto +20 p.p.).";
             case HERMIT->"+"+Math.round(5*Math.min(1,factor-1))+" energia por golpe com uma cópia.";
-            case DEATH->fmt(Math.min(.25,factor-1)*100)+"% de chance de trocar 1 recurso comum por ouro.";
-            case STAR->"+"+fmt(Math.min(.50,factor-1)*100)+"% à janela do combo (teto +50%).";
-            case JUDGEMENT->"Reduz "+Math.round(10*Math.min(.30,factor-1))+" energia por ativação (teto 3).";
+            case DEATH->"Passiva: chance de transmutar em ouro. B: converte até 12 unidades comuns por 20s.";
+            case STAR->"Passiva: janela do combo +"+fmt(Math.min(.50,factor-1)*100)+"%. B: XP +50% e +3 EN por quebra por 20s.";
+            case JUDGEMENT->"Passiva: desconto de energia. B: +25s de rodada uma vez.";
+            case TRIPLICATION->"Passiva: venda ×"+fmt(factor)+". B: coleta +50% por 20s.";
+            case MIDAS->"Passiva: venda ×"+fmt(factor)+". B: velocidade +35%, coleta +20% por 20s.";
+            case INFINITE->"Passiva: venda ×"+fmt(factor)+". B: velocidade, coleta e XP +30% por 20s.";
+            case EXPANSION->"Passiva: capacidade ×"+fmt(factor)+" e +1 de potência contra resistência.";
+            case DUPLICATION->"Passiva: manifesta venda ×"+fmt(factor)+" por cópia.";
+            case OVERLOAD->"Passiva: domínio da venda ×"+fmt(factor)+" por cópia.";
+            case SPEED->"Passiva: velocidade de mineração ×"+fmt(factor)+" por cópia.";
             default->c.ability+" ×"+fmt(factor)+" por cópia equipada.";};
     }
     private void cardTooltip(GuiGraphics g,FluxCard c){
@@ -190,6 +197,7 @@ public final class CardScreen extends Screen {
                 Component.literal("Efeito: "+c.ability),Component.literal(description(c,a.level(c))),
                 Component.literal("Aquisição: 97% Luz / 3% Sombra"),
                 Component.literal(ArcanaAspect.description(c)).withColor(0xE879F9),
+                Component.literal(c.rarity>=3?"B: ativar · Shift+B: alternar poder":"Passiva automática"),
                 Component.literal(a.shadows().contains(c.id())?"Sombra pendente para uma rodada":""));
         g.renderTooltip(font,lines,Optional.empty(),net.minecraft.util.Mth.clamp((int)g.pose().last().pose().m30(),0,width),0);
     }
@@ -246,7 +254,8 @@ public final class CardScreen extends Screen {
         if(c!=null){
             int x=left+258;
             g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x,top+116,80,110,0,0,128,176,128,176);
-            g.renderOutline(x-1,top+115,82,112,COLORS[c.rarity]);
+            g.renderOutline(x-1,top+115,82,112,a.shadows().contains(c.id())?0xFFE879F9:COLORS[c.rarity]);
+            if(a.shadows().contains(c.id()))g.drawCenteredString(font,"SOMBRA",x+40,top+215,0xFFE879F9);
             int d=x+87;
             g.drawWordWrap(font,Component.literal(c.numeral+" · "+c.title),d,top+116,113,COLORS[c.rarity]);
             g.drawString(font,FluxCard.RARITIES[c.rarity]+" · Nv."+a.level(c),d,top+144,0xFFE4D7F1);
@@ -292,6 +301,7 @@ public final class CardScreen extends Screen {
     private List<Component> tooltip(FluxCard c){var a=view.album();return List.of(Component.literal(c.title+" · "+FluxCard.RARITIES[c.rarity]),
             Component.literal("Nível "+a.level(c)+" · "+kindLabel(c.kind.ordinal())),
             Component.literal("Disponíveis "+(a.owned(c)-a.equipped(c))+" · equipadas "+a.equipped(c)),
-            Component.literal("Atributo: ×"+fmt(c.factor(a.level(c)))),Component.literal(c.ability),Component.literal(description(c,a.level(c))));}
+            Component.literal("Atributo: ×"+fmt(c.factor(a.level(c)))),Component.literal(c.ability),Component.literal(description(c,a.level(c))),
+            Component.literal("Luz 97% · Sombra 3%"),Component.literal(ArcanaAspect.description(c)).withColor(0xE879F9));}
     @Override public boolean isPauseScreen(){return false;}
 }
