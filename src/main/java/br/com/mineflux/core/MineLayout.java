@@ -110,12 +110,12 @@ public final class MineLayout {
         return null;
     }
 
-    /** Centros originais das três primeiras minas são mantidos para compatibilidade. */
+    /** Centros frontais da galeria, usados pelos gatilhos de entrada e pelos displays. */
     public static int[] portalCenter(Mine mine) {
         return switch (mine) {
-            case IRON -> new int[] {-12, -24}; case CRYSTAL -> new int[] {0, -24}; case MAGMA -> new int[] {12, -24};
-            case GLACIAL -> new int[] {-28, -37}; case RADIOACTIVE -> new int[] {-18, -37};
-            case ABYSSAL -> new int[] {18, -37}; case COSMIC -> new int[] {28, -37}; case FLUX -> new int[] {0, -40};
+            case IRON -> new int[] {-42, -48}; case CRYSTAL -> new int[] {-30, -48}; case MAGMA -> new int[] {-18, -48};
+            case GLACIAL -> new int[] {-6, -48}; case RADIOACTIVE -> new int[] {6, -48};
+            case ABYSSAL -> new int[] {18, -48}; case COSMIC -> new int[] {30, -48}; case FLUX -> new int[] {42, -48};
         };
     }
 
@@ -239,3 +239,4 @@ public final class MineLayout {
 
     private MineLayout() {}
 }
+

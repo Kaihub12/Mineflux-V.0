@@ -117,7 +117,7 @@ public final class HubManager {
             if (old.getTags().contains("mineflux_nexus_portal_display")) old.discard();
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
             int[] center = MineLayout.portalCenter(mine);
-            int planeZ = center[1] - (mine.ordinal() < 3 ? 0 : 1);
+            int planeZ = center[1] - 1;
             ItemStack stack = new ItemStack(ModContent.PORTAL_PROJECTION.get());
             stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                     new net.minecraft.world.item.component.CustomModelData(mine.ordinal() + 1));
@@ -174,3 +174,4 @@ public final class HubManager {
 
     private HubManager() {}
 }
+

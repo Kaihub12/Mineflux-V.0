@@ -18,6 +18,7 @@ public final class ServerActions {
     public static final int REPLAY = 105;
     public static final int TOOL_POWER = 106;
     public static final int CARD_POWER = 107;
+    public static final int FRENZY = 108;
     public static final int ENTER_MINE = 200;
     public static final int UNLOCK_MINE = 300;
 
@@ -41,6 +42,7 @@ public final class ServerActions {
 
     public static void roundAction(ServerPlayer player, Network.RoundAction request) {
         if (!player.isAlive() || player.isSpectator()) return;
+        if(request.action()==FRENZY){MineManager.activateFrenzy(player,request.roundId());return;}
         if (request.action() == TOOL_POWER || request.action() == CARD_POWER) {
             var slot = request.action() == TOOL_POWER ? Slot.TOOL : Slot.CARD;
             MineManager.activatePower(player, request.roundId(), slot);

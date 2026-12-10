@@ -51,6 +51,18 @@ public final class Hud {
 
         if (mining && state != null && state.round().active()) {
             var round = state.round();
+            var frenzy=ClientHandlers.frenzy;
+            if(frenzy!=null&&frenzy.round().equals(round.id())){
+                long tick=mc.level.getGameTime();
+                String status=frenzy.activeUntil()>tick?Component.translatable("hud.mineflux.frenzy.active",
+                        (frenzy.activeUntil()-tick+19)/20).getString():frenzy.readyAt()>tick?
+                        Component.translatable("hud.mineflux.frenzy.cooldown",(frenzy.readyAt()-tick+19)/20).getString():
+                        frenzy.charge()<br.com.mineflux.core.MiningFrenzy.MAX_CHARGE?
+                                Component.translatable("hud.mineflux.frenzy.charging").getString():
+                                Component.translatable("hud.mineflux.frenzy.ready").getString();
+                lines.add(new Line(Component.translatable("hud.mineflux.frenzy",ClientSetup.FRENZY_KEY.getTranslatedKeyMessage(),
+                        frenzy.charge(),status),frenzy.activeUntil()>tick?0xFF67E8F9:0xFFC084FC));
+            }
             var combo = ClientHandlers.combo;
             if (combo != null && combo.round().equals(round.id())) {
                 long left = Math.max(0, combo.expires() - mc.level.getGameTime());
@@ -127,6 +139,25 @@ public final class Hud {
             }
         }
         g.pose().popPose();
+        if(mining&&state!=null&&state.round().active()){
+            var frenzy=ClientHandlers.frenzy;
+            if(frenzy!=null&&frenzy.round().equals(state.round().id())){
+                long tick=mc.level.getGameTime();int barWidth=142,x=(g.guiWidth()-barWidth)/2,y=g.guiHeight()-47;
+                int fill=barWidth*frenzy.charge()/br.com.mineflux.core.MiningFrenzy.MAX_CHARGE;
+                g.fill(x-3,y-8,x+barWidth+3,y+6,0xB9101420);g.renderOutline(x-3,y-8,barWidth+6,14,0xFF744A91);
+                g.fill(x,y,x+barWidth,y+3,0xFF2A2435);
+                boolean active=frenzy.activeUntil()>mc.level.getGameTime();
+                g.fillGradient(x,y,x+fill,y+3,active?0xFF53F3E7:0xFFDE75F8,active?0xFF2689FF:0xFF7834D8);
+                String status=active?Component.translatable("hud.mineflux.frenzy.active",(frenzy.activeUntil()-tick+19)/20).getString():
+                        frenzy.readyAt()>tick?Component.translatable("hud.mineflux.frenzy.cooldown",(frenzy.readyAt()-tick+19)/20).getString():
+                                frenzy.charge()>=br.com.mineflux.core.MiningFrenzy.MAX_CHARGE?
+                                        Component.translatable("hud.mineflux.frenzy.ready").getString():
+                                        Component.translatable("hud.mineflux.frenzy.charging").getString();
+                String label="FRENESI · "+frenzy.charge()+"% · "+status+
+                        (active?"":" · ["+ClientSetup.FRENZY_KEY.getTranslatedKeyMessage().getString()+"]");
+                g.drawCenteredString(font,label,g.guiWidth()/2,y-6,active?0xFF9AF8FF:0xFFE9C3FF);
+            }
+        }
         if (mc.screen == null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc) {
             g.drawCenteredString(mc.font, Component.translatable("npc.mineflux.interact",

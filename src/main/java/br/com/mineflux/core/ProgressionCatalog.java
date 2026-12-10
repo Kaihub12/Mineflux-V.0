@@ -22,7 +22,7 @@ public final class ProgressionCatalog {
         }
     }
 
-    public enum Effect { SPEED, FORTUNE, AREA, CHAIN, SALE, CAPACITY, DURATION, RARE, CARD_SLOTS, COOLDOWN }
+    public enum Effect { SPEED, FORTUNE, AREA, CHAIN, SALE, CAPACITY, DURATION, RARE, CARD_SLOTS, COOLDOWN, FRENZY }
     public record Node(String id, Path path, int index, int requiredLevel, int pointCost,
                        String prerequisite, Effect effect, double amount) {}
     public record Upgrade(String id, int maxLevel, long baseCost, Effect effect, double amount) {
@@ -69,6 +69,7 @@ public final class ProgressionCatalog {
         addUpgrade("rare_chance", 20, 1800, Effect.RARE, .008);
         addUpgrade("card_slots", 6, 5000, Effect.CARD_SLOTS, 1);
         addUpgrade("ability_cooldown", 20, 2400, Effect.COOLDOWN, .025);
+        addUpgrade("mining_frenzy", 5, 3200, Effect.FRENZY, 1);
     }
 
     private static void addPath(Path path, Effect singleEffect, double[] values) {

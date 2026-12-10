@@ -1,3 +1,19 @@
+## 0.10.7 — Mining Frenzy & Card Inventory
+
+- Refeito o álbum como inventário virtual compacto: espaços de deck, coleção em grade, arraste/troca, Shift+clique, pilhas e contagem de cópias, filtros, busca, tooltip e prévia de fator/sinergia. Atalho C reconfigurável; leitura durante expedições e edição bloqueada até o retorno.
+- Movimentações e remoções validadas no servidor por revisão, cópias disponíveis, espaços desbloqueados e estado da expedição. Codec persistente das cartas preservado; nenhum item de carta é criado no inventário vanilla.
+- Frenesi carregado por golpe manual confirmado, com limite, combo, duração, cooldown, melhoria progressiva, velocidade real de mineração, partículas no equipamento, som e medidor HUD. Atalho G reconfigurável; ataques derivados não recarregam.
+- Protocolo atualizado para 12. CoreTest e build Gradle/NeoForge 21.1.244 executados com JDK 21. Validação visual e multiplayer real pendentes.
+- Próximo marco: v0.11.0 — Exponential Growth.
+
+## HUB v9 — Galeria ampliada
+
+- Nexus ampliado de 101×101 para 145×145 blocos.
+- Oito portais reunidos em uma fileira com molduras de 11×12, aberturas maiores e displays 3D em escala ampliada.
+- Gatilhos e plataformas alinhados às novas posições; corredor norte limpo de pilares que bloqueavam o acesso.
+- A versão do layout subiu para 9, removendo estruturas antigas e remapeando NPCs, vitrines e projeções sem mudar perfis, minas ou recibos.
+- CoreTest JDK 21 passou: 573.983 posições e 12.157 caminháveis. Build Gradle 8.14.3 passou em cópia isolada com JDK 21 e NeoForge 21.1.244; a tarefa `test` é `NO-SOURCE`. Inspeção gráfica pendente.
+
 ## 0.10.5 — Active Powers
 
 - Poderes para as seis ferramentas evolutivas e para Fratura Sísmica, Efeito Dominó, Singularidade e Núcleo Instável.

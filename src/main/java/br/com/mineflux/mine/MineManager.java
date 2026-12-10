@@ -122,6 +122,7 @@ public final class MineManager {
         MiningRound round = attributes.start(id, mine.ordinal(), now, MiningConfig.roundSeconds(mine),
                 capacity(profile), MiningConfig.mineMultiplier(mine), MiningConfig.equipmentMultiplier(profile.tier()));
         Profile.save(player, profile.withRound(round));
+        FrenzyService.begin(player,id);
         active.put(player.getUUID(), chamber);
         player.stopRiding();
         spawn(player, level, chamber);
@@ -228,6 +229,7 @@ public final class MineManager {
         MiningRound round = profile.round().finish(System.currentTimeMillis(), MiningConfig.prices());
         if (round != profile.round()) Profile.save(player, profile.withRound(round));
         chambers(player.server).remove(player.getUUID());
+        player.getPersistentData().remove("mineflux_frenzy");
         clearLoans(player);
         if (returnToHub) {
             HubManager.travel(player, HubLayout.Sector.PORTALS);
@@ -307,6 +309,8 @@ public final class MineManager {
         GearMining.breakActive(player, chamber, targets);
         hint(player, "power_activated", Component.translatable(power.nameKey()));
     }
+
+    public static void activateFrenzy(ServerPlayer player,String roundId){FrenzyService.activate(player,roundId);}
 
     private static void survey(ServerPlayer player, Chamber chamber, int radius) {
         BlockPos center = player.blockPosition();

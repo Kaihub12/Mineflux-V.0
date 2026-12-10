@@ -5,189 +5,191 @@ import br.com.mineflux.core.*;
 import br.com.mineflux.net.Curator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.*;
 
+/** Álbum virtual: cartas permanecem no CardAlbum e nunca viram itens do inventário vanilla. */
 public final class CardScreen extends Screen {
-    private static final int W=310,H=216;
-    private static final int[] RARITY_COLORS={0xFFB7C9CF,0xFF6DE9A4,0xFF65BBFF,0xFFBE8AF8,0xFFFFD473,0xFFFF83AD,0xFF93F8F9};
+    private static final int W=470,H=330, CELL=35, STEP=37;
+    private static final int[] COLORS={0xFFB7C9CF,0xFF6DE9A4,0xFF65BBFF,0xFFBE8AF8,0xFFFFD473,0xFFFF83AD,0xFF93F8F9};
     private Curator.View view;
-    private int rarity=-1,kind=-1,ability=-1,index,left,top;
-    private boolean summary;
-    private final Set<String> backs=new HashSet<>();
-    private final Map<String,Long> turns=new HashMap<>();
-
+    private int left,top,rarity=-1,effect=-1,rank=-1,selected=-1,dragSource=-1,dragIndex=-1;
+    private EditBox search;
     private static final List<String> ABILITIES=Arrays.stream(FluxCard.values()).map(c->c.ability).distinct().toList();
-    private CardScreen(Curator.View v) {
-        super(Component.literal("Flux Cards"));
-        view = v;
-        FluxCard[] cards = FluxCard.values();
-        for (int i = 0; i < cards.length; i++) {
-            if (v.album().owned(cards[i]) > 0) {
-                index = i;
-                break;
-            }
-        }
+    private CardScreen(Curator.View view){super(Component.literal("MineFlux · Inventário de Cartas"));this.view=view;}
+    public static void receive(Curator.View view){
+        CardWall.receive(view);var mc=Minecraft.getInstance();
+        if(view.open())mc.setScreen(new CardScreen(view));
+        else if(mc.screen instanceof CardScreen screen){screen.view=view;screen.rebuildWidgets();}
     }
-    public static void receive(Curator.View v) {
-        CardWall.receive(v);
-        var mc=Minecraft.getInstance();
-        if(v.open()) mc.setScreen(new CardScreen(v));
-        else if(mc.screen instanceof CardScreen s && !s.view.equals(v)) {
-            s.view=v;
-
-            s.rebuildWidgets();
-        }
+    private List<FluxCard> filtered(){
+        String query=search==null?"":search.getValue().trim().toLowerCase(Locale.ROOT);
+        return Arrays.stream(FluxCard.values()).filter(c->view.album().owned(c)>0)
+                .filter(c->rarity<0||c.rarity==rarity).filter(c->effect<0||c.ability.equals(ABILITIES.get(effect)))
+                .filter(c->rank<0||view.album().level(c)==rank+1)
+                .filter(c->query.isEmpty()||c.title.toLowerCase(Locale.ROOT).contains(query)||c.ability.toLowerCase(Locale.ROOT).contains(query)||c.id().contains(query))
+                .toList();
     }
-    private List<FluxCard> filtered() {
-        return Arrays.stream(FluxCard.values()).filter(c->(rarity<0 || c.rarity==rarity)
-                && (kind<0 || c.kind.ordinal()==kind) && (ability<0 || c.ability.equals(ABILITIES.get(ability)))).toList();
+    private FluxCard selected(){var list=filtered();if(list.isEmpty())return null;selected=Math.clamp(selected,0,list.size()-1);return list.get(selected);}
+    private void send(int operation,int source,int target,String card){
+        if(!view.editable())return;
+        PacketDistributor.sendToServer(new Curator.Move(operation,source,target,card==null?"":card,view.album().revision()));
     }
-    private FluxCard selected() {
-        var list=filtered();return list.isEmpty()?null:list.get(Math.floorMod(index,list.size()));
+    private void filterButton(int x,int w,String text,Runnable action){
+        var b=new FluxButton(left+x,top+84,w,18,Component.literal(text),button->{action.run();rebuildWidgets();});addRenderableWidget(b);
     }
-    private void btn(int x,int y,int w,String title,Runnable click,boolean enabled) {
-        var button=new FluxButton(left+x,top+y,w,17,Component.literal(title),b->click.run());
-        button.active=enabled;addRenderableWidget(button);
-    }
-    private void request(CardAlbum.Action a) {
-        var card=selected();
-        PacketDistributor.sendToServer(new Curator.Request(a.ordinal(),card==null?0:card.ordinal(),view.album().revision()));
-    }
-    private void action(int x,int y,int w,String title,CardAlbum.Action a,boolean enabled) {
-        btn(x,y,w,title,()->request(a),enabled);
-    }
-    @Override protected void init() {
+    @Override protected void init(){
         left=(width-W)/2;top=(height-H)/2;
-
-        btn(7,24,94,rarity<0?"Raridade":FluxCard.RARITIES[rarity],()->{rarity=(rarity+2)%8-1;index=0;rebuildWidgets();},true);
-        btn(105,24,94,kind<0?"Tipo":kindLabel(FluxCard.Kind.values()[kind]),()->{kind=(kind+2)%5-1;index=0;rebuildWidgets();},true);
-        btn(203,24,100,ability<0?"Habilidade":ABILITIES.get(ability),()->{ability=(ability+2)%(ABILITIES.size()+1)-1;index=0;rebuildWidgets();},true);
-        var c=selected();var album=view.album();
-        btn(8,139,30,"‹",()->{index--;rebuildWidgets();},filtered().size()>1);
-        btn(42,139,30,"›",()->{index++;rebuildWidgets();},filtered().size()>1);
-        btn(80,139,103,summary?"Ver carta":"Ver equipadas",()->{summary=!summary;rebuildWidgets();},true);
-        action(187,139,115,album.slots()>=view.maxSlots()?"Espaços liberados":"Espaço $"+500*album.slots(),
-                CardAlbum.Action.SLOT,album.slots()<view.maxSlots() && view.coins()>=500L*album.slots());
-        if(c!=null) {
-            boolean rarityLocked=c.rarity>view.maxRarity();
-            action(8,161,74,rarityLocked?"Nível "+(1+c.rarity*4):"$"+c.price()+" Comprar",CardAlbum.Action.BUY,!rarityLocked&&view.coins()>=c.price());
-            action(85,161,60,"Equipar",CardAlbum.Action.EQUIP,album.equipped(c)<album.owned(c)&&album.deck().size()<Math.min(album.slots(),view.maxSlots()));
-            action(148,161,53,"Retirar",CardAlbum.Action.REMOVE,album.equipped(c)>0);
-            long cost=album.cost(CardAlbum.Action.EVOLVE,c);
-            boolean maxRank=album.level(c)>=CardAlbum.MAX_LEVEL;
-            action(204,161,98,maxRank?"Nível máximo":"Evoluir $"+cost,CardAlbum.Action.EVOLVE,!maxRank&&album.owned(c)>Math.max(1,album.equipped(c))&&view.coins()>=cost);
+        search=new EditBox(font,left+8,top+84,105,18,Component.literal("Pesquisar cartas"));search.setMaxLength(32);search.setValue(searchValue);
+        addRenderableWidget(search);
+        filterButton(118,72,"Rar.: "+(rarity<0?"Todas":rarityLabel(rarity)),()->{saveSearch();rarity=(rarity+2)%(FluxCard.RARITIES.length+1)-1;});
+        filterButton(193,74,"Efeito: "+(effect<0?"Todos":shortEffect(ABILITIES.get(effect))),()->{saveSearch();effect=(effect+2)%(ABILITIES.size()+1)-1;});
+        filterButton(270,67,"Nv.: "+(rank<0?"Todos":""+(rank+1)),()->{saveSearch();rank=(rank+2)%6-1;});
+        var clear=new FluxButton(left+340,top+84,120,18,Component.literal("Desequipar tudo"),b->send(3,0,0,""));
+        clear.active=view.editable()&&!view.album().deck().isEmpty();addRenderableWidget(clear);
+        var close=new FluxButton(left+418,top+305,42,17,Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
+        var buy=new FluxButton(left+8,top+305,70,17,Component.literal("Comprar"),b->request(CardAlbum.Action.BUY));
+        buy.active=view.editable()&&view.canShop()&&selected()!=null&&selected().rarity<=view.maxRarity()
+                &&view.coins()>=selected().price();addRenderableWidget(buy);
+        var evolve=new FluxButton(left+82,top+305,76,17,Component.literal("Evoluir"),b->request(CardAlbum.Action.EVOLVE));
+        evolve.active=view.editable()&&view.canShop()&&selected()!=null&&view.album().level(selected())<CardAlbum.MAX_LEVEL
+                &&view.album().owned(selected())>Math.max(1,view.album().equipped(selected()))
+                &&view.coins()>=view.album().cost(CardAlbum.Action.EVOLVE,selected());addRenderableWidget(evolve);
+        var slot=new FluxButton(left+162,top+305,105,17,Component.literal("Espaço · "+(500*view.album().slots())),b->request(CardAlbum.Action.SLOT));
+        slot.active=view.editable()&&view.canShop()&&view.album().slots()<view.maxSlots()&&view.coins()>=500L*view.album().slots();addRenderableWidget(slot);
+        var wall=new FluxButton(left+271,top+305,140,17,Component.literal("Parede de Fluxo · fechar"),b->onClose());addRenderableWidget(wall);
+        super.init();
+    }
+    private String searchValue="";
+    @Override public void resize(Minecraft mc,int w,int h){if(search!=null)searchValue=search.getValue();super.resize(mc,w,h);}
+    private void request(CardAlbum.Action action){
+        FluxCard c=selected();if(c==null)return;
+        PacketDistributor.sendToServer(new Curator.Request(action.ordinal(),c.ordinal(),view.album().revision()));
+    }
+    private int deckSlot(double x,double y){
+        if(y<top+31||y>top+75)return -1;
+        int slot=(int)((x-left-12)/STEP);return slot>=0&&slot<12?slot:-1;
+    }
+    private int cardCell(double x,double y){
+        if(x<left+8||x>=left+243||y<top+111||y>=top+265)return -1;
+        int col=(int)((x-left-8)/47),row=(int)((y-top-111)/51);
+        if(col<0||col>=5||row<0||row>=3)return -1;
+        int i=row*5+col;return i<filtered().size()?i:-1;
+    }
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(super.mouseClicked(mx,my,button))return true;
+        int d=deckSlot(mx,my);
+        if(button==0&&d>=0){
+            if(hasShiftDown())send(1,d,-1,"");
+            else if(d<view.album().deck().size()){dragSource=1;dragIndex=d;}
+            else if(selected()!=null&&view.editable())send(0,0,d,selected().id());
+            return true;
         }
-        btn(8,188,220,"Sorteio: parede atrás do Curador",this::onClose,true);
-        btn(232,188,70,"Fechar",this::onClose,true);
-    }
-
-    @Override
-    public boolean mouseClicked(double mx,double my,int button) {
-        if(button==1) {
-            FluxCard card=selected();
-            if(card!=null && over(mx,my,8,46)) return turn(card.id());
+        int cell=cardCell(mx,my);
+        if(cell>=0){
+            var cards=filtered();var c=cards.get(cell);selected=cell;
+            if(button==0&&hasShiftDown())send(2,0,0,c.id());
+            else if(button==0){saveSearch();dragSource=0;dragIndex=cell;rebuildWidgets();}
+            return true;
         }
-        return super.mouseClicked(mx,my,button);
+        return false;
     }
-
-    private boolean over(double mx,double my,int x,int y) {
-        return mx>=left+x && mx<left+x+64 && my>=top+y && my<top+y+88;
+    private void saveSearch(){if(search!=null)searchValue=search.getValue();}
+    @Override public boolean mouseReleased(double mx,double my,int button){
+        if(super.mouseReleased(mx,my,button))return true;
+        if(button!=0||dragSource<0)return false;
+        int target=deckSlot(mx,my);int cell=cardCell(mx,my);
+        if(dragSource==0&&target>=0&&dragIndex<filtered().size())send(0,0,target,filtered().get(dragIndex).id());
+        else if(dragSource==1&&target>=0)send(1,dragIndex,target,"");
+        else if(dragSource==1&&(cell>=0||(mx>=left+8&&mx<left+243&&my>=top+111&&my<top+265)))send(1,dragIndex,-1,"");
+        dragSource=-1;dragIndex=-1;return true;
     }
-
-    private boolean turn(String key) {
-        long now=net.minecraft.Util.getMillis();
-        if(now-turns.getOrDefault(key,-1000L)>=240) {
-            if(!backs.add(key)) backs.remove(key);
-            turns.put(key,now);
-            if (minecraft != null && minecraft.player != null) {
-                minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45F, 1.35F);
-            }
-        }
-        return true;
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        if(search!=null&&search.isFocused())return super.keyPressed(key,scan,mods);
+        return super.keyPressed(key,scan,mods);
     }
-
-    private void art(GuiGraphics g,FluxCard card,String key,int x,int y) {
-        int tint=RARITY_COLORS[card.rarity];
-        float time=Math.min(1,(net.minecraft.Util.getMillis()-turns.getOrDefault(key,-1000L))/240f);
-        boolean back=backs.contains(key) ^ (time<0.5f);
-        float scale=(float)Math.abs(Math.cos(Math.PI*time));
-        g.pose().pushPose();
-        g.pose().translate(left+x+32,top+y,0);
-        g.pose().scale(scale,1,1);
-        g.renderOutline(-33,-1,66,90,tint);
-        g.blit(MineFlux.id("textures/gui/cards/"+card.id()+".png"),-32,0,0,0,64,88,64,88);
-        if(back) {
-            g.fill(-28,4,28,78,0xff142335);
-            g.renderOutline(-28,4,56,74,tint);
-            g.pose().scale(.75f,.75f,1);
-            g.drawCenteredString(font,"Efeito",0,12,tint);
-            g.drawWordWrap(font,Component.literal(description(card,view.album().level(card))),-33,29,66,0xffe4f0fd);
-        }
-        g.pose().popPose();
-    }
-    private void line(GuiGraphics g,int x,int y,String s,int color){g.drawString(font,s,left+x,top+y,color);}
     private static String fmt(double v){return v>=1000||!Double.isFinite(v)?Economy.abbreviated(v):String.format(Locale.ROOT,"%.2f",v);}
-    public void renderBackground(GuiGraphics g,int mx,int my,float dt) {
-        g.fill(0,0,width,height,0xaa08121a);g.fill(left,top,left+W,top+H,0xff122030);
-        g.renderOutline(left,top,W,H,0xff658aa0);g.fill(left+7,top+20,left+303,top+21,0xff62e5c5);
+    private static String kindLabel(int k){return switch(FluxCard.Kind.values()[k]){case VENDA->"Venda";case COLETA->"Coleta";case CORTE->"Corte";case SUPORTE->"Suporte";};}
+    private static String rarityLabel(int r){return switch(r){case 0->"Comum";case 1->"Incom.";case 2->"Rara";case 3->"Épica";case 4->"Lend.";case 5->"Mítica";default->"Cósm.";};}
+    private static String shortEffect(String value){return switch(value){case "Conversão"->"Conver.";case "Velocidade"->"Veloc.";case "Repetição"->"Repet.";case "Mochila"->"Moch.";default->value;};}
+    private static String description(FluxCard c,int level){
+        double factor=c.factor(level);
+        return switch(c){case FORTUNE->"Chance de acrescentar 1 unidade coletada.";case ECHO->"Chance de duplicar o resultado aceito.";
+            case ALCHEMY->"Chance de converter minério comum em diamante.";case UNSTABLE->"Chance de detonar blocos do poço.";
+            case FRACTURE->"Amplia o corte da ferramenta. Fator ×"+fmt(factor)+".";
+            case DOMINO->"Encadeia minérios iguais. Fator ×"+fmt(factor)+".";
+            case SINGULARITY->"Atrai minérios próximos. Fator ×"+fmt(factor)+".";
+            default->c.ability+" ×"+fmt(factor)+" por cópia equipada.";};
     }
-    public void render(GuiGraphics g,int mx,int my,float dt) {
-        super.render(g,mx,my,dt);
-        var a=view.album();
-        line(g,9,7,"FLUX CARDS",0xff75f0d7);line(g,100,7,"Deck "+a.deck().size()+"/"+a.slots()+" (máx. "+view.maxSlots()+")    $"+Economy.abbreviated(view.coins()),0xffffdf9c);
-        var c=selected();
-        if(c==null){line(g,12,68,"Nenhuma carta nestes filtros.",0xffc6dbe9);return;}
-        art(g,c,c.id(),8,46);
-        line(g,81,47,c.title+" · "+FluxCard.RARITIES[c.rarity],RARITY_COLORS[c.rarity]);
-        if(summary) {
-            line(g,81,62,"Deck · venda ×"+fmt(a.sale()),0xffffd181);
-            int y=75;
-            if (a.deck().isEmpty()) {
-                line(g,81,y,"Nenhuma carta equipada no deck.",0xff9cb4c5);
-            } else {
-                for(var entry:FluxCard.values()) if(a.equipped(entry)>0) {
-                    line(g,81,y,a.equipped(entry)+" × "+entry.title+"  →  ×"+fmt(a.factor(entry)),RARITY_COLORS[entry.rarity]);y+=10;
-                }
-            }
-        } else {
-            line(g,81,62,"Coleção "+a.owned(c)+" · Equipadas "+a.equipped(c)+" · Nv. "+a.level(c),0xffadcbdb);
-            g.drawWordWrap(font,Component.literal(description(c,a.level(c))),left+81,top+77,218,0xffe2e8eb);
-            var power = ActivePower.fromCard(c);
-            if (power != ActivePower.NONE) {
-                g.drawString(font, Component.translatable("power.mineflux.tooltip",
-                        Component.translatable(power.nameKey()), power.energy, power.cooldownTicks / 20),
-                        left+81, top+96, 0xffe6b6ff);
-            }
-            line(g,81,107,"Venda do deck ×"+fmt(a.sale()),0xffffd181);
-            boolean deckFull = a.deck().size() >= Math.min(a.slots(), view.maxSlots());
-            line(g,81,121,deckFull ? "Deck cheio: retire uma equipada." : "Use Equipar para ativar a carta.",0xffa7bac9);
+    private void cardTooltip(GuiGraphics g,FluxCard c){
+        var a=view.album();int available=a.owned(c)-a.equipped(c);
+        List<Component> lines=List.of(Component.literal(c.title+" · "+FluxCard.RARITIES[c.rarity]),
+                Component.literal("Nível "+a.level(c)+" · "+kindLabel(c.kind.ordinal())),
+                Component.literal("Cópias disponíveis: "+available+" · Equipadas: "+a.equipped(c)),
+                Component.literal("Fator por cópia: ×"+fmt(c.factor(a.level(c)))),
+                Component.literal("Efeito: "+c.ability),Component.literal(description(c,a.level(c))));
+        g.renderTooltip(font,lines,Optional.empty(),net.minecraft.util.Mth.clamp((int)g.pose().last().pose().m30(),0,width),0);
+    }
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt){
+        g.fill(0,0,width,height,0xB8081018);g.fill(left,top,left+W,top+H,0xFF111B28);
+        g.fill(left+1,top+1,left+W-1,top+2,0xFFDE91FF);g.renderOutline(left,top,W,H,0xFF79539A);
+        g.fill(left+8,top+29,left+W-8,top+30,0xFF425564);g.fill(left+8,top+77,left+W-8,top+78,0xFF344553);
+        g.fill(left+247,top+108,left+248,top+294,0xFF344553);g.fill(left+8,top+295,left+W-8,top+296,0xFF344553);
+    }
+    @Override public void render(GuiGraphics g,int mx,int my,float dt){
+        super.render(g,mx,my,dt);var a=view.album();
+        g.drawString(font,"MINEFLUX · INVENTÁRIO DE CARTAS",left+10,top+9,0xFF75F0D7);
+        g.drawString(font,"Deck "+a.deck().size()+"/"+Math.min(a.slots(),view.maxSlots())+"   Venda ×"+fmt(a.sale())+"   Fluxcoins "+Economy.abbreviated(view.coins()),left+10,top+19,0xFFFFD773);
+        for(int i=0;i<12;i++){
+            int x=left+12+i*STEP,y=top+34;boolean unlocked=i<Math.min(a.slots(),view.maxSlots());
+            FluxCard equipped=i<a.deck().size()?FluxCard.byId(a.deck().get(i)):null;
+            int color=unlocked?(equipped!=null?COLORS[equipped.rarity]:0xFF597185):0xFF4A4F58;
+            g.fill(x,y,x+CELL,y+38,0xFF172330);g.renderOutline(x,y,CELL,38,color);
+            if(!unlocked){g.renderOutline(x+13,y+13,9,12,0xFF9AA4B2);g.fill(x+11,y+21,x+24,y+30,0xFF727D89);g.fill(x+16,y+23,x+19,y+27,0xFF17212C);}
+            else if(i<a.deck().size()){
+                FluxCard c=equipped;if(c!=null){g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+1,y+1,0,0,33,36,64,88);
+                    g.fill(x+1,y+32,x+34,y+37,0xCC10151D);g.drawCenteredString(font,"×"+a.equipped(c),x+17,y+30,COLORS[c.rarity]);}
+            }else g.drawCenteredString(font,"+",x+17,y+13,0xFF90A0B2);
         }
+        g.drawString(font,"COLEÇÃO · clique seleciona, Shift+clique equipa/retira, arraste para o deck",left+8,top+108,0xFF9BB8C8);
+        var cards=filtered();FluxCard hover=null;
+        if(cards.isEmpty())g.drawString(font,"Nenhuma carta corresponde à pesquisa.",left+14,top+130,0xFFB8C7D2);
+        for(int i=0;i<cards.size();i++){
+            int col=i%5,row=i/5,x=left+8+col*47,y=top+114+row*51;FluxCard c=cards.get(i);
+            int border=COLORS[c.rarity];g.fill(x,y,x+43,y+48,0xFF172330);g.renderOutline(x,y,43,48,border);
+            if(c.rarity>=3){int alpha=(int)(28+18*Math.sin(net.minecraft.Util.getMillis()/280.0+i));g.renderOutline(x-1,y-1,45,50,(alpha<<24)|(border&0xFFFFFF));}
+            if(i==selected)g.renderOutline(x-1,y-1,45,50,0xFFFFE68A);
+            g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+5,y+2,0,0,33,34,64,88);
+            g.fill(x+1,y+36,x+42,y+47,0xD810141D);
+            g.drawString(font,"Disp "+(a.owned(c)-a.equipped(c)),x+2,y+36,0xFFB6E3FF);
+            g.drawString(font,"Eq "+a.equipped(c),x+2,y+42,border);
+            if(mx>=x&&mx<x+43&&my>=y&&my<y+48)hover=c;
+        }
+        FluxCard c=selected();
+        if(c!=null){
+            int x=left+258;g.drawString(font,c.title,x,top+114,COLORS[c.rarity]);
+            g.drawString(font,FluxCard.RARITIES[c.rarity]+" · Nv."+a.level(c),x,top+127,0xFFE4D7F1);
+            g.drawString(font,"Cópias: "+a.owned(c)+" · disponíveis: "+(a.owned(c)-a.equipped(c))+" · equipadas: "+a.equipped(c),x,top+140,0xFFB9CEDD);
+            g.drawString(font,"Efeito: "+c.ability,x,top+153,0xFF78E4D3);
+            g.drawWordWrap(font,Component.literal(description(c,a.level(c))),x,top+166,198,0xFFE0E9EF);
+            g.drawString(font,"Fator no deck: ×"+fmt(a.factor(c)),x,top+204,0xFFFFD773);
+            g.drawString(font,"Venda total: ×"+fmt(a.sale()),x,top+217,0xFFFFD773);
+            if(!view.activeSynergy().isEmpty()){
+                var synergy=ProgressionCatalog.synergy(view.activeSynergy());
+                if(synergy!=null){g.drawString(font,"Sinergia: "+Component.translatable(synergy.nameKey()).getString(),x,top+232,0xFF67E8F9);
+                    g.drawWordWrap(font,Component.translatable(synergy.descKey()),x,top+244,198,0xFFB8D8E8);}
+            }else g.drawWordWrap(font,Component.literal("Teste combinações de cartas e ferramenta na Mentora de Fluxo para ativar sinergias."),x,top+232,198,0xFF9FB2C2);
+        }
+        if(!view.editable())g.drawCenteredString(font,"EXPEDIÇÃO ATIVA · coleção em consulta; build congelada",width/2,top+282,0xFFFFC46B);
+        else g.drawString(font,"Atalho: " + ClientSetup.CARD_INVENTORY_KEY.getTranslatedKeyMessage()+" · arraste carta equipada à coleção para retirar",left+8,top+284,0xFF91A7B6);
+        if(hover!=null)g.renderTooltip(font,tooltip(hover),Optional.empty(),mx,my);
     }
-    private static String description(FluxCard c,int rank) {
-        double f=c.factor(rank);
-        return switch(c) {
-            case FORTUNE,ECHO,ALCHEMY,UNSTABLE -> switch(c) {
-                case FORTUNE -> "+1 recurso"; case ECHO -> "Repete a coleta";
-                case ALCHEMY -> "Converte minério comum em diamante"; default -> "Detona blocos do poço";
-            }+" · "+fmt(100*(1-1/f))+"% por tentativa.";
-            case FRACTURE -> "Amplia o plano de corte. Fator ×"+fmt(f);
-            case DOMINO -> "Encadeia minérios iguais. Fator ×"+fmt(f);
-            case SINGULARITY -> "Atrai minérios próximos do poço. Fator ×"+fmt(f);
-            default -> c.ability+" ×"+fmt(f)+" por cópia equipada.";
-        };
-    }
-    private static String kindLabel(FluxCard.Kind k) {
-        return switch (k) {
-            case VENDA -> "Venda";
-            case COLETA -> "Coleta";
-            case CORTE -> "Corte";
-            case SUPORTE -> "Suporte";
-        };
-    }
-
-    public boolean isPauseScreen(){return false;}
+    private List<Component> tooltip(FluxCard c){var a=view.album();return List.of(Component.literal(c.title+" · "+FluxCard.RARITIES[c.rarity]),
+            Component.literal("Nível "+a.level(c)+" · "+kindLabel(c.kind.ordinal())),
+            Component.literal("Disponíveis "+(a.owned(c)-a.equipped(c))+" · equipadas "+a.equipped(c)),
+            Component.literal("Atributo: ×"+fmt(c.factor(a.level(c)))),Component.literal(c.ability),Component.literal(description(c,a.level(c))));}
+    @Override public boolean isPauseScreen(){return false;}
 }

@@ -45,6 +45,10 @@ public final class ClientSetup {
             new KeyMapping("key.mineflux.survey", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     static final KeyMapping CARD_POWER_KEY =
             new KeyMapping("key.mineflux.card_power", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+    public static final KeyMapping CARD_INVENTORY_KEY =
+            new KeyMapping("key.mineflux.card_inventory",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_C,CATEGORY);
+    static final KeyMapping FRENZY_KEY =
+            new KeyMapping("key.mineflux.frenzy",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_G,CATEGORY);
 
     static net.minecraft.network.chat.Component hubKey() { return HUB_KEY.getTranslatedKeyMessage(); }
     static net.minecraft.network.chat.Component menuKey() { return MENU_KEY.getTranslatedKeyMessage(); }
@@ -83,6 +87,8 @@ public final class ClientSetup {
             e.register(ROUND_KEY);
             e.register(TOOL_POWER_KEY);
             e.register(CARD_POWER_KEY);
+            e.register(CARD_INVENTORY_KEY);
+            e.register(FRENZY_KEY);
         });
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(HubNpcModel.LAYER, HubNpcModel::createBodyLayer));
@@ -90,6 +96,7 @@ public final class ClientSetup {
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));
         NeoForge.EVENT_BUS.addListener(ImpactEffects::camera);
+        NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientHandlers.disconnect());
     }
@@ -108,6 +115,15 @@ public final class ClientSetup {
         ClientHandlers.openRoundWhenReady(mc);
         while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);
         while (CARD_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.CARD_POWER);
+        while(CARD_INVENTORY_KEY.consumeClick()){
+            if(mc.screen==null)PacketDistributor.sendToServer(new br.com.mineflux.net.Curator.Open());
+        }
+        while(FRENZY_KEY.consumeClick()){
+            var state=ClientHandlers.mining;var frenzy=ClientHandlers.frenzy;
+            if(mc.screen==null&&state!=null&&state.round().active()&&frenzy!=null&&frenzy.round().equals(state.round().id()))
+                PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.FRENZY,state.round().id(),state.tier()));
+        }
+        tickFrenzyVisual(mc);
         while (HUB_KEY.consumeClick()) {
             PacketDistributor.sendToServer(new Network.Action(HubLayout.Sector.PLAZA.ordinal()));
         }
@@ -117,6 +133,27 @@ public final class ClientSetup {
         while (MENU_KEY.consumeClick()) {
             mc.setScreen(new MenuScreen(HubLayout.Role.GUIDE));
         }
+    }
+
+    private static void onBreakSpeed(net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event){
+        var player=event.getEntity();var state=ClientHandlers.frenzy;var round=ClientHandlers.mining;
+        if(player==Minecraft.getInstance().player&&player.level().dimension()==br.com.mineflux.mine.MineManager.MINES
+                &&state!=null&&round!=null&&round.round().active()&&state.round().equals(round.round().id())
+                &&state.activeUntil()>player.level().getGameTime())event.setNewSpeed(event.getNewSpeed()*1.75F);
+    }
+
+    private static void tickFrenzyVisual(Minecraft mc){
+        if(mc.player==null||mc.level==null||mc.player.tickCount%2!=0)return;
+        var state=ClientHandlers.frenzy;var round=ClientHandlers.mining;
+        if(state==null||round==null||!round.round().active()||!state.round().equals(round.round().id())
+                ||state.activeUntil()<=mc.level.getGameTime())return;
+        var player=mc.player;var hand=player.getEyePosition().add(player.getLookAngle().scale(.48));
+        double spread=.12;
+        mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                hand.x+(player.getRandom().nextDouble()-.5)*spread,hand.y+(player.getRandom().nextDouble()-.5)*spread,
+                hand.z+(player.getRandom().nextDouble()-.5)*spread,0,.015,0);
+        if(player.tickCount%8==0)mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                hand.x,hand.y,hand.z,0,.025,0);
     }
 
     private static void tryPower(Minecraft mc, int action) {

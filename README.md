@@ -1,4 +1,24 @@
-# MineFlux 0.10.5 — Active Powers
+# MineFlux 0.10.7 — Mining Frenzy & Card Inventory
+
+## Inventário virtual de cartas
+
+Pressione **C** (reconfigurável em **Opções → Controles → MineFlux**) para abrir o álbum em qualquer lugar. O deck fica no topo; cartas adquiridas aparecem em grade compacta. Arraste cartas para equipar e trocar, arraste do deck para a coleção para retirar, ou use **Shift + clique** para alternar rapidamente. O botão **Desequipar tudo** preserva coleção, níveis, cópias, espaços, Parede de Fluxo, sorteios pendentes e evolução. Filtros por raridade, efeito e nível, pesquisa, tooltip e prévia de fatores/sinergias ajudam a preparar builds.
+
+Durante uma expedição, o álbum abre em modo de consulta. O deck e os atributos da expedição permanecem congelados; alterações ficam liberadas após o retorno. O servidor valida cada operação, cópias disponíveis e revisão do álbum. Cartas continuam exclusivamente na coleção virtual, nunca no inventário vanilla.
+
+## Mining Frenzy
+
+Golpes manuais válidos carregam o frenesi; combo e melhorias do Nexus aceleram a carga. Ao atingir 100%, pressione **G** (reconfigurável) com a ferramenta da expedição na mão principal. Por 12 segundos, a velocidade de quebra aumenta 75%, com faíscas no equipamento, partículas e som próprios. Depois há recarga; a melhoria **Núcleo de Frenesi** aumenta carga e duração e reduz a espera. A carga tem teto e quebras derivadas não a geram.
+
+## Powers
+
+Use **V** para o poder da ferramenta ou **B** para o da carta durante a rodada. Reconfigure em **Opções → Controles → MineFlux**. O HUD mostra energia, custo e recarga. A primeira carta compatível na ordem do deck fornece o poder de B.
+
+Cada rodada começa com 40 de energia e comporta até 100. Quebras manuais aceitas no combo recuperam energia. Os poderes usam reservas e recargas existentes; a Sondagem Industrial ainda exige uma carga de combo.
+
+## HUB e Galeria de Portais
+
+O Nexus ocupa agora um disco de 145×145 blocos. A galeria reúne os oito portais em uma fileira espaçada, com molduras de 11×12 blocos, campos maiores e displays 3D ampliados. Os gatilhos acompanham os novos centros durante a migração do layout 8 para 9; perfis e recibos são preservados. O corredor norte permanece livre; a reconstrução limpa blocos de terreno deixados dentro da área do HUB.
 
 Use **V** para o poder da ferramenta ou **B** para o da carta durante a rodada. Reconfigure ambos em **Opções → Controles → MineFlux**. Segure a ferramenta emprestada na mão principal. O HUD mostra energia, custo e tempo até cada poder recarregar. A primeira carta compatível na ordem do deck fornece o poder de B.
 
@@ -17,11 +37,11 @@ Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual ac
 | Singularidade | Atinge até seis minérios num raio de dois passos do alvo | 30 / 9 s |
 | Núcleo Instável | Atinge o alvo e os seis vizinhos pelas faces | 35 / 10 s |
 
-Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.5 no cliente e no servidor.
+Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.7 no cliente e no servidor.
 
-## Histórico da 0.10.5 — primeira implementação da Sondagem
+## Histórico — 0.10.5 Active Powers e Sondagem Industrial
 
-## 0.10.5 em desenvolvimento — Sondagem Industrial
+## Histórico de desenvolvimento — Sondagem Industrial
 
 Com a Picareta Industrial da rodada na mão principal, pressione V (reconfigurável) para sondar até 4 blocos. Cada sondagem consome uma carga de combo, inclusive quando não encontra minério. O resultado indica o minério mais próximo e suas coordenadas. Se a ferramenta estiver fora da mão principal, a barra de ação avisa e a carga é preservada.
 
@@ -29,7 +49,7 @@ Com a Picareta Industrial da rodada na mão principal, pressione V (reconfigurá
 
 No HUB e nas minas, o HUD reúne posição, progresso de XP e saldo em painéis violeta. Durante a rodada, consulte tempo, lotação e bônus à direita.
 
-A Galeria exibe oito portais 3D com o formato clássico do portal do Nether, moldura de obsidiana tingida pelo tema de cada mina e interior pixelado animado com cor e padrão próprios. No Minecraft, cada interior percorre 12 quadros em ciclo contínuo; no Blockbench o projeto Java mostra o primeiro quadro estático. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais continuam usando as posições e interações existentes, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
+A Galeria exibe oito portais 3D com o formato clássico do portal do Nether, moldura de obsidiana tingida pelo tema de cada mina e interior pixelado animado com cor e padrão próprios. No Minecraft, cada interior percorre 12 quadros em ciclo contínuo; no Blockbench o projeto Java mostra o primeiro quadro estático. Os fragmentos de Flux da coleta também são modelos 3D: surgem na quebra aceita, giram e convergem ao jogador. São projeções visuais sem colisão; os portais mantêm a interação pelos novos centros definidos na galeria, e os fragmentos não são itens coletáveis. Os projetos editáveis do Blockbench ficam em `models/blockbench/portals` e `models/blockbench/fragments`, com PNGs embutidos para abrir sem localizar texturas manualmente.
 
 As propostas de jogo, economia e execução estão em [GAME_DESIGN.md](GAME_DESIGN.md), [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) e [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
@@ -44,20 +64,20 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.10.5.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.10.7.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 
 ## Jogar
 
-- **M** abre o menu do MineFlux. **H** leva ao HUB. **R** abre a mochila durante a rodada ou os últimos resultados. Os NPCs abrem os menus com clique direito.
+- **M** abre o menu do MineFlux. **H** leva ao HUB. **R** abre a mochila durante a rodada ou os últimos resultados. **C** abre cartas; **G** ativa o frenesi. Os atalhos são configuráveis em Controles. Os NPCs abrem os menus com clique direito.
 - Entre por um dos oito portais ou fale com o Operador. O Ferro começa liberado; as minas avançadas exigem nível e fluxcoins. Reserve um espaço no inventário para a Picareta de Serviço.
 - O relógio e a lotação aparecem no HUD. Termine pelo arco sul, por **H**, pelo botão da mochila ou pelo fim do relógio.
 - No HUB, venda o conteúdo da mochila, melhore o equipamento ou escolha outra rodada. O Mercador abre os resultados e a Engenheira abre a oficina. Venda o recibo pendente antes de entrar novamente.
 - Minerar recursos aceitos pela mochila concede XP. Cada nível paga fluxcoins e pontos de habilidade. A Mina de Cristal requer nível 5 e Magma nível 12; as minas avançadas exigem níveis 20 a 60, além de fluxcoins.
 - A mochila recebe somente os recursos da sua rodada. Itens no inventário comum não entram na venda. As rodadas são destinadas ao modo sobrevivência, com o HUB em aventura. Criativo e espectador não iniciam rodadas.
 
-## Nexus Expansion Complete
+## Histórico — Nexus Expansion Complete
 
 - Ambientação do HUB inclui partículas e som local por distrito. No arquivo `mineflux-server.toml`, `hubParticleIntensity` controla a intensidade (0–3) e `hubAmbientSound` ativa ou silencia os sons.
 - O Operador apresenta oito minas: Ferro, Cristal, Magma, Glacial, Radioativa, Abissal, Cósmica e Fluxo. Cada câmara recebe instalações do seu tema; regeneração, mochila, equipamento, cartas, habilidades e venda usam os mesmos validadores existentes.

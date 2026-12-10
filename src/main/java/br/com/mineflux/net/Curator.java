@@ -14,12 +14,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class Curator {
-    public record View(CardAlbum album,long coins,boolean open,int maxSlots,int maxRarity) implements CustomPacketPayload {
+    public record View(CardAlbum album,long coins,boolean open,int maxSlots,int maxRarity,boolean editable,
+                       String activeSynergy,boolean canShop) implements CustomPacketPayload {
         static final Type<View> TYPE=new Type<>(MineFlux.id("album"));
         static final Codec<View> CODEC=RecordCodecBuilder.create(i->i.group(
                 Profile.CARDS.fieldOf("album").forGetter(View::album),Codec.LONG.fieldOf("coins").forGetter(View::coins),
                 Codec.BOOL.fieldOf("open").forGetter(View::open),
-                Codec.intRange(3,12).fieldOf("maxSlots").forGetter(View::maxSlots),Codec.intRange(0,6).fieldOf("maxRarity").forGetter(View::maxRarity)
+                Codec.intRange(3,12).fieldOf("maxSlots").forGetter(View::maxSlots),Codec.intRange(0,6).fieldOf("maxRarity").forGetter(View::maxRarity),
+                Codec.BOOL.fieldOf("editable").forGetter(View::editable),Codec.STRING.fieldOf("activeSynergy").forGetter(View::activeSynergy),
+                Codec.BOOL.fieldOf("canShop").forGetter(View::canShop)
         ).apply(i,View::new));
         public Type<View> type(){return TYPE;}
     }
@@ -33,8 +36,43 @@ public final class Curator {
     }
     public static void show(ServerPlayer p,boolean open) {
         Profile profile=Profile.of(p);
+        var synergy=ProgressionService.activeSynergy(profile);
         PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,
-                ProgressionService.maximumCardSlots(profile.progression()),ProgressionService.maximumCardRarity(profile.progression().level())));
+                ProgressionService.maximumCardSlots(profile.progression()),ProgressionService.maximumCardRarity(profile.progression().level()),
+                !profile.round().active(),synergy==null?"":synergy.id,ServerActions.near(p,HubLayout.Role.CURATOR)));
+    }
+    public record Open() implements CustomPacketPayload {
+        static final Type<Open> TYPE=new Type<>(MineFlux.id("album_open"));
+        static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf,Open> CODEC=
+                net.minecraft.network.codec.StreamCodec.unit(new Open());
+        public Type<Open> type(){return TYPE;}
+    }
+    public record Move(int operation,int source,int target,String card,long revision) implements CustomPacketPayload {
+        static final Type<Move> TYPE=new Type<>(MineFlux.id("album_move"));
+        static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf,Move> CODEC=
+                net.minecraft.network.codec.StreamCodec.of((buf,p)->{buf.writeVarInt(p.operation());buf.writeVarInt(p.source());
+                    buf.writeVarInt(p.target());buf.writeUtf(p.card(),32);buf.writeVarLong(p.revision());},
+                    buf->new Move(buf.readVarInt(),buf.readVarInt(),buf.readVarInt(),buf.readUtf(32),buf.readVarLong()));
+        public Type<Move> type(){return TYPE;}
+    }
+    private static void move(ServerPlayer player,Move request){
+        Profile profile=Profile.of(player);CardAlbum album=profile.cards();CardAlbum next=album;
+        if(!profile.round().active()&&request.revision()==album.revision()){
+            int limit=Math.min(album.slots(),ProgressionService.maximumCardSlots(profile.progression()));
+            switch(request.operation()){
+                case 0 -> next=album.moveToDeck(request.card(),request.target(),ProgressionService.maximumCardSlots(profile.progression()),request.revision());
+                case 1 -> {
+                    if(request.source()<limit&&(request.target()==-1||request.target()<limit))
+                        next=album.moveDeck(request.source(),request.target(),request.revision());
+                }
+                case 2 -> next=album.quickToggle(request.card(),ProgressionService.maximumCardSlots(profile.progression()),request.revision());
+                case 3 -> next=album.clearDeck(request.revision());
+                default -> { }
+            }
+            if(next.deck().size()>limit)next=album;
+            if(next!=album)Profile.save(player,profile.withCards(next,0));
+        }
+        show(player,false);
     }
     private static void useWall(ServerPlayer player, Request request) {
         Profile profile = Profile.of(player);
@@ -95,6 +133,8 @@ public final class Curator {
 
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
+        registrar.playToServer(Open.TYPE,Open.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())show(p,true);});
+        registrar.playToServer(Move.TYPE,Move.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())move(p,r);});
         registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC),(r,ctx)->{
             if(!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
             Profile profile=Profile.of(p);
