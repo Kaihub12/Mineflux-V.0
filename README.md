@@ -10,6 +10,10 @@ Os 22 Arcanos substituem as cartas antigas por identidade persistente. Os 22 PNG
 
 Candidato Arcana Luz e Sombra — etapa 1 (2026-12-10): Enforcado (TIME) torna-se a única Cósmica, Mundo Mítica e Imperador Rara, sem alterar IDs/ordinais. Cartas até Rara não oferecem poder manual (Enamorados mantém cadeia passiva). O Enforcado usa B, 40 EN, uma vez por rodada, 10 s sem minerar; sorteio de 97% Luz (30 s de suspensão do cronômetro e coleta 3x) ou 3% Sombra (30 s de coleta 0,5x). Sua antiga extensão passiva é substituída por rendimento de +25% no nível 1, teto +40%, fora da manifestação. A mochila continua limitando a coleta. Protocolo 19. O sorteio desta etapa é na ativação, não na coleta: Tarot Farm, manifestações dos outros 21 Arcanos, animações e balanceamento integral ainda pendentes. CI, cliente e saves reais não validados nesta sessão.
 
+## Arcana Luz e Sombra — etapa 2
+
+Arcana Luz e Sombra — etapa 2 (candidato, 2026-12-10). TarotFarm é referência simbólica, não mecânica de obtenção. Mantidos pacotes e compras existentes. Compra ou escolha validada sorteia 97% Luz/3% Sombra no servidor; sombra pendente por ID persistida no álbum, FIFO uma por rodada, mesmo sem equipar, sem rerrolar ao trocar presets. A sombra bloqueia o bônus da carta nessa rodada (exceto poder Cósmico) e aplica penalidade por 30s. Enforcado usa a manifestação já decidida, sem novo sorteio; Roda alterna velocidade e coleta a cada 30s. Protocolo 20. Implementação inicial das 22 sombras; passivas em Luz restantes e habilidades especiais adicionais precisam revisão de balanceamento, tradução e testes. Fonte simbólica: https://tarotfarm.com.br/arcanos-maiores-tarot/ e https://tarotfarm.com.br/significados-das-78-cartas-do-tarot/. CI da etapa 1 aprovado (48626066301); etapa 2 ainda não validada.
+
 ## Recursos
 
 - Oito minas com câmaras privadas e progressão por nível e Fluxcoins.

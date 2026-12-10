@@ -115,17 +115,18 @@ public final class MineEvents {
         var round = Profile.of(player).round();
         return !NOTIFYING.contains(player.getUUID()) && !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
                 && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt()
-                && !chamber.powers().cosmic.blocked(System.currentTimeMillis());
+                && !chamber.powers().cosmic.blocked(System.currentTimeMillis())
+                && !(GearMining.derived(player)&&chamber.powers().aspect.suppressDerived(System.currentTimeMillis()));
     }
 
     private static void onCollectCombo(MiningResultEvent event) {
         var chamber = MineManager.chamber(event.miner);
         if (chamber == null || !Profile.of(event.miner).round().id().equals(event.roundId)) return;
         var combo = chamber.combo();
-        if (combo.collect(event.miner.serverLevel().getGameTime(), event.origin == MiningResultEvent.Origin.MANUAL,
+        if (!chamber.powers().aspect.suppressCombo(System.currentTimeMillis()) && combo.collect(event.miner.serverLevel().getGameTime(), event.origin == MiningResultEvent.Origin.MANUAL,
                 event.accepted)) {
             br.com.mineflux.net.ComboState.send(event.miner, event.roundId, combo);
-            if (chamber.powers().recharge()) {
+            if (chamber.powers().recharge(System.currentTimeMillis())) {
                 br.com.mineflux.net.PowerState.send(event.miner, event.roundId, chamber.powers());
             }
         }
@@ -140,6 +141,10 @@ public final class MineEvents {
         if (chamber != null && target != null && chamber.mineable(target)) {
             speed *= chamber.dynamics().breakSpeedMultiplier(target.getX() - chamber.x(),
                     target.getZ(), player.serverLevel().getGameTime());
+        }
+        if(chamber!=null) {
+            long now=System.currentTimeMillis();
+            speed*=chamber.powers().aspect.speed(now)*br.com.mineflux.core.ArcanaAspect.wheelSpeed(chamber.deck(),now-Profile.of(player).round().startedAt());
         }
         event.setNewSpeed(speed);
     }
@@ -168,7 +173,8 @@ public final class MineEvents {
         boolean charged = manual && loan && player.isShiftKeyDown() && chamber.combo().spend();
         if (charged) br.com.mineflux.net.ComboState.send(player, Profile.of(player).round().id(), chamber.combo());
         var hit = chamber.resistance().strike(event.getPos().asLong(), maximum,
-                loan ? attributes.power() : 1, loan && manual ? attributes.criticalChance() : 0,
+                loan ? chamber.powers().aspect.resistancePower(attributes.power(),System.currentTimeMillis()) : 1,
+                loan && manual && !chamber.powers().aspect.suppressCritical(System.currentTimeMillis()) ? attributes.criticalChance() : 0,
                 charged ? 0 : loan && manual ? player.getRandom().nextDouble() : 1);
         if (hit.remaining() > 0) event.setCanceled(true);
         if (manual) {
@@ -243,7 +249,7 @@ public final class MineEvents {
                         minedValue);
             }
         }
-        if (MineManager.validLoan(player,event.getTool())) {
+        if (MineManager.validLoan(player,event.getTool()) && !chamber.powers().aspect.suppressExpansion(System.currentTimeMillis())) {
             GearMining.expand(player, chamber, event.getPos(), event.getState(),synergyActivated?synergy:null);
         }
     }

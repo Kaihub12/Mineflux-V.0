@@ -225,6 +225,21 @@ public class CoreTest {
 
     static void arcana() {
         check(FluxCard.values().length==22,"22 Arcanos");
+        for(var c:FluxCard.values()) {
+            check(!br.com.mineflux.core.ArcanaAspect.description(c).isEmpty(),"Sombra definida: "+c);
+            var light=CardAlbum.EMPTY.reveal(c,.03);
+            check(light==CardAlbum.EMPTY,"limiar de Luz");
+            var dark=light.reveal(c,.0299);
+            check(dark.nextShadow()==c && dark.consumeShadow().nextShadow()==null,"Sombra de aquisição e consumo");
+            check(dark.reveal(c,0)==dark,"não duplica Sombra pendente");
+            var aspect=new br.com.mineflux.core.ArcanaAspect(c);
+            aspect.begin(1000);
+            check(aspect.active(30999)&&!aspect.active(31000),"prazo da Sombra");
+        }
+        var wheel=new CardAlbum(Map.of(),Map.of(),List.of("fortune"),3,0,0);
+        check(br.com.mineflux.core.ArcanaAspect.wheelSpeed(wheel,0)>1 && br.com.mineflux.core.ArcanaAspect.wheelYield(wheel,30000)>1,"ciclos da Roda");
+        var queue=CardAlbum.EMPTY.reveal(FluxCard.FOOL,0).reveal(FluxCard.TIME,0);
+        check(queue.consumeShadow().nextShadow()==FluxCard.TIME,"fila preserva próximas sombras");
         check(FluxCard.TIME.rarity==6 && Arrays.stream(FluxCard.values()).filter(c->c.rarity==6).count()==1,"Enforcado é a única Cósmica");
         check(FluxCard.INFINITE.rarity==5 && FluxCard.OVERLOAD.rarity==2,"redistribuição preserva sete faixas");
         for (var c : FluxCard.values()) if (c.rarity<3) check(ActivePower.fromCard(c)==ActivePower.NONE,"raridade baixa é passiva");

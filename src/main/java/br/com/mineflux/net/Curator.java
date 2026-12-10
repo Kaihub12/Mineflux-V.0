@@ -182,7 +182,18 @@ public final class Curator {
         var change = profile.cards().change(action, card, profile.coins(), revision, player.getRandom()::nextInt,
                 ProgressionService.maximumCardSlots(profile.progression()),
                 ProgressionService.maximumCardRarity(profile.progression().level()));
-        if (change.album() != profile.cards()) Profile.save(player, profile.withCards(change.album(), change.cost()));
+        if (change.album() != profile.cards()) {
+            if (action == CardAlbum.Action.CHOOSE || action == CardAlbum.Action.BUY) {
+                double roll=player.getRandom().nextDouble();
+                boolean shadow=roll<ArcanaAspect.SHADOW_CHANCE;
+                var revealed=change.album().reveal(card,roll);
+                change=new CardAlbum.Change(revealed,change.cost(),change.revealed());
+                Profile.save(player,profile.withCards(revealed,change.cost()));
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        card.title+" — "+(shadow?"SOMBRA: "+ArcanaAspect.description(card):"LUZ"))
+                        .withColor(shadow?0xE879F9:0xFFD773),false);
+            } else Profile.save(player, profile.withCards(change.album(), change.cost()));
+        }
         return change;
     }
 

@@ -122,9 +122,9 @@ public record Profile(long coins, boolean visited, int previousMode,
             Codec.LONG.fieldOf("revision").forGetter(CardAlbum::revision),
             Codec.STRING.listOf(0, 3).optionalFieldOf("pending", List.of()).forGetter(CardAlbum::pending),
             BUILDS_CODEC.optionalFieldOf("builds",br.com.mineflux.core.FluxBuilds.EMPTY)
-                    .forGetter(CardAlbum::builds)
-    ).apply(i,(copies,levels,deck,slots,packs,revision,pending,builds)->
-            new CardAlbum(copies,levels,deck,slots,packs,revision,pending,builds)));
+                    .forGetter(CardAlbum::builds),
+            Codec.STRING.listOf(0,22).optionalFieldOf("shadows", List.of()).forGetter(CardAlbum::shadows)
+    ).apply(i,CardAlbum::new));
 
     private static final Codec<ProgressionData> PROGRESSION_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, Integer.MAX_VALUE).fieldOf("level").forGetter(ProgressionData::level),

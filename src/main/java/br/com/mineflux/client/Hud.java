@@ -98,7 +98,7 @@ public final class Hud {
             if(!round.activeSynergy().isEmpty())lines.add(new Line(Component.translatable("hud.mineflux.synergy",
                     Component.translatable("synergy.mineflux."+round.activeSynergy()+".name")),0xFF67E8F9));
             Component bonus = formatDeckBonus(state.deckBonus());
-            if (bonus != null) lines.add(new Line(bonus, 0xFFA6C8DC));
+            if (bonus != null) lines.add(new Line(bonus, state.deckBonus().startsWith("!")?0xFFE879F9:0xFFA6C8DC));
         } else if (!mining && state != null && state.round().pending()) {
             lines.add(new Line(Component.translatable("hud.mineflux.pending", state.round().payout()), 0xFF75F0D7));
         }
@@ -197,6 +197,10 @@ public final class Hud {
     private static Component formatDeckBonus(String raw) {
         if (raw == null || raw.isEmpty()) return null;
         int sep = raw.indexOf('|');
+        if(raw.startsWith("!") && sep>1) {
+            FluxCard card=FluxCard.byId(raw.substring(1,sep));
+            if(card!=null)return Component.literal("Sombra: "+card.title+" · "+raw.substring(sep+1)+"s");
+        }
         if (sep > 0) {
             FluxCard card = FluxCard.byId(raw.substring(0, sep));
             String factor = raw.substring(sep + 1);

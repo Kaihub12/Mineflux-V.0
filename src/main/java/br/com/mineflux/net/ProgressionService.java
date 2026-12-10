@@ -81,9 +81,12 @@ public final class ProgressionService {
     }
 
     public static Profile awardMining(Profile profile,ServerPlayer player,int acceptedUnits,int mineId,br.com.mineflux.core.CardAlbum deck) {
+        return awardMining(profile,player,acceptedUnits,mineId,deck,1);
+    }
+    public static Profile awardMining(Profile profile,ServerPlayer player,int acceptedUnits,int mineId,br.com.mineflux.core.CardAlbum deck,double aspect) {
         if(acceptedUnits<=0) return profile;
         long xp=Economy.saturatedMultiply(acceptedUnits,br.com.mineflux.core.Balance.xpPerUnit(mineId));
-        xp=Economy.payout(xp,1+deck.boundedBonus(br.com.mineflux.core.FluxCard.HIEROPHANT,.50));
+        xp=Economy.payout(xp,(1+deck.boundedBonus(br.com.mineflux.core.FluxCard.HIEROPHANT,.50))*aspect);
         ProgressionData.Gain gain=profile.progression().gainExperience(xp);
         long coins=Economy.saturatedAdd(profile.coins(),gain.rewardCoins());
         Profile next=profile.withCoins(coins).withProgression(gain.state());

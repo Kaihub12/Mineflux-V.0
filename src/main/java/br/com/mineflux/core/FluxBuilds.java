@@ -61,7 +61,7 @@ public record FluxBuilds(List<FluxBuild> slots, long revision) {
         GearLoadout nextGear = selected == null ? ownedGear.deselect() : ownedGear.select(selected);
         CardAlbum nextAlbum = build.deck().equals(album.deck()) ? album
                 : new CardAlbum(album.copies(), album.levels(), build.deck(), album.slots(), album.packs(),
-                        album.revision() + 1, album.pending(), album.builds());
+                        album.revision() + 1, album.pending(), album.builds(), album.shadows());
         return new Applied(nextGear, nextAlbum);
     }
 

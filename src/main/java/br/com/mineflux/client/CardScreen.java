@@ -166,11 +166,11 @@ public final class CardScreen extends Screen {
     private static String shortEffect(String value){return switch(value){case "Conversão"->"Conver.";case "Velocidade"->"Veloc.";case "Repetição"->"Repet.";case "Mochila"->"Moch.";default->value;};}
     private static String description(FluxCard c,int level){
         double factor=c.factor(level);
-        return switch(c){case FORTUNE->fmt(100*(1-1/factor))+"% de chance de acrescentar 1 unidade.";case ECHO->fmt(100*(1-1/factor))+"% de chance de duplicar a coleta antes do limite da mochila.";
+        return switch(c){case FORTUNE->"Ciclos de 30s: alterna bônus de velocidade e coleta de até 25%.";case ECHO->fmt(100*(1-1/factor))+"% de chance de duplicar a coleta antes do limite da mochila.";
             case ALCHEMY->fmt(100*(1-1/factor))+"% de chance de converter recurso comum em diamante.";case UNSTABLE->fmt(100*(1-1/factor))+"% de chance de detonar blocos do poço.";
             case FRACTURE->"Amplia o corte da ferramenta. Fator ×"+fmt(factor)+".";
             case DOMINO->"Passiva: amplia cadeias de minérios. Fator ×"+fmt(factor)+".";
-            case TIME->"Passiva: rendimento extra (teto +40%). B: sacrifica 10s; 97% congela o tempo e triplica coleta por 30s, 3% reduz coleta pela metade. Uma vez por rodada.";
+            case TIME->"Passiva: rendimento extra (teto +40%). B: sacrifica 10s; Luz congela o tempo e triplica coleta por 30s; Sombra reduz coleta pela metade. Uma vez por rodada.";
             case SINGULARITY->"Atrai minérios próximos. Fator ×"+fmt(factor)+".";
             case FOOL->fmt(Math.min(.30,factor-1)*100)+"% de chance por coleta: +1 unidade aleatória.";
             case HIEROPHANT->"+"+fmt(Math.min(.50,factor-1)*100)+"% de XP por cópia (teto +50%).";
@@ -187,7 +187,10 @@ public final class CardScreen extends Screen {
                 Component.literal("Nível "+a.level(c)+" · "+kindLabel(c.kind.ordinal())),
                 Component.literal("Cópias disponíveis: "+available+" · Equipadas: "+a.equipped(c)),
                 Component.literal("Fator por cópia: ×"+fmt(c.factor(a.level(c)))),
-                Component.literal("Efeito: "+c.ability),Component.literal(description(c,a.level(c))));
+                Component.literal("Efeito: "+c.ability),Component.literal(description(c,a.level(c))),
+                Component.literal("Aquisição: 97% Luz / 3% Sombra"),
+                Component.literal(ArcanaAspect.description(c)).withColor(0xE879F9),
+                Component.literal(a.shadows().contains(c.id())?"Sombra pendente para uma rodada":""));
         g.renderTooltip(font,lines,Optional.empty(),net.minecraft.util.Mth.clamp((int)g.pose().last().pose().m30(),0,width),0);
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt){
