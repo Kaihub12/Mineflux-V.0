@@ -225,6 +225,18 @@ public class CoreTest {
 
     static void arcana() {
         check(FluxCard.values().length==22,"22 Arcanos");
+        check(FluxCard.TIME.rarity==6 && Arrays.stream(FluxCard.values()).filter(c->c.rarity==6).count()==1,"Enforcado é a única Cósmica");
+        check(FluxCard.INFINITE.rarity==5 && FluxCard.OVERLOAD.rarity==2,"redistribuição preserva sete faixas");
+        for (var c : FluxCard.values()) if (c.rarity<3) check(ActivePower.fromCard(c)==ActivePower.NONE,"raridade baixa é passiva");
+        var cosmic = new br.com.mineflux.core.CosmicSacrifice();
+        check(cosmic.start(1000,.03) && cosmic.blocked(10999) && !cosmic.start(1001,.5),"sacrifício único");
+        check(cosmic.advance(11000)==30000 && cosmic.advance(11000)==0 && cosmic.freezeRemaining(11000)==30000,"luz estende uma vez");
+        check(cosmic.yieldFactor(11000)==3 && cosmic.yieldFactor(41000)==1,"triplica só no período");
+        var shadow = new br.com.mineflux.core.CosmicSacrifice();
+        check(shadow.start(1000,.029) && shadow.advance(11000)==0 && shadow.yieldFactor(11000)==.5,"sombra sem extensão");
+        check(br.com.mineflux.core.CosmicSacrifice.scale(3,.5,.4)==2 && br.com.mineflux.core.CosmicSacrifice.scale(3,.5,.6)==1,"arredondamento probabilístico");
+        var timer = new MiningRound("cosmic",0,1000,60000,100,1,1,Map.of(),-1,0,false,"",0);
+        check(timer.extend(30000).endsAt()==90000 && timer.extend(30000).id().equals(timer.id()),"extensão preserva identidade");
         var numbers=new HashSet<Integer>(); var ids=new HashSet<String>();
         for(var card:FluxCard.values()){
             check(numbers.add(card.arcanaNumber())&&card.arcanaNumber()>=0&&card.arcanaNumber()<=21,"numeração única");
@@ -484,7 +496,7 @@ public class CoreTest {
     }
 
     static boolean cardUnlocks() {
-        if(ProgressionCatalog.requiredLevelCard(FluxCard.INFINITE)!=25
+        if(ProgressionCatalog.requiredLevelCard(FluxCard.TIME)!=25 || ProgressionCatalog.requiredLevelCard(FluxCard.INFINITE)!=21
                 ||ProgressionCatalog.maximumCardRarity(1)!=0||ProgressionCatalog.maximumCardRarity(25)!=6)return false;
         var album=CardAlbum.EMPTY;
         var blocked=album.change(CardAlbum.Action.BUY,FluxCard.TRIPLICATION,10000,album.revision(),n->0,6,0);
@@ -528,7 +540,7 @@ public class CoreTest {
         var other = new ActivePowers(attributes);
         var tool = ActivePowers.Slot.TOOL;
         var card = ActivePowers.Slot.CARD;
-        check(powers.tool == ActivePower.STRIKE && powers.card == ActivePower.DOMINO,
+        check(powers.tool == ActivePower.STRIKE && powers.card == ActivePower.FRACTURE,
                 "poder da ferramenta e primeira carta compatível no deck");
         check(Arrays.stream(Gear.values()).map(ActivePower::fromTool).distinct().count() == Gear.values().length,
                 "cada ferramenta evolutiva tem um poder");

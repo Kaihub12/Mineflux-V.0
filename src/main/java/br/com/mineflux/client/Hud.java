@@ -25,7 +25,8 @@ public final class Hud {
     private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
         if (power == ActivePower.NONE) return;
         boolean affordable = energy >= cost;
-        Component status = remainingTicks > 0
+        Component status = power == ActivePower.COSMIC_SACRIFICE && remainingTicks > 1_000_000
+                ? Component.translatable("msg.mineflux.cosmic_spent") : remainingTicks > 0
                 ? Component.translatable("hud.mineflux.power_cooldown", (remainingTicks + 19) / 20)
                 : Component.translatable("hud.mineflux.power_cost", cost);
         int color = remainingTicks > 0 ? 0xFF94A3B8 : affordable ? 0xFFE6B6FF : 0xFFF87171;

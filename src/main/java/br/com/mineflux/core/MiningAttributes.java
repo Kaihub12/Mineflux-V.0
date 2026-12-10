@@ -60,7 +60,7 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
     public MiningRound start(String id, int mine, long now, int seconds, int capacity,
                              double mineFactor, double bagFactor) {
         long duration = Math.max(1, (long)Math.ceil((seconds + bonus(Effect.DURATION))
-                * deck.factor(FluxCard.TIME) * hyperdrive()));
+                * hyperdrive()));
         long end = Economy.saturatedAdd(now, Math.min(Long.MAX_VALUE / 1000, duration) * 1000L);
         return new MiningRound(id, mine, now, end, capacity, mineFactor,
                 Economy.totalMultiplier(bagFactor, gear == null ? 1 : gear.stats(gearLevel).payout(),

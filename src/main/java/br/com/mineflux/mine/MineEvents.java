@@ -114,7 +114,8 @@ public final class MineEvents {
         MineManager.Chamber chamber = MineManager.chamber(player);
         var round = Profile.of(player).round();
         return !NOTIFYING.contains(player.getUUID()) && !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
-                && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt();
+                && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt()
+                && !chamber.powers().cosmic.blocked(System.currentTimeMillis());
     }
 
     private static void onCollectCombo(MiningResultEvent event) {

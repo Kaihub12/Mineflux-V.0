@@ -398,5 +398,11 @@
   "msg.mineflux.dynamic.crystal.warning": "Crystal resonance in sector %s in %s seconds.",
   "msg.mineflux.dynamic.crystal.active": "Resonance active in %s for %s seconds.",
   "msg.mineflux.dynamic.magma.warning": "Heat expected in %s in %s seconds; prepare another route.",
-  "msg.mineflux.dynamic.magma.active": "Hot zone in %s for %s seconds; move to another sector."
+  "msg.mineflux.dynamic.magma.active": "Hot zone in %s for %s seconds; move to another sector.",
+  "power.mineflux.cosmic_sacrifice": "Cosmic Sacrifice",
+  "msg.mineflux.cosmic_sacrifice": "The Hanged Man: sacrifice 10 seconds without mining.",
+  "msg.mineflux.cosmic_light": "Light: time suspended and drops tripled for 30 seconds.",
+  "msg.mineflux.cosmic_shadow": "Shadow: half drops for 30 seconds.",
+  "msg.mineflux.cosmic_spent": "Sacrifice already used",
+  "msg.mineflux.cosmic_time": "More than 10 seconds must remain."
 }

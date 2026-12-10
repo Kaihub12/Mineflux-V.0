@@ -45,6 +45,13 @@ public record MiningRound(String id, int mine, long startedAt, long endsAt, int 
         return (int) Math.max(0, (endsAt - now + 999) / 1000);
     }
 
+    public MiningRound extend(long milliseconds) {
+        if (!active() || milliseconds <= 0) return this;
+        return new MiningRound(id, mine, startedAt, Economy.saturatedAdd(endsAt, milliseconds), capacity,
+                mineMultiplier, equipmentMultiplier, resources, duration, payout, sold, toolId, toolLevel,
+                cardMultiplier, progressionMultiplier, synergyMultiplier, activeSynergy);
+    }
+
     public MiningRound collect(Map<String, Integer> drops, long now) {
         if (!active() || now >= endsAt) return this;
         int remaining = capacity - used();

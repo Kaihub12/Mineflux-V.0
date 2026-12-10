@@ -169,7 +169,8 @@ public final class CardScreen extends Screen {
         return switch(c){case FORTUNE->fmt(100*(1-1/factor))+"% de chance de acrescentar 1 unidade.";case ECHO->fmt(100*(1-1/factor))+"% de chance de duplicar a coleta antes do limite da mochila.";
             case ALCHEMY->fmt(100*(1-1/factor))+"% de chance de converter recurso comum em diamante.";case UNSTABLE->fmt(100*(1-1/factor))+"% de chance de detonar blocos do poço.";
             case FRACTURE->"Amplia o corte da ferramenta. Fator ×"+fmt(factor)+".";
-            case DOMINO->"Encadeia minérios iguais. Fator ×"+fmt(factor)+".";
+            case DOMINO->"Passiva: amplia cadeias de minérios. Fator ×"+fmt(factor)+".";
+            case TIME->"Passiva: rendimento extra (teto +40%). B: sacrifica 10s; 97% congela o tempo e triplica coleta por 30s, 3% reduz coleta pela metade. Uma vez por rodada.";
             case SINGULARITY->"Atrai minérios próximos. Fator ×"+fmt(factor)+".";
             case FOOL->fmt(Math.min(.30,factor-1)*100)+"% de chance por coleta: +1 unidade aleatória.";
             case HIEROPHANT->"+"+fmt(Math.min(.50,factor-1)*100)+"% de XP por cópia (teto +50%).";

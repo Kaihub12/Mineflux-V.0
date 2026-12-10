@@ -1,3 +1,7 @@
+## Candidato Arcana Luz e Sombra — etapa 1 (2026-12-10)
+
+Candidato Arcana Luz e Sombra — etapa 1 (2026-12-10): Enforcado (TIME) torna-se a única Cósmica, Mundo Mítica e Imperador Rara, sem alterar IDs/ordinais. Cartas até Rara não oferecem poder manual (Enamorados mantém cadeia passiva). O Enforcado usa B, 40 EN, uma vez por rodada, 10 s sem minerar; sorteio de 97% Luz (30 s de suspensão do cronômetro e coleta 3x) ou 3% Sombra (30 s de coleta 0,5x). Sua antiga extensão passiva é substituída por rendimento de +25% no nível 1, teto +40%, fora da manifestação. A mochila continua limitando a coleta. Protocolo 19. O sorteio desta etapa é na ativação, não na coleta: Tarot Farm, manifestações dos outros 21 Arcanos, animações e balanceamento integral ainda pendentes. CI, cliente e saves reais não validados nesta sessão.
+
 ## Candidato v0.15.1 — Nexus Reborn (primeira etapa)
 
 Layout v10: arcos de entrada, halo e coroa do reator, cobertura iluminada do Santuário e marcação dos caminhos; mantém coordenadas, oito portais e seis NPCs. Álbum paginado em 10 cartas, arte 40×55 e prévia 80×110, probabilidade de inclusão em uma das três ofertas sem reposição, correções de seleção/arraste e validação de compra. Mantidos IDs, multiplicadores e protocolo 18. Testes geométricos e probabilísticos adicionados; CI do candidato pendente. Não equivale à reconstrução completa de todos os distritos; cliente, saves reais, multiplayer e balanceamento continuam pendentes.
