@@ -1,13 +1,13 @@
-## Entrega recente — HUB v9
+## Entrega recente — v0.10.7 Mining Frenzy & Card Inventory
 
-O mapa cresceu para 145×145 blocos; os oito portais agora ocupam uma galeria maior, com centros de interação atualizados e corredor norte desobstruído. `CoreTest`, leitura dos modelos e `gradlew.bat build` passaram com JDK 21. A inspeção visual no cliente ainda precisa ser feita.
+Álbum virtual de cartas com arraste, Shift+clique, filtros, prévia e revisão server-authoritative; consulta preserva a build congelada da expedição. Frenesi carregado por mineração manual aceita, ativação G, bônus de velocidade visível, partículas, som, cooldown e upgrade de progressão. CoreTest e build Gradle passaram com JDK 21. Validação gráfica, multiplayer real e migração em save real anterior continuam pendentes.
 
-# Próximo módulo — 0.11.x Exponential Growth
+# Próximo módulo — v0.11.0 Exponential Growth
 
 1. Medir a renda por rodada e por minuto com os preços atuais e comparar precisão, volume e valor sob o mesmo tempo, nível e investimento.
 2. Simular as primeiras compras a partir de Ferro com a Picareta de Serviço. Testar a hipótese de até três rodadas para a primeira melhoria e registrar os coeficientes antes de alterar preços.
 3. Usar o fluxo existente de recibo e saturação da economia. Cobrir 12× para 2× · 2× · 3×, extremos de cópias e níveis, mochila cheia, fator congelado, reconexão e venda repetida.
-4. Antes da publicação, conferir os atalhos e o HUD da 0.10.5 com dois clientes conectados e reabrir uma cópia de um save anterior.
+4. Antes da publicação, conferir C/G e HUD com dois clientes conectados e reabrir uma cópia de save anterior, mantendo os fatores e recibos congelados.
 
 ## Histórico — preparação da Sondagem Industrial em 0.10.5
 
@@ -66,4 +66,3 @@ Implementar uma camada de prestígio separada da progressão normal, respeitando
 - Atualizar os cinco documentos, executar testes/build/servidor e gerar JAR versionado.
 
 Nenhum sistema de prestígio foi implementado na v0.9.10.
-

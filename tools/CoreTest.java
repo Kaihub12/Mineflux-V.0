@@ -13,6 +13,7 @@ import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.MiningFrenzy;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionData;
 import java.io.PrintWriter;
@@ -217,6 +218,17 @@ public class CoreTest {
         var frozen = stacked.start("deck", 0, 1000, 10, 20, 2, 1);
         check(frozen.cardMultiplier()==12 && frozen.totalMultiplier()==24, "fatores separados no recibo");
         check(a.sale()==12,"2 × 2 × 3");
+        var inventory=new CardAlbum(Map.of("duplication",2,"fortune",1),Map.of(),List.of("duplication","duplication"),3,1,4,List.of("echo","fortune","alchemy"));
+        var equipped=inventory.moveToDeck("fortune",0,6,4);
+        check(equipped.deck().equals(List.of("fortune","duplication"))&&equipped.owned(FluxCard.DUPLICATION)==2
+                &&equipped.pending().equals(inventory.pending()),"troca virtual preserva coleção e sorteio pendente");
+        check(inventory.moveToDeck("duplication",0,6,4)==inventory,"não equipa cópia já usada sem excedente");
+        check(inventory.moveToDeck("duplication",3,6,4)==inventory,"índice de deck inválido rejeitado");
+        check(inventory.moveToDeck("fortune",1,6,3)==inventory,"revisão antiga rejeitada");
+        var swapped=inventory.moveToDeck("fortune",0,6,4);
+        check(swapped.moveDeck(0,1,5).deck().equals(List.of("duplication","fortune")),"troca direta entre espaços equipados");
+        check(swapped.quickToggle("fortune",6,5).deck().equals(List.of("duplication")),"shift clique retira uma equipada");
+        check(inventory.clearDeck(4).deck().isEmpty()&&inventory.clearDeck(3)==inventory,"desequipar tudo e validar revisão");
         check(a.change(CardAlbum.Action.EQUIP,FluxCard.DUPLICATION,0,a.revision(),n->0).album()==a,"slots cheios");
         var round=new MiningRound("snapshot",0,0,20000,3,1,1,Map.of(),-1,0,false,"",0,a.sale());
         a=a.change(CardAlbum.Action.EVOLVE,FluxCard.DUPLICATION,10000,a.revision(),n->0).album();
@@ -238,6 +250,7 @@ public class CoreTest {
 
     static void progression() {
         check(ProgressionCatalog.nodes().size()==40,"cinco caminhos com oito nós");
+        check(ProgressionCatalog.upgrade("mining_frenzy").maxLevel()==5,"melhoria de frenesi em cinco níveis");
         for(var path:ProgressionCatalog.Path.values()) check(ProgressionCatalog.nodes(path).size()==8,"árvore " + path);
         check(ProgressionCatalog.experienceForNextLevel(5)>ProgressionCatalog.experienceForNextLevel(4),"curva crescente");
         var gained=ProgressionData.EMPTY.gainExperience(ProgressionCatalog.experienceForNextLevel(1));
@@ -280,6 +293,18 @@ public class CoreTest {
         check(purchases>=8&&purchases<bagUpgrade.maxLevel(),"simulação financia compras progressivas sem liberar tudo de uma vez");
         var reset=simulation.buySkill("speed_1").resetSkills();
         check(reset.skillRank("speed_1")==0 && reset.skillPoints()==simulation.skillPoints(),"redefinição devolve pontos");
+    }
+
+    static void frenzy(){
+        var state=new MiningFrenzy("round",0,0,0);
+        check(MiningFrenzy.gainForManualHit(0,0)==7&&MiningFrenzy.gainForManualHit(25,2)==13,"carga de golpes e combo limitada");
+        for(int i=0;i<100;i++)state=state.charge(7);
+        check(state.charge()==MiningFrenzy.MAX_CHARGE&&state.ready(0),"carga satura no limite");
+        var active=state.activate(100,2);
+        check(active.charge()==0&&active.active(100)&&active.activeUntil()==420,"ativação consome carga e dura com melhoria");
+        check(!active.ready(100)&&active.charge(100).ready(active.readyAt()),"recarga termina após duração");
+        var low=new MiningFrenzy("round",5,0,0);
+        check(low.activate(0,0)==low,"sem frenesi cheio não ativa");
     }
 
     static boolean cardUnlocks() {
@@ -431,6 +456,7 @@ public class CoreTest {
         equipment();
         cards();
         progression();
+        frenzy();
 
         if (args.length > 0) {
             try (var out = new PrintWriter(args[0])) {
@@ -446,4 +472,3 @@ public class CoreTest {
         System.out.println("OK: " + W.size() + " posições, " + seen.size() + " caminháveis");
     }
 }
-

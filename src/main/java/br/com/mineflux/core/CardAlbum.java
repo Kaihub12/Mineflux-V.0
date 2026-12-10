@@ -20,6 +20,37 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
     public int owned(FluxCard c) { return copies.getOrDefault(c.id(),0); }
     public int level(FluxCard c) { return levels.getOrDefault(c.id(),1); }
     public int equipped(FluxCard c) { return Collections.frequency(deck,c.id()); }
+    /** Instala uma carta virtual em um espaço do deck sem criar ou consumir cópias. */
+    public CardAlbum moveToDeck(String cardId,int target,int maxSlots,long expected) {
+        if(expected!=revision||revision==Long.MAX_VALUE||target<0||target>=Math.min(slots,maxSlots))return this;
+        FluxCard card=FluxCard.byId(cardId);
+        if(card==null||owned(card)<=equipped(card)||deck.size()>Math.min(slots,maxSlots))return this;
+        var next=new ArrayList<>(deck);
+        if(target<next.size()) {
+            if(next.get(target).equals(cardId))return this;
+            next.set(target,cardId);
+        } else next.add(cardId);
+        return new CardAlbum(copies,levels,next,slots,packs,revision+1,pending);
+    }
+    /** Troca dois espaços ou retira uma carta; espaços vazios são representados pela lista curta. */
+    public CardAlbum moveDeck(int source,int target,long expected) {
+        if(expected!=revision||revision==Long.MAX_VALUE||source<0||source>=deck.size()||target< -1)return this;
+        var next=new ArrayList<>(deck);
+        if(target==-1||target>=next.size()) next.remove(source);
+        else if(source!=target) Collections.swap(next,source,target);
+        else return this;
+        return new CardAlbum(copies,levels,next,slots,packs,revision+1,pending);
+    }
+    public CardAlbum quickToggle(String cardId,int maxSlots,long expected) {
+        FluxCard card=FluxCard.byId(cardId);
+        if(card==null||expected!=revision||revision==Long.MAX_VALUE)return this;
+        if(equipped(card)>0)return moveDeck(deck.indexOf(cardId),Integer.MAX_VALUE,expected);
+        return moveToDeck(cardId,deck.size(),maxSlots,expected);
+    }
+    public CardAlbum clearDeck(long expected) {
+        if(expected!=revision||revision==Long.MAX_VALUE||deck.isEmpty())return this;
+        return new CardAlbum(copies,levels,List.of(),slots,packs,revision+1,pending);
+    }
     public double factor(FluxCard c) {
         double total=1;
         for(int i=0;i<equipped(c);i++) total=Economy.totalMultiplier(total,c.factor(level(c)));

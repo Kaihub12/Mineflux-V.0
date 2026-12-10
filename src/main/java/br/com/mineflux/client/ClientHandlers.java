@@ -15,9 +15,11 @@ public final class ClientHandlers {
     static int skillPoints;
     static Network.MineState mining;
     static br.com.mineflux.net.ComboState combo;
+    static br.com.mineflux.net.FrenzyState frenzy;
     static br.com.mineflux.net.PowerState powers;
     public static void powers(br.com.mineflux.net.PowerState state) { powers = state; }
     public static void combo(br.com.mineflux.net.ComboState state) { combo = state; }
+    public static void frenzy(br.com.mineflux.net.FrenzyState state) { frenzy=state; }
     static Network.ProgressionView progression;
     private static boolean openRound;
 
@@ -55,6 +57,7 @@ public final class ClientHandlers {
 
     static void disconnect() {
         combo = null;
+        frenzy = null;
         powers = null;
         CardWall.clear();
         openRound = false;

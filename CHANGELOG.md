@@ -1,3 +1,11 @@
+## 0.10.7 — Mining Frenzy & Card Inventory
+
+- Refeito o álbum como inventário virtual compacto: espaços de deck, coleção em grade, arraste/troca, Shift+clique, pilhas e contagem de cópias, filtros, busca, tooltip e prévia de fator/sinergia. Atalho C reconfigurável; leitura durante expedições e edição bloqueada até o retorno.
+- Movimentações e remoções validadas no servidor por revisão, cópias disponíveis, espaços desbloqueados e estado da expedição. Codec persistente das cartas preservado; nenhum item de carta é criado no inventário vanilla.
+- Frenesi carregado por golpe manual confirmado, com limite, combo, duração, cooldown, melhoria progressiva, velocidade real de mineração, partículas no equipamento, som e medidor HUD. Atalho G reconfigurável; ataques derivados não recarregam.
+- Protocolo atualizado para 12. CoreTest e build Gradle/NeoForge 21.1.244 executados com JDK 21. Validação visual e multiplayer real pendentes.
+- Próximo marco: v0.11.0 — Exponential Growth.
+
 ## HUB v9 — Galeria ampliada
 
 - Nexus ampliado de 101×101 para 145×145 blocos.
@@ -162,4 +170,3 @@ O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho a
 - Projeto NeoForge (ModDevGradle 2.0.148, NeoForge 21.1.244, Gradle 8.14.3) e workflow de build.
 - HUB industrial, NPCs, menus, HUD, atalhos, perfil persistente, venda de recursos.
 - Testes do núcleo e gerador de assets.
-

@@ -1,3 +1,11 @@
+## Estado atual — v0.10.7 Mining Frenzy & Card Inventory
+
+O álbum de cartas é uma interface virtual acessível pelo atalho configurável C, em qualquer dimensão. Organiza as cartas adquiridas numa grade e espaços do deck no topo, com arraste, troca, Shift+clique, filtros/pesquisa, contagens por cópia, tooltip, prévia do fator de venda e sinergia. Desequipar/alterar build usa revisões e validação de cópias no servidor. Durante a rodada, a tela permite consulta; a câmara continua com atributos e deck congelados. O codec `CardAlbum` não mudou, então cartas, níveis, espaços, multiplicadores e sorteios pendentes mantêm o formato anterior.
+
+Mining Frenzy acumula carga apenas em resultados manuais aceitos, com bônus limitado por combo, teto 100 e chave configurável G. A ativação exige a ferramenta emprestada correta e a expedição/câmara válida; aumenta a velocidade real de quebra em 75% por 12 s, com partículas, som e barra no HUD. Recarga e carga ficam em NBT do jogador vinculadas ao id da rodada. A melhoria `mining_frenzy` (cinco níveis) afeta carga, duração e recarga. Nenhum multiplicador de recompensa ou caminho recursivo foi adicionado. Protocolo de rede 12; codecs de perfil e recibo inalterados.
+
+CoreTest com JDK 21 passou: `OK: 573983 posições, 12157 caminháveis`, incluindo movimentação virtual, limite de cópias/revisões, deck e regras de carga, duração e recarga. `gradlew.bat build` com JDK 21/NeoForge 21.1.244 passou; a tarefa Gradle `test` é `NO-SOURCE`. O build interativo em cliente, multiplayer real e abertura de save antigo ainda não foram verificados nesta entrega.
+
 ## HUB v9 — Galeria ampliada
 
 O Nexus foi ampliado de 101×101 para 145×145 blocos. Os oito portais formam uma galeria alinhada, cada moldura mede 11×12 blocos e os displays de modelo usam escala proporcional 12.57×12×8 com campo ampliado para acompanhar a abertura. Os centros de interação foram atualizados juntos à geração; o corredor norte tem os pilares removidos onde cruzavam a aproximação. A migração de `HubLayout.VERSION=8` para 9 reconstrói os blocos e remonta NPCs, vitrines e projeções; perfis, minas e recibos não são alterados. O gerador não coloca terra, grama ou cascalho.
@@ -180,4 +188,3 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - Limitações: sem OpenGL WGL 3.2+ nesta sessão, não inspecionamos visualmente GUI/partículas nem teletransportes com jogador. A persistência de discoveries é SavedData novo, mas não foi exercitada em mundo persistido real. A economia de item é limitada ao tipo `long`, como antes.
 
 A próxima tarefa é v0.10.0 — Prestige System; não implementar nesta versão.
-

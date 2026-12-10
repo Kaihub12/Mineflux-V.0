@@ -37,6 +37,8 @@ public final class MineEvents {
         bus.addListener(MineEvents::onPlayerTick);
         bus.addListener(br.com.mineflux.net.MiningFeedback::send);
         bus.addListener(MineEvents::onCollectCombo);
+        bus.addListener(FrenzyService::collect);
+        bus.addListener(MineEvents::onBreakSpeed);
         bus.addListener(MineEvents::onBreak);
         bus.addListener(MineEvents::onDrops);
         bus.addListener(MineEvents::onUseBlock);
@@ -59,6 +61,7 @@ public final class MineEvents {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MineManager.tick(player);
+        FrenzyService.tick(player);
         if (player.isSpectator() || player.tickCount % 5 != 0) return;
         BlockPos pos = player.blockPosition();
         if (HubManager.inHub(player)) {
@@ -124,6 +127,11 @@ public final class MineEvents {
                 br.com.mineflux.net.PowerState.send(event.miner, event.roundId, chamber.powers());
             }
         }
+    }
+
+    private static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        if(event.getEntity() instanceof ServerPlayer player&&FrenzyService.active(player))
+            event.setNewSpeed(event.getNewSpeed()*1.75F);
     }
 
     private static void onBreak(BlockEvent.BreakEvent event) {
