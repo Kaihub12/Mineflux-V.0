@@ -139,7 +139,9 @@ public final class ClientSetup {
         var player=event.getEntity();var state=ClientHandlers.frenzy;var round=ClientHandlers.mining;
         if(player==Minecraft.getInstance().player&&player.level().dimension()==br.com.mineflux.mine.MineManager.MINES
                 &&state!=null&&round!=null&&round.round().active()&&state.round().equals(round.round().id())
-                &&state.activeUntil()>player.level().getGameTime())event.setNewSpeed(event.getNewSpeed()*1.75F);
+                &&state.activeUntil()>player.level().getGameTime())event.setNewSpeed(event.getNewSpeed()*br.com.mineflux.core.Balance.FRENZY_SPEED);
+        if(player==Minecraft.getInstance().player&&player.level().dimension()==br.com.mineflux.mine.MineManager.MINES)
+            event.setNewSpeed(event.getNewSpeed()*br.com.mineflux.core.Balance.BREAK_SPEED_SCALE);
     }
 
     private static void tickFrenzyVisual(Minecraft mc){

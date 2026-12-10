@@ -101,6 +101,20 @@ final class GearMining {
                 MiningPattern.area(center, axis, radius, p -> eligible(player, chamber, position(p), null))
                         .stream().map(GearMining::position).forEach(targets::add);
             }
+            case STRIKE -> {
+                var direction = hit.getDirection().getOpposite();
+                for (int depth = 0; depth < 2; depth++) {
+                    BlockPos pos = origin.relative(direction, depth);
+                    if (!eligible(player, chamber, pos, null)) break;
+                    targets.add(pos);
+                }
+            }
+            case GEODE_BURST -> {
+                return BlockPos.betweenClosedStream(origin.offset(-1, -1, -1), origin.offset(1, 1, 1))
+                        .filter(pos -> pos.distManhattan(origin) <= 1 && MineEvents.allowed(player, pos)
+                                && (pos.equals(origin) || isOre(player, chamber, pos)))
+                        .map(BlockPos::immutable).sorted(Comparator.comparingInt(origin::distManhattan)).limit(4).toList();
+            }
             case PLASMA_BORE -> {
                 var direction = hit.getDirection().getOpposite();
                 for (int depth = 0; depth < 4; depth++) {

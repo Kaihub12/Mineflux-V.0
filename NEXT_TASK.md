@@ -1,3 +1,7 @@
+## Entrega recente — v0.10.8 Great Rebalance
+
+Constantes em `core/Balance.java`, simulador `tools/BalanceSim.java`. Validar em jogo: ritmo de quebra, XP até o nível 18, HUD e efeito de Golpe Reforçado e Estilhaço Cristalino, compra de mochila e save anterior. Próximos módulos propostos: 0.10.9 evolução espontânea das picaretas (condição de blocos, minérios e fluxcoins, confirmação e animação) e 0.10.10 árvore em skill tree (referência: cinco ramos Extração, Poder, Tecnologia, Economia e Utilidade com painel de nó), antes da v0.11.0.
+
 ## Entrega recente — v0.10.7 Mining Frenzy & Card Inventory
 
 Álbum virtual de cartas com arraste, Shift+clique, filtros, prévia e revisão server-authoritative; consulta preserva a build congelada da expedição. Frenesi carregado por mineração manual aceita, ativação G, bônus de velocidade visível, partículas, som, cooldown e upgrade de progressão. CoreTest e build Gradle passaram com JDK 21. Validação gráfica, multiplayer real e migração em save real anterior continuam pendentes.

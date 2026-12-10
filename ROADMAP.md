@@ -28,6 +28,7 @@ Etapas propostas após a v0.9.10. A primeira entrega da série Mining Revolution
   - [x] 0.10.4 Visual Collection — fragmentação, atração e raridade sem drops físicos; oito portais clássicos com interior animado e tema próprio por mina, além dos projetos Blockbench texturizados.
   - [x] 0.10.5 Active Powers — poderes de ferramenta e carta, energia, recarga e atalhos.
   - [x] 0.10.6 Portal Gallery Scale — HUB 145×145, galeria ampliada e acesso desobstruído aos oito portais.
+  - [x] 0.10.8 Great Rebalance — quebra, XP, cartas, árvore, mochila e poderes sem detecção (validação em jogo pendente).
   - [x] 0.10.7 Mining Frenzy & Card Inventory — coleção virtual arrastável, build consultável durante rodadas, frenesi sincronizado e progressão.
 - [ ] 0.11.0 Exponential Growth
 - [ ] 0.12.x Flux Builds

@@ -56,16 +56,16 @@ public final class ProgressionCatalog {
     private static final Map<String, Node> NODES = new LinkedHashMap<>();
     private static final Map<String, Upgrade> UPGRADES = new LinkedHashMap<>();
     static {
-        addPath(Path.SPEED, Effect.SPEED, new double[]{.04,.04,.05,.05,.06,.06,.08,.10});
+        addPath(Path.SPEED, Effect.SPEED, new double[]{.03,.03,.04,.04,.05,.05,.06,.08});
         addPath(Path.FORTUNE, Effect.FORTUNE, new double[]{.025,.025,.03,.035,.04,.045,.05,.06});
         addPath(Path.DESTRUCTION, null, new double[]{.05,.08,.05,.10,.08,.12,.10,.15});
-        addPath(Path.ECONOMY, Effect.SALE, new double[]{.04,.05,.06,.07,.08,.10,.12,.15});
-        addPath(Path.TECHNOLOGY, null, new double[]{16,8,.03,1,24,12,.04,1});
-        addUpgrade("bag_capacity", 20, 350, Effect.CAPACITY, 24);
+        addPath(Path.ECONOMY, Effect.SALE, new double[]{.03,.03,.04,.05,.05,.06,.08,.10});
+        addPath(Path.TECHNOLOGY, null, new double[]{32,8,.03,1,48,12,.04,1});
+        addUpgrade("bag_capacity", 20, 350, Effect.CAPACITY, 48);
         addUpgrade("round_duration", 20, 550, Effect.DURATION, 10);
-        addUpgrade("mining_speed", 20, 600, Effect.SPEED, .035);
+        addUpgrade("mining_speed", 20, 600, Effect.SPEED, .02);
         addUpgrade("fortune", 20, 850, Effect.FORTUNE, .02);
-        addUpgrade("sale_multiplier", 20, 1200, Effect.SALE, .06);
+        addUpgrade("sale_multiplier", 20, 1200, Effect.SALE, .03);
         addUpgrade("rare_chance", 20, 1800, Effect.RARE, .008);
         addUpgrade("card_slots", 6, 5000, Effect.CARD_SLOTS, 1);
         addUpgrade("ability_cooldown", 20, 2400, Effect.COOLDOWN, .025);
@@ -117,11 +117,11 @@ public final class ProgressionCatalog {
     }
     public static long experienceForNextLevel(int level) {
         if (level < 1) return 100;
-        double value = 100.0 + 50.0 * level + 25.0 * level * level;
+        double value = 120.0 + 60.0 * level + 30.0 * level * level;
         return !Double.isFinite(value) || value >= Long.MAX_VALUE ? Long.MAX_VALUE : (long)value;
     }
     public static long levelReward(int level) {
-        double value = 100.0 + 100.0 * level + 25.0 * level * level;
+        double value = 100.0 + 60.0 * level + 15.0 * level * level;
         return !Double.isFinite(value) || value >= Long.MAX_VALUE ? Long.MAX_VALUE : (long)value;
     }
     public static Synergy synergy(String id) {

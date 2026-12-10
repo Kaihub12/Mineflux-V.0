@@ -1,3 +1,12 @@
+## 0.10.8 — Great Rebalance
+
+- Quebra mais lenta: fator global 0,60 nas minas (cliente e servidor), teto de 1,75× para a aceleração acumulada e Frenesi de +75% para +40%. Velocidades das picaretas reduzidas (ex.: Plasma 2,10 → 1,50; Industrial 1,35 → 1,00).
+- XP por unidade passou de `5 + 4 × mina` para `2 + 2 × mina`; curva de nível `120 + 60n + 30n²`; recompensa de nível `100 + 60n + 15n²`. Simulação aponta o nível 18 em ~5 h (antes ~1 h).
+- Cartas: Sobrecarga 5 → 4, Toque de Midas 1,75 → 1,5, Fluxo Infinito 10 → 6; ganho por nível de carta de 25% para 15%. A composição 2 × 2 × 3 = 12× no nível 1 foi preservada.
+- Árvore e melhorias: bônus de velocidade e venda reduzidos; mochila com +48 por melhoria (antes +24), nós de capacidade 32/48 e +96 por tier (antes +64).
+- Removidos os poderes que revelavam minério (Sondagem Industrial e Ressonância Cristalina). Novos: Golpe Reforçado (Industrial) e Estilhaço Cristalino (Cristalina). A sinergia Ressonância Cristalina não mudou. Protocolo 13.
+- Verificação: CoreTest passou com JDK 21; `tools/BalanceSim.java` adicionado. O build Gradle/NeoForge e a validação em jogo não foram executados neste ambiente (sem acesso ao Maven do NeoForge): é preciso compilar e testar o cliente e o servidor. A calibração é de modelo, não de medição.
+
 ## Documentação — consistência 0.10.x
 
 - Registros de 0.10.6 e da Sondagem da 0.10.5 com títulos próprios; roteiro reorganizado para incluir 0.10.6 e 0.10.7 na sequência Mining Revolution.

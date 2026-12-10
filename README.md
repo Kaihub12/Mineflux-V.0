@@ -1,3 +1,9 @@
+# MineFlux 0.10.8 — Great Rebalance
+
+## Equilíbrio 0.10.8
+
+A quebra ficou mais lenta (fator global 0,60 nas minas, teto de 1,75× para aceleração acumulada, Frenesi +40%) e as picaretas foram reduzidas (Plasma 1,50 a 1,90; Industrial 1,00 a 1,20). O XP por unidade agora é `2 + 2 × mina` e a curva de nível ficou mais longa (nível 18 em torno de 5 h pelo simulador). As cartas de venda mais fortes foram reduzidas, o ganho por nível de carta caiu de 25% para 15%, os bônus de venda e velocidade da árvore e dos upgrades foram reduzidos, e a mochila evolui mais (+96 por tier, +48 por melhoria). **Os poderes que localizavam minério foram removidos:** a Picareta Industrial tem o Golpe Reforçado (quebra o bloco mirado e o seguinte) e a Cristalina tem o Estilhaço Cristalino (quebra o bloco mirado e até três minérios vizinhos). Rode `tools/BalanceSim.java` para recalcular o ritmo.
+
 # MineFlux 0.10.7 — Mining Frenzy & Card Inventory
 
 ## Inventário virtual de cartas
@@ -26,8 +32,8 @@ Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual ac
 
 | Origem | Efeito | Energia / recarga base |
 | --- | --- | --- |
-| Picareta Industrial | Localiza o minério mais próximo em até 4 blocos | 15 + 1 carga / 4 s |
-| Picareta Cristalina | Localiza o minério mais próximo em até 6 blocos | 20 / 7 s |
+| Picareta Industrial | Golpe Reforçado: quebra o bloco mirado e o seguinte | 15 / 4 s |
+| Picareta Cristalina | Estilhaço Cristalino: bloco mirado e até 3 minérios vizinhos | 20 / 7 s |
 | Picareta Vulcânica | Corta o plano da face visada, conforme o nível da ferramenta | 30 / 9 s |
 | Broca de Plasma | Perfura até quatro blocos a partir da face visada | 25 / 7 s |
 | Extrator Abissal | Encadeia minério do mesmo tipo, conforme o nível da ferramenta | 30 / 9 s |
@@ -37,7 +43,7 @@ Cada rodada começa com 40 de energia e comporta até 100. Cada quebra manual ac
 | Singularidade | Atinge até seis minérios num raio de dois passos do alvo | 30 / 9 s |
 | Núcleo Instável | Atinge o alvo e os seis vizinhos pelas faces | 35 / 10 s |
 
-Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.7 no cliente e no servidor.
+Mire num bloco compatível do próprio poço para ativar poderes de corte. As quebras seguem as regras de resistência e capacidade da mochila virtual. Use a versão 0.10.8 no cliente e no servidor.
 
 ## Histórico — 0.10.6 Portal Gallery Scale
 
@@ -68,7 +74,7 @@ Minecraft 1.21.1 · NeoForge 21.1 · JDK 21
 ## Compilar e testar
 
 - Linux/macOS: `./gradlew build`. Windows: `gradlew.bat build` (com `JAVA_HOME` apontando para JDK 21).
-- O build gera `build/libs/mineflux-0.10.7.jar` para a pasta `mods` do cliente e do servidor.
+- O build gera `build/libs/mineflux-0.10.8.jar` para a pasta `mods` do cliente e do servidor.
 - `./gradlew runClient` inicia o cliente de desenvolvimento; `./gradlew runServer` inicia o servidor dedicado. `bash tools/test.sh` (ou compilação direta de `src/main/java/br/com/mineflux/core/*.java` e `tools/CoreTest.java` com `javac`/`java` 21) executa os testes do núcleo.
 - Consulte [PROJECT_STATE.md](PROJECT_STATE.md) para o estado das verificações.
 

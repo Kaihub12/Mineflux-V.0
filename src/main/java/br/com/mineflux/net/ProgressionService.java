@@ -82,7 +82,7 @@ public final class ProgressionService {
 
     public static Profile awardMining(Profile profile,ServerPlayer player,int acceptedUnits,int mineId) {
         if(acceptedUnits<=0) return profile;
-        long xp=Economy.saturatedMultiply(acceptedUnits,5L+Math.max(0,mineId)*4L);
+        long xp=Economy.saturatedMultiply(acceptedUnits,br.com.mineflux.core.Balance.xpPerUnit(mineId));
         ProgressionData.Gain gain=profile.progression().gainExperience(xp);
         long coins=Economy.saturatedAdd(profile.coins(),gain.rewardCoins());
         Profile next=profile.withCoins(coins).withProgression(gain.state());

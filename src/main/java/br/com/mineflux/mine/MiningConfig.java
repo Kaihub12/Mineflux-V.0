@@ -32,7 +32,7 @@ public final class MiningConfig {
     }
 
     private static final ModConfigSpec.IntValue BASE_CAPACITY = BUILDER.defineInRange("baseCapacity", 128, 1, 10000);
-    private static final ModConfigSpec.IntValue CAPACITY_STEP = BUILDER.defineInRange("capacityPerUpgrade", 64, 1, 1000);
+    private static final ModConfigSpec.IntValue CAPACITY_STEP = BUILDER.defineInRange("capacityPerUpgrade", 96, 1, 1000);
     private static final ModConfigSpec.LongValue UPGRADE_COST = BUILDER.defineInRange("upgradeBaseCost", 250L, 1L, 1_000_000L);
     private static final ModConfigSpec.DoubleValue EQUIPMENT_BONUS = BUILDER.defineInRange("equipmentBonusPerUpgrade", 0.10, 0, 5);
     private static final ModConfigSpec.IntValue HUB_PARTICLE_INTENSITY = BUILDER.defineInRange("hubParticleIntensity", 2, 0, 3);
