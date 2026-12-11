@@ -78,9 +78,9 @@ for role in roles:
 
 data = {"items":items,"models":models,"textures":textures,"npcs":npcs}
 html=OUT.read_text(encoding="utf-8")
-assert html.count("/*__ASSET_DATA__*/null")==1
 assert html.count("/*__ASSET_VIEWER__*/")==1
 payload=json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("</","<\\/")
 js=Path("tools/preview_assets.js").read_text(encoding="utf-8")
-OUT.write_text(html.replace("/*__ASSET_DATA__*/null",payload).replace("/*__ASSET_VIEWER__*/",js),encoding="utf-8")
+assert js.count("/*__ASSET_DATA__*/null")==1
+OUT.write_text(html.replace("/*__ASSET_VIEWER__*/",js.replace("/*__ASSET_DATA__*/null",payload)),encoding="utf-8")
 print(f"Preview: {len(items)} ferramentas, {len(models)} modelos/quadros, {len(npcs)} NPCs, {len(textures)} texturas locais.")

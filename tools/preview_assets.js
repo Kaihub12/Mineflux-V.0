@@ -50,7 +50,7 @@ function triTexture(im,src,dst,light){
  if(light<.99){ac.fillStyle="rgba(0,0,0,"+(1-light)*.48+")";ac.beginPath();ac.moveTo(p[0],p[1]);ac.lineTo(q[0],q[1]);ac.lineTo(r[0],r[1]);ac.closePath();ac.fill();}
 }
 function drawAssets(){
- let w=assetCanvas.width=Math.max(1,Math.round(assetCanvas.clientWidth*Math.min(2,devicePixelRatio||1))),h=assetCanvas.height=Math.max(1,Math.round(assetCanvas.clientHeight*Math.min(2,devicePixelRatio||1)));
+ let w=Math.max(1,Math.round(assetCanvas.clientWidth*Math.min(2,devicePixelRatio||1))),h=Math.max(1,Math.round(assetCanvas.clientHeight*Math.min(2,devicePixelRatio||1)));if(assetCanvas.width!==w)assetCanvas.width=w;if(assetCanvas.height!==h)assetCanvas.height=h;
  ac.fillStyle="#0e1521";ac.fillRect(0,0,w,h);
  const [kind,id]=assetPick.value.split(":");let model,name,frame;
  if(kind==="npc"){const n=AS.npcs.find(n=>n.id===id);if(!n)return;model=npcGeometry(n);name="NPC · "+n.id;frame="Modelo humanoide + acessórios extraídos do Java";}
@@ -65,7 +65,7 @@ function drawAssets(){
   let pts=corners.map(c=>c.map((v,k)=>e.from[k]+v*(e.to[k]-e.from[k]))).map(p=>e.rotation?rotatePoint(p,e.rotation.axis,e.rotation.angle,e.rotation.origin,e.rotation.rescale):p).map(project);
   // Canvas screen winding; invert for humanoid coordinate convention.
   let area=(pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0]);
-  if((model.npc?-area:area)<=0)continue;
+  if((model.npc?area:-area)<=0)continue;
   quads.push({pts,z:pts.reduce((s,p)=>s+p[2],0)/4,light,uv:faceUv(name,e,f),rotation:f.rotation||0,ref:textureRef(model,f)});
  }
  quads.sort((a,b)=>a.z-b.z);
