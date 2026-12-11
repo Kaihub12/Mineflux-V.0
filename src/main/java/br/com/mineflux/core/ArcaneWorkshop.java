@@ -1,0 +1,65 @@
+package br.com.mineflux.core;
+import static br.com.mineflux.core.NexusCandidate.*;
+/** Forge hall with intact display anchors and clear service aisle. */
+public final class ArcaneWorkshop {
+    static void build(Sink s){
+        int x=-88,z=0;
+        box(s,x-17,F+1,-16,x+17,F+1,12,TILE);
+        for(int a:new int[]{-17,17})for(int k=-16;k<=12;k++)box(s,x+a,F+2,k,x+a,F+10,k,DARK);
+        box(s,x-17,F+2,-16,x+17,F+13,-16,DARK);
+        // Open frontage, structural piers and ribbed barrel roof.
+        for(int a:new int[]{-16,-8,8,16}){box(s,x+a-1,F+2,-15,x+a+1,F+13,-14,DARK);box(s,x+a,F+3,-13,x+a,F+12,-13,GOLD);}
+        for(int k=-16;k<=10;k++)for(int a=-17;a<=17;a++){
+            int y=F+14+(int)Math.round(7*Math.sqrt(Math.max(0,1-a*a/289.0)));
+            s.set(x+a,y,k,k%7==0?GOLD:TILE);
+            if(k%7==0)s.set(x+a,y-1,k,DARK);
+        }
+        // Three furnace recesses, glow behind a glass safety screen.
+        for(int a:new int[]{-9,0,9}){
+            for(int dx=-3;dx<=3;dx++)for(int dy=2;dy<=10;dy++){
+                double r=Math.hypot(dx/3.5,(dy-5)/5.5);
+                s.set(x+a+dx,F+dy,-14,r>.8?GOLD:"magma_block");
+                if(r<=.8)s.set(x+a+dx,F+dy,-13,"orange_stained_glass");
+            }
+            box(s,x+a-3,F+2,-12,x+a+3,F+2,-11,DARK);
+        }
+        for(int a:new int[]{-12,12}){
+            for(int y=F+13;y<=F+28;y++){
+                for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)if(dx*dx+dz*dz<=6&&dx*dx+dz*dz>=2)s.set(x+a+dx,y,-10+dz,y%5==0?GOLD:DARK);
+            }
+            box(s,x+a-2,F+28,-12,x+a+2,F+28,-8,GOLD);
+            // Pipes and flux reservoirs at the back, away from the service aisle.
+            box(s,x+a-1,F+3,-7,x+a+1,F+9,-5,"cyan_stained_glass");
+            box(s,x+a-2,F+2,-8,x+a+2,F+2,-4,GOLD);
+            box(s,x+a-2,F+10,-8,x+a+2,F+10,-4,GOLD);
+            line(s,x+a,F+11,-6,x+a,F+16,-6,GOLD,0);
+            line(s,x+a,F+16,-6,x+a,F+16,-10,GOLD,0);
+        }
+        gear(s,x,F+17,-17,6);gear(s,x+10,F+15,-17,3);
+        // Open crane with suspended load outside the aisle.
+        box(s,x+13,F+2,5,x+14,F+16,6,DARK);
+        line(s,x+13,F+16,5,x+5,F+16,5,GOLD,0);
+        line(s,x+13,F+12,5,x+5,F+16,5,GOLD,0);
+        box(s,x+5,F+11,5,x+5,F+15,5,"chain");
+        box(s,x+4,F+9,4,x+6,F+10,6,"stripped_spruce_log");
+        // The live item frames use the same six anchors defined in HubLayout.
+        for(var d:HubLayout.gearDisplays()){
+            box(s,d.x()-1,F+2,d.z()-1,d.x()-1,F+5,d.z()+1,DARK);
+            s.set(d.x()-1,F+3,d.z(),GOLD);s.set(d.x(),F+1,d.z(),LIGHT);
+            s.set(d.x(),F+2,d.z(),"air");s.set(d.x(),F+3,d.z(),"air");
+        }
+        for(int a:new int[]{-8,8}){box(s,x+a-1,F+2,1,x+a+1,F+2,3,GOLD);s.set(x+a,F+3,2,"smithing_table");}
+        for(int k=-10;k<=11;k++){s.set(x,F+1,k,k%4==0?LIGHT:GOLD);}
+        // Free access to engineer, workshop shortcut and discovery.
+        for(int a=-3;a<=3;a++)for(int k=8;k<=12;k++)box(s,x+a,F+2,k,x+a,F+4,k,"air");
+        box(s,-102,F+2,11,-100,F+3,11,"air");
+    }
+    private static void gear(Sink s,int x,int y,int z,int r){
+        for(int a=-r-1;a<=r+1;a++)for(int b=-r-1;b<=r+1;b++){
+            double d=Math.hypot(a,b),angle=Math.atan2(b,a);
+            if(d>=r-1&&d<=r+(Math.cos(angle*8)>.1?1:0)||d<=1.5||d<r&& (Math.abs(a)<=.6||Math.abs(b)<=.6))
+                s.set(x+a,y+b,z,GOLD);
+        }
+    }
+    private ArcaneWorkshop(){}
+}

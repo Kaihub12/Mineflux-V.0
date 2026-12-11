@@ -41,7 +41,7 @@ public final class HubManager {
         HubData data = HubData.get(level);
         if (data.version() != HubLayout.VERSION) {
             if (data.version() > HubLayout.VERSION) throw new IllegalStateException("Nexus de versão posterior; restaure a versão correta do mod.");
-            build(level, data.version() > 0);
+            build(level, data.version());
             data.markBuilt(HubLayout.VERSION);
             spawnNpcs(level, data.generation());
         }
@@ -56,8 +56,8 @@ public final class HubManager {
         return level;
     }
 
-    private static void build(ServerLevel level, boolean migrate) {
-        place(level, sink -> { if(migrate) HubLayout.clearLegacy(sink); HubLayout.build(sink); });
+    private static void build(ServerLevel level, int previous) {
+        place(level, sink -> { if(previous>0&&previous<11) HubLayout.clearLegacy(sink); if(previous==11) HubLayout.clearProvisionalDistricts(sink); HubLayout.build(sink); });
     }
 
     /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */
@@ -125,12 +125,16 @@ public final class HubManager {
             Display.ItemDisplay display = new Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY, level);
             CompoundTag style = new CompoundTag();
             style.putString("item_display", "fixed");
-            style.putFloat("view_range", 1.0F);
+            style.putFloat("view_range", 2.0F);
+            CompoundTag brightness = new CompoundTag();
+            brightness.putInt("sky",15);brightness.putInt("block",15);style.put("brightness",brightness);
+            var transform = new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(8.2F,12.2F,0.9F),null);
+            style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
             style.put("item", stack.save(level.registryAccess()));
             display.load(style);
             display.addTag("mineflux_nexus_portal_display");
             display.setInvulnerable(true);
-            display.setPos(center[0] + .5, HubLayout.FLOOR + 1, (planeZ + center[1]) / 2.0 + .5);
+            display.setPos(center[0] + .5, HubLayout.FLOOR + 7.1, planeZ + .5);
             if (center[1] > 0) display.setYRot(180f);
             level.addFreshEntity(display);
         }

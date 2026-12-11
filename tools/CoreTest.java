@@ -614,7 +614,7 @@ public class CoreTest {
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
-        check(HubLayout.VERSION==11 && HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42,"dimensões Nexus Reborn");
+        check(HubLayout.VERSION==12 && HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42,"dimensões Nexus Reborn");
         check(HubLayout.gearDisplays().size()==Gear.values().length,"seis ferramentas preservadas");
         for(var role:HubLayout.Role.values())
             check(MineLayout.hubPortal(role.pos.x(),role.pos.y(),role.pos.z())==null,"NPC sobre portal");

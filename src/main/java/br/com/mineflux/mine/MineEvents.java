@@ -85,27 +85,27 @@ public final class MineEvents {
     }
 
     private static void portalParticles(ServerPlayer player) {
+        if(player.tickCount%3!=0)return;
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
-            var type = switch (mine.ordinal()) {
-                case 0, 6 -> ParticleTypes.END_ROD;
-                case 1, 5 -> ParticleTypes.WITCH;
+            int i=mine.ordinal();int[] center=MineLayout.portalCenter(mine);
+            double dx=player.getX()-center[0],dz=player.getZ()-center[1];
+            if(dx*dx+dz*dz>22*22)continue;
+            var type=switch(i){
+                case 0,6 -> ParticleTypes.END_ROD;
+                case 1,5 -> ParticleTypes.WITCH;
                 case 2 -> ParticleTypes.FLAME;
-                case 4 -> ParticleTypes.HAPPY_VILLAGER;
                 case 3 -> ParticleTypes.SNOWFLAKE;
+                case 4 -> ParticleTypes.HAPPY_VILLAGER;
                 default -> ParticleTypes.PORTAL;
             };
-            int[] center = MineLayout.portalCenter(mine);
-            double dx = player.getX() - center[0], dz = player.getZ() - center[1];
-            if (dx * dx + dz * dz > 24 * 24) continue;
-            double phase = player.serverLevel().getGameTime() * 0.11 + mine.ordinal();
-            double radius = mine.ordinal() < 3 ? 2.1 : 1.15;
-            double height = mine.ordinal() < 3 ? 2.65 : 1.8;
-            for (int i = 0; i < 4; i++) {
-                double angle = phase - i * 0.23;
-                double x = center[0] + 0.5 + Math.cos(angle) * radius;
-                double y = HubLayout.FLOOR + 1.25 + height * (1 + Math.sin(angle));
-                player.serverLevel().sendParticles(player, type, false,
-                        x, y, center[1] + 0.15, 2, 0.08, 0.08, 0.035, 0.005);
+            double t=player.serverLevel().getGameTime()*.065+i;
+            double z=MineLayout.portalPlaneZ(mine)+.5+(i<4?.7:-.7);
+            for(int n=0;n<10;n++){
+                double a=t*(i%2==0?1:-1)+n*Math.PI/5;
+                double r=.55+.35*Math.sin(t*.7+n*.8);
+                double x=center[0]+.5+3.65*r*Math.cos(a),y=HubLayout.FLOOR+7.1+5.35*r*Math.sin(a);
+                double depth=.22*Math.sin(a*2+t);
+                player.serverLevel().sendParticles(player,type,false,x,y,z+depth,1,.015,.015,.015,.002);
             }
         }
     }
