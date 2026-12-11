@@ -85,6 +85,17 @@ public final class NexusPreview {
             exhibits.add("{\"name\":"+json(card.numeral+" · "+card.title)+",\"rarity\":"+json(br.com.mineflux.core.FluxCard.RARITIES[card.rarity])+",\"ability\":"+json(card.ability)+",\"x\":"+e.x()+",\"y\":"+e.y()+",\"z\":"+e.z()+",\"image\":"+json("data:image/png;base64,"+Base64.getEncoder().encodeToString(image))+"}");
         }
         data=data.substring(0,data.length()-1)+",\"exhibits\":["+String.join(",",exhibits)+"]}";
+        var portalModels=new ArrayList<String>();
+        for(var mine:MineLayout.Mine.values()){
+            String id=mine.name().toLowerCase(Locale.ROOT);
+            portalModels.add(Files.readString(Path.of("src/main/resources/assets/mineflux/models/item/portals_reborn",id+".json"),StandardCharsets.UTF_8));
+        }
+        var rotors=new ArrayList<String>();
+        for(var r:br.com.mineflux.core.NexusRotors.ALL){
+            String model=Files.readString(Path.of("src/main/resources/assets/mineflux/models/item/nexus_rotors",r.id()+".json"),StandardCharsets.UTF_8);
+            rotors.add("{\"id\":"+json(r.id())+",\"x\":"+r.x()+",\"y\":"+r.y()+",\"z\":"+r.z()+",\"size\":"+r.size()+",\"yaw\":"+r.yaw()+",\"speed\":"+r.speed()+",\"model\":"+model+"}");
+        }
+        data=data.substring(0,data.length()-1)+",\"portalModels\":["+String.join(",",portalModels)+"],\"rotors\":["+String.join(",",rotors)+"]}";
         String html=Files.readString(template,StandardCharsets.UTF_8);
         require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
         Files.createDirectories(output.toAbsolutePath().getParent());

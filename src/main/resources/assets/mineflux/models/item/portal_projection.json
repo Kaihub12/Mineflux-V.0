@@ -48,6 +48,30 @@
         "mineflux:portal": 8
       },
       "model": "mineflux:item/portals_reborn/flux"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 9
+      },
+      "model": "mineflux:item/nexus_rotors/reactor_copper"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 10
+      },
+      "model": "mineflux:item/nexus_rotors/reactor_flux"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 11
+      },
+      "model": "mineflux:item/nexus_rotors/forge_large"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 12
+      },
+      "model": "mineflux:item/nexus_rotors/forge_small"
     }
   ]
 }

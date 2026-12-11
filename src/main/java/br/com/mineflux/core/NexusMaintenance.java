@@ -25,6 +25,7 @@ public final class NexusMaintenance {
         if(previous>0&&previous<11)HubLayout.clearLegacy(sink);
         if(previous==11)HubLayout.clearProvisionalDistricts(sink);
         if(previous==11||previous==12)HubLayout.clearProvisionalEvolution(sink);
+        if(previous>=11){var erase=(NexusCandidate.Sink)(x,y,z,material)->sink.set(x,y,z,"minecraft:air");FluxReactor.clearOldRotors(erase);ArcaneWorkshop.clearOldRotors(erase);}
         HubLayout.build(sink);
     }
     public static int portalBudget(int intensity){return switch(Math.max(0,Math.min(3,intensity))){case 0->0;case 1->4;case 2->7;default->10;};}

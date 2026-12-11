@@ -35,7 +35,7 @@ public final class ArcaneWorkshop {
             line(s,x+a,F+11,-6,x+a,F+16,-6,GOLD,0);
             line(s,x+a,F+16,-6,x+a,F+16,-10,GOLD,0);
         }
-        gear(s,x,F+17,-17,6);gear(s,x+10,F+15,-17,3);
+        box(s,x-1,F+16,-17,x+1,F+18,-16,DARK);box(s,x+9,F+14,-17,x+11,F+16,-16,DARK);
         // Open crane with suspended load outside the aisle.
         box(s,x+13,F+2,5,x+14,F+16,6,DARK);
         line(s,x+13,F+16,5,x+5,F+16,5,GOLD,0);
@@ -54,6 +54,7 @@ public final class ArcaneWorkshop {
         for(int a=-3;a<=3;a++)for(int k=8;k<=12;k++)box(s,x+a,F+2,k,x+a,F+4,k,"air");
         box(s,-102,F+2,11,-100,F+3,11,"air");
     }
+    static void clearOldRotors(Sink s){gear(s,-88,F+17,-17,6);gear(s,-78,F+15,-17,3);}
     private static void gear(Sink s,int x,int y,int z,int r){
         for(int a=-r-1;a<=r+1;a++)for(int b=-r-1;b<=r+1;b++){
             double d=Math.hypot(a,b),angle=Math.atan2(b,a);
