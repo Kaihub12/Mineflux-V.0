@@ -18,6 +18,7 @@ jobs:
           java-version: 21
           cache: gradle
       - run: python3 tools/validate_arcana.py
+      - run: python3 tools/validate_npc_skins.py
       - run: bash tools/test.sh
       - run: bash tools/preview_nexus.sh
       - run: python3 -c 'from pathlib import Path; s=Path("tools/nexus-preview.html").read_text(); Path("/tmp/nexus-preview.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'

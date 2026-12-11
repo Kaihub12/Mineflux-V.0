@@ -22,10 +22,10 @@ function npcGeometry(n){
  for(const part of n.parts){
   const [x,y,z,w,h,d]=part.box,[u,v]=part.uv,[ox,oy,oz]=part.offset;
   const uv={west:[u,v+d,u+d,v+d+h],north:[u+d,v+d,u+d+w,v+d+h],east:[u+d+w,v+d,u+2*d+w,v+d+h],south:[u+2*d+w,v+d,u+2*d+2*w,v+d+h],up:[u+d,v,u+d+w,v+d],down:[u+d+w,v,u+d+2*w,v+d]};
-  let offset=[ox,oy+(part.name==="flux_cell"?Math.sin(phase*1.5)*.35:0),oz];
+  let offset=[ox,oy,oz],deform=part.deform||0;
   let rotation=part.part==="rightArm"?Math.sin(phase)*2.3-(n.id==="guide"?7:n.id==="engineer"?12:0):part.part==="leftArm"?-Math.sin(phase)*2.3-(n.id==="engineer"?9:0):0;
   if(assetPose.value==="action"&&/Arm/.test(part.part))rotation-=Math.sin(elapsed/200)*22;
-  elements.push({from:[x,y,z].map((a,i)=>a+offset[i]),to:[x+w,y+h,z+d].map((a,i)=>a+offset[i]),rotation:{axis:"x",angle:rotation,origin:offset},faces:Object.fromEntries(Object.entries(uv).map(([key,a])=>[key,{texture:"#skin",uv:a.map(v=>v/4)}]))});
+  elements.push({from:[x,y,z].map((a,i)=>a+offset[i]-deform),to:[x+w,y+h,z+d].map((a,i)=>a+offset[i]+deform),shade:!deform,rotation:{axis:"x",angle:rotation,origin:offset},faces:Object.fromEntries(Object.entries(uv).map(([key,a])=>[key,{texture:"#skin",uv:a.map(v=>v/4)}]))});
  }
  return {elements,textures:{skin:n.texture},npc:true};
 }
@@ -53,7 +53,7 @@ function drawAssets(){
  let w=Math.max(1,Math.round(assetCanvas.clientWidth*Math.min(2,devicePixelRatio||1))),h=Math.max(1,Math.round(assetCanvas.clientHeight*Math.min(2,devicePixelRatio||1)));if(assetCanvas.width!==w)assetCanvas.width=w;if(assetCanvas.height!==h)assetCanvas.height=h;
  ac.fillStyle="#0e1521";ac.fillRect(0,0,w,h);
  const [kind,id]=assetPick.value.split(":");let model,name,frame;
- if(kind==="npc"){const n=AS.npcs.find(n=>n.id===id);if(!n)return;model=npcGeometry(n);name="NPC · "+n.id;frame="Modelo humanoide + acessórios extraídos do Java";}
+ if(kind==="npc"){const n=AS.npcs.find(n=>n.id===id);if(!n)return;model=npcGeometry(n);name="NPC · "+n.id;frame="UV Steve · base e sobreposições · 128×128";}
  else{const i=AS.items.find(t=>t.id===id);if(!i)return;let ref=itemFrame(i);model=AS.models[ref];name=i.name;frame=ref.split("/").pop();}
  const bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
  for(const e of model.elements)for(let i=0;i<3;i++){bounds[i]=Math.min(bounds[i],e.from[i]);bounds[i+3]=Math.max(bounds[i+3],e.to[i]);}
@@ -66,7 +66,7 @@ function drawAssets(){
   // Canvas screen winding; invert for humanoid coordinate convention.
   let area=(pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0]);
   if((model.npc?area:-area)<=0)continue;
-  quads.push({pts,z:pts.reduce((s,p)=>s+p[2],0)/4,light,uv:faceUv(name,e,f),rotation:f.rotation||0,ref:textureRef(model,f)});
+  quads.push({pts,z:pts.reduce((s,p)=>s+p[2],0)/4,light:e.shade===false?1:light,uv:faceUv(name,e,f),rotation:f.rotation||0,ref:textureRef(model,f)});
  }
  quads.sort((a,b)=>a.z-b.z);
  for(const q of quads){let im=texImages[q.ref],m=AS.textures[q.ref],p=q.pts;
