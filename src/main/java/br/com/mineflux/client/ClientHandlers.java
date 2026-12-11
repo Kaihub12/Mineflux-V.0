@@ -64,6 +64,7 @@ public final class ClientHandlers {
         frenzy = null;
         powers = null;
         CardWall.clear();
+        NexusLiving.clear();
         openRound = false;
         mining = null;
         progression = null;

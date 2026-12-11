@@ -2,9 +2,9 @@ package br.com.mineflux.core;
 
 import java.util.*;
 
-/** Layout V12 — Nexus Reborn. IDs de serviços e setores preservados. */
+/** Layout V13 — Nexus Reborn. IDs de serviços e setores preservados. */
 public final class HubLayout {
-    public static final int VERSION=12, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=42;
+    public static final int VERSION=13, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=42;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
@@ -22,13 +22,13 @@ public final class HubLayout {
     }
     public enum Sector {
         PLAZA(SPAWN), MARKET(new Point(0,FLOOR+1,80,0f)), WORKSHOP(new Point(-88,FLOOR+2,11,180f)),
-        ARCHIVE(new Point(-54,FLOOR+2,-83,0f)), PORTALS(new Point(86,FLOOR+1,0,-90f));
+        ARCHIVE(new Point(-54,FLOOR+2,-83,0f)), PORTALS(new Point(86,FLOOR+1,0,-90f)), EVOLUTION(new Point(61,FLOOR+1,-63,0f));
         public final Point pos; Sector(Point p){pos=p;}
         public static Sector at(double x,double z){
             int[][] centers={{0,0},{0,93},{-88,0},{-61,-77},{88,0},{61,-77}};
             double best=Double.POSITIVE_INFINITY;int index=0;
             for(int i=0;i<centers.length;i++){double d=Math.hypot(x-centers[i][0],z-centers[i][1]);if(d<best){best=d;index=i;}}
-            return index==5?PLAZA:values()[index];
+            return values()[index];
         }
     }
     public static List<GearDisplay> gearDisplays(){
@@ -61,12 +61,15 @@ public final class HubLayout {
         NexusCandidate.Sink erase=(x,y,z,b)->s.set(x,y,z,"minecraft:air");
         NexusCandidate.market(erase,0,93);NexusCandidate.workshop(erase,-88,0);NexusCandidate.portals(erase,88,0);
     }
+    public static void clearProvisionalEvolution(Sink s){
+        NexusCandidate.tree((x,y,z,b)->s.set(x,y,z,"minecraft:air"),61,-77);
+    }
     public static int validate(){
         Map<NexusCandidate.P,String> world=new HashMap<>();
         build((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.substring("minecraft:".length()));});
         if(world.keySet().stream().anyMatch(p->Math.abs(p.x())>HALF||Math.abs(p.z())>HALF||p.y()<0||p.y()>=256))throw new IllegalStateException("Bloco fora do Nexus");
         int count=NexusConnections.validate(world);
-        FluxReactor.validate(world);ArcanaSanctuary.validate(world);
+        FluxReactor.validate(world);ArcanaSanctuary.validate(world);NexusAtmosphere.validate(world);NexusMotion.validate();
         for(var display:gearDisplays()){
             if(!world.containsKey(new NexusCandidate.P(display.x()-1,display.y(),display.z()))||
                 !world.containsKey(new NexusCandidate.P(display.x(),display.y()-1,display.z()))||

@@ -94,6 +94,16 @@ public final class HubEvents {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().dimension() != HubManager.HUB) return;
         var pos = event.getPos();
+        var altar=br.com.mineflux.core.EvolutionSanctuary.at(pos.getX(),pos.getY(),pos.getZ());
+        if(altar!=null){
+            if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<=36){
+                var progress=Profile.of(p).progression();
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("progression.mineflux.altar",
+                        net.minecraft.network.chat.Component.translatable("progression.mineflux.path."+altar.path().id()),progress.nodesIn(altar.path()),8),true);
+                br.com.mineflux.net.ProgressionService.show(p,true);
+            }
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
+        }
         if (HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             event.setCanceled(true);
@@ -138,18 +148,21 @@ public final class HubEvents {
 
     private static void ambient(ServerPlayer player) {
         int intensity=MiningConfig.hubParticleIntensity();
-        if(intensity==0)return;
+        if(intensity>0 && player.tickCount%18==0){
+            for(var a:br.com.mineflux.core.NexusAtmosphere.WATERFALLS){double dx=player.getX()-a[0],dz=player.getZ()-a[1];if(dx*dx+dz*dz<36*36)player.serverLevel().sendParticles(player,ParticleTypes.SPLASH,false,a[0]+.5,HubLayout.FLOOR-4,a[1]+.5,Math.min(6,intensity*2),.3,.7,.3,.02);}
+        }
         HubLayout.Sector sector=HubLayout.Sector.at(player.getX(),player.getZ());
         HubLayout.Point point=sector.pos;
         double dx=player.getX()-point.x(),dz=player.getZ()-point.z();
         if(dx*dx+dz*dz>24*24)return;
-        if(player.tickCount%12==0) {
+        if(intensity>0&&player.tickCount%12==0) {
             var particle=switch(sector) {
                 case PLAZA -> ParticleTypes.ELECTRIC_SPARK;
                 case MARKET -> ParticleTypes.HAPPY_VILLAGER;
                 case WORKSHOP -> ParticleTypes.SMOKE;
                 case ARCHIVE -> ParticleTypes.WITCH;
                 case PORTALS -> ParticleTypes.PORTAL;
+                case EVOLUTION -> ParticleTypes.END_ROD;
             };
             player.serverLevel().sendParticles(player,particle,false,point.x(),HubLayout.FLOOR+2.2,point.z(),intensity*2,2.0,1.1,2.0,0.01);
         }

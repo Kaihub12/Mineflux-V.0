@@ -91,11 +91,12 @@ public final class NexusConnections {
         for(var mine:MineLayout.Mine.values()){int[] c=MineLayout.portalCenter(mine);for(int dx=-2;dx<=2;dx++)if(!seen.contains(new NexusCandidate.P(c[0]+dx,F+1,c[1])))throw new IllegalStateException("Portal inacessível "+mine+" faixa "+dx);}
         for(var e:SEGMENTS){int x=(int)Math.round(e.a.x+e.ux*e.length*.5),z=(int)Math.round(e.a.z+e.uz*e.length*.5);if(!seen.contains(new NexusCandidate.P(x,65,z)))throw new IllegalStateException("Ponte inacessível "+x+","+z);}
         for(var p:ArcanaSanctuary.goals())if(!seen.contains(p))throw new IllegalStateException("Ponto do santuário inacessível "+p);
+        for(var p:EvolutionSanctuary.goals())if(!seen.contains(p))throw new IllegalStateException("Altar inacessível "+p);
         for(var role:HubLayout.Role.values()){var p=role.pos;if(!seen.contains(new NexusCandidate.P(p.x(),p.y(),p.z())))throw new IllegalStateException("NPC inacessível "+role);}
         for(var sector:HubLayout.Sector.values()){var p=sector.pos;if(!seen.contains(new NexusCandidate.P(p.x(),p.y(),p.z())))throw new IllegalStateException("Setor inacessível "+sector);}
         for(int dx=-2;dx<=2;dx++)if(!seen.contains(new NexusCandidate.P(HubLayout.CARD_WALL_X+dx,HubLayout.CARD_WALL_Y,HubLayout.CARD_WALL_Z-1)))throw new IllegalStateException("Parede de cartas inacessível "+dx);
         for(var site:HubLayout.secretSites())if(!seen.contains(new NexusCandidate.P(site[0],site[1],site[2])))throw new IllegalStateException("Segredo inacessível "+Arrays.toString(site));
-        System.out.println("25 pontos internos do Santuário, 6 NPCs, 5 atalhos, parede de cartas e 4 descobertas alcançáveis.");
+        System.out.println("25 pontos internos do Santuário, 6 NPCs, 6 atalhos, parede de cartas e 4 descobertas alcançáveis.");
         System.out.println("Circulação validada: "+seen.size()+" posições alcançáveis, 6 distritos, 8 portais e 10 pontes (modelo geométrico).");return seen.size();
     }
 }

@@ -116,6 +116,7 @@ public final class ClientSetup {
         }
         ImpactEffects.tick();
         CardWall.tick(mc);
+        NexusLiving.tick(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
         while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);

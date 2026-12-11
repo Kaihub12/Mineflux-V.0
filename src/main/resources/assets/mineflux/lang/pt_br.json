@@ -418,5 +418,7 @@
   "hud.mineflux.reveal.shadow": "MANIFESTAÇÃO DA SOMBRA",
   "hud.mineflux.cosmic.sacrifice": "Enforcado: sacrifício",
   "hud.mineflux.cosmic.light": "Enforcado: tempo suspenso",
-  "hud.mineflux.cosmic.shadow": "Enforcado: estagnação"
+  "hud.mineflux.cosmic.shadow": "Enforcado: estagnação",
+  "sector.mineflux.evolution": "Santuário da Evolução",
+  "progression.mineflux.altar": "%s · %s/%s talentos desbloqueados"
 }

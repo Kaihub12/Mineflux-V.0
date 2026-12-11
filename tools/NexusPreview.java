@@ -72,6 +72,11 @@ public final class NexusPreview {
             portals.add("{\"id\":"+json(name)+",\"x\":"+(c[0]+.5)+",\"y\":"+(HubLayout.FLOOR+7.1)+",\"z\":"+(MineLayout.portalPlaneZ(mine)+.5)+",\"side\":"+(mine.ordinal()<4?1:-1)+",\"image\":"+json("data:image/png;base64,"+Base64.getEncoder().encodeToString(image))+"}");
         }
         data=data.substring(0,data.length()-1)+",\"portals\":["+String.join(",",portals)+"]}";
+        var tracks=new ArrayList<String>();
+        for(var t:br.com.mineflux.core.NexusMotion.TRACKS){
+            tracks.add("["+json(t.name())+","+t.x()+","+t.y()+","+t.z()+","+t.radius()+","+t.plane()+","+t.count()+","+t.speed()+","+t.phase()+","+t.size()+","+json(t.material())+","+t.bob()+"]");
+        }
+        data=data.substring(0,data.length()-1)+",\"tracks\":["+String.join(",",tracks)+"]}";
         String html=Files.readString(template,StandardCharsets.UTF_8);
         require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
         Files.createDirectories(output.toAbsolutePath().getParent());
