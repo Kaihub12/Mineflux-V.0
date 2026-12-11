@@ -51,7 +51,7 @@ for tool in tools:
     assert len(frames) > 1, tool
     items.append({"id": tool, "name": lang.get("item.mineflux."+tool,tool), "frames": frames})
 
-# Standard 64x64 humanoid base UV layout. Extra cuboids are read directly from HubNpcModel.java.
+# UV lógico Steve de 64 unidades, independente da resolução física 128x128.
 base = [
     {"part":"head","name":"head","uv":[0,0],"box":[-4,-8,-4,8,8,8],"offset":[0,0,0]},
     {"part":"body","name":"body","uv":[16,16],"box":[-4,0,-2,8,12,4],"offset":[0,0,0]},
@@ -60,21 +60,14 @@ base = [
     {"part":"rightLeg","name":"rightLeg","uv":[0,16],"box":[-2,0,-2,4,12,4],"offset":[-1.9,12,0]},
     {"part":"leftLeg","name":"leftLeg","uv":[16,48],"box":[-2,0,-2,4,12,4],"offset":[1.9,12,0]},
 ]
-source = Path("src/main/java/br/com/mineflux/client/HubNpcModel.java").read_text(encoding="utf-8")
-extra = []
-pattern = r'(head|body)\.addOrReplaceChild\("([^"]+)",\s*(.*?)PartPose\.ZERO\);'
-for part,name,body in re.findall(pattern,source,re.S):
-    for u,v,box in re.findall(r'texOffs\((\d+),\s*(\d+)\)\.addBox\(([^)]+)\)',body):
-        nums = [float(n.strip().rstrip("Ff")) for n in box.split(",")]
-        assert len(nums)==6
-        extra.append({"part":part,"name":name,"uv":[int(u),int(v)],"box":nums,"offset":[0,0,0]})
-assert len(extra)>=15, "NPC accessories missing"
-role_parts = {"guide_crest":"guide","curator_crown":"curator","operator_helmet":"operator",
-              "engineer_tank":"engineer","merchant_satchel":"merchant","evolution_mantle":"progression"}
+# Camadas externas Steve. Expansão geométrica sem alterar as coordenadas UV.
+outer_uv = [(32,0),(16,32),(40,32),(48,48),(0,32),(0,48)]
+outer = [dict(p,name=p["name"]+"_outer",uv=list(uv),deform=.5 if i==0 else .25)
+         for i,(p,uv) in enumerate(zip(base,outer_uv))]
 npcs=[]
 for role in roles:
     ref=texture("mineflux:entity/npc_"+role)
-    npcs.append({"id":role,"texture":ref,"parts":base+[e for e in extra if role_parts.get(e["name"],role)==role]})
+    npcs.append({"id":role,"texture":ref,"parts":base+outer})
 
 data = {"items":items,"models":models,"textures":textures,"npcs":npcs}
 html=OUT.read_text(encoding="utf-8")
