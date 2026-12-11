@@ -10,6 +10,10 @@ MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **Neo
 
 2026-12-11 — Nexus Reborn V4: integração em branch de validação. Importados os módulos Java exatos da V4 (fundações, 10 pontes, reator de 42 blocos, Santuário dos 22 Arcanos e distritos provisórios), adaptados ao pacote core. HubLayout v11 (257×257) passa a gerar a mesma geometria usada no preview/servidor desta branch. IDs de papéis, setores, minas, cartas e recompensas preservados. Atualizadas coordenadas dos seis NPCs, cinco atalhos, oito gatilhos e projeções dos portais, seis suportes de equipamentos, parede interativa de três escolhas e quatro segredos com os mesmos índices de resgate. Limpeza do volume legado somente durante migração da dimensão HUB; login em posição obstruída retorna ao spawn. CoreTest valida o novo layout e os serviços; exportador CI reutiliza HubLayout. PR em validação: compilação/CI, teste de save com backup, cliente, multiplayer, projeções, iluminação/sky e desempenho pendentes; não ativar na main antes da validação. Geometria e colisões reais não equivalem a teste manual.
 
+## Portais animados
+
+2026-12-11 — Portais animados: oito folhas 256×2048 (8 quadros de 256×256), .mcmeta com 3 ticks por quadro e interpolação; gerador reproduzível. HTML CI incorpora PNGs reais e coordenadas de MineLayout, galeria Canvas 2D sem WebGL, seleção de oito portais, pausa e câmera individual 3D. WebGL mostra campo oval animado; Canvas frontal usa blocos reais e partículas aproximadas de MineEvents. Não emula renderizador Minecraft, iluminação ou colisões. Validação Java das dimensões e metadados e checagem de sintaxe JS; teste visual no cliente pendente. Sem alterações nos IDs, gatilhos ou layout.
+
 ## Nexus Preview
 
 Execute `bash tools/preview_nexus.sh` com JDK 21 (Git Bash no Windows), abra `build/nexus-preview/index.html` no navegador ou baixe o artefato `nexus-preview` no GitHub Actions. Não exige Minecraft nem servidor web.

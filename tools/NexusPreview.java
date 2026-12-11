@@ -60,6 +60,18 @@ public final class NexusPreview {
             ",\"commit\":"+json(System.getenv().getOrDefault("GITHUB_SHA","local"))+
             ",\"palette\":["+String.join(",",palette.stream().map(NexusPreview::json).toList())+
             "],\"markers\":["+String.join(",",points)+"],\"voxels\":"+json(Base64.getEncoder().encodeToString(bytes.toByteArray()))+"}";
+        var portals=new ArrayList<String>();
+        for(var mine:MineLayout.Mine.values()){
+            int[] c=MineLayout.portalCenter(mine);
+            String name=mine.name().toLowerCase(Locale.ROOT);
+            Path texture=Path.of("src/main/resources/assets/mineflux/textures/item/portals_reborn",name+".png");
+            byte[] image=Files.readAllBytes(texture);
+            var decoded=javax.imageio.ImageIO.read(new ByteArrayInputStream(image));
+            require(decoded!=null&&decoded.getWidth()==256&&decoded.getHeight()==2048,"folha inválida "+name);
+            require(Files.isRegularFile(Path.of(texture.toString()+".mcmeta")),"metadados ausentes "+name);
+            portals.add("{\"id\":"+json(name)+",\"x\":"+(c[0]+.5)+",\"y\":"+(HubLayout.FLOOR+7.1)+",\"z\":"+(MineLayout.portalPlaneZ(mine)+.5)+",\"side\":"+(mine.ordinal()<4?1:-1)+",\"image\":"+json("data:image/png;base64,"+Base64.getEncoder().encodeToString(image))+"}");
+        }
+        data=data.substring(0,data.length()-1)+",\"portals\":["+String.join(",",portals)+"]}";
         String html=Files.readString(template,StandardCharsets.UTF_8);
         require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
         Files.createDirectories(output.toAbsolutePath().getParent());
