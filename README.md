@@ -2,6 +2,10 @@
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
 
+## V15 — Preview Complete (primeira entrega)
+
+2026-12-11 — Visualizador HTML autônomo recebe seis ferramentas e quadros de animação reais via JSON/overrides, PNGs do mod, seis texturas de NPCs e acessórios extraídos de HubNpcModel.java; base humanoide e UV, pose e iluminação aproximados. Inspeção rotativa com zoom e seleção repouso/ação, projeção perspectiva em primeira pessoa no Nexus com WASD, mouse e voo vertical livre (sem colisão física), preserva mapa, portais e Arcanos. Exportador Python sem rede agrega recursos locais, verifica presença dos modelos/PNGs; CI verifica sintaxe do HTML gerado. Não inclui texturas vanilla dos blocos, iluminação/shaders Minecraft, física nem reprodução exata das animações de empunhadura. Teste visual de navegador e fidelidade ainda pendentes. PR21 integrado, CI 48833465036 aprovado. Nenhuma alteração no mod, saves, layout v16 ou protocolo 23. Próxima entrega: materiais/texturas opcionais do jogo, NPCs no mapa, iluminação e teste de navegador.
+
 ## CI — recuperação de falhas HTTP (2026-12-11)
 
 V14.2 PR20: execução 48832100375 falhou na resolução de Gson 2.10.1 (HTTP 429 no Maven Central), antes da compilação; execução 48832113040 do mesmo commit aprovada e PR integrado. CI passa a usar cache Gradle, push apenas em main e pull_request, concorrência por ref e até três tentativas para HTTP 429/502/503/504 com intervalo crescente de 30/60s. Erros de compilação não são repetidos nem mascarados. Teste do script com Gradle simulado cobre recuperação, falha definitiva, limite e sucesso. Não altera dependências, versões, repositórios de dependência ou gameplay. Validação do novo workflow pendente; V15 Preview Complete segue próxima.
