@@ -69,7 +69,8 @@ public final class FluxReactor {
             NexusCandidate.line(s,x,F+14,z,tx,F+21,tz,TRIM,1);
         }
     }
-    static void build(NexusCandidate.Sink s){plaza(s);crystal(s);pylons(s);hoop(s,0,0,Math.PI/2,19,21);hoop(s,Math.PI/2,0,Math.PI/2,19,21);hoop(s,Math.PI/4,0,Math.PI/7,17,21);}
+    static void build(NexusCandidate.Sink s){plaza(s);crystal(s);pylons(s);hoop(s,0,0,Math.PI/2,19,21);}
+    static void clearOldRotors(NexusCandidate.Sink s){hoop(s,Math.PI/2,0,Math.PI/2,19,21);hoop(s,Math.PI/4,0,Math.PI/7,17,21);}
     static void validate(Map<NexusCandidate.P,String> world){
         // No connection between crystal and pedestal along center; upper crown reaches +42.
         if(world.containsKey(new NexusCandidate.P(0,F+6,0))||world.containsKey(new NexusCandidate.P(0,F+7,0)))throw new IllegalStateException("Cristal sem suspensão");

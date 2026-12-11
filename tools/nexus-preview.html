@@ -4,9 +4,9 @@
 :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#0d111b;color:#e0e6ef}*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100dvh}header{padding:16px 22px;border-bottom:1px solid #30374a;background:#151b28}h1{font-size:19px;margin:0 0 5px;letter-spacing:.05em}small{color:#aab6c8}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px 22px;background:#111723}button,input,select{font:inherit;accent-color:#ad8aec}button{background:#222c3d;border:1px solid #46546e;color:#e5eafa;padding:8px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{border-color:#b9a0ef;background:#34274b}label{display:flex;align-items:center;gap:7px}#stage{position:relative;flex:1;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#map{display:none;image-rendering:auto}#labels{position:absolute;inset:0;pointer-events:none}#labels span{position:absolute;transform:translate(-50%,-100%);font-size:11px;background:#111827e8;border:1px solid #746791;border-radius:4px;padding:4px 6px;white-space:nowrap;color:#f3e6ff}#message{position:absolute;top:10px;left:12px;background:#131a29c9;padding:8px 12px;pointer-events:none;border-radius:4px}footer{padding:9px 22px;border-top:1px solid #30374a;color:#aab6c8;font-size:12px}#error{color:#ff9f9f}
 #gallery{display:none}#portalControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#portalControls select{background:#202b3d;color:#fff;padding:7px;border:1px solid #46546e;border-radius:6px}</style></head><body>
 <header><h1>MINEFLUX / NEXUS PREVIEW</h1><small id="stats"></small></header>
-<div class="toolbar"><button id="galleryBtn" aria-pressed="true">Portais animados</button><button id="livingBtn" aria-pressed="false">Arquitetura viva</button><select id="districtFocus" aria-label="Distrito"><option value="0">Reator</option><option value="1">Oficina</option><option value="2">Evolução</option></select><button id="orbit" aria-pressed="false">Visão 3D</button><button id="top" aria-pressed="false">Planta superior</button><button id="inside">Interior</button><button id="full">Mapa completo</button><button id="reset">Redefinir câmera</button><label>Corte Y <input id="cut" type="range"><output id="height"></output></label><label><input type="checkbox" id="showMarkers" checked> Pontos de interesse</label></div>
-<div class="toolbar" id="portalControls"><label>Portal <select id="portalSelect"></select></label><button id="prevPortal">Anterior</button><button id="nextPortal">Próximo</button><button id="focusPortal">Ver no mapa 3D</button><button id="pauseFx" aria-pressed="false">Pausar</button><small>8 quadros · 256 px · 150 ms/quadro</small></div><div id="stage"><canvas id="scene"></canvas><canvas id="map"></canvas><canvas id="gallery"></canvas><div id="labels"></div><div id="message">Arraste para orbitar · roda do mouse para aproximar</div><div id="error"></div></div>
-<footer>Geometria real e texturas reais dos portais · partículas aproximadas · demais blocos em cores simplificadas · não é captura do Minecraft.</footer>
+<div class="toolbar"><button id="galleryBtn" aria-pressed="true">Portais animados</button><button id="arcanaBtn" aria-pressed="false">Vitrines dos Arcanos</button><button id="livingBtn" aria-pressed="false">Arquitetura viva</button><select id="districtFocus" aria-label="Distrito"><option value="0">Reator</option><option value="1">Oficina</option><option value="2">Evolução</option></select><button id="orbit" aria-pressed="false">Visão 3D</button><button id="top" aria-pressed="false">Planta superior</button><button id="inside">Interior</button><button id="full">Mapa completo</button><button id="reset">Redefinir câmera</button><label>Corte Y <input id="cut" type="range"><output id="height"></output></label><label><input type="checkbox" id="showMarkers" checked> Pontos de interesse</label></div>
+<div class="toolbar" id="portalControls"><label>Portal <select id="portalSelect"></select></label><button id="prevPortal">Anterior</button><button id="nextPortal">Próximo</button><button id="focusPortal">Ver no mapa 3D</button><button id="pauseFx" aria-pressed="false">Pausar</button><small>8 quadros · 256 px · 150 ms/quadro</small></div><div id="stage"><div id="arcanaGallery" style="display:none;height:100%;overflow:auto;padding:22px"><div id="arcanaGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px"></div></div><canvas id="scene"></canvas><canvas id="map"></canvas><canvas id="gallery"></canvas><div id="labels"></div><div id="message">Arraste para orbitar · roda do mouse para aproximar</div><div id="error"></div></div>
+<footer>Geometria real, modelos de rotores/portais e texturas reais dos portais · partículas aproximadas · demais blocos em cores simplificadas · não é captura do Minecraft.</footer>
 <script>
 "use strict";
 const D=/*__NEXUS_DATA__*/null;
@@ -117,15 +117,51 @@ function drawLiving2D(){
  const pts=[];for(const t of D.tracks){if(Math.hypot(t[1]-c[0],t[3]-c[2])>45)continue;
  for(let i=0;i<t[6];i++){let p=trackPose(t,i),rgb=colorOf("minecraft:"+t[10]),q=project(...p);pts.push([q[0],q[1],p[2]+p[0],rgb,t[9]]);}}
  pts.sort((a,b)=>a[2]-b[2]);for(let [x,y,d,rgb,size] of pts){let r=Math.max(3,u*size*.62);gc.fillStyle="rgb("+rgb.map(v=>Math.round(v*255)).join(",")+")";gc.shadowBlur=10;gc.shadowColor=gc.fillStyle;gc.fillRect(x-r,y-r,r*2,r*2);}gc.shadowBlur=0;
+ for(const r of D.rotors){
+  if(Math.hypot(r.x-c[0],r.z-c[2])>45)continue;
+  for(const e of r.model.elements){
+   const f=e.faces.north||e.faces.east,rgb=modelColor(r.model,f);
+   const pt=e.from.map((v,i)=>(v+e.to[i])/2),q=project(...rotorTransform(r,pt));
+   gc.fillStyle="rgb("+rgb.map(v=>Math.round(v*255)).join(",")+")";
+   gc.fillRect(q[0]-u*.35,q[1]-u*.35,u*.7,u*.7);
+  }
+ }
 }
 function focusLiving(){livingChoice=+$("districtFocus").value;if(!program){setMode("living");return;}const c=livingCenters[livingChoice];[centerX,centerY,centerZ]=c;az=livingChoice===1?Math.PI:0.76;el=.35;zoom=5.5;cut.value=D.maxY;dirty=true;setMode("3d");}
 $("livingBtn").onclick=focusLiving;$("districtFocus").onchange=focusLiving;
 let livingBuffer=program?gl.createBuffer():null;
+// Real baked model cuboids. No textures for the metallic surfaces; palette approximation.
+const faceNames=["east","west","up","down","south","north"];
+function modelVertices(model,transform,emit,filter){
+ for(const e of model.elements)for(let j=0;j<faces.length;j++){
+  const name=faceNames[j],face=e.faces[name];if(!face||!filter(face))continue;
+  const [,corners,light]=faces[j];let pts=corners.map(c=>c.map((v,k)=>e.from[k]+v*(e.to[k]-e.from[k])));
+  for(const k of [0,1,2,0,2,3])emit(transform(pts[k]),face,light,pts[k],k);
+ }
+}
+function rotorTransform(r,pt){
+ const a=r.speed*elapsed/50*Math.PI/180,b=r.yaw*Math.PI/180;
+ const x=(pt[0]-8)*r.size/16,y=(pt[1]-8)*r.size/16,z=(pt[2]-8)*r.size/16;
+ const yy=y*Math.cos(a)-z*Math.sin(a),zz=y*Math.sin(a)+z*Math.cos(a);
+ return [r.x+x*Math.cos(b)+zz*Math.sin(b),r.y+yy,r.z-x*Math.sin(b)+zz*Math.cos(b)];
+}
+function portalTransform(p,pt){
+ return [p.x+(pt[0]-8)*8.2/16*p.side,p.y+(pt[1]-8)*12.2/16,p.z+(pt[2]-8)*3/16*p.side];
+}
+function modelColor(m,f){return colorOf(m.textures[f.texture.slice(1)]||"minecraft:stone");}
 function drawLiving3D(){
  if(!livingBuffer)return;let a=[];for(const t of D.tracks){const rgb=colorOf("minecraft:"+t[10]),size=t[9];for(let i=0;i<t[6];i++){
   const p=trackPose(t,i);if(p[1]>+cut.value)continue;
   for(const [d,c,l] of faces)for(const k of [0,1,2,0,2,3]){a.push(p[0]+(c[k][0]-.5)*size,p[1]+(c[k][1]-.5)*size,p[2]+(c[k][2]-.5)*size,rgb[0]*l,rgb[1]*l,rgb[2]*l);}
  }}
+ for(const r of D.rotors){
+  if(r.y>+cut.value)continue;
+  modelVertices(r.model,p=>rotorTransform(r,p),(v,f,l)=>{const c=modelColor(r.model,f);a.push(...v,c[0]*l,c[1]*l,c[2]*l);},()=>true);
+ }
+ for(let i=0;i<D.portals.length;i++){
+  const p=D.portals[i],m=D.portalModels[i];if(p.y>+cut.value)continue;
+  modelVertices(m,v=>portalTransform(p,v),(v,f,l)=>{const c=modelColor(m,f);a.push(...v,c[0]*l,c[1]*l,c[2]*l);},f=>f.texture!=="#energy");
+ }
  gl.bindBuffer(gl.ARRAY_BUFFER,livingBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);
  for(const [name,off] of [["pos",0],["col",12]]){const l=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,off);}
  gl.drawArrays(gl.TRIANGLES,0,a.length/6);
@@ -133,7 +169,7 @@ function drawLiving3D(){
 let fxProgram=null,fxBuffer=null,fxTextures=[];
 if(program)try{
  fxProgram=gl.createProgram();gl.attachShader(fxProgram,shader(gl.VERTEX_SHADER,"attribute vec3 pos;attribute vec2 uv;varying vec2 tex;uniform vec3 u,v,n,center;uniform vec2 scale;void main(){vec3 p=pos-center;gl_Position=vec4(dot(p,u)*scale.x,dot(p,v)*scale.y,-dot(p,n)/400.,1.);tex=uv;}"));
- gl.attachShader(fxProgram,shader(gl.FRAGMENT_SHADER,"precision mediump float;varying vec2 tex;uniform sampler2D atlas;uniform vec3 frame;void main(){vec2 q=tex*2.-1.;if(dot(q,q)>1.)discard;float y=clamp(tex.y,0.002,0.998);gl_FragColor=mix(texture2D(atlas,vec2(tex.x,(frame.x+y)/8.)),texture2D(atlas,vec2(tex.x,(frame.y+y)/8.)),frame.z);}"));
+ gl.attachShader(fxProgram,shader(gl.FRAGMENT_SHADER,"precision mediump float;varying vec2 tex;uniform sampler2D atlas;uniform vec3 frame;void main(){float y=clamp(tex.y,0.002,0.998);gl_FragColor=mix(texture2D(atlas,vec2(tex.x,(frame.x+y)/8.)),texture2D(atlas,vec2(tex.x,(frame.y+y)/8.)),frame.z);}"));
  gl.linkProgram(fxProgram);if(!gl.getProgramParameter(fxProgram,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(fxProgram));fxBuffer=gl.createBuffer();
 }catch(e){fxProgram=null;$("error").textContent="Efeitos 3D indisponíveis; use Portais animados: "+e.message;}
 function texture(i){if(fxTextures[i])return fxTextures[i];const im=images[i];if(!im.complete||im.naturalWidth!==256)return null;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return fxTextures[i]=t;}
@@ -141,10 +177,11 @@ function drawFx(){if(!fxProgram||+cut.value<D.floor+14)return;gl.useProgram(fxPr
  for(const [n,val] of [["u",camU],["v",camV],["n",camN],["center",[centerX,centerY,centerZ]]])gl.uniform3fv(gl.getUniformLocation(fxProgram,n),val);
  gl.uniform2fv(gl.getUniformLocation(fxProgram,"scale"),scale);gl.uniform3fv(gl.getUniformLocation(fxProgram,"frame"),frameAt(elapsed));gl.activeTexture(gl.TEXTURE0);gl.uniform1i(gl.getUniformLocation(fxProgram,"atlas"),0);
  const a=gl.getAttribLocation(fxProgram,"pos"),b=gl.getAttribLocation(fxProgram,"uv");gl.bindBuffer(gl.ARRAY_BUFFER,fxBuffer);gl.enableVertexAttribArray(a);gl.enableVertexAttribArray(b);gl.vertexAttribPointer(a,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(b,2,gl.FLOAT,false,20,12);
- for(let i=0;i<D.portals.length;i++){let p=D.portals[i],t=texture(i);if(!t)continue;let v=[];for(let [x,y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])v.push(p.x+x*4.1,p.y+y*6.1,p.z,(x*p.side+1)/2,(1-y)/2);gl.bindTexture(gl.TEXTURE_2D,t);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);}
+ for(let i=0;i<D.portals.length;i++){let p=D.portals[i],t=texture(i);if(!t)continue;let v=[],m=D.portalModels[i];modelVertices(m,q=>portalTransform(p,q),(pos,face,l,q)=>v.push(...pos,q[0]/16,(16-q[1])/16),f=>f.texture==="#energy");gl.bindTexture(gl.TEXTURE_2D,t);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/5);}
 }
 
 function draw(){
+ if(mode==="arcana"){$("labels").replaceChildren();return;}
  $("height").textContent=cut.value;
  const active=mode==="map"?map:(mode==="gallery"||mode==="living")?gallery:canvas,dpr=Math.min(2,window.devicePixelRatio||1);
  const aw=Math.max(1,Math.round(active.clientWidth*dpr)),ah=Math.max(1,Math.round(active.clientHeight*dpr));if(active.width!==aw)active.width=aw;if(active.height!==ah)active.height=ah;
@@ -155,7 +192,9 @@ function draw(){
  gl.uniform2fv(gl.getUniformLocation(program,"scale"),scale);gl.uniform3fv(gl.getUniformLocation(program,"center"),[centerX,centerY,centerZ]);gl.drawArrays(gl.TRIANGLES,0,nverts);drawLiving3D();drawFx();labels();
 }
 let pending=false;function redraw(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
-function setMode(next){if(next==="3d"&&!program)return;mode=next;canvas.style.display=next==="3d"?"block":"none";map.style.display=next==="map"?"block":"none";gallery.style.display=(next==="gallery"||next==="living")?"block":"none";for(const [id,m] of [["orbit","3d"],["top","map"],["galleryBtn","gallery"],["livingBtn","living"]])$(id).setAttribute("aria-pressed",String(next===m));$("message").textContent=next==="3d"?"Arraste para orbitar · roda do mouse para aproximar":next==="map"?"Norte ↑ · cada pixel corresponde a um bloco":next==="living"?"Selecione um distrito · esquema animado":"Selecione um portal · visualização animada";redraw()}
+function setMode(next){if(next==="3d"&&!program)return;mode=next;$("arcanaGallery").style.display=next==="arcana"?"block":"none";canvas.style.display=next==="3d"?"block":"none";map.style.display=next==="map"?"block":"none";gallery.style.display=(next==="gallery"||next==="living")?"block":"none";for(const [id,m] of [["orbit","3d"],["top","map"],["galleryBtn","gallery"],["livingBtn","living"],["arcanaBtn","arcana"]])$(id).setAttribute("aria-pressed",String(next===m));$("message").textContent=next==="3d"?"Arraste para orbitar · roda do mouse para aproximar":next==="map"?"Norte ↑ · cada pixel corresponde a um bloco":next==="arcana"?"22 artes originais do mod":next==="living"?"Selecione um distrito · esquema animado":"Selecione um portal · visualização animada";redraw()}
+for(const e of D.exhibits){let box=document.createElement("article");box.style.cssText="border:1px solid #534367;border-radius:8px;padding:10px;background:#151525;text-align:center";let im=new Image();im.src=e.image;im.alt=e.name;im.style.cssText="width:100%;max-width:180px;image-rendering:auto;border-radius:5px";let h=document.createElement("h3");h.textContent=e.name;let sub=document.createElement("small");sub.textContent=e.rarity+" · "+e.ability;box.append(im,h,sub);$("arcanaGrid").append(box);}
+$("arcanaBtn").onclick=()=>setMode("arcana");
 $("galleryBtn").onclick=()=>setMode("gallery");$("orbit").onclick=()=>setMode("3d");$("top").onclick=()=>setMode("map");$("inside").onclick=()=>{cut.value=Math.min(D.floor+18,D.maxY);dirty=true;redraw()};$("full").onclick=()=>{cut.value=D.maxY;dirty=true;redraw()};$("reset").onclick=()=>{az=.76;el=.59;zoom=1;centerX=0;centerY=D.floor+7;centerZ=0;redraw()};
 
 cut.oninput=()=>{dirty=true;redraw()};$("showMarkers").onchange=redraw;window.addEventListener("resize",redraw);
@@ -163,5 +202,5 @@ let last=null;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);las
 canvas.onpointermove=e=>{if(!last)return;az-=(e.clientX-last[0])*.007;el=Math.max(.06,Math.min(1.55,el+(e.clientY-last[1])*.007));last=[e.clientX,e.clientY];redraw()};
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.35,Math.min(18,zoom*Math.exp(-e.deltaY*.001)));redraw()},{passive:false});
 setMode(mode);
-function tick(ts){if(lastTime!==null&&!paused&&mode!=="map")elapsed+=Math.min(100,ts-lastTime);lastTime=ts;if(!paused&&mode!=="map"&&!document.hidden)redraw();requestAnimationFrame(tick);}requestAnimationFrame(tick);
+function tick(ts){if(lastTime!==null&&!paused&&mode!=="map"&&mode!=="arcana")elapsed+=Math.min(100,ts-lastTime);lastTime=ts;if(!paused&&mode!=="map"&&mode!=="arcana"&&!document.hidden)redraw();requestAnimationFrame(tick);}requestAnimationFrame(tick);
 </script></body></html>

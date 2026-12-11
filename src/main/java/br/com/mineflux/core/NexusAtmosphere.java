@@ -15,6 +15,13 @@ public final class NexusAtmosphere {
             int ix=x,iz=z;
             if(x>100)ix-=5;else if(x< -100)ix+=5;else if(z>100)iz-=5;else if(z< -100||z==-32)iz+=5;
             line(s,x,F-3,z,ix,F-3,iz,GOLD,0);
+            // Jagged rock brackets and vines outside the sealed water column.
+            for(int y=F-28;y<=F-5;y+=5){
+                int dx=ix==x?1:Integer.signum(ix-x),dz=iz==z?0:Integer.signum(iz-z);
+                s.set(x+2*dx,y,z+2*dz,"mossy_cobblestone");
+                s.set(x+2*dx,y-1,z+2*dz,"moss_block");
+                s.set(x+3*dx,y-1,z+3*dz,"hanging_roots");
+            }
         }
         // Embedded lights along bridges and district promenades, never replace walking air.
         for(var seg:NexusConnections.SEGMENTS){
@@ -28,6 +35,7 @@ public final class NexusAtmosphere {
             if(!NexusConnections.onIsland(a[0],a[1],3)||NexusConnections.lane(a[0],a[1]))continue;
             disc(s,a[0],F,a[1],1,"moss_block");
             s.set(a[0],F+1,a[1],"flowering_azalea");
+            s.set(a[0],F+2,a[1],"flowering_azalea_leaves[persistent=true]");
         }
     }
     static void validate(Map<P,String> w){

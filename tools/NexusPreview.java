@@ -77,6 +77,25 @@ public final class NexusPreview {
             tracks.add("["+json(t.name())+","+t.x()+","+t.y()+","+t.z()+","+t.radius()+","+t.plane()+","+t.count()+","+t.speed()+","+t.phase()+","+t.size()+","+json(t.material())+","+t.bob()+"]");
         }
         data=data.substring(0,data.length()-1)+",\"tracks\":["+String.join(",",tracks)+"]}";
+        var exhibits=new ArrayList<String>();
+        for(var e:br.com.mineflux.core.ArcanaSanctuary.EXHIBITS){
+            var card=e.card();
+            byte[] image=Files.readAllBytes(Path.of("src/main/resources/assets/mineflux/textures/gui/cards",card.id()+".png"));
+            require(javax.imageio.ImageIO.read(new ByteArrayInputStream(image))!=null,"arte inválida "+card.id());
+            exhibits.add("{\"name\":"+json(card.numeral+" · "+card.title)+",\"rarity\":"+json(br.com.mineflux.core.FluxCard.RARITIES[card.rarity])+",\"ability\":"+json(card.ability)+",\"x\":"+e.x()+",\"y\":"+e.y()+",\"z\":"+e.z()+",\"image\":"+json("data:image/png;base64,"+Base64.getEncoder().encodeToString(image))+"}");
+        }
+        data=data.substring(0,data.length()-1)+",\"exhibits\":["+String.join(",",exhibits)+"]}";
+        var portalModels=new ArrayList<String>();
+        for(var mine:MineLayout.Mine.values()){
+            String id=mine.name().toLowerCase(Locale.ROOT);
+            portalModels.add(Files.readString(Path.of("src/main/resources/assets/mineflux/models/item/portals_reborn",id+".json"),StandardCharsets.UTF_8));
+        }
+        var rotors=new ArrayList<String>();
+        for(var r:br.com.mineflux.core.NexusRotors.ALL){
+            String model=Files.readString(Path.of("src/main/resources/assets/mineflux/models/item/nexus_rotors",r.id()+".json"),StandardCharsets.UTF_8);
+            rotors.add("{\"id\":"+json(r.id())+",\"x\":"+r.x()+",\"y\":"+r.y()+",\"z\":"+r.z()+",\"size\":"+r.size()+",\"yaw\":"+r.yaw()+",\"speed\":"+r.speed()+",\"model\":"+model+"}");
+        }
+        data=data.substring(0,data.length()-1)+",\"portalModels\":["+String.join(",",portalModels)+"],\"rotors\":["+String.join(",",rotors)+"]}";
         String html=Files.readString(template,StandardCharsets.UTF_8);
         require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
         Files.createDirectories(output.toAbsolutePath().getParent());

@@ -7,8 +7,6 @@ public final class NexusMotion {
     public static final List<Track> TRACKS=List.of(
         new Track("reactor_inner",.5,85.5,.5,13,0,24,.035,0,.72,"sea_lantern",.35),
         new Track("reactor_outer",.5,86.5,.5,16,0,28,-.022,.3,.65,"amethyst_block",.8),
-        new Track("forge_gear", -87.5,81.5,-15.8,5.8,1,16,.045,0,.85,"cut_copper",0),
-        new Track("forge_small", -77.5,79.5,-15.8,2.8,1,10,-.085,0,.65,"waxed_oxidized_cut_copper",0),
         new Track("forge_piston",-83.5,75,5.5,0,0,1,.07,0,1.1,"iron_block",1.2),
         new Track("tree_crystals",61.5,87.5,-76.5,14,0,7,.018,.7,.8,"amethyst_block",1.7),
         new Track("tree_light",61.5,94,-76.5,9,0,6,-.025,1,.6,"sea_lantern",.9)

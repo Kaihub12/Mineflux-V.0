@@ -164,8 +164,17 @@ public final class HubEvents {
             };
             player.serverLevel().sendParticles(player,particle,false,point.x(),HubLayout.FLOOR+2.2,point.z(),intensity*2,2.0,1.1,2.0,0.01);
         }
-        if(MiningConfig.hubAmbientSound()&&player.tickCount%240==0)
-            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE,SoundSource.AMBIENT,0.12F,sector==HubLayout.Sector.WORKSHOP?0.72F:1.35F);
+        if(MiningConfig.hubAmbientSound()&&player.tickCount%240==0){
+            var sound=switch(sector){
+                case PLAZA -> SoundEvents.BEACON_AMBIENT;
+                case WORKSHOP -> SoundEvents.ANVIL_USE;
+                case MARKET -> SoundEvents.VILLAGER_AMBIENT;
+                case ARCHIVE -> SoundEvents.AMETHYST_BLOCK_CHIME;
+                case PORTALS -> SoundEvents.PORTAL_AMBIENT;
+                case EVOLUTION -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+            };
+            player.playNotifySound(sound,SoundSource.AMBIENT,.12F,sector==HubLayout.Sector.WORKSHOP?.72F:1.15F);
+        }
     }
 
     private HubEvents() {}

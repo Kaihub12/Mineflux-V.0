@@ -12,11 +12,32 @@ import net.minecraft.world.entity.EntityType;
 final class NexusLiving {
     private static ClientLevel level;
     private static final Map<String,List<Display.BlockDisplay>> active=new HashMap<>();
-    static void clear(){for(var list:active.values())for(var d:list)d.discard();active.clear();level=null;}
+    private static final Map<String,Display.ItemDisplay> rotors=new HashMap<>();
+    static void clear(){for(var d:rotors.values())d.discard();rotors.clear();for(var list:active.values())for(var d:list)d.discard();active.clear();level=null;}
     static void tick(Minecraft mc){
         if(mc.level!=level){clear();level=mc.level;}
-        if(level==null||mc.player==null||level.dimension()!=HubManager.HUB||!ImpactEffects.nexusMotion()){clear();return;}
+        if(level==null||mc.player==null||level.dimension()!=HubManager.HUB){clear();return;}
+        boolean animate=ImpactEffects.nexusMotion();
         double tick=level.getGameTime();
+        for(var r:br.com.mineflux.core.NexusRotors.ALL){
+            var d=rotors.get(r.id());
+            if(!br.com.mineflux.core.NexusMaintenance.visibleTrack(mc.player.distanceToSqr(r.x(),r.y(),r.z()),d!=null)){
+                if(d!=null){d.discard();rotors.remove(r.id());}continue;
+            }
+            if(d==null||d.isRemoved()){
+                d=new Display.ItemDisplay(EntityType.ITEM_DISPLAY,level);
+                var stack=new net.minecraft.world.item.ItemStack(br.com.mineflux.registry.ModContent.PORTAL_PROJECTION.get());
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(r.model()));
+                CompoundTag tag=new CompoundTag();tag.putString("item_display","fixed");
+                tag.put("item",stack.save(level.registryAccess()));tag.putFloat("view_range",2f);
+                tag.putFloat("width",r.size());tag.putFloat("height",r.size());
+                var tr=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(r.size()),null);
+                tag.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,tr).getOrThrow());
+                d.load(tag);d.setId(-d.getId());d.setPos(r.x(),r.y(),r.z());d.setYRot(r.yaw());level.addEntity(d);rotors.put(r.id(),d);
+            }
+            d.setXRot(animate?br.com.mineflux.core.NexusRotors.angle(r,tick):0);
+        }
+        if(!animate){for(var list:active.values())for(var d:list)d.discard();active.clear();return;}
         for(var t:NexusMotion.TRACKS){
             boolean nearby=br.com.mineflux.core.NexusMaintenance.visibleTrack(mc.player.distanceToSqr(t.x(),t.y(),t.z()),active.containsKey(t.name()));
             if(!nearby){var old=active.remove(t.name());if(old!=null)for(var d:old)d.discard();continue;}

@@ -6,8 +6,15 @@ public final class ArcanaSanctuary {
     static final int X=-61,Z=-77,F=NexusCandidate.F;
     static final String DARK="deepslate_bricks", TILE="deepslate_tiles", BLACK="polished_blackstone_bricks", GOLD="waxed_cut_copper", LIGHT="sea_lantern", PURPLE="purple_stained_glass", AM="amethyst_block", QUARTZ="smooth_quartz", GILT="gold_block";
     // Numeração de Marselha preservada; ordem das vitrines não altera IDs do álbum.
-    static final String[] NAMES={"O Louco","O Mago","A Sacerdotisa","A Imperatriz","O Imperador","O Hierofante","Os Enamorados","O Carro","A Justiça","O Eremita","A Roda da Fortuna","A Força","O Enforcado","A Morte","A Temperança","O Diabo","A Torre","A Estrela","A Lua","O Sol","O Julgamento","O Mundo"};
-    static final String[] RARITY={"light_gray_stained_glass","lime_stained_glass","light_blue_stained_glass","purple_stained_glass","light_blue_stained_glass","lime_stained_glass","light_blue_stained_glass","light_gray_stained_glass","light_blue_stained_glass","light_blue_stained_glass","lime_stained_glass","light_gray_stained_glass","magenta_stained_glass","purple_stained_glass","orange_stained_glass","orange_stained_glass","purple_stained_glass","purple_stained_glass","cyan_stained_glass","orange_stained_glass","cyan_stained_glass","cyan_stained_glass"};
+    public record Exhibit(FluxCard card,int x,int y,int z,int side) {}
+    public static final List<Exhibit> EXHIBITS=Arrays.stream(FluxCard.values())
+        .sorted(Comparator.comparingInt(FluxCard::arcanaNumber))
+        .map(c->{int i=c.arcanaNumber(),side=i<11?-1:1;return new Exhibit(c,X+side*15,F+5,Z-15+(i%11)*3,side);}).toList();
+    public static String rarityGlass(FluxCard card){
+        return switch(card.rarity){case 0->"light_gray_stained_glass";case 1->"lime_stained_glass";
+            case 2->"light_blue_stained_glass";case 3->"purple_stained_glass";case 4->"orange_stained_glass";
+            case 5->"magenta_stained_glass";default->"cyan_stained_glass";};
+    }
     static void put(NexusCandidate.Sink s,int x,int y,int z,String b){s.set(X+x,F+y,Z+z,b);}
     static void box(NexusCandidate.Sink s,int x,int y,int z,int a,int b,int c,String m){NexusCandidate.box(s,X+x,F+y,Z+z,X+a,F+b,Z+c,m);}
     static int archHalf(int y,int width,int spring){return y<=spring?width:Math.max(0,width-(y-spring+1)/2);}
@@ -67,8 +74,8 @@ public final class ArcanaSanctuary {
         // 11 vitrines de cada lado da nave; cada uma tem moldura, base e padrão de vitral.
         for(int i=0;i<22;i++){
             int side=i<11?-1:1,z=-15+(i%11)*3,x=side*15;
-            for(int y=3;y<=7;y++)for(int dz=-1;dz<=1;dz++)put(s,x,y,z+dz,Math.abs(dz)==1||y==3||y==7?GOLD:((i>>(y-4)&1)==1?LIGHT:RARITY[i]));
-            put(s,x-side,2,z,BLACK);put(s,x,8,z,RARITY[i]);
+            for(int y=3;y<=7;y++)for(int dz=-1;dz<=1;dz++)put(s,x,y,z+dz,Math.abs(dz)==1||y==3||y==7?GOLD:((i>>(y-4)&1)==1?LIGHT:rarityGlass(EXHIBITS.get(i).card())));
+            put(s,x-side,2,z,BLACK);put(s,x,8,z,rarityGlass(EXHIBITS.get(i).card()));
             if(i==12){put(s,x,7,z,GILT);put(s,x,8,z,AM);}
         }
     }
@@ -85,7 +92,7 @@ public final class ArcanaSanctuary {
     static void build(NexusCandidate.Sink s){floor(s);walls(s);roof(s);cards(s);altar(s);}
     static List<NexusCandidate.P> goals(){var a=new ArrayList<NexusCandidate.P>();a.add(new NexusCandidate.P(X,F+2,Z+14));a.add(new NexusCandidate.P(X,F+2,Z-6));a.add(new NexusCandidate.P(X+7,F+2,Z-5));for(int i=0;i<22;i++)a.add(new NexusCandidate.P(X+(i<11?-13:13),F+2,Z-15+(i%11)*3));return a;}
     static void validate(Map<NexusCandidate.P,String> w){
-        for(int i=0;i<22;i++){int side=i<11?-1:1,z=-15+(i%11)*3;if(!GOLD.equals(w.get(new NexusCandidate.P(X+side*15,F+3,Z+z))))throw new IllegalStateException("Vitrine ausente: "+NAMES[i]);}
+        for(int i=0;i<22;i++){int side=i<11?-1:1,z=-15+(i%11)*3;if(!GOLD.equals(w.get(new NexusCandidate.P(X+side*15,F+3,Z+z))))throw new IllegalStateException("Vitrine ausente: "+EXHIBITS.get(i).card().title);}
         if(!QUARTZ.equals(w.get(new NexusCandidate.P(X,F+19,Z-13)))||!GILT.equals(w.get(new NexusCandidate.P(X,F+10,Z-13))))throw new IllegalStateException("Monumento ausente");
         System.out.println("Santuário: 22 vitrines, monumento invertido, altar e ponto do Curador validados.");
     }

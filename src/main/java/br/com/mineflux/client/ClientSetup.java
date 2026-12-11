@@ -86,6 +86,13 @@ public final class ClientSetup {
                     int slot = HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ());
                     if (slot >= 0) CardWall.click(slot);
                 });
+        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(new IClientItemExtensions(){
+            @Override public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity,net.minecraft.world.InteractionHand hand,ItemStack stack){
+                if(hand==net.minecraft.world.InteractionHand.MAIN_HAND&&entity.getOffhandItem().isEmpty())
+                    return net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;
+                return null;
+            }
+        },ModContent.gearItem(Gear.PLASMA),ModContent.gearItem(Gear.ABYSSAL),ModContent.gearItem(Gear.QUANTUM)));
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(HUB_KEY);
             e.register(MENU_KEY);
@@ -130,6 +137,7 @@ public final class ClientSetup {
                 PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.FRENZY,state.round().id(),state.tier()));
         }
         tickFrenzyVisual(mc);
+        tickAbyssalBeam(mc);
         while (HUB_KEY.consumeClick()) {
             PacketDistributor.sendToServer(new Network.Action(HubLayout.Sector.PLAZA.ordinal()));
         }
@@ -162,6 +170,18 @@ public final class ClientSetup {
                 hand.z+(player.getRandom().nextDouble()-.5)*spread,0,.015,0);
         if(player.tickCount%8==0)mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
                 hand.x,hand.y,hand.z,0,.025,0);
+    }
+
+    private static void tickAbyssalBeam(Minecraft mc){
+        if(mc.player==null||mc.level==null||mc.screen!=null||!mc.options.keyAttack.isDown()||mc.player.tickCount%3!=0)return;
+        var state=ClientHandlers.mining;
+        if(mc.level.dimension()!=br.com.mineflux.mine.MineManager.MINES||state==null||!state.round().active()||
+            !state.round().toolId().equals(Gear.ABYSSAL.id)||!mc.player.getMainHandItem().is(ModContent.gearItem(Gear.ABYSSAL)))return;
+        if(mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL)return;
+        if(!(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)||hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)return;
+        var eye=mc.player.getEyePosition();var start=eye.add(mc.player.getLookAngle().scale(.7)).add(0,-.26,0);var end=hit.getLocation();
+        if(start.distanceTo(end)>6)return;
+        for(int i=0;i<8;i++){var at=start.lerp(end,i/8.0);mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.WITCH,at.x,at.y,at.z,0,0,0);}
     }
 
     private static void tryPower(Minecraft mc, int action) {
