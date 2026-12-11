@@ -40,6 +40,7 @@ public final class HubEvents {
             if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
         });
         bus.addListener(HubEvents::onTick);
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)ArenaTraining.clear(p);});
         bus.addListener((BlockEvent.BreakEvent e) -> {
             if (e.getPlayer() instanceof ServerPlayer p && HubManager.inHub(p) && !p.isCreative()) {
                 e.setCanceled(true);
@@ -98,6 +99,11 @@ public final class HubEvents {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().dimension() != HubManager.HUB) return;
         var pos = event.getPos();
+        int target=br.com.mineflux.core.TrainingArena.target(pos.getX(),pos.getY(),pos.getZ());
+        if(target>=0){
+            if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p)ArenaTraining.target(p,target);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
+        }
         var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
         if(station!=null){
             if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p)
@@ -126,6 +132,7 @@ public final class HubEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         // Cobre qualquer forma de entrar ou sair da dimensão (menu, atalho, renascimento).
         if (player.tickCount % 5 == 0) applyGameMode(player);
+        ArenaTraining.tick(player);
         if (!HubManager.inHub(player)) return;
         if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
         if(player.tickCount%40==0)HubManager.reconcile(player);

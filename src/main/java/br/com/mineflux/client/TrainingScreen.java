@@ -75,7 +75,10 @@ final class TrainingScreen extends Screen {
         int yy=gridY+Math.max(tile*5,98)+3;
         g.drawString(font,t("stats",session.mined(),session.energy(),Economy.abbreviated(session.estimate())),left+10,yy,0xFFFAD67B);
         g.drawString(font,t("powers",Component.translatable(session.power(ActivePowers.Slot.TOOL).nameKey()),session.cost(ActivePowers.Slot.TOOL),Component.translatable(session.power(ActivePowers.Slot.CARD).nameKey()),session.cost(ActivePowers.Slot.CARD)),left+10,yy+11,0xFFBFD4E6);
-        g.drawWordWrap(font,t("step."+step),left+10,yy+23,w-20,0xFFE0F0FF);
+        Component lesson=t("step."+step);
+        if(session.cosmicPhase()!=CosmicSacrifice.Phase.READY||session.bonusSeconds()>0)
+            lesson=t("cosmic_status",Component.translatable("training.mineflux.phase."+session.cosmicPhase().name().toLowerCase(Locale.ROOT)),session.bonusSeconds());
+        g.drawWordWrap(font,lesson,left+10,yy+23,w-20,0xFFE0F0FF);
     }
     @Override public void onClose(){minecraft.setScreen(parent);}
     @Override public boolean isPauseScreen(){return false;}
