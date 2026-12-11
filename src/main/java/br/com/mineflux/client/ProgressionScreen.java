@@ -32,7 +32,7 @@ public final class ProgressionScreen extends Screen {
 
     @Override protected void init() {
         uiScale=Math.min(1.0f,Math.min((width-12)/(float)W,(height-12)/(float)H));
-        uiScale=Math.max(0.5f,uiScale);
+        uiScale=Math.max(0.1f,uiScale);
         left=(width-sx(W))/2;top=(height-sx(H))/2;
         addButton(8,28,92,t("tab.skills"),()->{tab=0;rebuildWidgets();},tab!=0);
         addButton(106,28,104,t("tab.upgrades"),()->{tab=1;rebuildWidgets();},tab!=1);
