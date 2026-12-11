@@ -57,7 +57,7 @@ public final class HubManager {
     }
 
     private static void build(ServerLevel level, int previous) {
-        place(level, sink -> { if(previous>0&&previous<11) HubLayout.clearLegacy(sink); if(previous==11) HubLayout.clearProvisionalDistricts(sink); HubLayout.build(sink); });
+        place(level, sink -> { if(previous>0&&previous<11) HubLayout.clearLegacy(sink); if(previous==11) HubLayout.clearProvisionalDistricts(sink); if(previous==11||previous==12) HubLayout.clearProvisionalEvolution(sink); HubLayout.build(sink); });
     }
 
     /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */

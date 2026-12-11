@@ -418,5 +418,7 @@
   "hud.mineflux.reveal.shadow": "MANIFESTATION OF SHADOW",
   "hud.mineflux.cosmic.sacrifice": "Hanged Man: sacrifice",
   "hud.mineflux.cosmic.light": "Hanged Man: time suspended",
-  "hud.mineflux.cosmic.shadow": "Hanged Man: stagnation"
+  "hud.mineflux.cosmic.shadow": "Hanged Man: stagnation",
+  "sector.mineflux.evolution": "Evolution Sanctuary",
+  "progression.mineflux.altar": "%s · %s/%s talents unlocked"
 }

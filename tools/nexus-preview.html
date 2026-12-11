@@ -4,7 +4,7 @@
 :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#0d111b;color:#e0e6ef}*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100dvh}header{padding:16px 22px;border-bottom:1px solid #30374a;background:#151b28}h1{font-size:19px;margin:0 0 5px;letter-spacing:.05em}small{color:#aab6c8}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px 22px;background:#111723}button,input,select{font:inherit;accent-color:#ad8aec}button{background:#222c3d;border:1px solid #46546e;color:#e5eafa;padding:8px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{border-color:#b9a0ef;background:#34274b}label{display:flex;align-items:center;gap:7px}#stage{position:relative;flex:1;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#map{display:none;image-rendering:auto}#labels{position:absolute;inset:0;pointer-events:none}#labels span{position:absolute;transform:translate(-50%,-100%);font-size:11px;background:#111827e8;border:1px solid #746791;border-radius:4px;padding:4px 6px;white-space:nowrap;color:#f3e6ff}#message{position:absolute;top:10px;left:12px;background:#131a29c9;padding:8px 12px;pointer-events:none;border-radius:4px}footer{padding:9px 22px;border-top:1px solid #30374a;color:#aab6c8;font-size:12px}#error{color:#ff9f9f}
 #gallery{display:none}#portalControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#portalControls select{background:#202b3d;color:#fff;padding:7px;border:1px solid #46546e;border-radius:6px}</style></head><body>
 <header><h1>MINEFLUX / NEXUS PREVIEW</h1><small id="stats"></small></header>
-<div class="toolbar"><button id="galleryBtn" aria-pressed="true">Portais animados</button><button id="orbit" aria-pressed="false">Visão 3D</button><button id="top" aria-pressed="false">Planta superior</button><button id="inside">Interior</button><button id="full">Mapa completo</button><button id="reset">Redefinir câmera</button><label>Corte Y <input id="cut" type="range"><output id="height"></output></label><label><input type="checkbox" id="showMarkers" checked> Pontos de interesse</label></div>
+<div class="toolbar"><button id="galleryBtn" aria-pressed="true">Portais animados</button><button id="livingBtn" aria-pressed="false">Arquitetura viva</button><select id="districtFocus" aria-label="Distrito"><option value="0">Reator</option><option value="1">Oficina</option><option value="2">Evolução</option></select><button id="orbit" aria-pressed="false">Visão 3D</button><button id="top" aria-pressed="false">Planta superior</button><button id="inside">Interior</button><button id="full">Mapa completo</button><button id="reset">Redefinir câmera</button><label>Corte Y <input id="cut" type="range"><output id="height"></output></label><label><input type="checkbox" id="showMarkers" checked> Pontos de interesse</label></div>
 <div class="toolbar" id="portalControls"><label>Portal <select id="portalSelect"></select></label><button id="prevPortal">Anterior</button><button id="nextPortal">Próximo</button><button id="focusPortal">Ver no mapa 3D</button><button id="pauseFx" aria-pressed="false">Pausar</button><small>8 quadros · 256 px · 150 ms/quadro</small></div><div id="stage"><canvas id="scene"></canvas><canvas id="map"></canvas><canvas id="gallery"></canvas><div id="labels"></div><div id="message">Arraste para orbitar · roda do mouse para aproximar</div><div id="error"></div></div>
 <footer>Geometria real e texturas reais dos portais · partículas aproximadas · demais blocos em cores simplificadas · não é captura do Minecraft.</footer>
 <script>
@@ -104,6 +104,32 @@ function drawGallery(){
  for(let n=0;n<10;n++){let a=t*(selected%2===0?1:-1)+n*Math.PI/5,r=.55+.35*Math.sin(t*.7+n*.8),x=gx+3.65*r*Math.cos(a)*u*p.side,y=gy-5.35*r*Math.sin(a)*u,rad=Math.max(2,u*.18),g=gc.createRadialGradient(x,y,0,x,y,rad*3);g.addColorStop(0,"#ffffff");g.addColorStop(.25,c);g.addColorStop(1,c+"00");gc.fillStyle=g;gc.fillRect(x-rad*3,y-rad*3,rad*6,rad*6);}gc.restore();
  gc.fillStyle="#d7cce8";gc.textAlign="center";gc.font="600 "+Math.max(16,Math.min(28,w*.025))+"px system-ui";gc.fillText(names[selected].toUpperCase(),cx,Math.max(35,base-24*u));
 }
+const livingCenters=[[.5,85.5,.5],[-87.5,80,-10],[61.5,86,-76.5]],livingNames=["Reator do Fluxo","Oficina Arcana","Santuário da Evolução"];
+let livingChoice=0;
+function trackPose(t,i){const a=t[8]+t[7]*elapsed/50+i*Math.PI*2/t[6],u=t[4]*Math.cos(a),v=t[4]*Math.sin(a),b=t[11]*Math.sin(a*2);
+ return t[5]===0?[t[1]+u,t[2]+b,t[3]+v]:t[5]===1?[t[1]+u,t[2]+v+b,t[3]]:[t[1],t[2]+u+b,t[3]+v];}
+function drawLiving2D(){
+ const w=gallery.width,h=gallery.height,c=livingCenters[livingChoice],u=Math.min(w,h)/48,cx=w/2,cy=h*.57;
+ const project=(x,y,z)=>[cx+(x-c[0]-(z-c[2])*.55)*u,cy-(y-c[1]-(x-c[0]+z-c[2])*.22)*u];
+ gc.fillStyle="#0d111b";gc.fillRect(0,0,w,h);
+ gc.fillStyle="#e9e4f2";gc.font="600 23px system-ui";gc.textAlign="center";gc.fillText(livingNames[livingChoice],cx,36);
+ gc.font="13px system-ui";gc.fillStyle="#adb6cc";gc.fillText("Trajetórias reais do NexusMotion · esquema sem WebGL",cx,58);
+ const pts=[];for(const t of D.tracks){if(Math.hypot(t[1]-c[0],t[3]-c[2])>45)continue;
+ for(let i=0;i<t[6];i++){let p=trackPose(t,i),rgb=colorOf("minecraft:"+t[10]),q=project(...p);pts.push([q[0],q[1],p[2]+p[0],rgb,t[9]]);}}
+ pts.sort((a,b)=>a[2]-b[2]);for(let [x,y,d,rgb,size] of pts){let r=Math.max(3,u*size*.62);gc.fillStyle="rgb("+rgb.map(v=>Math.round(v*255)).join(",")+")";gc.shadowBlur=10;gc.shadowColor=gc.fillStyle;gc.fillRect(x-r,y-r,r*2,r*2);}gc.shadowBlur=0;
+}
+function focusLiving(){livingChoice=+$("districtFocus").value;if(!program){setMode("living");return;}const c=livingCenters[livingChoice];[centerX,centerY,centerZ]=c;az=livingChoice===1?Math.PI:0.76;el=.35;zoom=5.5;cut.value=D.maxY;dirty=true;setMode("3d");}
+$("livingBtn").onclick=focusLiving;$("districtFocus").onchange=focusLiving;
+let livingBuffer=program?gl.createBuffer():null;
+function drawLiving3D(){
+ if(!livingBuffer)return;let a=[];for(const t of D.tracks){const rgb=colorOf("minecraft:"+t[10]),size=t[9];for(let i=0;i<t[6];i++){
+  const p=trackPose(t,i);if(p[1]>+cut.value)continue;
+  for(const [d,c,l] of faces)for(const k of [0,1,2,0,2,3]){a.push(p[0]+(c[k][0]-.5)*size,p[1]+(c[k][1]-.5)*size,p[2]+(c[k][2]-.5)*size,rgb[0]*l,rgb[1]*l,rgb[2]*l);}
+ }}
+ gl.bindBuffer(gl.ARRAY_BUFFER,livingBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);
+ for(const [name,off] of [["pos",0],["col",12]]){const l=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,off);}
+ gl.drawArrays(gl.TRIANGLES,0,a.length/6);
+}
 let fxProgram=null,fxBuffer=null,fxTextures=[];
 if(program)try{
  fxProgram=gl.createProgram();gl.attachShader(fxProgram,shader(gl.VERTEX_SHADER,"attribute vec3 pos;attribute vec2 uv;varying vec2 tex;uniform vec3 u,v,n,center;uniform vec2 scale;void main(){vec3 p=pos-center;gl_Position=vec4(dot(p,u)*scale.x,dot(p,v)*scale.y,-dot(p,n)/400.,1.);tex=uv;}"));
@@ -120,16 +146,16 @@ function drawFx(){if(!fxProgram||+cut.value<D.floor+14)return;gl.useProgram(fxPr
 
 function draw(){
  $("height").textContent=cut.value;
- const active=mode==="map"?map:mode==="gallery"?gallery:canvas,dpr=Math.min(2,window.devicePixelRatio||1);
+ const active=mode==="map"?map:(mode==="gallery"||mode==="living")?gallery:canvas,dpr=Math.min(2,window.devicePixelRatio||1);
  const aw=Math.max(1,Math.round(active.clientWidth*dpr)),ah=Math.max(1,Math.round(active.clientHeight*dpr));if(active.width!==aw)active.width=aw;if(active.height!==ah)active.height=ah;
- if(mode==="gallery"){drawGallery();$("labels").replaceChildren();return;}
+ if(mode==="gallery"||mode==="living"){if(mode==="gallery")drawGallery();else drawLiving2D();$("labels").replaceChildren();return;}
  if(mode==="map"){drawMap();labels();return;}
  gl.useProgram(program);if(dirty){rebuild();dirty=false;}gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [name,off] of [["pos",0],["col",12]]){let loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,off);}projection();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.055,.067,.106,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  for(const [name,val] of [["u",camU],["v",camV],["n",camN]])gl.uniform3fv(gl.getUniformLocation(program,name),val);
- gl.uniform2fv(gl.getUniformLocation(program,"scale"),scale);gl.uniform3fv(gl.getUniformLocation(program,"center"),[centerX,centerY,centerZ]);gl.drawArrays(gl.TRIANGLES,0,nverts);drawFx();labels();
+ gl.uniform2fv(gl.getUniformLocation(program,"scale"),scale);gl.uniform3fv(gl.getUniformLocation(program,"center"),[centerX,centerY,centerZ]);gl.drawArrays(gl.TRIANGLES,0,nverts);drawLiving3D();drawFx();labels();
 }
 let pending=false;function redraw(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
-function setMode(next){if(next==="3d"&&!program)return;mode=next;canvas.style.display=next==="3d"?"block":"none";map.style.display=next==="map"?"block":"none";gallery.style.display=next==="gallery"?"block":"none";for(const [id,m] of [["orbit","3d"],["top","map"],["galleryBtn","gallery"]])$(id).setAttribute("aria-pressed",String(next===m));$("message").textContent=next==="3d"?"Arraste para orbitar · roda do mouse para aproximar":next==="map"?"Norte ↑ · cada pixel corresponde a um bloco":"Selecione um portal · visualização animada";redraw()}
+function setMode(next){if(next==="3d"&&!program)return;mode=next;canvas.style.display=next==="3d"?"block":"none";map.style.display=next==="map"?"block":"none";gallery.style.display=(next==="gallery"||next==="living")?"block":"none";for(const [id,m] of [["orbit","3d"],["top","map"],["galleryBtn","gallery"],["livingBtn","living"]])$(id).setAttribute("aria-pressed",String(next===m));$("message").textContent=next==="3d"?"Arraste para orbitar · roda do mouse para aproximar":next==="map"?"Norte ↑ · cada pixel corresponde a um bloco":next==="living"?"Selecione um distrito · esquema animado":"Selecione um portal · visualização animada";redraw()}
 $("galleryBtn").onclick=()=>setMode("gallery");$("orbit").onclick=()=>setMode("3d");$("top").onclick=()=>setMode("map");$("inside").onclick=()=>{cut.value=Math.min(D.floor+18,D.maxY);dirty=true;redraw()};$("full").onclick=()=>{cut.value=D.maxY;dirty=true;redraw()};$("reset").onclick=()=>{az=.76;el=.59;zoom=1;centerX=0;centerY=D.floor+7;centerZ=0;redraw()};
 
 cut.oninput=()=>{dirty=true;redraw()};$("showMarkers").onchange=redraw;window.addEventListener("resize",redraw);
