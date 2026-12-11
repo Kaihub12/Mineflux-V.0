@@ -30,7 +30,7 @@ public class MenuScreen extends Screen {
 
     @Override
     protected void init() {
-        uiScale = Math.max(0.5f, Math.min(1.0f, Math.min((width - 12) / (float) W, (height - 12) / (float) H)));
+        uiScale = Math.max(0.1f, Math.min(1.0f, Math.min((width - 12) / (float) W, (height - 12) / (float) H)));
         left = (width - sx(W)) / 2;
         top = (height - sx(H)) / 2;
         boolean inHub = minecraft.level != null && minecraft.level.dimension() == HubManager.HUB;
@@ -121,7 +121,7 @@ public class MenuScreen extends Screen {
         g.pose().scale(uiScale, uiScale, 1.0f);
         g.fill(left, top, left + W, top + H, 0xF00F172A);
         g.fill(left, top, left + W, top + 22, 0xFF111C30);
-        g.fill(left, top + sx(22), left + W, top + 23, 0xFF22D3EE);
+        g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
         g.renderOutline(left, top, W, H, 0xFF334155);
         if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
