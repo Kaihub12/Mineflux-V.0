@@ -41,8 +41,8 @@ final class GuideScreen extends Screen {
 
     @Override
     protected void init() {
-        panelWidth = Math.min(430, width - 16);
-        panelHeight = Math.min(280, height - 16);
+        panelWidth = Math.max(1, Math.min(430, width - 12));
+        panelHeight = Math.max(1, Math.min(280, height - 12));
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
         pageSize = Math.max(1, (panelHeight - 76) / 11);
