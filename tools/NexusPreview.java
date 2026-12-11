@@ -55,6 +55,15 @@ public final class NexusPreview {
             int[] p=MineLayout.portalCenter(mine);
             points.add(marker("Portal "+mine.name(),p[0],HubLayout.FLOOR+1,p[1]));
         }
+        for(var station:br.com.mineflux.core.NexusStations.ALL){
+            String title=switch(station.kind()){
+                case ARCANA -> br.com.mineflux.core.FluxCard.values()[station.index()].title;
+                case GEAR -> "Ferramenta "+br.com.mineflux.core.Gear.values()[station.index()].id;
+                case PORTAL -> "Informações "+MineLayout.Mine.byId(station.index()).name();
+                default -> station.id();
+            };
+            points.add(marker(title,station.x(),station.y(),station.z()));
+        }
         String data="{\"version\":"+HubLayout.VERSION+",\"floor\":"+HubLayout.FLOOR+",\"half\":"+HubLayout.HALF+
             ",\"minY\":"+minY+",\"maxY\":"+maxY+",\"count\":"+world.size()+
             ",\"commit\":"+json(System.getenv().getOrDefault("GITHUB_SHA","local"))+

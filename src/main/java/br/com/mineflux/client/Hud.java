@@ -163,6 +163,20 @@ public final class Hud {
                 g.drawCenteredString(font,label,g.guiWidth()/2,y-6,active?0xFF9AF8FF:0xFFE9C3FF);
             }
         }
+        if(!mining&&mc.screen==null&&mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult stationHit){
+            var pos=stationHit.getBlockPos();var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
+            if(station!=null){
+                Component name=Component.translatable(station.key());
+                if(station.kind()==br.com.mineflux.core.NexusStations.Kind.ARCANA)
+                    name=Component.literal(br.com.mineflux.core.FluxCard.values()[station.index()].title);
+                if(station.kind()==br.com.mineflux.core.NexusStations.Kind.GEAR)
+                    name=Component.translatable("item.mineflux."+br.com.mineflux.core.Gear.values()[station.index()].id);
+                g.drawCenteredString(mc.font,Component.translatable("station.mineflux.hint",mc.options.keyUse.getTranslatedKeyMessage(),name),g.guiWidth()/2,g.guiHeight()/2+13,0xFFF5E9D5);
+            }
+        }
+        if(!mining&&mc.screen==null&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult frameHit
+            &&frameHit.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame&&frame.getTags().contains("mineflux_nexus_gear_display"))
+            g.drawCenteredString(mc.font,Component.translatable("station.mineflux.hint",mc.options.keyUse.getTranslatedKeyMessage(),Component.translatable("station.mineflux.gear")),g.guiWidth()/2,g.guiHeight()/2+13,0xFFF5E9D5);
         if (mc.screen == null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc) {
             g.drawCenteredString(mc.font, Component.translatable("npc.mineflux.interact",
