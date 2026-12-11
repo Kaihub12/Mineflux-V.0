@@ -1,3 +1,11 @@
+## UI responsiva — correção em validação (2026-12-11)
+
+- Branch `fix/responsive-ui`: ProgressionScreen, MenuScreen, WorkshopScreen e CardScreen calculam escala pelo espaço disponível, centralizam painéis e aplicam a escala aos controles/renderização. O álbum também converte coordenadas do mouse para manter seleção, filtros, arraste e soltura de cartas coerentes após a escala.
+- GuideScreen limita o painel à área útil e limita a largura/altura dos botões de navegação em resoluções reduzidas.
+- A escala mínima é limitada a 0,1 para manter o painel dentro da janela; em escalas extremas, a legibilidade e o espaçamento dos controles podem cair. Validar no jogo com GUI Scale e resoluções variadas.
+- Outras telas ainda precisam de inventário/auditoria para confirmar se compartilham o problema. Nenhuma alteração de protocolo, save ou gameplay.
+- **Validação pendente:** não foi possível executar build/testes: o ambiente não conseguiu resolver `github.com` ao tentar clonar a branch (falha DNS). Os status do commit ainda não retornaram checks. Revisar CI e testar visualmente no Minecraft 1.21.1 antes de integrar.
+
 ## V15 — skins dos NPCs (integração em preparação)
 
 2026-12-11 — Pacote de seis skins PNG RGBA 128×128, UV Steve, criado fora do repositório. Nesta branch o modelo usa membros esquerdos com UV independente, chapéu, jaqueta, mangas e calças em camadas externas; preserva animações dos seis papéis. Acessórios genéricos antigos foram substituídos pelas sobreposições para não cobrir a arte nova. O exportador usa o mesmo atlas lógico de 64 unidades e a resolução física de 128 pixels. CI exige os seis PNGs válidos. **Pendência bloqueante: enviar os seis PNGs finais ao diretório textures/entity desta branch antes de integrar.** As texturas existentes não foram substituídas pelo conector. Inspeção no jogo e navegador ainda pendentes; layout v16 e protocolo 23 intactos.

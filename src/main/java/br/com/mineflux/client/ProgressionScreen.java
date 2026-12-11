@@ -24,12 +24,16 @@ public final class ProgressionScreen extends Screen {
     };
     private Network.ProgressionView state;
     private int left,top,tab,pathIndex,selectedNode,selectedUpgrade,selectedSynergy;
+    private float uiScale=1.0f;
+    private int sx(int value){return Math.round(value*uiScale);}
 
     public ProgressionScreen(Network.ProgressionView state) { super(t("title")); this.state=state; }
     void update(Network.ProgressionView next) { state=next;rebuildWidgets(); }
 
     @Override protected void init() {
-        left=(width-W)/2;top=(height-H)/2;
+        uiScale=Math.min(1.0f,Math.min((width-12)/(float)W,(height-12)/(float)H));
+        uiScale=Math.max(0.1f,uiScale);
+        left=(width-sx(W))/2;top=(height-sx(H))/2;
         addButton(8,28,92,t("tab.skills"),()->{tab=0;rebuildWidgets();},tab!=0);
         addButton(106,28,104,t("tab.upgrades"),()->{tab=1;rebuildWidgets();},tab!=1);
         addButton(216,28,104,t("tab.synergies"),()->{tab=2;rebuildWidgets();},tab!=2);
@@ -92,7 +96,7 @@ public final class ProgressionScreen extends Screen {
     }
 
     private void addButton(int x,int y,int w,int h,Component label,Runnable action,boolean active) {
-        FluxButton button=new FluxButton(left+x,top+y,w,h,label,b->action.run());
+        FluxButton button=new FluxButton(left+sx(x),top+sx(y),sx(w),Math.max(12,sx(h)),label,b->action.run());
         button.active=active;addRenderableWidget(button);
     }
 
@@ -113,13 +117,16 @@ public final class ProgressionScreen extends Screen {
     private void send(int action,String id,int level){PacketDistributor.sendToServer(new Network.ProgressionAction(action,id,level));}
 
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt) {
-        g.fill(0,0,width,height,0xB9080D13);g.fill(left,top,left+W,top+H,0xF20F1720);
+        g.fill(0,0,width,height,0xB9080D13);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
+        g.fill(left,top,left+W,top+H,0xF20F1720);
         g.renderOutline(left,top,W,H,0xFF425564);
         g.fill(left+8,top+22,left+W-8,top+23,CYAN);
         g.fill(left+8,top+48,left+W-8,top+49,0xFF334155);
         g.fill(left+8,top+309,left+W-8,top+310,0xFF334155);
         g.fill(left+278,top+76,left+279,top+302,0xFF293746);
         if(tab==0)renderTree(g);
+        g.pose().popPose();
     }
 
     private void renderTree(GuiGraphics g) {
@@ -141,12 +148,14 @@ public final class ProgressionScreen extends Screen {
 
     @Override public void render(GuiGraphics g,int mx,int my,float dt) {
         super.render(g,mx,my,dt);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
         g.drawString(font,title,left+10,top+8,CYAN);
         g.drawString(font,t("level",state.level(),Economy.abbreviated(state.experience()),
                 Economy.abbreviated(state.nextExperience()),state.skillPoints()),left+145,top+8,0xFFFACC15);
         if(tab==0)renderNode(g);
         else if(tab==1)renderUpgrade(g);
         else renderSynergy(g);
+        g.pose().popPose();
     }
 
     private void renderNode(GuiGraphics g) {

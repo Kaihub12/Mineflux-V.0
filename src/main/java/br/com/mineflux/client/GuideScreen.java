@@ -41,8 +41,8 @@ final class GuideScreen extends Screen {
 
     @Override
     protected void init() {
-        panelWidth = Math.min(430, width - 16);
-        panelHeight = Math.min(280, height - 16);
+        panelWidth = Math.max(1, Math.min(430, width - 12));
+        panelHeight = Math.max(1, Math.min(280, height - 12));
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
         pageSize = Math.max(1, (panelHeight - 76) / 11);
@@ -63,11 +63,11 @@ final class GuideScreen extends Screen {
         }
         page = Math.clamp(page, 0, pageCount() - 1);
         button(left + 12, top + 10, 100, PATCH_NOTES, () -> tab(false), tutorial);
-        button(left + 118, top + 10, 100, TUTORIAL, () -> tab(true), !tutorial);
+        button(Math.min(left + 118, Math.max(left + 12, left + panelWidth - 112)), top + 10, Math.min(100, Math.max(1, panelWidth - 24)), TUTORIAL, () -> tab(true), !tutorial);
         int footer = top + panelHeight - 27;
         button(left + 12, footer, 26, Component.literal("<"), () -> move(-1), page > 0);
         button(left + 44, footer, 26, Component.literal(">"), () -> move(1), page + 1 < pageCount());
-        button(left + panelWidth - 94, footer, 82, Component.translatable("gui.done"), this::onClose, true);
+        button(left + Math.max(12, panelWidth - 94), footer, Math.min(82, Math.max(1, panelWidth - 24)), Component.translatable("gui.done"), this::onClose, true);
     }
 
     private int pageCount() {
@@ -86,7 +86,7 @@ final class GuideScreen extends Screen {
     }
 
     private void button(int x, int y, int width, Component title, Runnable action, boolean active) {
-        var button = new FluxButton(x, y, width, 18, title, b -> action.run());
+        var button = new FluxButton(x, y, Math.min(width, Math.max(1, this.width - x - 4)), Math.min(18, Math.max(12, this.height - y - 2)), title, b -> action.run());
         button.active = active;
         addRenderableWidget(button);
     }

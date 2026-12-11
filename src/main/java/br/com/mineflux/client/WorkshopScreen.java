@@ -27,6 +27,8 @@ final class WorkshopScreen extends Screen {
     private Gear viewed;
     private boolean moduleMode;
     private int left, top;
+    private float uiScale = 1.0f;
+    private int sx(int value) { return Math.round(value * uiScale); }
 
     WorkshopScreen(Network.WorkshopState state) {
         super(t("title"));
@@ -52,8 +54,9 @@ final class WorkshopScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - panelWidth()) / 2;
-        top = (height - panelHeight()) / 2;
+        uiScale = Math.max(0.1f, Math.min(1.0f, Math.min((width - 12) / (float) panelWidth(), (height - 12) / (float) panelHeight())));
+        left = (width - sx(panelWidth())) / 2;
+        top = (height - sx(panelHeight())) / 2;
         icons.clear();
         for (Gear gear : Gear.values()) {
             int rank = state.loadout().level(gear);
@@ -128,7 +131,7 @@ final class WorkshopScreen extends Screen {
     }
 
     private void button(int x, int y, int w, Component name, Runnable action, boolean enabled) {
-        var button = new FluxButton(left + x, top + y, w, 18, name, b -> action.run());
+        var button = new FluxButton(left + sx(x), top + sx(y), sx(w), Math.max(12, sx(18)), name, b -> action.run());
         button.active = enabled;
         addRenderableWidget(button);
     }
@@ -140,18 +143,26 @@ final class WorkshopScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0xA0080D13);
+        g.pose().pushPose();
+        g.pose().translate(left * (1 - uiScale), top * (1 - uiScale), 0);
+        g.pose().scale(uiScale, uiScale, 1.0f);
         g.fill(left, top, left + panelWidth(), top + panelHeight(), 0xFA121C25);
         g.fill(left + 129, top + 29, left + panelWidth() - 6, top + panelHeight() - 7, 0xFF1A2834);
         g.renderOutline(left, top, panelWidth(), panelHeight(), 0xFF3D5060);
         g.fill(left + 7, top + 24, left + panelWidth() - 7, top + 25, ACCENT);
         g.fill(left + 7, top + row(viewed) - 1, left + 129, top + row(viewed) + 19, 0xFF635137);
+        g.pose().popPose();
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        g.pose().pushPose();
+        g.pose().translate(left * (1 - uiScale), top * (1 - uiScale), 0);
+        g.pose().scale(uiScale, uiScale, 1.0f);
         if (moduleMode) {
             renderModules(g);
+            g.pose().popPose();
             return;
         }
         g.drawString(font, title, left + 10, top + 8, ACCENT);
@@ -163,6 +174,7 @@ final class WorkshopScreen extends Screen {
             if (state.loadout().active() == gear) g.fill(left + 8, y + 3, left + 10, y + 15, ACCENT);
         }
         renderDetails(g);
+        g.pose().popPose();
     }
 
     private void renderModules(GuiGraphics g) {
