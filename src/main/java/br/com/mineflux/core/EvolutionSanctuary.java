@@ -14,7 +14,7 @@ public final class EvolutionSanctuary {
         new Altar(ProgressionCatalog.Path.TECHNOLOGY,68,-63,"purple_stained_glass","amethyst_block",66,-66)
     );
     public static Altar at(int x,int y,int z){
-        if(y!=F+1&&y!=F+2)return null;
+        if(y<F+1||y>F+3)return null;
         for(var a:ALTARS)if(x==a.x&&z==a.z)return a;return null;
     }
     static void build(Sink s){

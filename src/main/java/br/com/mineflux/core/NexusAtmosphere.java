@@ -14,7 +14,7 @@ public final class NexusAtmosphere {
             for(int d=-2;d<=2;d++){s.set(x+d,F-3,z,DARK);s.set(x,F-3,z+d,DARK);}
             int ix=x,iz=z;
             if(x>100)ix-=5;else if(x< -100)ix+=5;else if(z>100)iz-=5;else if(z< -100||z==-32)iz+=5;
-            line(s,x,F-4,z,ix,F-4,iz,GOLD,0);
+            line(s,x,F-3,z,ix,F-3,iz,GOLD,0);
         }
         // Embedded lights along bridges and district promenades, never replace walking air.
         for(var seg:NexusConnections.SEGMENTS){

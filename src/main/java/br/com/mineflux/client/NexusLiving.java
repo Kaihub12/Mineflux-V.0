@@ -21,6 +21,7 @@ final class NexusLiving {
             boolean nearby=mc.player.distanceToSqr(t.x(),t.y(),t.z())<=64*64;
             if(!nearby){var old=active.remove(t.name());if(old!=null)for(var d:old)d.discard();continue;}
             var list=active.get(t.name());
+            if(list!=null&&list.stream().anyMatch(d->d.isRemoved())){for(var d:list)d.discard();active.remove(t.name());list=null;}
             if(list==null){list=new ArrayList<>();for(int i=0;i<t.count();i++){
                 var d=new Display.BlockDisplay(EntityType.BLOCK_DISPLAY,level);
                 CompoundTag tag=new CompoundTag(),state=new CompoundTag(),brightness=new CompoundTag();
