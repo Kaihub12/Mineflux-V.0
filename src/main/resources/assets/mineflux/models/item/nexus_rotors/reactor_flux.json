@@ -1,9 +1,9 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "metal": "minecraft:block/waxed_oxidized_cut_copper",
+    "metal": "minecraft:block/oxidized_cut_copper",
     "accent": "minecraft:block/amethyst_block",
-    "particle": "minecraft:block/waxed_oxidized_cut_copper"
+    "particle": "minecraft:block/oxidized_cut_copper"
   },
   "elements": [
     {
