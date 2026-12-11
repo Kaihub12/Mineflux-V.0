@@ -15,6 +15,7 @@ import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.core.MiningRound;
