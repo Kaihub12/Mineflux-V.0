@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Coordenadas de serviço compartilhadas por HUD, servidor, testes e preview. Sem estado econômico. */
 public final class NexusStations {
-    public enum Kind { SELL, BAG, RECEIPT, BALANCE, ALBUM, TALENTS, WORKSHOP, GEAR, ARCANA, PORTAL, NAVIGATION, TRAINING }
+    public enum Kind { SELL, BAG, RECEIPT, BALANCE, ALBUM, TALENTS, WORKSHOP, GEAR, ARCANA, PORTAL, NAVIGATION, TRAINING, TRAINING_CONTROL }
     public record Station(String id,Kind kind,int index,int x,int y,int z,int approachX,int approachY,int approachZ){
         public String key(){return "station.mineflux."+id;}
         public boolean near(double px,double py,double pz){
@@ -28,6 +28,7 @@ public final class NexusStations {
         }
         result.add(new Station("navigation",Kind.NAVIGATION,0,0,f,23,0,f+1,23));
         result.add(new Station("training",Kind.TRAINING,0,-3,f,23,-3,f+1,23));
+        for(var c:TrainingArena.Control.values())result.add(new Station("arena_"+c.name().toLowerCase(Locale.ROOT),Kind.TRAINING_CONTROL,c.ordinal(),TrainingArena.controlX(c),f,TrainingArena.controlZ(),TrainingArena.controlX(c),f+1,TrainingArena.controlZ()-1));
         return List.copyOf(result);
     }
     public static Station at(int x,int y,int z){
@@ -42,7 +43,7 @@ public final class NexusStations {
     }
     public static Station byIndex(int index){return index>=0&&index<ALL.size()?ALL.get(index):null;}
     public static List<Station> signedStations(){return ALL.stream().filter(s->switch(s.kind()){
-        case SELL,BAG,RECEIPT,BALANCE,ALBUM,TALENTS,WORKSHOP,TRAINING -> true;
+        case SELL,BAG,RECEIPT,BALANCE,ALBUM,TALENTS,WORKSHOP,TRAINING,TRAINING_CONTROL -> true;
         default -> false;
     }).toList();}
     public static Station gear(int ordinal){return ALL.stream().filter(s->s.kind()==Kind.GEAR&&s.index()==ordinal).findFirst().orElse(null);}

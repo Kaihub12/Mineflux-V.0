@@ -17,7 +17,7 @@ public final class TrainingSession {
     private final Ore[] board=new Ore[COUNT];
     private final Random random;
     private long tick,base;
-    private int mined,activations;
+    private int mined,activations,bonusSeconds;
     private final Map<String,Integer> drops=new LinkedHashMap<>();
     public TrainingSession(Gear gear,int level,List<FluxCard> cards,long seed){
         this.gear=Objects.requireNonNull(gear);
@@ -42,7 +42,10 @@ public final class TrainingSession {
     public ActivePowers.Readiness readiness(ActivePowers.Slot slot){return powers.readiness(slot,tick,tick*50);}
     public int cost(ActivePowers.Slot slot){return powers.cost(power(slot),tick*50);}
     public long cooldown(ActivePowers.Slot slot){return Math.max(0,(powers.readyAt(slot)-tick+19)/20);}
-    public void advance(){if(tick<Long.MAX_VALUE/100)tick++;}
+    public int bonusSeconds(){return bonusSeconds;}
+    public CosmicSacrifice.Phase cosmicPhase(){return powers.cosmic.phase();}
+    public boolean blocked(){return powers.cosmic.blocked(tick*50);}
+    public void advance(){if(tick<Long.MAX_VALUE/100){tick++;bonusSeconds+=(int)(powers.cosmic.advance(tick*50)/1000);}}
     public boolean cycleCard(){return powers.cycleCard();}
     public void refill(){
         for(int i=0;i<COUNT;i++)board[i]=Ore.values()[random.nextInt(Ore.values().length)];
@@ -53,7 +56,7 @@ public final class TrainingSession {
     private int remove(Collection<Integer> indices){
         int n=0;for(int i:indices){if(!eligible(i))continue;var ore=board[i];board[i]=null;n++;mined++;
             int count=gear.bonusCount(1,attributes.gearLevel(),random.nextDouble());
-            count=Math.max(1,(int)Math.round(count*powers.boon.yield(tick*50)));
+            count=CosmicSacrifice.scale(Math.max(1,(int)Math.round(count*powers.boon.yield(tick*50))),powers.cosmic.yieldFactor(tick*50),random.nextDouble());
             var sample=new LinkedHashMap<String,Integer>();sample.put(ore.id,count);
             powers.boon.applyDrops(sample,tick*50,random::nextDouble);
             for(var e:sample.entrySet()){drops.merge(e.getKey(),e.getValue(),Integer::sum);base=Economy.saturatedAdd(base,Economy.saturatedMultiply(Economy.PRICES.getOrDefault(e.getKey(),0L),e.getValue()));}
@@ -61,7 +64,7 @@ public final class TrainingSession {
         }return n;
     }
     public int mine(int i){
-        if(!eligible(i))return 0;
+        if(blocked()||!eligible(i))return 0;
         var set=new LinkedHashSet<Integer>();set.add(i);var center=point(i);
         if(attributes.area()>0)MiningPattern.area(center,MiningPattern.Axis.Z,attributes.area(),p->eligible(index(p))).forEach(p->set.add(index(p)));
         if(attributes.chain()>0)MiningPattern.chain(center,attributes.chain(),p->eligible(index(p))&&ore(index(p))==ore(i)).forEach(p->set.add(index(p)));
@@ -69,12 +72,12 @@ public final class TrainingSession {
     }
     public int activate(ActivePowers.Slot slot,int i){
         var p=power(slot);long now=tick*50;
-        if(readiness(slot)!=ActivePowers.Readiness.READY)return 0;
+        if(blocked()||readiness(slot)!=ActivePowers.Readiness.READY)return 0;
         if(ArcanaBoon.supports(p)){
             if(!powers.boon.canStart(p,now)||!powers.spend(slot,tick,now))return 0;
-            powers.boon.start(p,now);activations++;return 1;
+            powers.boon.start(p,now);if(p==ActivePower.AWAKENING)bonusSeconds+=25;activations++;return 1;
         }
-        if(p==ActivePower.COSMIC_SACRIFICE){if(!powers.spend(slot,tick,now))return 0;activations++;return 1;}
+        if(p==ActivePower.COSMIC_SACRIFICE){if(powers.boon.active(now)||powers.cosmic.phase()!=CosmicSacrifice.Phase.READY||!powers.spend(slot,tick,now))return 0;powers.cosmic.start(now,random.nextDouble());activations++;return 1;}
         if(!eligible(i))return 0;
         var set=new LinkedHashSet<Integer>();set.add(i);var center=point(i);
         switch(p){
