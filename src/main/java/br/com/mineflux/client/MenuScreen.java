@@ -147,7 +147,7 @@ public class MenuScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(left * (1 - uiScale), top * (1 - uiScale), 0);
         g.pose().scale(uiScale, uiScale, 1.0f);
-        g.drawCenteredString(font, title, width / 2, top + 7, 0xFF22D3EE);
+        g.drawCenteredString(font, title, left + W / 2, top + 7, 0xFF22D3EE);
         switch (role) {
             case OPERATOR -> renderMines(g);
             case CURATOR -> g.drawWordWrap(font,
