@@ -27,7 +27,14 @@ public final class HubEvents {
         bus.addListener(HubEvents::onUseBlock);
         bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
             if (e.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
-                    && frame.getTags().contains("mineflux_nexus_gear_display")) e.setCanceled(true);
+                    && frame.getTags().contains("mineflux_nexus_gear_display")){
+                if(e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p
+                        && HubManager.inHub(p)&&HubManager.validManaged(p.serverLevel(),frame)){
+                    var station=NexusInteractions.frame(frame);
+                    if(station!=null)NexusInteractions.use(p,station);
+                }
+                e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);e.setCanceled(true);
+            }
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
             if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
@@ -91,6 +98,12 @@ public final class HubEvents {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().dimension() != HubManager.HUB) return;
         var pos = event.getPos();
+        var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
+        if(station!=null){
+            if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p)
+                NexusInteractions.use(p,station);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
+        }
         var altar=br.com.mineflux.core.EvolutionSanctuary.at(pos.getX(),pos.getY(),pos.getZ());
         if(altar!=null){
             if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<=36){

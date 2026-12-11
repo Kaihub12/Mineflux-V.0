@@ -615,6 +615,14 @@ public class CoreTest {
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
+        var stations=br.com.mineflux.core.NexusStations.ALL;
+        check(stations.size()==45,"45 estações");
+        for(var station:stations){
+            check(br.com.mineflux.core.NexusStations.at(station.x(),station.y(),station.z())==station,"estação única "+station);
+            check(station.near(station.x()+.5,station.y()+.5,station.z()+.5),"alcance local");
+            check(!station.near(station.x()+50,station.y(),station.z()),"alcance remoto negado");
+        }
+        check(!br.com.mineflux.core.NexusStations.nearWorkshop(0,65,23),"plaza não autoriza oficina");
         var exhibits=br.com.mineflux.core.ArcanaSanctuary.EXHIBITS;
         check(exhibits.size()==22,"22 expositores");
         for(int i=0;i<22;i++)check(exhibits.get(i).card().arcanaNumber()==i,"ordem dos Arcanos");

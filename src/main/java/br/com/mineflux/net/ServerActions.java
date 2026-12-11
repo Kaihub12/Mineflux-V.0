@@ -65,7 +65,8 @@ public final class ServerActions {
 
     static boolean near(ServerPlayer player, HubLayout.Role role) {
         return HubManager.inHub(player)
-                && player.distanceToSqr(role.pos.x() + 0.5, role.pos.y(), role.pos.z() + 0.5) <= 64;
+                && (player.distanceToSqr(role.pos.x() + 0.5, role.pos.y(), role.pos.z() + 0.5) <= 64
+                || role==HubLayout.Role.ENGINEER && br.com.mineflux.core.NexusStations.nearWorkshop(player.getX(),player.getY(),player.getZ()));
     }
 
     private ServerActions() {}
