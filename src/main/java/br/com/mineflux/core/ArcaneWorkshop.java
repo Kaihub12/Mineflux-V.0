@@ -53,6 +53,31 @@ public final class ArcaneWorkshop {
         // Free access to engineer, workshop shortcut and discovery.
         for(int a=-3;a<=3;a++)for(int k=8;k<=12;k++)box(s,x+a,F+2,k,x+a,F+4,k,"air");
         box(s,-102,F+2,11,-100,F+3,11,"air");
+
+        // Clearly marked south entrance: a 7-block-wide, 8-block-high open portal.
+        // Keep the center lane free so the engineer and all existing stations remain reachable.
+        for(int side:new int[]{-1,1}){
+            int px=x+side*5;
+            box(s,px-1,F+2,11,px+1,F+9,13,DARK);
+            box(s,px,F+3,11,px,F+8,13,GOLD);
+            box(s,px-1,F+2,13,px+1,F+3,14,"sea_lantern");
+            box(s,px-2,F+10,11,px+2,F+10,13,TILE);
+            box(s,px-1,F+11,11,px+1,F+11,13,GOLD);
+        }
+        box(s,x-5,F+10,11,x+5,F+10,13,DARK);
+        box(s,x-4,F+11,11,x+4,F+11,13,GOLD);
+        box(s,x-3,F+12,11,x+3,F+12,13,TILE);
+        box(s,x-2,F+12,12,x+2,F+12,12,"sea_lantern");
+        // Entrance threshold and approach strip connect the bridge-side promenade to the NPC.
+        for(int k=12;k<=24;k++)for(int a=-4;a<=4;a++){
+            s.set(x+a,F+1,k,Math.abs(a)==4?GOLD:Math.abs(a)==3?TILE:(k%4==0?LIGHT:DARK));
+            for(int y=F+2;y<=F+9;y++)s.set(x+a,y,k,"air");
+        }
+        // Industrial guide lights flank the approach without narrowing the walking lane.
+        for(int k:new int[]{16,22}){
+            box(s,x-6,F+2,k,x-6,F+4,k,DARK);s.set(x-6,F+5,k,LIGHT);
+            box(s,x+6,F+2,k,x+6,F+4,k,DARK);s.set(x+6,F+5,k,LIGHT);
+        }
     }
     static void clearOldRotors(Sink s){gear(s,-88,F+17,-17,6);gear(s,-78,F+15,-17,3);}
     private static void gear(Sink s,int x,int y,int z,int r){

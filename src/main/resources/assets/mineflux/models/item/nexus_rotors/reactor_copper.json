@@ -1,9 +1,9 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "metal": "minecraft:block/waxed_cut_copper",
+    "metal": "minecraft:block/cut_copper",
     "accent": "minecraft:block/sea_lantern",
-    "particle": "minecraft:block/waxed_cut_copper"
+    "particle": "minecraft:block/cut_copper"
   },
   "elements": [
     {
