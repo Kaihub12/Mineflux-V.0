@@ -93,7 +93,7 @@ public final class HubManager {
 
     /** Apenas entidades do mod; UUID por geração + âncora, inclusive após recarregar chunks. */
     static boolean managed(Entity e){
-        return e instanceof HubNpc||e.getTags().contains("mineflux_nexus_gear_display")||e.getTags().contains("mineflux_nexus_portal_display");
+        return e instanceof HubNpc||e.getTags().contains("mineflux_nexus_gear_display")||e.getTags().contains("mineflux_nexus_portal_display")||e.getTags().contains("mineflux_nexus_arcana_display");
     }
 
     static boolean validManaged(ServerLevel level,Entity e){
@@ -103,6 +103,7 @@ public final class HubManager {
                 case NPC -> e instanceof HubNpc npc&&npc.role().ordinal()==a.index();
                 case GEAR -> e instanceof ItemFrame&&e.getTags().contains("mineflux_nexus_gear_display")&&e.getTags().contains("mineflux_wall_mounted");
                 case PORTAL -> e instanceof Display.ItemDisplay&&e.getTags().contains("mineflux_nexus_portal_display");
+                case ARCANA -> e instanceof Display.ItemDisplay&&e.getTags().contains("mineflux_nexus_arcana_display");
             };
         }
         return false;
@@ -145,12 +146,29 @@ public final class HubManager {
                 CompoundTag style=new CompoundTag(),brightness=new CompoundTag();
                 style.putString("item_display","fixed");style.putFloat("view_range",2.0F);
                 brightness.putInt("sky",15);brightness.putInt("block",15);style.put("brightness",brightness);
-                var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(8.2F,12.2F,0.9F),null);
+                var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(8.2F,12.2F,3.0F),null);
                 style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
                 style.put("item",stack.save(level.registryAccess()));d.load(style);
                 d.addTag("mineflux_nexus_portal_display");d.setInvulnerable(true);
                 d.setPos(a.x()+.5,HubLayout.FLOOR+7.1,a.z()+.5);
                 if(MineLayout.portalCenter(mine)[1]>0)d.setYRot(180f);return d;
+            }
+            case ARCANA -> {
+                var card=br.com.mineflux.core.FluxCard.values()[a.index()];
+                var exhibit=br.com.mineflux.core.ArcanaSanctuary.EXHIBITS.get(card.arcanaNumber());
+                var stack=new ItemStack(ModContent.CARD_PROJECTION.get());
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(card.ordinal()+1));
+                var d=new Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY,level);
+                CompoundTag style=new CompoundTag(),brightness=new CompoundTag();
+                style.putString("item_display","fixed");style.putFloat("view_range",.8F);
+                brightness.putInt("sky",15);brightness.putInt("block",15);style.put("brightness",brightness);
+                var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(2.2F,2.6F,.12F),null);
+                style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
+                style.put("item",stack.save(level.registryAccess()));d.load(style);
+                d.setPos(a.x()+.5-exhibit.side()*.62,a.y()+.5,a.z()+.5);
+                d.setYRot(exhibit.side()*90f);
+                d.setCustomName(net.minecraft.network.chat.Component.literal(card.numeral+" · "+card.title+" · "+br.com.mineflux.core.FluxCard.RARITIES[card.rarity]));
+                d.addTag("mineflux_nexus_arcana_display");d.setInvulnerable(true);return d;
             }
         }
         throw new IllegalStateException("Tipo de âncora inválido");

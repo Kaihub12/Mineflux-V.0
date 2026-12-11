@@ -59,6 +59,12 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
                 CubeListBuilder.create().texOffs(22, 22).addBox(-1.3F, 2.4F, 4.1F, 2.6F, 5.0F, 0.8F),
                 PartPose.ZERO);
 
+        head.addOrReplaceChild("guide_crest",CubeListBuilder.create().texOffs(22,20).addBox(-1.5F,-11F,-1F,3F,3F,2F),PartPose.ZERO);
+        head.addOrReplaceChild("curator_crown",CubeListBuilder.create().texOffs(16,20).addBox(-4.7F,-9F,-4.7F,9.4F,1.5F,9.4F).texOffs(22,20).addBox(-.8F,-12F,-.8F,1.6F,3F,1.6F),PartPose.ZERO);
+        head.addOrReplaceChild("operator_helmet",CubeListBuilder.create().texOffs(16,20).addBox(-4.6F,-9F,-4.6F,9.2F,2F,9.2F),PartPose.ZERO);
+        body.addOrReplaceChild("engineer_tank",CubeListBuilder.create().texOffs(16,20).addBox(-4.2F,1F,2.5F,2F,9F,3F).addBox(2.2F,1F,2.5F,2F,9F,3F),PartPose.ZERO);
+        body.addOrReplaceChild("merchant_satchel",CubeListBuilder.create().texOffs(16,20).addBox(3F,5F,-3F,3F,5F,5F),PartPose.ZERO);
+        body.addOrReplaceChild("evolution_mantle",CubeListBuilder.create().texOffs(16,20).addBox(-5F,0F,2.5F,10F,11F,1F),PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -66,6 +72,13 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
     public void setupAnim(HubNpc entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        var role=entity.role();
+        head.getChild("guide_crest").visible=role==HubLayout.Role.GUIDE;
+        head.getChild("curator_crown").visible=role==HubLayout.Role.CURATOR;
+        head.getChild("operator_helmet").visible=role==HubLayout.Role.OPERATOR;
+        body.getChild("engineer_tank").visible=role==HubLayout.Role.ENGINEER;
+        body.getChild("merchant_satchel").visible=role==HubLayout.Role.MERCHANT;
+        body.getChild("evolution_mantle").visible=role==HubLayout.Role.PROGRESSION;
         float phase = ageInTicks * 0.08F + entity.role().ordinal() * 1.1F;
         float breath = (float) Math.sin(phase) * 0.04F;
         this.rightArm.xRot += breath;
