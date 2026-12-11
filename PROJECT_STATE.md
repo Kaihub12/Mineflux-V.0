@@ -4,7 +4,7 @@
 - GuideScreen limita o painel à área útil e limita a largura/altura dos botões de navegação em resoluções reduzidas.
 - A escala mínima é limitada a 0,1 para manter o painel dentro da janela; em escalas extremas, a legibilidade e o espaçamento dos controles podem cair. Validar no jogo com GUI Scale e resoluções variadas.
 - Outras telas ainda precisam de inventário/auditoria para confirmar se compartilham o problema. Nenhuma alteração de protocolo, save ou gameplay.
-- **Validação pendente:** build/testes locais não executados nesta etapa; revisar CI e testar visualmente no Minecraft 1.21.1 antes de integrar.
+- **Validação pendente:** não foi possível executar build/testes: o ambiente não conseguiu resolver `github.com` ao tentar clonar a branch (falha DNS). Os status do commit ainda não retornaram checks. Revisar CI e testar visualmente no Minecraft 1.21.1 antes de integrar.
 
 ## V15 — skins dos NPCs (integração em preparação)
 
