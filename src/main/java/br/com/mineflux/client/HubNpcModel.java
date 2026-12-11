@@ -84,6 +84,13 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
         this.rightArm.xRot += breath;
         this.leftArm.xRot -= breath;
         this.fluxCell.y = (float) Math.sin(phase * 1.5F) * 0.35F;
+        // A animação de swing já é sincronizada pelo NPC ao atender.
+        float greeting=(float)Math.sin(Math.PI*Math.clamp(attackTime,0f,1f));
+        switch(role){
+            case GUIDE,MERCHANT,OPERATOR -> rightArm.xRot-=greeting*.45F;
+            case ENGINEER -> {rightArm.xRot-=greeting*.3F;leftArm.xRot-=greeting*.22F;}
+            case CURATOR,PROGRESSION -> {head.xRot+=greeting*.14F;leftArm.xRot-=greeting*.25F;}
+        }
         if (entity.role() == HubLayout.Role.GUIDE) {
             this.rightArm.xRot -= 0.12F;
         } else if (entity.role() == HubLayout.Role.ENGINEER) {

@@ -39,6 +39,11 @@ public final class NexusStations {
         }
         return null;
     }
+    public static Station byIndex(int index){return index>=0&&index<ALL.size()?ALL.get(index):null;}
+    public static List<Station> signedStations(){return ALL.stream().filter(s->switch(s.kind()){
+        case SELL,BAG,RECEIPT,BALANCE,ALBUM,TALENTS,WORKSHOP -> true;
+        default -> false;
+    }).toList();}
     public static Station gear(int ordinal){return ALL.stream().filter(s->s.kind()==Kind.GEAR&&s.index()==ordinal).findFirst().orElse(null);}
     public static boolean nearWorkshop(double x,double y,double z){
         return ALL.stream().anyMatch(s->(s.kind()==Kind.GEAR||s.kind()==Kind.WORKSHOP)&&s.near(x,y,z));

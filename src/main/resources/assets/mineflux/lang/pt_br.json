@@ -439,5 +439,9 @@
   "station.mineflux.arcana.detail": "%s · %s · %s · %s cópias / %s equipadas · Agache + interaja: álbum",
   "station.mineflux.portal.level": "%s · requer nível %s",
   "station.mineflux.portal.locked": "%s · %s FluxCoins · desbloqueie com o Operador",
-  "station.mineflux.portal.ready": "%s · disponível: atravesse o portal"
+  "station.mineflux.portal.ready": "%s · disponível: atravesse o portal",
+  "station.mineflux.full_receipt": "Abrir recibo detalhado",
+  "station.mineflux.bag.tier": "Mochila: nível %s de %s",
+  "station.mineflux.bag.cost": "Próxima melhoria: %s FluxCoins",
+  "station.mineflux.balance.points": "Pontos de talento: %s"
 }

@@ -53,6 +53,13 @@ public final class Network {
         public Type<OpenMenu> type() { return TYPE; }
     }
 
+    /** Servidor -> cliente: seleção contextual, nunca autoriza compras. */
+    public record StationFocus(int station) implements CustomPacketPayload {
+        public static final Type<StationFocus> TYPE=new Type<>(MineFlux.id("station_focus"));
+        public static final StreamCodec<ByteBuf,StationFocus> CODEC=StreamCodec.composite(ByteBufCodecs.VAR_INT,StationFocus::station,StationFocus::new);
+        public Type<StationFocus> type(){return TYPE;}
+    }
+
     /** Cliente -> servidor: botão ou atalho. Valores em ServerActions. */
     public record Action(int action) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(MineFlux.id("action"));
@@ -274,7 +281,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("22");
+        PayloadRegistrar registrar = event.registrar("23");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);
@@ -294,6 +301,7 @@ public final class Network {
         registrar.playToClient(ProfileSync.TYPE, ProfileSync.CODEC,
                 (p, ctx) -> ClientHandlers.profile(p.coins(), p.unlocked(),p.level(),p.experience(),p.nextExperience(),p.skillPoints()));
         registrar.playToClient(MineState.TYPE, MineState.CODEC, (p, ctx) -> ClientHandlers.mineState(p));
+        registrar.playToClient(StationFocus.TYPE,StationFocus.CODEC,(p,ctx)->ClientHandlers.stationFocus(p.station()));
         registrar.playToClient(OpenMenu.TYPE, OpenMenu.CODEC, (p, ctx) -> ClientHandlers.openMenu(p.role()));
         registrar.playToServer(RoundAction.TYPE, RoundAction.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) ServerActions.roundAction(player, p);
