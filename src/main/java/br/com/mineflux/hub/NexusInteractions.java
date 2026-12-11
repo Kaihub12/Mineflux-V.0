@@ -44,6 +44,7 @@ final class NexusInteractions {
                     message(player,"station.mineflux.portal.locked",name,Economy.abbreviated(MiningConfig.unlockCost(mine)));
                 else message(player,"station.mineflux.portal.ready",name);
             }
+            case TRAINING -> focus(player,s);
             case NAVIGATION -> PacketDistributor.sendToPlayer(player,new Network.OpenMenu(HubLayout.Role.GUIDE.ordinal()));
         }
         player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),SoundSource.PLAYERS,.25F,1.15F);

@@ -37,6 +37,24 @@ public class CoreTest {
         return !air(x, y - 1, z) && air(x, y, z) && air(x, y + 1, z);
     }
 
+    static void training(){
+        var a=new br.com.mineflux.core.TrainingSession(Gear.VOLCANIC,5,List.of(FluxCard.FRACTURE,FluxCard.DUPLICATION),42);
+        var b=new br.com.mineflux.core.TrainingSession(Gear.VOLCANIC,5,List.of(FluxCard.FRACTURE,FluxCard.DUPLICATION),42);
+        check(a.mine(-1)==0&&a.mine(35)==0,"alvo inválido");
+        check(a.mine(17)>1&&b.mine(17)>1,"área de treino");
+        check(a.drops().equals(b.drops())&&a.estimate()==b.estimate(),"treino reproduzível");
+        check(a.mine(17)==0,"sem coleta duplicada");
+        a.refill();check(a.activate(ActivePowers.Slot.TOOL,17)>0,"poder de ferramenta");
+        check(a.activate(ActivePowers.Slot.TOOL,0)==0,"recarga respeitada");
+        check(a.estimate()>0&&a.energy()<=100,"resultado virtual limitado");
+        var fresh=new br.com.mineflux.core.TrainingSession(Gear.INDUSTRIAL,1,List.of(),42);
+        check(fresh.mined()==0&&fresh.base()==0&&fresh.energy()==40&&fresh.drops().isEmpty(),"isolamento e reset");
+        for(var gear:Gear.values())for(var c:FluxCard.values()){
+            var trial=new br.com.mineflux.core.TrainingSession(gear,5,List.of(c),1);
+            check(trial.mine(17)>0&&trial.estimate()>0,"catálogo treino");
+        }
+    }
+
     static void mines() {
         double last = 0;
         for (var mine : MineLayout.Mine.values()) {
@@ -616,9 +634,9 @@ public class CoreTest {
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
         var stations=br.com.mineflux.core.NexusStations.ALL;
-        check(stations.size()==45,"45 estações");
-        check(br.com.mineflux.core.NexusStations.signedStations().size()==8,"8 placas de serviço");
-        check(br.com.mineflux.core.NexusStations.byIndex(-1)==null&&br.com.mineflux.core.NexusStations.byIndex(45)==null,"índice inválido rejeitado");
+        check(stations.size()==46,"46 estações");
+        check(br.com.mineflux.core.NexusStations.signedStations().size()==9,"9 placas de serviço");
+        check(br.com.mineflux.core.NexusStations.byIndex(-1)==null&&br.com.mineflux.core.NexusStations.byIndex(46)==null,"índice inválido rejeitado");
         for(int i=0;i<stations.size();i++)check(br.com.mineflux.core.NexusStations.byIndex(i)==stations.get(i),"foco estável");
         for(var station:stations){
             check(br.com.mineflux.core.NexusStations.at(station.x(),station.y(),station.z())==station,"estação única "+station);
@@ -631,10 +649,10 @@ public class CoreTest {
         for(int i=0;i<22;i++)check(exhibits.get(i).card().arcanaNumber()==i,"ordem dos Arcanos");
         check(exhibits.get(12).card().rarity==6,"Enforcado Cósmico");
         var anchors=NexusMaintenance.ANCHORS;
-        check(anchors.size()==50,"50 âncoras");
-        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==50,"UUIDs únicos");
+        check(anchors.size()==51,"51 âncoras");
+        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==51,"UUIDs únicos");
         check(anchors.stream().noneMatch(a->a.uuid(1).equals(a.uuid(2))),"identidade muda por geração");
-        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==50,"tags únicas");
+        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==51,"tags únicas");
         check(NexusMaintenance.portalBudget(0)==0&&NexusMaintenance.portalBudget(3)==10,"orçamento portal");
         check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
         var migration=new HashMap<String,String>();
@@ -672,6 +690,7 @@ public class CoreTest {
         fluxBuilds();
         progression();
         frenzy();
+        training();
 
         if (args.length > 0) {
             try (var out = new PrintWriter(args[0])) {

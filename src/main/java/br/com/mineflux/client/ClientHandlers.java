@@ -99,6 +99,7 @@ public final class ClientHandlers {
             case SELL,BAG,RECEIPT,BALANCE -> {if(mining!=null&&!mining.round().active()){openRound=false;mc.setScreen(new MarketServiceScreen(station.kind()));}}
             case GEAR,WORKSHOP -> {if(mc.screen instanceof WorkshopScreen screen)screen.focus(station);}
             case ARCANA -> {if(mc.screen instanceof CardScreen screen)screen.focus(br.com.mineflux.core.FluxCard.values()[station.index()]);}
+            case TRAINING -> mc.setScreen(new TrainingScreen(null));
             default -> {}
         }
     }
