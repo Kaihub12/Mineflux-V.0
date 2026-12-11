@@ -117,13 +117,16 @@ public final class ProgressionScreen extends Screen {
     private void send(int action,String id,int level){PacketDistributor.sendToServer(new Network.ProgressionAction(action,id,level));}
 
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt) {
-        g.fill(0,0,width,height,0xB9080D13);g.fill(left,top,left+sx(W),top+sx(H),0xF20F1720);
-        g.renderOutline(left,top,sx(W),sx(H),0xFF425564);
+        g.fill(0,0,width,height,0xB9080D13);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
+        g.fill(left,top,left+W,top+H,0xF20F1720);
+        g.renderOutline(left,top,W,H,0xFF425564);
         g.fill(left+8,top+22,left+W-8,top+23,CYAN);
         g.fill(left+8,top+48,left+W-8,top+49,0xFF334155);
         g.fill(left+8,top+309,left+W-8,top+310,0xFF334155);
         g.fill(left+278,top+76,left+279,top+302,0xFF293746);
         if(tab==0)renderTree(g);
+        g.pose().popPose();
     }
 
     private void renderTree(GuiGraphics g) {
@@ -145,12 +148,14 @@ public final class ProgressionScreen extends Screen {
 
     @Override public void render(GuiGraphics g,int mx,int my,float dt) {
         super.render(g,mx,my,dt);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
         g.drawString(font,title,left+10,top+8,CYAN);
         g.drawString(font,t("level",state.level(),Economy.abbreviated(state.experience()),
                 Economy.abbreviated(state.nextExperience()),state.skillPoints()),left+145,top+8,0xFFFACC15);
         if(tab==0)renderNode(g);
         else if(tab==1)renderUpgrade(g);
         else renderSynergy(g);
+        g.pose().popPose();
     }
 
     private void renderNode(GuiGraphics g) {
