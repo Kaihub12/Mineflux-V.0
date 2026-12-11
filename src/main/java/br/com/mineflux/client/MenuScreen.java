@@ -53,7 +53,7 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new FluxButton(left+sx(248),y,sx(172),Math.max(12,sx(19)),Component.translatable("training.mineflux.title"),b->minecraft.setScreen(new TrainingScreen(this))));
             } else {
                 button(y, "menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
-                button(y + 23, "round.mineflux.title", ServerActions.SHOW_ROUND);
+                button(y + sx(23), "round.mineflux.title", ServerActions.SHOW_ROUND);
             }
         } else if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
@@ -99,12 +99,12 @@ public class MenuScreen extends Screen {
     }
 
     private int cardY(MineLayout.Mine mine) {
-        return top + 32 + (mine.ordinal()/2) * 46;
+        return top + sx(32 + (mine.ordinal()/2) * 46);
     }
 
     private void renderMines(GuiGraphics g) {
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
-            int y = cardY(mine);
+            int y = top + 32 + (mine.ordinal()/2) * 46;
             String key = mine.name().toLowerCase(Locale.ROOT);
             int color = mineColor(mine);
             int x=left+20+(mine.ordinal()%2)*215;
@@ -125,7 +125,7 @@ public class MenuScreen extends Screen {
         g.renderOutline(left, top, W, H, 0xFF334155);
         if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
-                int y = cardY(mine);
+                int y = top + 32 + (mine.ordinal()/2) * 46;
                 int x=left+10+(mine.ordinal()%2)*215;
                 g.fill(x, y, x + 205, y + 40, 0xFF172033);
                 g.fill(x, y, x + 3, y + 40, mineColor(mine));
