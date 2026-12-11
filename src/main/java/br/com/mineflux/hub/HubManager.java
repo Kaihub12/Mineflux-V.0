@@ -93,7 +93,7 @@ public final class HubManager {
 
     /** Apenas entidades do mod; UUID por geração + âncora, inclusive após recarregar chunks. */
     static boolean managed(Entity e){
-        return e instanceof HubNpc||e.getTags().contains("mineflux_nexus_gear_display")||e.getTags().contains("mineflux_nexus_portal_display")||e.getTags().contains("mineflux_nexus_arcana_display");
+        return e instanceof HubNpc||e.getTags().contains("mineflux_nexus_gear_display")||e.getTags().contains("mineflux_nexus_portal_display")||e.getTags().contains("mineflux_nexus_arcana_display")||e.getTags().contains("mineflux_nexus_service_sign");
     }
 
     static boolean validManaged(ServerLevel level,Entity e){
@@ -104,6 +104,7 @@ public final class HubManager {
                 case GEAR -> e instanceof ItemFrame&&e.getTags().contains("mineflux_nexus_gear_display")&&e.getTags().contains("mineflux_wall_mounted");
                 case PORTAL -> e instanceof Display.ItemDisplay&&e.getTags().contains("mineflux_nexus_portal_display");
                 case ARCANA -> e instanceof Display.ItemDisplay&&e.getTags().contains("mineflux_nexus_arcana_display");
+                case SIGN -> e instanceof Display.TextDisplay&&e.getTags().contains("mineflux_nexus_service_sign");
             };
         }
         return false;
@@ -169,6 +170,20 @@ public final class HubManager {
                 d.setYRot(exhibit.side()*90f);
                 d.setCustomName(net.minecraft.network.chat.Component.literal(card.numeral+" · "+card.title+" · "+br.com.mineflux.core.FluxCard.RARITIES[card.rarity]));
                 d.addTag("mineflux_nexus_arcana_display");d.setInvulnerable(true);return d;
+            }
+            case SIGN -> {
+                var station=br.com.mineflux.core.NexusStations.byIndex(a.index());
+                if(station==null)return null;
+                var d=new Display.TextDisplay(net.minecraft.world.entity.EntityType.TEXT_DISPLAY,level);
+                var style=new CompoundTag();
+                var text=net.minecraft.network.chat.Component.translatable(station.key());
+                style.putString("text",net.minecraft.network.chat.Component.Serializer.toJson(text,level.registryAccess()));
+                style.putString("billboard","center");style.putInt("background",0xC0181526);
+                style.putFloat("view_range",.8F);style.putBoolean("shadow",true);style.putInt("line_width",180);
+                var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(1.2F),null);
+                style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
+                d.load(style);d.setPos(a.x()+.5,a.y()+.15,a.z()+.5);
+                d.addTag("mineflux_nexus_service_sign");d.setInvulnerable(true);return d;
             }
         }
         throw new IllegalStateException("Tipo de âncora inválido");

@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 
 /** Identidade estável dos serviços e plano de migração, independente do Minecraft. */
 public final class NexusMaintenance {
-    public enum Kind { NPC, GEAR, PORTAL, ARCANA }
+    public enum Kind { NPC, GEAR, PORTAL, ARCANA, SIGN }
     public record Anchor(Kind kind,int index,int x,int y,int z) {
         public String tag(){return "mineflux_anchor_"+kind.name().toLowerCase(Locale.ROOT)+"_"+index;}
         public UUID uuid(int generation){return UUID.nameUUIDFromBytes(("mineflux:hub:"+generation+":"+tag()).getBytes(StandardCharsets.UTF_8));}
@@ -17,6 +17,8 @@ public final class NexusMaintenance {
         for(var d:HubLayout.gearDisplays())out.add(new Anchor(Kind.GEAR,d.gear().ordinal(),d.x(),d.y(),d.z()));
         for(var m:MineLayout.Mine.values()){var c=MineLayout.portalCenter(m);out.add(new Anchor(Kind.PORTAL,m.ordinal(),c[0],HubLayout.FLOOR+7,MineLayout.portalPlaneZ(m)));}
         for(var e:ArcanaSanctuary.EXHIBITS)out.add(new Anchor(Kind.ARCANA,e.card().ordinal(),e.x(),e.y(),e.z()));
+        for(var station:NexusStations.signedStations())
+            out.add(new Anchor(Kind.SIGN,NexusStations.ALL.indexOf(station),station.x(),station.y()+2,station.z()));
         return List.copyOf(out);
     }
     public static void migration(int previous,HubLayout.Sink sink){

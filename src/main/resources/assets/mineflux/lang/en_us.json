@@ -439,5 +439,9 @@
   "station.mineflux.arcana.detail": "%s · %s · %s · %s copies / %s equipped · Sneak + interact: album",
   "station.mineflux.portal.level": "%s · requires level %s",
   "station.mineflux.portal.locked": "%s · %s FluxCoins · unlock with the Operator",
-  "station.mineflux.portal.ready": "%s · available: walk through the portal"
+  "station.mineflux.portal.ready": "%s · available: walk through the portal",
+  "station.mineflux.full_receipt": "Open detailed receipt",
+  "station.mineflux.bag.tier": "Bag: tier %s of %s",
+  "station.mineflux.bag.cost": "Next upgrade: %s FluxCoins",
+  "station.mineflux.balance.points": "Talent points: %s"
 }

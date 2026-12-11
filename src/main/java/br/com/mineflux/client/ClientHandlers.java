@@ -34,6 +34,7 @@ public final class ClientHandlers {
         nextExperience = Math.max(1,nextXp);
         skillPoints = Math.max(0,points);
         if (Minecraft.getInstance().screen instanceof MenuScreen menu) menu.refresh();
+        if (Minecraft.getInstance().screen instanceof MarketServiceScreen service) service.refresh();
     }
 
     public static void mineState(Network.MineState next) {
@@ -45,6 +46,7 @@ public final class ClientHandlers {
             openRound = true;
             openRoundWhenReady(mc);
         }
+        else if(mc.screen instanceof MarketServiceScreen service){if(started)mc.setScreen(null);else service.refresh();}
         else if (mc.screen instanceof RoundScreen screen) {
             if (started) mc.setScreen(null);
             else screen.refresh();
@@ -87,6 +89,18 @@ public final class ClientHandlers {
         Minecraft client = Minecraft.getInstance();
         if (state.open()) client.setScreen(new ProgressionScreen(state));
         else if (client.screen instanceof ProgressionScreen screen) screen.update(state);
+    }
+
+    public static void stationFocus(int index){
+        var station=br.com.mineflux.core.NexusStations.byIndex(index);
+        var mc=Minecraft.getInstance();
+        if(station==null||mc.player==null||mc.level==null||mc.level.dimension()!=br.com.mineflux.hub.HubManager.HUB)return;
+        switch(station.kind()){
+            case SELL,BAG,RECEIPT,BALANCE -> {if(mining!=null&&!mining.round().active()){openRound=false;mc.setScreen(new MarketServiceScreen(station.kind()));}}
+            case GEAR,WORKSHOP -> {if(mc.screen instanceof WorkshopScreen screen)screen.focus(station);}
+            case ARCANA -> {if(mc.screen instanceof CardScreen screen)screen.focus(br.com.mineflux.core.FluxCard.values()[station.index()]);}
+            default -> {}
+        }
     }
 
     public static void openMenu(int role) {

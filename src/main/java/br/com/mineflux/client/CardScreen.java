@@ -30,6 +30,12 @@ public final class CardScreen extends Screen {
         if(view.open())mc.setScreen(new CardScreen(view));
         else if(mc.screen instanceof CardScreen screen){screen.saveSearch();screen.view=view;screen.rebuildWidgets();}
     }
+    void focus(FluxCard card){
+        buildMode=false;rarity=-1;effect=-1;rank=-1;searchValue="";
+        if(search!=null)search.setValue("");
+        selected=card.arcanaNumber();page=selected/PAGE_SIZE;
+        rebuildWidgets();
+    }
     private List<FluxCard> filtered(){
         String query=search==null?"":search.getValue().trim().toLowerCase(Locale.ROOT);
         return Arrays.stream(FluxCard.values()).sorted(java.util.Comparator.comparingInt(FluxCard::arcanaNumber))

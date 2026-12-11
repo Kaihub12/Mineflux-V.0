@@ -34,6 +34,17 @@ final class WorkshopScreen extends Screen {
         viewed = state.loadout().active() == null ? Gear.INDUSTRIAL : state.loadout().active();
     }
 
+    void focus(br.com.mineflux.core.NexusStations.Station station){
+        if(station.kind()==br.com.mineflux.core.NexusStations.Kind.GEAR){
+            viewed=Gear.values()[station.index()];moduleMode=false;
+        }else if(station.index()==1){
+            if(state.loadout().level(viewed)==0){
+                for(Gear gear:Gear.values())if(state.loadout().level(gear)>0){viewed=gear;break;}
+            }
+            moduleMode=state.loadout().level(viewed)>0;
+        }else moduleMode=false;
+        rebuildWidgets();
+    }
     void update(Network.WorkshopState next) {
         state = next;
         rebuildWidgets();

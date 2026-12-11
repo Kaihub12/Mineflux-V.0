@@ -617,6 +617,9 @@ public class CoreTest {
         int reachable=HubLayout.validate();
         var stations=br.com.mineflux.core.NexusStations.ALL;
         check(stations.size()==45,"45 estações");
+        check(br.com.mineflux.core.NexusStations.signedStations().size()==8,"8 placas de serviço");
+        check(br.com.mineflux.core.NexusStations.byIndex(-1)==null&&br.com.mineflux.core.NexusStations.byIndex(45)==null,"índice inválido rejeitado");
+        for(int i=0;i<stations.size();i++)check(br.com.mineflux.core.NexusStations.byIndex(i)==stations.get(i),"foco estável");
         for(var station:stations){
             check(br.com.mineflux.core.NexusStations.at(station.x(),station.y(),station.z())==station,"estação única "+station);
             check(station.near(station.x()+.5,station.y()+.5,station.z()+.5),"alcance local");
@@ -628,10 +631,10 @@ public class CoreTest {
         for(int i=0;i<22;i++)check(exhibits.get(i).card().arcanaNumber()==i,"ordem dos Arcanos");
         check(exhibits.get(12).card().rarity==6,"Enforcado Cósmico");
         var anchors=NexusMaintenance.ANCHORS;
-        check(anchors.size()==42,"42 âncoras");
-        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==42,"UUIDs únicos");
+        check(anchors.size()==50,"50 âncoras");
+        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==50,"UUIDs únicos");
         check(anchors.stream().noneMatch(a->a.uuid(1).equals(a.uuid(2))),"identidade muda por geração");
-        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==42,"tags únicas");
+        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==50,"tags únicas");
         check(NexusMaintenance.portalBudget(0)==0&&NexusMaintenance.portalBudget(3)==10,"orçamento portal");
         check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
         var migration=new HashMap<String,String>();

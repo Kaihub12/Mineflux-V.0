@@ -19,20 +19,19 @@ final class NexusInteractions {
         var profile=Profile.of(player);
         if(profile.round().active())return false;
         switch(s.kind()){
-            case SELL, BAG, RECEIPT -> MineManager.show(player,true);
-            case BALANCE -> message(player,"station.mineflux.balance.detail",Economy.abbreviated(profile.coins()),profile.progression().level());
+            case SELL, BAG, RECEIPT, BALANCE -> {Profile.sync(player);MineManager.show(player,false);focus(player,s);}
             case ALBUM -> Curator.show(player,true);
             case TALENTS -> ProgressionService.show(player,true);
-            case WORKSHOP -> Workshop.show(player,true);
+            case WORKSHOP -> {Workshop.show(player,true);focus(player,s);}
             case GEAR -> {
                 var gear=Gear.values()[s.index()];
                 message(player,"station.mineflux.gear.detail",Component.translatable("item.mineflux."+gear.id),
                     profile.gear().level(gear),Gear.MAX_LEVEL,Economy.abbreviated(gear.price));
-                Workshop.show(player,true);
+                Workshop.show(player,true);focus(player,s);
             }
             case ARCANA -> {
                 var card=FluxCard.values()[s.index()];var album=profile.cards();
-                if(player.isShiftKeyDown())Curator.show(player,true);
+                if(player.isShiftKeyDown()){Curator.show(player,true);focus(player,s);}
                 else message(player,"station.mineflux.arcana.detail",card.numeral+" "+card.title,FluxCard.RARITIES[card.rarity],
                     card.ability,album.owned(card),album.equipped(card));
             }
@@ -49,6 +48,9 @@ final class NexusInteractions {
         }
         player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),SoundSource.PLAYERS,.25F,1.15F);
         return true;
+    }
+    private static void focus(ServerPlayer p,NexusStations.Station s){
+        PacketDistributor.sendToPlayer(p,new Network.StationFocus(NexusStations.ALL.indexOf(s)));
     }
     static NexusStations.Station frame(net.minecraft.world.entity.decoration.ItemFrame frame){
         for(var a:NexusMaintenance.ANCHORS)if(a.kind()==NexusMaintenance.Kind.GEAR&&frame.getTags().contains(a.tag()))return NexusStations.gear(a.index());

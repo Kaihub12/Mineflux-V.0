@@ -1,0 +1,60 @@
+package br.com.mineflux.client;
+
+import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.NexusStations.Kind;
+import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.mine.MiningConfig;
+import br.com.mineflux.net.Network;
+import br.com.mineflux.net.ServerActions;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.Locale;
+
+/** Dedicated market services. All transactions reuse existing server validation. */
+final class MarketServiceScreen extends Screen {
+    private final Kind service;
+    private int left,top;
+    private static final int W=326,H=190;
+    MarketServiceScreen(Kind service){super(Component.translatable("station.mineflux."+service.name().toLowerCase(Locale.ROOT)));this.service=service;}
+    private void button(int y,Component label,Runnable task,boolean active){
+        var b=new FluxButton(left+16,top+y,W-32,20,label,v->task.run());b.active=active;addRenderableWidget(b);
+    }
+    @Override protected void init(){
+        left=(width-W)/2;top=(height-H)/2;
+        var s=ClientHandlers.mining;if(s==null)return;
+        var r=s.round();
+        if(service==Kind.SELL)button(112,RoundScreen.text("sell"),()->send(ServerActions.SELL),r.pending()&&!r.active());
+        if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
+            ()->send(ServerActions.UPGRADE),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
+        if(service==Kind.RECEIPT||service==Kind.SELL)button(136,Component.translatable("station.mineflux.full_receipt"),()->minecraft.setScreen(new RoundScreen()),r.exists());
+        button(160,Component.translatable("gui.done"),this::onClose,true);
+    }
+    private void send(int action){
+        var s=ClientHandlers.mining;if(s!=null&&!s.round().active())
+            PacketDistributor.sendToServer(new Network.RoundAction(action,s.round().id(),s.tier()));
+    }
+    void refresh(){rebuildWidgets();}
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){
+        g.fill(0,0,width,height,0xA008101C);g.fill(left,top,left+W,top+H,0xF0111C2B);
+        g.renderOutline(left,top,W,H,0xFF6E829D);g.fill(left,top+27,left+W,top+29,0xFF32CBD8);
+    }
+    @Override public void render(GuiGraphics g,int mx,int my,float delta){
+        super.render(g,mx,my,delta);g.drawCenteredString(font,title,width/2,top+9,0xFF76F1E9);
+        var s=ClientHandlers.mining;if(s==null)return;var r=s.round();
+        g.drawString(font,Component.translatable("station.mineflux.balance.detail",Economy.abbreviated(ClientHandlers.coins),ClientHandlers.level),left+16,top+39,0xFFFFD773);
+        if(service==Kind.BAG){
+            g.drawString(font,Component.translatable("station.mineflux.bag.tier",s.tier(),MiningConfig.MAX_TIER),left+16,top+57,0xFFE2E8F0);
+            if(s.tier()<MiningConfig.MAX_TIER)g.drawString(font,Component.translatable("station.mineflux.bag.cost",Economy.abbreviated(s.upgradeCost())),left+16,top+73,0xFFE2E8F0);
+        }else if(service==Kind.BALANCE){
+            g.drawString(font,Component.translatable("station.mineflux.balance.points",ClientHandlers.skillPoints),left+16,top+57,0xFFE2E8F0);
+        }else if(r.exists()){
+            var name=Component.translatable("mine.mineflux."+Mine.byId(r.mine()).name().toLowerCase(Locale.ROOT));
+            g.drawString(font,RoundScreen.text("duration",name,RoundScreen.clock(r.duration())),left+16,top+57,0xFFE2E8F0);
+            g.drawString(font,RoundScreen.text("profit",Economy.abbreviated(r.payout())),left+16,top+73,0xFFFFD773);
+            g.drawString(font,RoundScreen.text(r.sold()?"status_sold":r.pending()?"status_pending":"status_empty"),left+16,top+89,r.pending()?0xFFFACC15:0xFF94A3B8);
+        }else g.drawString(font,RoundScreen.text("empty"),left+16,top+57,0xFF94A3B8);
+    }
+    @Override public boolean isPauseScreen(){return false;}
+}
