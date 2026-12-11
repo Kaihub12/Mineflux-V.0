@@ -18,6 +18,10 @@ public final class CardScreen extends Screen {
     private Curator.View view;
     private int left,top,rarity=-1,effect=-1,rank=-1,selected=-1,dragSource=-1,dragIndex=-1,selectedBuildSlot;
     private boolean buildMode;
+    private float uiScale=1.0f;
+    private int sx(int value){return Math.round(value*uiScale);}
+    private double logicalX(double x){return left+(x-left)/uiScale;}
+    private double logicalY(double y){return top+(y-top)/uiScale;}
     private static final int PAGE_SIZE=10;
     private int page;
     private String draggedCard="";
@@ -50,61 +54,62 @@ public final class CardScreen extends Screen {
         PacketDistributor.sendToServer(new Curator.Move(operation,source,target,card==null?"":card,view.album().revision()));
     }
     private void filterButton(int x,int w,String text,Runnable action){
-        var b=new FluxButton(left+x,top+84,w,18,Component.literal(text),button->{action.run();rebuildWidgets();});addRenderableWidget(b);
+        var b=new FluxButton(left+sx(x),top+sx(84),sx(w),Math.max(12,sx(18)),Component.literal(text),button->{action.run();rebuildWidgets();});addRenderableWidget(b);
     }
     @Override protected void init(){
-        left=(width-W)/2;top=(height-H)/2;
+        uiScale=Math.max(0.1f,Math.min(1.0f,Math.min((width-12)/(float)W,(height-12)/(float)H)));
+        left=(width-sx(W))/2;top=(height-sx(H))/2;
         if(buildMode){
             for(int i=0;i<FluxBuilds.SLOT_COUNT;i++){
                 final int slot=i;
                 var build=view.album().builds().at(i);
-                var button=new FluxButton(left+8+i*112,top+84,104,24,
+                var button=new FluxButton(left+sx(8+i*112),top+sx(84),sx(104),Math.max(12,sx(24)),
                         Component.translatable("gui.mineflux.build.slot",i+1,
                                 Component.translatable(build.saved()?"gui.mineflux.build.saved":"gui.mineflux.build.empty")),
                         b->{selectedBuildSlot=slot;rebuildWidgets();});
                 button.active=i!=selectedBuildSlot;
                 addRenderableWidget(button);
             }
-            var save=new FluxButton(left+8,top+305,112,17,
+            var save=new FluxButton(left+sx(8),top+sx(305),sx(112),Math.max(12,sx(17)),
                     Component.translatable("gui.mineflux.build.save"),b->sendBuild(0));
             save.active=view.editable()&&view.canShop();
             addRenderableWidget(save);
-            var apply=new FluxButton(left+124,top+305,112,17,
+            var apply=new FluxButton(left+sx(124),top+sx(305),sx(112),Math.max(12,sx(17)),
                     Component.translatable("gui.mineflux.build.apply"),b->sendBuild(1));
             apply.active=view.editable()&&view.canShop()&&view.album().builds().at(selectedBuildSlot).saved();
             addRenderableWidget(apply);
-            var delete=new FluxButton(left+240,top+305,112,17,
+            var delete=new FluxButton(left+sx(240),top+sx(305),sx(112),Math.max(12,sx(17)),
                     Component.translatable("gui.mineflux.build.delete"),b->sendBuild(2));
             delete.active=view.editable()&&view.canShop()&&view.album().builds().at(selectedBuildSlot).saved();
             addRenderableWidget(delete);
-            addRenderableWidget(new FluxButton(left+418,top+305,42,17,
+            addRenderableWidget(new FluxButton(left+sx(418),top+sx(305),sx(42),Math.max(12,sx(17)),
                     Component.translatable("gui.done"),b->onClose()));
-            addRenderableWidget(new FluxButton(left+357,top+305,57,17,
+            addRenderableWidget(new FluxButton(left+sx(357),top+sx(305),sx(57),Math.max(12,sx(17)),
                     Component.translatable("gui.mineflux.build.back"),b->{buildMode=false;rebuildWidgets();}));
             super.init();
             return;
         }
-        search=new EditBox(font,left+8,top+84,105,18,Component.literal("Pesquisar cartas"));search.setMaxLength(32);search.setValue(searchValue);
+        search=new EditBox(font,left+sx(8),top+sx(84),sx(105),Math.max(12,sx(18)),Component.literal("Pesquisar cartas"));search.setMaxLength(32);search.setValue(searchValue);
         search.setResponder(value->{searchValue=value;page=0;selected=0;});
         addRenderableWidget(search);
         filterButton(118,72,"Rar.: "+(rarity<0?"Todas":rarityLabel(rarity)),()->{saveSearch();page=0;selected=0;rarity=(rarity+2)%(FluxCard.RARITIES.length+1)-1;});
         filterButton(193,74,"Efeito: "+(effect<0?"Todos":shortEffect(ABILITIES.get(effect))),()->{saveSearch();page=0;selected=0;effect=(effect+2)%(ABILITIES.size()+1)-1;});
         filterButton(270,67,"Nv.: "+(rank<0?"Todos":""+(rank+1)),()->{saveSearch();page=0;selected=0;rank=(rank+2)%6-1;});
-        var clear=new FluxButton(left+340,top+84,120,18,Component.literal("Desequipar tudo"),b->send(3,0,0,""));
+        var clear=new FluxButton(left+sx(340),top+sx(84),sx(120),Math.max(12,sx(18)),Component.literal("Desequipar tudo"),b->send(3,0,0,""));
         clear.active=view.editable()&&!view.album().deck().isEmpty();addRenderableWidget(clear);
-        addRenderableWidget(new FluxButton(left+8,top+264,32,16,Component.literal("<"),b->turnPage(-1)));
-        addRenderableWidget(new FluxButton(left+207,top+264,32,16,Component.literal(">"),b->turnPage(1)));
-        var close=new FluxButton(left+418,top+305,42,17,Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
-        var buy=buyButton=new FluxButton(left+8,top+305,70,17,Component.literal("Comprar"),b->request(CardAlbum.Action.BUY));
+        addRenderableWidget(new FluxButton(left+sx(8),top+sx(264),sx(32),Math.max(12,sx(16)),Component.literal("<"),b->turnPage(-1)));
+        addRenderableWidget(new FluxButton(left+sx(207),top+sx(264),sx(32),Math.max(12,sx(16)),Component.literal(">"),b->turnPage(1)));
+        var close=new FluxButton(left+sx(418),top+sx(305),sx(42),Math.max(12,sx(17)),Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
+        var buy=buyButton=new FluxButton(left+sx(8),top+sx(305),sx(70),Math.max(12,sx(17)),Component.literal("Comprar"),b->request(CardAlbum.Action.BUY));
         buy.active=view.editable()&&view.canShop()&&selected()!=null&&selected().rarity<=view.maxRarity()
                 &&view.coins()>=selected().price();addRenderableWidget(buy);
-        var evolve=evolveButton=new FluxButton(left+82,top+305,76,17,Component.literal("Evoluir"),b->request(CardAlbum.Action.EVOLVE));
+        var evolve=evolveButton=new FluxButton(left+sx(82),top+sx(305),sx(76),Math.max(12,sx(17)),Component.literal("Evoluir"),b->request(CardAlbum.Action.EVOLVE));
         evolve.active=view.editable()&&view.canShop()&&selected()!=null&&view.album().level(selected())<CardAlbum.MAX_LEVEL
                 &&view.album().owned(selected())>Math.max(1,view.album().equipped(selected()))
                 &&view.coins()>=view.album().cost(CardAlbum.Action.EVOLVE,selected());addRenderableWidget(evolve);
-        var slot=new FluxButton(left+162,top+305,105,17,Component.literal("Espaço · "+(500*view.album().slots())),b->request(CardAlbum.Action.SLOT));
+        var slot=new FluxButton(left+sx(162),top+sx(305),sx(105),Math.max(12,sx(17)),Component.literal("Espaço · "+(500*view.album().slots())),b->request(CardAlbum.Action.SLOT));
         slot.active=view.editable()&&view.canShop()&&view.album().slots()<view.maxSlots()&&view.coins()>=500L*view.album().slots();addRenderableWidget(slot);
-        var builds=new FluxButton(left+271,top+305,140,17,Component.translatable("gui.mineflux.build.open"),
+        var builds=new FluxButton(left+sx(271),top+sx(305),sx(140),Math.max(12,sx(17)),Component.translatable("gui.mineflux.build.open"),
                 b->{buildMode=true;rebuildWidgets();});addRenderableWidget(builds);
         super.init();
     }
@@ -136,6 +141,7 @@ public final class CardScreen extends Screen {
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(super.mouseClicked(mx,my,button))return true;
+        mx=logicalX(mx);my=logicalY(my);
         if(buildMode)return false;
         int d=deckSlot(mx,my);
         if(button==0&&d>=0){
@@ -156,6 +162,7 @@ public final class CardScreen extends Screen {
     private void saveSearch(){if(search!=null)searchValue=search.getValue();}
     @Override public boolean mouseReleased(double mx,double my,int button){
         if(buildMode||button!=0||dragSource<0)return super.mouseReleased(mx,my,button);
+        mx=logicalX(mx);my=logicalY(my);
         int target=deckSlot(mx,my);int cell=cardCell(mx,my);
         if(dragSource==0&&target>=0&&!draggedCard.isEmpty())send(0,0,target,draggedCard);
         else if(dragSource==1&&target>=0)send(1,dragIndex,target,"");
@@ -208,7 +215,9 @@ public final class CardScreen extends Screen {
         g.renderTooltip(font,lines,Optional.empty(),net.minecraft.util.Mth.clamp((int)g.pose().last().pose().m30(),0,width),0);
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt){
-        g.fill(0,0,width,height,0xB8081018);g.fill(left,top,left+W,top+H,0xFF1C1729);
+        g.fill(0,0,width,height,0xB8081018);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
+        g.fill(left,top,left+W,top+H,0xFF1C1729);
         g.fill(left+1,top+1,left+W-1,top+2,0xFFE0BB73);g.renderOutline(left,top,W,H,0xFF957345);
         if(buildMode){
             g.fill(left+8,top+76,left+W-8,top+77,0xFF344553);
@@ -227,8 +236,11 @@ public final class CardScreen extends Screen {
             evolveButton.active=view.editable()&&view.canShop()&&c!=null&&album.level(c)<CardAlbum.MAX_LEVEL
                     &&album.owned(c)>Math.max(1,album.equipped(c))&&view.coins()>=album.cost(CardAlbum.Action.EVOLVE,c);
         }
-        super.render(g,mx,my,dt);var a=view.album();
-        if(buildMode){renderBuilds(g);return;}
+        super.render(g,mx,my,dt);
+        mx=(int)logicalX(mx);my=(int)logicalY(my);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
+        var a=view.album();
+        if(buildMode){renderBuilds(g);g.pose().popPose();return;}
         g.drawString(font,"MINEFLUX · ARCANOS MAIORES",left+10,top+9,0xFF75F0D7);
         g.drawString(font,"Deck "+a.deck().size()+"/"+Math.min(a.slots(),view.maxSlots())+"   Venda ×"+fmt(a.sale())+"   Fluxcoins "+Economy.abbreviated(view.coins()),left+10,top+19,0xFFFFD773);
         for(int i=0;i<12;i++){
@@ -282,6 +294,7 @@ public final class CardScreen extends Screen {
             if(synergy!=null)g.renderTooltip(font,List.of(Component.translatable(synergy.nameKey()),Component.translatable(synergy.descKey())),Optional.empty(),mx,my);
         }
         ArcanaReveal.render(g);
+        g.pose().popPose();
     }
     private void renderBuilds(GuiGraphics g){
         g.drawString(font,Component.translatable("gui.mineflux.build.title"),left+10,top+9,0xFF75F0D7);
