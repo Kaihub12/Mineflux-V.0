@@ -35,9 +35,10 @@ public class MenuScreen extends Screen {
             int y = top + 30;
             if (inHub) {
                 for (HubLayout.Sector sector : HubLayout.Sector.values()) {
-                    button(y, "sector.mineflux." + sector.name().toLowerCase(Locale.ROOT), sector.ordinal());
-                    y += 23;
+                    int i=sector.ordinal();
+                    addRenderableWidget(new FluxButton(left+20+(i%2)*205,y+(i/2)*23,195,19,Component.translatable("sector.mineflux."+sector.name().toLowerCase(Locale.ROOT)),b->action(i)));
                 }
+                y += ((HubLayout.Sector.values().length+1)/2)*23;
                 addRenderableWidget(new FluxButton(left + 30, y, W - 60, 19,
                         Component.translatable("progression.mineflux.menu"), b ->
                         PacketDistributor.sendToServer(new Network.ProgressionAction(0, "", 0))));

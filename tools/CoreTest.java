@@ -15,6 +15,7 @@ import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.core.MiningRound;
@@ -614,6 +615,20 @@ public class CoreTest {
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
+        var anchors=NexusMaintenance.ANCHORS;
+        check(anchors.size()==20,"20 âncoras");
+        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==20,"UUIDs únicos");
+        check(anchors.stream().noneMatch(a->a.uuid(1).equals(a.uuid(2))),"identidade muda por geração");
+        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==20,"tags únicas");
+        check(NexusMaintenance.portalBudget(0)==0&&NexusMaintenance.portalBudget(3)==10,"orçamento portal");
+        check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
+        var migration=new HashMap<String,String>();
+        for(int previous:new int[]{0,10,11,12}){
+            migration.clear();NexusMaintenance.migration(previous,(x,y,z,state)->migration.put(key(x,y,z),state));
+            for(var e:W.entrySet())check(e.getValue().equals(migration.get(e.getKey())),"migração final "+previous);
+        }
+        migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
+        check(migration.isEmpty(),"não reconstruir versão atual");
         check(HubLayout.VERSION==13 && HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42,"dimensões Nexus Reborn");
         check(HubLayout.gearDisplays().size()==Gear.values().length,"seis ferramentas preservadas");
         for(var role:HubLayout.Role.values())

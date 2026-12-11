@@ -3,6 +3,7 @@ package br.com.mineflux.hub;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.entity.HubNpc;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
@@ -11,6 +12,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.List;
+import net.minecraft.world.entity.Entity;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -43,37 +47,40 @@ public final class HubManager {
             if (data.version() > HubLayout.VERSION) throw new IllegalStateException("Nexus de versão posterior; restaure a versão correta do mod.");
             build(level, data.version());
             data.markBuilt(HubLayout.VERSION);
-            spawnNpcs(level, data.generation());
         }
-        if (!data.gearDisplaysMounted()) {
-            spawnGearDisplays(level);
-            data.markGearDisplaysMounted();
-        }
-        if (!data.portalDisplaysMounted()) {
-            spawnPortalDisplays(level);
-            data.markPortalDisplaysMounted();
-        }
+        // Serviços são reconciliados perto dos jogadores, após o carregamento dos chunks.
+        // Flags históricas permanecem no save, mas não impedem reparar entidades ausentes.
         return level;
     }
 
     private static void build(ServerLevel level, int previous) {
-        place(level, sink -> { if(previous>0&&previous<11) HubLayout.clearLegacy(sink); if(previous==11) HubLayout.clearProvisionalDistricts(sink); if(previous==11||previous==12) HubLayout.clearProvisionalEvolution(sink); HubLayout.build(sink); });
+        place(level, sink -> NexusMaintenance.migration(previous,sink));
     }
 
     /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */
     public static void place(ServerLevel level, Consumer<HubLayout.Sink> layout) {
         Map<String, BlockState> parsed = new HashMap<>();
-        Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
-        layout.accept((x, y, z, text) -> plan.put(new BlockPos(x, y, z), parsed.computeIfAbsent(text, HubManager::parse)));
-        // 1ª passada sem atualizar vizinhos; 2ª conecta grades e blocos semelhantes.
-        plan.forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
-        plan.forEach((pos, state) -> {
-            if (state.isAir()) return;
-            BlockState shaped = Block.updateFromNeighbourShapes(state, level, pos);
-            if (shaped != state && !shaped.isAir()) {
-                level.setBlock(pos, shaped, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            }
+        Map<Long,Map<BlockPos,BlockState>> chunks=new TreeMap<>();
+        // Valida todos os estados antes da primeira escrita; última escrita por coordenada vence.
+        layout.accept((x,y,z,text)->{
+            long key=((long)(x>>4)<<32)|((z>>4)&0xffffffffL);
+            chunks.computeIfAbsent(key,k->new LinkedHashMap<>()).put(new BlockPos(x,y,z),parsed.computeIfAbsent(text,HubManager::parse));
         });
+        long started=System.nanoTime();int writes=0,skipped=0;
+        for(var chunk:chunks.values())for(var e:chunk.entrySet()){
+            var pos=e.getKey();var state=e.getValue();
+            if(level.getBlockState(pos).equals(state)){skipped++;continue;}
+            level.setBlock(pos,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);writes++;
+        }
+        // Mantém uma segunda passada global: fronteiras entre chunks já existem.
+        for(var chunk:chunks.values())for(var e:chunk.entrySet()){
+            var pos=e.getKey();var state=e.getValue();if(state.isAir())continue;
+            BlockState shaped=Block.updateFromNeighbourShapes(state,level,pos);
+            if(!shaped.isAir()&&!level.getBlockState(pos).equals(shaped)){
+                level.setBlock(pos,shaped,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);writes++;
+            }
+        }
+        if(level.dimension()==HUB)com.mojang.logging.LogUtils.getLogger().info("MineFlux HUB: {} chunks, {} escritas, {} blocos inalterados, {} ms",chunks.size(),writes,skipped,(System.nanoTime()-started)/1_000_000);
     }
 
     private static BlockState parse(String text) {
@@ -84,60 +91,69 @@ public final class HubManager {
         }
     }
 
-    private static void spawnNpcs(ServerLevel level, int generation) {
-        // Reconstruções do HUB removem entidades salvas da geração anterior antes do respawn.
-        AABB hubBounds = new AABB(-HubLayout.HALF - 8, level.getMinBuildHeight(), -HubLayout.HALF - 8,
-                HubLayout.HALF + 8, level.getMaxBuildHeight(), HubLayout.HALF + 8);
-        for (HubNpc old : level.getEntitiesOfClass(HubNpc.class, hubBounds)) old.discard();
-        for (HubLayout.Role role : HubLayout.Role.values()) {
-            HubNpc npc = ModContent.HUB_NPC.get().create(level);
-            if (npc == null) continue;
-            npc.configure(role, generation);
-            level.addFreshEntity(npc);
+    /** Apenas entidades do mod; UUID por geração + âncora, inclusive após recarregar chunks. */
+    static boolean managed(Entity e){
+        return e instanceof HubNpc||e.getTags().contains("mineflux_nexus_gear_display")||e.getTags().contains("mineflux_nexus_portal_display");
+    }
+
+    static boolean validManaged(ServerLevel level,Entity e){
+        int generation=HubData.get(level).generation();
+        for(var a:NexusMaintenance.ANCHORS)if(e.getTags().contains(a.tag())&&e.getUUID().equals(a.uuid(generation))){
+            return switch(a.kind()){
+                case NPC -> e instanceof HubNpc npc&&npc.role().ordinal()==a.index();
+                case GEAR -> e instanceof ItemFrame&&e.getTags().contains("mineflux_nexus_gear_display")&&e.getTags().contains("mineflux_wall_mounted");
+                case PORTAL -> e instanceof Display.ItemDisplay&&e.getTags().contains("mineflux_nexus_portal_display");
+            };
+        }
+        return false;
+    }
+
+    static void reconcile(ServerPlayer player){
+        ServerLevel level=player.serverLevel();if(level.dimension()!=HUB)return;
+        HubData data=HubData.get(level);if(data.version()!=HubLayout.VERSION)return;
+        for(var a:NexusMaintenance.ANCHORS){
+            double dx=player.getX()-a.x(),dz=player.getZ()-a.z();
+            if(dx*dx+dz*dz>32*32||!level.hasChunkAt(new BlockPos(a.x(),a.y(),a.z())))continue;
+            Entity existing=level.getEntity(a.uuid(data.generation()));
+            if(existing!=null&&!existing.isRemoved()&&validManaged(level,existing))continue;
+            if(existing!=null)existing.discard();
+            var bounds=new AABB(a.x()-1,a.y()-1,a.z()-1,a.x()+2,a.y()+2,a.z()+2);
+            for(Entity old:level.getEntitiesOfClass(Entity.class,bounds))
+                if(managed(old)&&!validManaged(level,old))old.discard();
+            Entity e=createAnchor(level,a,data.generation());if(e==null)continue;
+            e.addTag(a.tag());e.setUUID(a.uuid(data.generation()));
+            level.addFreshEntity(e);
         }
     }
 
-    private static void spawnGearDisplays(ServerLevel level) {
-        AABB bounds=new AABB(-HubLayout.HALF-8,level.getMinBuildHeight(),-HubLayout.HALF-8,
-                HubLayout.HALF+8,level.getMaxBuildHeight(),HubLayout.HALF+8);
-        for(ItemFrame old:level.getEntitiesOfClass(ItemFrame.class,bounds))
-            if(old.getTags().contains("mineflux_nexus_gear_display"))old.discard();
-        for(HubLayout.GearDisplay point:HubLayout.gearDisplays()){
-            ItemFrame display=new ItemFrame(level,new BlockPos(point.x(),point.y(),point.z()),Direction.EAST);
-            display.setItem(new ItemStack(ModContent.gearItem(point.gear())),false);
-            display.addTag("mineflux_wall_mounted");
-            display.setInvulnerable(true);display.addTag("mineflux_nexus_gear_display");
-            level.addFreshEntity(display);
+    private static Entity createAnchor(ServerLevel level,NexusMaintenance.Anchor a,int generation){
+        switch(a.kind()){
+            case NPC -> {
+                HubNpc npc=ModContent.HUB_NPC.get().create(level);if(npc==null)return null;
+                npc.configure(HubLayout.Role.byId(a.index()),generation);return npc;
+            }
+            case GEAR -> {
+                ItemFrame d=new ItemFrame(level,new BlockPos(a.x(),a.y(),a.z()),Direction.EAST);
+                d.setItem(new ItemStack(ModContent.gearItem(br.com.mineflux.core.Gear.values()[a.index()])),false);
+                d.addTag("mineflux_wall_mounted");d.addTag("mineflux_nexus_gear_display");d.setInvulnerable(true);return d;
+            }
+            case PORTAL -> {
+                MineLayout.Mine mine=MineLayout.Mine.byId(a.index());
+                ItemStack stack=new ItemStack(ModContent.PORTAL_PROJECTION.get());
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(mine.ordinal()+1));
+                Display.ItemDisplay d=new Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY,level);
+                CompoundTag style=new CompoundTag(),brightness=new CompoundTag();
+                style.putString("item_display","fixed");style.putFloat("view_range",2.0F);
+                brightness.putInt("sky",15);brightness.putInt("block",15);style.put("brightness",brightness);
+                var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(8.2F,12.2F,0.9F),null);
+                style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
+                style.put("item",stack.save(level.registryAccess()));d.load(style);
+                d.addTag("mineflux_nexus_portal_display");d.setInvulnerable(true);
+                d.setPos(a.x()+.5,HubLayout.FLOOR+7.1,a.z()+.5);
+                if(MineLayout.portalCenter(mine)[1]>0)d.setYRot(180f);return d;
+            }
         }
-    }
-
-    private static void spawnPortalDisplays(ServerLevel level) {
-        AABB bounds = new AABB(-HubLayout.HALF - 8, level.getMinBuildHeight(), -HubLayout.HALF - 8,
-                HubLayout.HALF + 8, level.getMaxBuildHeight(), HubLayout.HALF + 8);
-        for (Display.ItemDisplay old : level.getEntitiesOfClass(Display.ItemDisplay.class, bounds))
-            if (old.getTags().contains("mineflux_nexus_portal_display")) old.discard();
-        for (MineLayout.Mine mine : MineLayout.Mine.values()) {
-            int[] center = MineLayout.portalCenter(mine);
-            int planeZ = MineLayout.portalPlaneZ(mine);
-            ItemStack stack = new ItemStack(ModContent.PORTAL_PROJECTION.get());
-            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
-                    new net.minecraft.world.item.component.CustomModelData(mine.ordinal() + 1));
-            Display.ItemDisplay display = new Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY, level);
-            CompoundTag style = new CompoundTag();
-            style.putString("item_display", "fixed");
-            style.putFloat("view_range", 2.0F);
-            CompoundTag brightness = new CompoundTag();
-            brightness.putInt("sky",15);brightness.putInt("block",15);style.put("brightness",brightness);
-            var transform = new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(8.2F,12.2F,0.9F),null);
-            style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
-            style.put("item", stack.save(level.registryAccess()));
-            display.load(style);
-            display.addTag("mineflux_nexus_portal_display");
-            display.setInvulnerable(true);
-            display.setPos(center[0] + .5, HubLayout.FLOOR + 7.1, planeZ + .5);
-            if (center[1] > 0) display.setYRot(180f);
-            level.addFreshEntity(display);
-        }
+        throw new IllegalStateException("Tipo de âncora inválido");
     }
 
     public static boolean inHub(ServerPlayer player) {
