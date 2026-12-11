@@ -222,10 +222,12 @@ public final class CardScreen extends Screen {
         if(buildMode){
             g.fill(left+8,top+76,left+W-8,top+77,0xFF344553);
             g.fill(left+8,top+290,left+W-8,top+291,0xFF344553);
+            g.pose().popPose();
             return;
         }
         g.fill(left+8,top+29,left+W-8,top+30,0xFF425564);g.fill(left+8,top+77,left+W-8,top+78,0xFF344553);
         g.fill(left+247,top+108,left+248,top+294,0xFF344553);g.fill(left+8,top+295,left+W-8,top+296,0xFF344553);
+        g.pose().popPose();
     }
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
         // Search changes selection without rebuilding the screen: keep controls consistent with it.
