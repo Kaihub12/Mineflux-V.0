@@ -2,6 +2,14 @@
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
 
+## Nexus Reborn V4 — integração candidata
+
+2026-12-11 — Nexus Reborn V4: integração em branch de validação. Importados os módulos Java exatos da V4 (fundações, 10 pontes, reator de 42 blocos, Santuário dos 22 Arcanos e distritos provisórios), adaptados ao pacote core. HubLayout v11 (257×257) passa a gerar a mesma geometria usada no preview/servidor desta branch. IDs de papéis, setores, minas, cartas e recompensas preservados. Atualizadas coordenadas dos seis NPCs, cinco atalhos, oito gatilhos e projeções dos portais, seis suportes de equipamentos, parede interativa de três escolhas e quatro segredos com os mesmos índices de resgate. Limpeza do volume legado somente durante migração da dimensão HUB; login em posição obstruída retorna ao spawn. CoreTest valida o novo layout e os serviços; exportador CI reutiliza HubLayout. PR em validação: compilação/CI, teste de save com backup, cliente, multiplayer, projeções, iluminação/sky e desempenho pendentes; não ativar na main antes da validação. Geometria e colisões reais não equivalem a teste manual.
+
+## Nexus Preview
+
+Execute `bash tools/preview_nexus.sh` com JDK 21 (Git Bash no Windows), abra `build/nexus-preview/index.html` no navegador ou baixe o artefato `nexus-preview` no GitHub Actions. Não exige Minecraft nem servidor web.
+
 ## Nexus Reborn — primeira etapa
 
 Os 22 Arcanos substituem as cartas antigas por identidade persistente. Os 22 PNGs aprovados estão incorporados ao projeto. A 0.15.0 foi integrada à main e aprovada no CI (run 48611316319). A 0.15.1 acrescenta arcos, iluminação e marcos de distrito, álbum paginado com prévia maior e probabilidade real de aparecer no pacote. Validação desta nova etapa pendente. Veja [PROJECT_STATE.md](PROJECT_STATE.md) e [NEXT_TASK.md](NEXT_TASK.md).

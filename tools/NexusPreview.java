@@ -1,0 +1,70 @@
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineLayout;
+import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.io.*;
+import java.util.*;
+import java.util.zip.GZIPOutputStream;
+
+/** Exporta a geometria final do MESMO gerador usado pelo servidor, sem inicializar o Minecraft. */
+public final class NexusPreview {
+    record Pos(int x,int y,int z) implements Comparable<Pos> {
+        public int compareTo(Pos o) {
+            int c=Integer.compare(y,o.y);if(c==0)c=Integer.compare(z,o.z);if(c==0)c=Integer.compare(x,o.x);return c;
+        }
+    }
+    static TreeMap<Pos,String> generate() {
+        var world=new TreeMap<Pos,String>();
+        HubLayout.build((x,y,z,state)->{
+            var p=new Pos(x,y,z);
+            if(state.equals("minecraft:air"))world.remove(p);else world.put(p,state);
+        });
+        return world;
+    }
+    static String json(String s) {return "\""+s.replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n")+"\"";}
+    static void require(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}
+    static String marker(String label,int x,int y,int z) {
+        return "["+json(label)+","+x+","+y+","+z+"]";
+    }
+    public static void main(String[] args)throws Exception{
+        Path template=Path.of(args.length>0?args[0]:"tools/nexus-preview.html");
+        Path output=Path.of(args.length>1?args[1]:"build/nexus-preview/index.html");
+        var world=generate();
+        require(!world.isEmpty(),"gerador vazio");
+        require(world.equals(generate()),"geração não determinística");
+        require(world.keySet().stream().allMatch(p->Math.abs(p.x)<=HubLayout.HALF&&Math.abs(p.z)<=HubLayout.HALF&&p.y>=-64&&p.y<320),"bloco fora dos limites");
+        var palette=new ArrayList<>(new TreeSet<>(world.values()));
+        require(palette.size()<65536,"paleta excede formato");
+        Map<String,Integer> ids=new HashMap<>();for(int i=0;i<palette.size();i++)ids.put(palette.get(i),i);
+        int minY=world.firstKey().y,maxY=world.lastKey().y;
+        var bytes=new ByteArrayOutputStream();
+        try(var data=new DataOutputStream(bytes)){
+            for(var e:world.entrySet()){
+                var p=e.getKey();data.writeShort(p.x);data.writeShort(p.y);data.writeShort(p.z);data.writeShort(ids.get(e.getValue()));
+            }
+        }
+        require(bytes.size()==world.size()*8,"registro de voxel inválido");
+        var points=new ArrayList<String>();
+        var spawn=HubLayout.SPAWN;points.add(marker("Spawn",spawn.x(),spawn.y(),spawn.z()));
+        require(world.containsKey(new Pos(spawn.x(),spawn.y()-1,spawn.z())),"spawn sem piso");
+        for(var role:HubLayout.Role.values()){
+            var p=role.pos;require(world.containsKey(new Pos(p.x(),p.y()-1,p.z())),"NPC sem piso: "+role);
+            points.add(marker(role.name(),p.x(),p.y(),p.z()));
+        }
+        for(var mine:MineLayout.Mine.values()){
+            int[] p=MineLayout.portalCenter(mine);
+            points.add(marker("Portal "+mine.name(),p[0],HubLayout.FLOOR+1,p[1]));
+        }
+        String data="{\"version\":"+HubLayout.VERSION+",\"floor\":"+HubLayout.FLOOR+",\"half\":"+HubLayout.HALF+
+            ",\"minY\":"+minY+",\"maxY\":"+maxY+",\"count\":"+world.size()+
+            ",\"commit\":"+json(System.getenv().getOrDefault("GITHUB_SHA","local"))+
+            ",\"palette\":["+String.join(",",palette.stream().map(NexusPreview::json).toList())+
+            "],\"markers\":["+String.join(",",points)+"],\"voxels\":"+json(Base64.getEncoder().encodeToString(bytes.toByteArray()))+"}";
+        String html=Files.readString(template,StandardCharsets.UTF_8);
+        require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
+        Files.createDirectories(output.toAbsolutePath().getParent());
+        Files.writeString(output,html.replace("/*__NEXUS_DATA__*/null",data),StandardCharsets.UTF_8);
+        System.out.printf(Locale.ROOT,"Nexus v%d: %d blocos finais, %d estados, altura %d..%d, %d marcadores. %s%n",
+            HubLayout.VERSION,world.size(),palette.size(),minY,maxY,points.size(),output);
+    }
+}

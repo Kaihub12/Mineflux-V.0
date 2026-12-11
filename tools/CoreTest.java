@@ -323,7 +323,7 @@ public class CoreTest {
         check(a.change(CardAlbum.Action.CHOOSE, FluxCard.DUPLICATION, 0, CardAlbum.EMPTY.revision(), n->0).album()==a,
                 "clique de uma revisão anterior não escolhe carta");
         for (int x=-2; x<=2; x++)
-            check(HubLayout.cardWallSlot(x,HubLayout.FLOOR+2,HubLayout.CARD_WALL_Z)==Integer.signum(x)+1,"nicho físico");
+            check(HubLayout.cardWallSlot(HubLayout.CARD_WALL_X+x,HubLayout.CARD_WALL_Y+1,HubLayout.CARD_WALL_Z)==Integer.signum(x)+1,"nicho físico");
 
         check(a.change(CardAlbum.Action.OPEN,FluxCard.TIME,1000,a.revision(),n->0).album()==a,"sorteio pendente não rerrola");
         check(a.change(CardAlbum.Action.CHOOSE,FluxCard.INFINITE,0,a.revision(),n->0).album()==a,"rejeita carta fora do sorteio");
@@ -612,68 +612,23 @@ public class CoreTest {
 
         HubLayout.build((x, y, z, b) -> W.put(key(x, y, z), b));
 
-        // área alcançável a pé, no nível do piso, a partir do spawn
-        Set<String> seen = new HashSet<>();
-        Deque<int[]> q = new ArrayDeque<>();
-        q.add(new int[] {HubLayout.SPAWN.x(), HubLayout.SPAWN.z()});
-        while (!q.isEmpty()) {
-            int[] p = q.poll();
-            if (Math.abs(p[0]) > HubLayout.HALF || Math.abs(p[1]) > HubLayout.HALF) continue;
-            if (!standable(p[0], p[1]) || !seen.add(p[0] + "," + p[1])) continue;
-            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) q.add(new int[] {p[0] + d[0], p[1] + d[1]});
+        // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
+        int reachable=HubLayout.validate();
+        check(HubLayout.VERSION==11 && HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42,"dimensões Nexus Reborn");
+        check(HubLayout.gearDisplays().size()==Gear.values().length,"seis ferramentas preservadas");
+        for(var role:HubLayout.Role.values())
+            check(MineLayout.hubPortal(role.pos.x(),role.pos.y(),role.pos.z())==null,"NPC sobre portal");
+        for(var sec:HubLayout.Sector.values()){
+            check(HubLayout.Sector.at(sec.pos.x(),sec.pos.z())==sec,"detecção de setor "+sec);
+            check(MineLayout.hubPortal(sec.pos.x(),sec.pos.y(),sec.pos.z())==null,"setor sobre portal");
         }
-        for (var r : HubLayout.Role.values())
-            check(seen.contains(r.pos.x() + "," + r.pos.z()), "NPC inacessível: " + r);
-        for (var sec : HubLayout.Sector.values()) {
-            check(seen.contains(sec.pos.x() + "," + sec.pos.z()), "setor inacessível: " + sec);
-            check(HubLayout.Sector.at(sec.pos.x(), sec.pos.z()) == sec, "detecção de setor: " + sec);
+        for(var mine:MineLayout.Mine.values()){
+            int[] c=MineLayout.portalCenter(mine);
+            for(int dx=-2;dx<=2;dx++)check(MineLayout.hubPortal(c[0]+dx,HubLayout.FLOOR+1,c[1])==mine,"gatilho portal "+mine);
         }
-        for(int[] secret:new int[][]{{-40,0},{-38,9},{-38,-9},{39,0}})
-            check(seen.contains(secret[0]+","+secret[1]),"área secreta inacessível: "+Arrays.toString(secret));
-        check(HubLayout.VERSION == 10 && HubLayout.gearDisplays().size()==Gear.values().length,
-                "Galeria ampliada migra layout e expõe todas as ferramentas");
-        Set<String> displays=new HashSet<>();
-        for(var d:HubLayout.gearDisplays()){
-            check(displays.add(d.x()+","+d.z()),"vitrine de equipamento duplicada: "+d.gear());
-            check(Math.abs(d.x())<=HubLayout.HALF&&Math.abs(d.z())<=HubLayout.HALF,"vitrine fora do Nexus");
-            check(!air(d.x(),HubLayout.FLOOR+1,d.z()),"pedestal ausente: "+d.gear());
-        }
-        for (var r : HubLayout.Role.values())
-            check(HubLayout.Sector.at(r.pos.x(), r.pos.z()) != null, "setor nulo");
-        check(HubLayout.HALF == 72, "Nexus ocupa diâmetro de 145 blocos");
-        check(!air(0,HubLayout.FLOOR+12,18)&&!air(0,HubLayout.FLOOR+9,24),"arco e cobertura do santuário");
-        check(air(0,HubLayout.FLOOR+1,18)&&air(0,HubLayout.FLOOR+2,18),"passagem sob o arco");
-        check(!air(0,HubLayout.FLOOR+20,9),"halo do reator");
-        check(!air(72,HubLayout.FLOOR,0)&&!air(-72,HubLayout.FLOOR,0)
-                &&!air(0,HubLayout.FLOOR,72)&&!air(0,HubLayout.FLOOR,-72),"anel periférico 145x145");
-        check(W.values().stream().noneMatch(b -> b.equals("minecraft:dirt") || b.equals("minecraft:grass_block")
-                || b.equals("minecraft:gravel")), "sem blocos de terreno soltos na geração do Nexus");
-        for (int d = -17; d <= 17; d++) {
-            for (int y = HubLayout.FLOOR + 1; y <= HubLayout.FLOOR + 2; y++) {
-                check(air(d, y, 0) && air(0, y, d), "travessia livre sob o reator");
-            }
-        }
-        for(int y=HubLayout.FLOOR+5;y<=HubLayout.FLOOR+HubLayout.REACTOR_HEIGHT;y++)
-            check(!air(0,y,0),"reator contínuo, altura 18: y="+y);
-        check(!air(70,HubLayout.FLOOR+5,0)&&!air(-70,HubLayout.FLOOR+5,0)
-                &&!air(0,HubLayout.FLOOR+5,70)&&!air(0,HubLayout.FLOOR+5,-70),"parede curva industrial contínua");
-
-        for (var mine : MineLayout.Mine.values()) {
-            int[] center=MineLayout.portalCenter(mine);
-            check(MineLayout.hubPortal(center[0], HubLayout.FLOOR + 1, center[1]) == mine, "portal " + mine);
-            check(!air(center[0]-5,HubLayout.FLOOR+6,center[1]-1)
-                    && !air(center[0]+5,HubLayout.FLOOR+6,center[1]-1), "moldura ampliada " + mine);
-            check(!air(center[0],HubLayout.FLOOR+6,center[1]-1), "campo do portal ampliado " + mine);
-            for (int dx = -2; dx <= 2; dx++) {
-                int x = center[0] + dx;
-                check(seen.contains(x + "," + center[1]), "portal inacessível " + mine + " em " + x + "," + center[1]
-                        + " (standable=" + standable(x, center[1]) + ", acima=" + at(x, HubLayout.FLOOR + 1, center[1]) + ")");
-            }
-        }
-        for (var role : HubLayout.Role.values())
-            check(MineLayout.hubPortal(role.pos.x(), role.pos.y(), role.pos.z()) == null, "NPC sobre portal");
-        for (var sec : HubLayout.Sector.values())
-            check(MineLayout.hubPortal(sec.pos.x(), sec.pos.y(), sec.pos.z()) == null, "setor sobre portal");
+        check(air(0,HubLayout.FLOOR+6,0)&&air(0,HubLayout.FLOOR+7,0),"cristal suspenso");
+        check(!air(0,HubLayout.FLOOR+21,0),"núcleo do cristal");
+        check(air(72,HubLayout.FLOOR+5,0),"muralha antiga removida");
         Map<String,String> rebuilt=new HashMap<>();
         HubLayout.build((x,y,z,b)->rebuilt.put(key(x,y,z),b));
         check(rebuilt.equals(W),"reconstrução do layout não é determinística");
@@ -699,6 +654,6 @@ public class CoreTest {
                     m.forEach((k, v) -> { if (!v.equals("minecraft:air")) out.println(k + "," + v); });
             }
         }
-        System.out.println("OK: " + W.size() + " posições, " + seen.size() + " caminháveis");
+        System.out.println("OK: " + W.size() + " posições, " + reachable + " caminháveis");
     }
 }

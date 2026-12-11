@@ -112,12 +112,10 @@ public final class MineLayout {
 
     /** Centros frontais da galeria, usados pelos gatilhos de entrada e pelos displays. */
     public static int[] portalCenter(Mine mine) {
-        return switch (mine) {
-            case IRON -> new int[] {-42, -48}; case CRYSTAL -> new int[] {-30, -48}; case MAGMA -> new int[] {-18, -48};
-            case GLACIAL -> new int[] {-6, -48}; case RADIOACTIVE -> new int[] {6, -48};
-            case ABYSSAL -> new int[] {18, -48}; case COSMIC -> new int[] {30, -48}; case FLUX -> new int[] {42, -48};
-        };
+        int i=mine.ordinal();return new int[]{70+(i%4)*12,i<4?-11:11};
     }
+
+    public static int portalPlaneZ(Mine mine){return mine.ordinal()<4?-13:13;}
 
     public static boolean onExit(Mine mine, int x, int y, int z) {
         return y == FLOOR + 1 && z == ROOM - 2 && Math.abs(x - mine.originX()) <= 1;

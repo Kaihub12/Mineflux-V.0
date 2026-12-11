@@ -1,3 +1,15 @@
+## Nexus Reborn V4 — integração candidata
+
+2026-12-11 — Nexus Reborn V4: integração em branch de validação. Importados os módulos Java exatos da V4 (fundações, 10 pontes, reator de 42 blocos, Santuário dos 22 Arcanos e distritos provisórios), adaptados ao pacote core. HubLayout v11 (257×257) passa a gerar a mesma geometria usada no preview/servidor desta branch. IDs de papéis, setores, minas, cartas e recompensas preservados. Atualizadas coordenadas dos seis NPCs, cinco atalhos, oito gatilhos e projeções dos portais, seis suportes de equipamentos, parede interativa de três escolhas e quatro segredos com os mesmos índices de resgate. Limpeza do volume legado somente durante migração da dimensão HUB; login em posição obstruída retorna ao spawn. CoreTest valida o novo layout e os serviços; exportador CI reutiliza HubLayout. PR em validação: compilação/CI, teste de save com backup, cliente, multiplayer, projeções, iluminação/sky e desempenho pendentes; não ativar na main antes da validação. Geometria e colisões reais não equivalem a teste manual.
+
+Prioridade: CI do PR, inspeção do preview e teste de migração em cópia de mundo. V5 Oficina somente sobre os módulos desta branch após confirmar integração; não usar protótipo externo como fonte independente.
+
+## Nexus Reborn — visualizador estrutural
+
+Nexus Reborn — fase 1, visualizador estrutural (2026-12-10). O exportador `tools/NexusPreview.java` usa diretamente `HubLayout.build(Sink)` e resolve a última escrita de cada coordenada, descartando ar. `tools/preview_nexus.sh` gera `build/nexus-preview/index.html` autocontido, com WebGL, planta superior, corte por altura, órbita, zoom e marcadores de spawn/NPCs/portais. CI publica `nexus-preview`. Testa geração determinística, limites e piso dos pontos de serviço. Não altera mundo, versão de layout, coordenadas de serviços ou protocolo. Blocos são cubos de cor aproximada, sem modelos/entidades/texturas, regras físicas ou iluminação real. Validação visual no navegador e cliente Minecraft pendente; nova arquitetura de ilhas ainda não iniciada.
+
+Próxima entrega: validar a prévia do layout existente, congelar coordenadas funcionais e criar módulos de fundação/ilhas e pontes, com teste de acessibilidade e geração segura antes de ativar no jogo.
+
 ## Validação final do candidato Arcana
 
 - Conferir CI do último commit; executar cliente com duas câmaras, seleção por Shift+B, todos os 22 efeitos, animação, pacote, save antigo, saída antecipada e purificação.

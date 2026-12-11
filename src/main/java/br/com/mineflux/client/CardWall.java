@@ -63,7 +63,7 @@ final class CardWall {
             level = mc.level;
         }
         if (view == null || level == null || mc.player == null || level.dimension() != HubManager.HUB
-                || mc.player.distanceToSqr(0.5, HubLayout.FLOOR + 1, HubLayout.CARD_WALL_Z) > 144) {
+                || mc.player.distanceToSqr(HubLayout.CARD_WALL_X + 0.5, HubLayout.CARD_WALL_Y, HubLayout.CARD_WALL_Z) > 144) {
             if (displayedPacks >= 0) removeCards();
             return;
         }
@@ -92,8 +92,8 @@ final class CardWall {
             }
             if (CARDS[slot] != null) {
                 double rise = choices.isEmpty() ? 0 : Math.min(1.0, Math.max(0.0, age / 10.0));
-                double x = 1.5 * (slot - 1) + 0.5;
-                double y = HubLayout.FLOOR + (choices.isEmpty() ? 1.95 : 1.34) + 0.20 * rise + 0.075 * Mth.sin(level.getGameTime() * 0.12F + slot);
+                double x = HubLayout.CARD_WALL_X + 1.5 * (slot - 1) + 0.5;
+                double y = HubLayout.CARD_WALL_Y - 1 + (choices.isEmpty() ? 1.95 : 1.34) + 0.20 * rise + 0.075 * Mth.sin(level.getGameTime() * 0.12F + slot);
                 double z = HubLayout.CARD_WALL_Z - 0.50;
                 CARDS[slot].setPos(x, y, z);
                 if (ART[slot] != null) ART[slot].setPos(x, y + 1.16, z);
@@ -122,7 +122,7 @@ final class CardWall {
         style.putString("item_display", "fixed");
         art.load(style);
         art.setId(-art.getId());
-        art.setPos(1.5 * (slot - 1) + 0.5, HubLayout.FLOOR + 2.5, HubLayout.CARD_WALL_Z - 0.5);
+        art.setPos(HubLayout.CARD_WALL_X + 1.5 * (slot - 1) + 0.5, HubLayout.CARD_WALL_Y + 1.5, HubLayout.CARD_WALL_Z - 0.5);
         level.addEntity(art);
         ART[slot] = art;
     }
@@ -141,7 +141,7 @@ final class CardWall {
         style.putBoolean("shadow", true);
         card.load(style);
         card.setId(-card.getId());
-        card.setPos(1.5 * (slot - 1) + 0.5, HubLayout.FLOOR + 2, HubLayout.CARD_WALL_Z - 0.65);
+        card.setPos(HubLayout.CARD_WALL_X + 1.5 * (slot - 1) + 0.5, HubLayout.CARD_WALL_Y + 1, HubLayout.CARD_WALL_Z - 0.65);
         level.addEntity(card);
         CARDS[slot] = card;
     }

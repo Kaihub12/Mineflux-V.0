@@ -40,7 +40,8 @@ public final class HubManager {
         if (level == null) throw new IllegalStateException("Dimensão mineflux:hub não carregada");
         HubData data = HubData.get(level);
         if (data.version() != HubLayout.VERSION) {
-            build(level);
+            if (data.version() > HubLayout.VERSION) throw new IllegalStateException("Nexus de versão posterior; restaure a versão correta do mod.");
+            build(level, data.version() > 0);
             data.markBuilt(HubLayout.VERSION);
             spawnNpcs(level, data.generation());
         }
@@ -55,8 +56,8 @@ public final class HubManager {
         return level;
     }
 
-    private static void build(ServerLevel level) {
-        place(level, HubLayout::build);
+    private static void build(ServerLevel level, boolean migrate) {
+        place(level, sink -> { if(migrate) HubLayout.clearLegacy(sink); HubLayout.build(sink); });
     }
 
     /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */
@@ -117,7 +118,7 @@ public final class HubManager {
             if (old.getTags().contains("mineflux_nexus_portal_display")) old.discard();
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
             int[] center = MineLayout.portalCenter(mine);
-            int planeZ = center[1] - 1;
+            int planeZ = MineLayout.portalPlaneZ(mine);
             ItemStack stack = new ItemStack(ModContent.PORTAL_PROJECTION.get());
             stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                     new net.minecraft.world.item.component.CustomModelData(mine.ordinal() + 1));
@@ -129,7 +130,8 @@ public final class HubManager {
             display.load(style);
             display.addTag("mineflux_nexus_portal_display");
             display.setInvulnerable(true);
-            display.setPos(center[0] + .5, HubLayout.FLOOR + 1, planeZ + .5);
+            display.setPos(center[0] + .5, HubLayout.FLOOR + 1, (planeZ + center[1]) / 2.0 + .5);
+            if (center[1] > 0) display.setYRot(180f);
             level.addFreshEntity(display);
         }
     }
