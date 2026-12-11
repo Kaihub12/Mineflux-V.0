@@ -15,10 +15,10 @@ final class NexusLiving {
     static void clear(){for(var list:active.values())for(var d:list)d.discard();active.clear();level=null;}
     static void tick(Minecraft mc){
         if(mc.level!=level){clear();level=mc.level;}
-        if(level==null||mc.player==null||level.dimension()!=HubManager.HUB){clear();return;}
+        if(level==null||mc.player==null||level.dimension()!=HubManager.HUB||!ImpactEffects.nexusMotion()){clear();return;}
         double tick=level.getGameTime();
         for(var t:NexusMotion.TRACKS){
-            boolean nearby=mc.player.distanceToSqr(t.x(),t.y(),t.z())<=64*64;
+            boolean nearby=br.com.mineflux.core.NexusMaintenance.visibleTrack(mc.player.distanceToSqr(t.x(),t.y(),t.z()),active.containsKey(t.name()));
             if(!nearby){var old=active.remove(t.name());if(old!=null)for(var d:old)d.discard();continue;}
             var list=active.get(t.name());
             if(list!=null&&list.stream().anyMatch(d->d.isRemoved())){for(var d:list)d.discard();active.remove(t.name());list=null;}

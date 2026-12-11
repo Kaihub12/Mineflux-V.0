@@ -85,7 +85,9 @@ public final class MineEvents {
     }
 
     private static void portalParticles(ServerPlayer player) {
-        if(player.tickCount%3!=0)return;
+        int budget=br.com.mineflux.core.NexusMaintenance.portalBudget(MiningConfig.hubParticleIntensity());
+        if(budget==0||player.tickCount%5!=0)return;
+        int emitted=0;
         for (MineLayout.Mine mine : MineLayout.Mine.values()) {
             int i=mine.ordinal();int[] center=MineLayout.portalCenter(mine);
             double dx=player.getX()-center[0],dz=player.getZ()-center[1];
@@ -100,8 +102,8 @@ public final class MineEvents {
             };
             double t=player.serverLevel().getGameTime()*.065+i;
             double z=MineLayout.portalPlaneZ(mine)+.5+(i<4?.7:-.7);
-            for(int n=0;n<10;n++){
-                double a=t*(i%2==0?1:-1)+n*Math.PI/5;
+            for(int n=0;n<budget&&emitted<20;n++,emitted++){
+                double a=t*(i%2==0?1:-1)+n*Math.PI*2/budget;
                 double r=.55+.35*Math.sin(t*.7+n*.8);
                 double x=center[0]+.5+3.65*r*Math.cos(a),y=HubLayout.FLOOR+7.1+5.35*r*Math.sin(a);
                 double depth=.22*Math.sin(a*2+t);

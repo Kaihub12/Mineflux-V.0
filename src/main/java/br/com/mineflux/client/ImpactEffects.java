@@ -27,6 +27,8 @@ public final class ImpactEffects {
     private static final ModConfigSpec.BooleanValue SOUNDS = B.define("impactSounds", true);
     private static final ModConfigSpec.BooleanValue NUMBERS = B.define("floatingNumbers", true);
     private static final ModConfigSpec.BooleanValue CAMERA = B.define("cameraEffects", false);
+    private static final ModConfigSpec.BooleanValue NEXUS_MOTION = B.define("nexusMotion", true);
+    static boolean nexusMotion(){return NEXUS_MOTION.get();}
     public static final ModConfigSpec SPEC = B.build();
     private record Label(Display.TextDisplay entity, Vec3 start, long born) {}
     private record Fragment(Display.ItemDisplay entity, Vec3 start, Vec3 burst, long born,

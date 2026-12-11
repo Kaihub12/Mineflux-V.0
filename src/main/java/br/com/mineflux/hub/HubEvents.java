@@ -30,10 +30,7 @@ public final class HubEvents {
                     && frame.getTags().contains("mineflux_nexus_gear_display")) e.setCanceled(true);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
-            if (e.getLevel().dimension() == HubManager.HUB && !e.getLevel().isClientSide()
-                    && e.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
-                    && frame.getTags().contains("mineflux_nexus_gear_display")
-                    && !frame.getTags().contains("mineflux_wall_mounted")) e.setCanceled(true);
+            if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
         });
         bus.addListener(HubEvents::onTick);
         bus.addListener((BlockEvent.BreakEvent e) -> {
@@ -118,9 +115,10 @@ public final class HubEvents {
         if (player.tickCount % 5 == 0) applyGameMode(player);
         if (!HubManager.inHub(player)) return;
         if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
+        if(player.tickCount%40==0)HubManager.reconcile(player);
         ambient(player);
         discover(player);
-        if (player.tickCount % 10 == 0 && Math.abs(player.getX()) < 22 && Math.abs(player.getZ()) < 22) {
+        if (MiningConfig.hubParticleIntensity()>0 && player.tickCount % 10 == 0 && Math.abs(player.getX()) < 22 && Math.abs(player.getZ()) < 22) {
             player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
                     0.5, HubLayout.FLOOR + 7.0, 0.5, 4, 0.65, 3.8, 0.65, 0.02);
         }
