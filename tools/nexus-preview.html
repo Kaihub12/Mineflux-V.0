@@ -28,7 +28,7 @@ function colorOf(s){
  return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
 }
 const colors=D.palette.map(colorOf), cut=$("cut");
-cut.min=D.minY;cut.max=D.maxY;cut.value=Math.min(D.floor+18,D.maxY);
+cut.min=D.minY;cut.max=D.maxY;cut.value=D.maxY;
 const canvas=$("scene"),map=$("map"),ctx=map.getContext("2d");
 const gl=canvas.getContext("webgl",{antialias:true,alpha:false});
 let az=.76,el=.59,zoom=1,mode="3d",nverts=0,program,buffer,camU,camV,camN,scale,centerY=D.floor+7,dirty=true;

@@ -55,7 +55,11 @@ public final class HubEvents {
             HubManager.travel(player, HubLayout.Sector.PLAZA);
             Profile.save(player, Profile.of(player).withVisited());
         } else if (HubManager.inHub(player)) {
+            boolean migrate = HubData.get(player.serverLevel()).version() != HubLayout.VERSION;
             HubManager.ensureBuilt(player.server);
+            var feet=player.blockPosition();
+            if(migrate || player.serverLevel().getBlockState(feet.below()).isAir() || !player.serverLevel().getBlockState(feet).isAir() || !player.serverLevel().getBlockState(feet.above()).isAir())
+                HubManager.travel(player,HubLayout.Sector.PLAZA);
         }
         MineManager.recover(player);
         applyGameMode(player);
@@ -115,10 +119,11 @@ public final class HubEvents {
 
     private static void discover(ServerPlayer player) {
         if(player.tickCount%10!=0)return;
-        int[][] sites={{-40,0},{-38,9},{-38,-9},{39,0}};long[] rewards={2500,5000,7500,15000};
+        int[][] sites=HubLayout.secretSites();long[] rewards={2500,5000,7500,15000};
         int x=player.getBlockX(),z=player.getBlockZ();
         for(int i=0;i<sites.length;i++){
-            int dx=x-sites[i][0],dz=z-sites[i][1];
+            int dx=x-sites[i][0],dz=z-sites[i][2];
+            if(Math.abs(player.getY()-sites[i][1])>2)continue;
             if(dx*dx+dz*dz>9)continue;
             if(HiddenNexusData.get(player.serverLevel()).claim(player.getUUID(),i)){
                 Profile profile=Profile.of(player);
