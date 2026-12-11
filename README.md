@@ -1,3 +1,11 @@
+## UI responsiva — correção em validação (2026-12-11)
+
+- Branch `fix/responsive-ui`: ProgressionScreen, MenuScreen e WorkshopScreen agora calculam escala pelo espaço disponível, centralizam o painel e aplicam a mesma escala aos controles e à renderização; preservam ações e dados existentes.
+- GuideScreen limita o painel à área útil e limita a largura/altura dos botões de navegação em resoluções reduzidas.
+- A escala mínima foi reduzida para permitir encaixe em janelas muito pequenas. Em escalas extremas, a legibilidade pode cair; validar no jogo com GUI Scale e resoluções variadas.
+- Álbum e demais telas ainda precisam de inventário/auditoria para confirmar se compartilham o problema. Nenhuma alteração de protocolo, save ou gameplay.
+- **Validação pendente:** build/testes locais não executados nesta etapa; revisar CI e testar visualmente no Minecraft 1.21.1 antes de integrar.
+
 # MineFlux 0.15.1 — Nexus Reborn
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
