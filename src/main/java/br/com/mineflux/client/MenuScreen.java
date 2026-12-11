@@ -99,7 +99,7 @@ public class MenuScreen extends Screen {
     }
 
     private int cardY(MineLayout.Mine mine) {
-        return top + sx(32 + (mine.ordinal()/2) * 46);
+        return top + 32 + (mine.ordinal()/2) * 46;
     }
 
     private void renderMines(GuiGraphics g) {
@@ -115,20 +115,20 @@ public class MenuScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        g.fill(0, 0, width, height, 0x80000000);
         g.pose().pushPose();
         g.pose().translate(left * (1 - uiScale), top * (1 - uiScale), 0);
         g.pose().scale(uiScale, uiScale, 1.0f);
-        g.fill(0, 0, width, height, 0x80000000);
-        g.fill(left, top, left + sx(W), top + sx(H), 0xF00F172A);
-        g.fill(left, top, left + sx(W), top + sx(22), 0xFF111C30);
-        g.fill(left, top + sx(22), left + sx(W), top + sx(23), 0xFF22D3EE);
-        g.renderOutline(left, top, sx(W), sx(H), 0xFF334155);
+        g.fill(left, top, left + W, top + H, 0xF00F172A);
+        g.fill(left, top, left + W, top + 22, 0xFF111C30);
+        g.fill(left, top + sx(22), left + W, top + 23, 0xFF22D3EE);
+        g.renderOutline(left, top, W, H, 0xFF334155);
         if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
                 int y = cardY(mine);
                 int x=left+10+(mine.ordinal()%2)*215;
-                g.fill(x, y, x + sx(205), y + sx(40), 0xFF172033);
-                g.fill(x, y, x + sx(3), y + sx(40), mineColor(mine));
+                g.fill(x, y, x + 205, y + 40, 0xFF172033);
+                g.fill(x, y, x + 3, y + 40, mineColor(mine));
             }
         }
         g.pose().popPose();
