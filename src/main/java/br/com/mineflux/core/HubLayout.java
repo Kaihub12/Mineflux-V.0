@@ -2,9 +2,9 @@ package br.com.mineflux.core;
 
 import java.util.*;
 
-/** Layout V11 — Nexus Reborn. IDs de serviços e setores preservados. */
+/** Layout V12 — Nexus Reborn. IDs de serviços e setores preservados. */
 public final class HubLayout {
-    public static final int VERSION=11, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=42;
+    public static final int VERSION=12, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=42;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
@@ -56,6 +56,11 @@ public final class HubLayout {
         for(int x=-72;x<=72;x++)for(int z=-72;z<=72;z++)if(x*x+z*z<=72*72)
             for(int y=FLOOR-2;y<=FLOOR+32;y++)s.set(x,y,z,"minecraft:air");
     }
+    /** V11: remove only the three provisional buildings, then rebuild from current layout. */
+    public static void clearProvisionalDistricts(Sink s){
+        NexusCandidate.Sink erase=(x,y,z,b)->s.set(x,y,z,"minecraft:air");
+        NexusCandidate.market(erase,0,93);NexusCandidate.workshop(erase,-88,0);NexusCandidate.portals(erase,88,0);
+    }
     public static int validate(){
         Map<NexusCandidate.P,String> world=new HashMap<>();
         build((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.substring("minecraft:".length()));});
@@ -69,7 +74,8 @@ public final class HubLayout {
         }
         for(var mine:MineLayout.Mine.values()){
             int[] c=MineLayout.portalCenter(mine);
-            if(!world.containsKey(new NexusCandidate.P(c[0],FLOOR+6,MineLayout.portalPlaneZ(mine))))throw new IllegalStateException("Campo de portal ausente "+mine);
+            if(world.containsKey(new NexusCandidate.P(c[0],FLOOR+4,MineLayout.portalPlaneZ(mine))))throw new IllegalStateException("Abertura de portal bloqueada "+mine);
+            if(!world.containsKey(new NexusCandidate.P(c[0]-5,FLOOR+5,MineLayout.portalPlaneZ(mine))))throw new IllegalStateException("Moldura de portal ausente "+mine);
         }
         return count;
     }

@@ -1,0 +1,1116 @@
+{
+  "textures": {
+    "energy": "mineflux:item/portals_reborn/abyssal",
+    "particle": "mineflux:item/portals_reborn/abyssal"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "name": "curved_field_0",
+      "from": [
+        6.0281,
+        0,
+        7.85
+      ],
+      "to": [
+        9.9719,
+        0.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            6.0281,
+            15.5,
+            9.9719,
+            16
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            6.0281,
+            15.5,
+            9.9719,
+            16
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_1",
+      "from": [
+        4.6392,
+        0.5,
+        7.85
+      ],
+      "to": [
+        11.3608,
+        1,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            4.6392,
+            15,
+            11.3608,
+            15.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            4.6392,
+            15,
+            11.3608,
+            15.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_2",
+      "from": [
+        3.7329,
+        1,
+        7.85
+      ],
+      "to": [
+        12.2671,
+        1.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            3.7329,
+            14.5,
+            12.2671,
+            15
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            3.7329,
+            14.5,
+            12.2671,
+            15
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_3",
+      "from": [
+        3.0375,
+        1.5,
+        7.85
+      ],
+      "to": [
+        12.9625,
+        2,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            3.0375,
+            14,
+            12.9625,
+            14.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            3.0375,
+            14,
+            12.9625,
+            14.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_4",
+      "from": [
+        2.4726,
+        2,
+        7.85
+      ],
+      "to": [
+        13.5274,
+        2.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            2.4726,
+            13.5,
+            13.5274,
+            14
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            2.4726,
+            13.5,
+            13.5274,
+            14
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_5",
+      "from": [
+        2.0014,
+        2.5,
+        7.85
+      ],
+      "to": [
+        13.9986,
+        3,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            2.0014,
+            13,
+            13.9986,
+            13.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            2.0014,
+            13,
+            13.9986,
+            13.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_6",
+      "from": [
+        1.603,
+        3,
+        7.85
+      ],
+      "to": [
+        14.397,
+        3.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            1.603,
+            12.5,
+            14.397,
+            13
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            1.603,
+            12.5,
+            14.397,
+            13
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_7",
+      "from": [
+        1.2646,
+        3.5,
+        7.85
+      ],
+      "to": [
+        14.7354,
+        4,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            1.2646,
+            12,
+            14.7354,
+            12.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            1.2646,
+            12,
+            14.7354,
+            12.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_8",
+      "from": [
+        0.9775,
+        4,
+        7.85
+      ],
+      "to": [
+        15.0225,
+        4.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.9775,
+            11.5,
+            15.0225,
+            12
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.9775,
+            11.5,
+            15.0225,
+            12
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_9",
+      "from": [
+        0.7356,
+        4.5,
+        7.85
+      ],
+      "to": [
+        15.2644,
+        5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.7356,
+            11,
+            15.2644,
+            11.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.7356,
+            11,
+            15.2644,
+            11.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_10",
+      "from": [
+        0.5345,
+        5,
+        7.85
+      ],
+      "to": [
+        15.4655,
+        5.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.5345,
+            10.5,
+            15.4655,
+            11
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.5345,
+            10.5,
+            15.4655,
+            11
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_11",
+      "from": [
+        0.3709,
+        5.5,
+        7.85
+      ],
+      "to": [
+        15.6291,
+        6,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.3709,
+            10,
+            15.6291,
+            10.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.3709,
+            10,
+            15.6291,
+            10.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_12",
+      "from": [
+        0.2425,
+        6,
+        7.85
+      ],
+      "to": [
+        15.7575,
+        6.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.2425,
+            9.5,
+            15.7575,
+            10
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.2425,
+            9.5,
+            15.7575,
+            10
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_13",
+      "from": [
+        0.1476,
+        6.5,
+        7.85
+      ],
+      "to": [
+        15.8524,
+        7,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.1476,
+            9,
+            15.8524,
+            9.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.1476,
+            9,
+            15.8524,
+            9.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_14",
+      "from": [
+        0.085,
+        7,
+        7.85
+      ],
+      "to": [
+        15.915,
+        7.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.085,
+            8.5,
+            15.915,
+            9
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.085,
+            8.5,
+            15.915,
+            9
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_15",
+      "from": [
+        0.0539,
+        7.5,
+        7.85
+      ],
+      "to": [
+        15.9461,
+        8,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.0539,
+            8,
+            15.9461,
+            8.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.0539,
+            8,
+            15.9461,
+            8.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_16",
+      "from": [
+        0.0539,
+        8,
+        7.85
+      ],
+      "to": [
+        15.9461,
+        8.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.0539,
+            7.5,
+            15.9461,
+            8
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.0539,
+            7.5,
+            15.9461,
+            8
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_17",
+      "from": [
+        0.085,
+        8.5,
+        7.85
+      ],
+      "to": [
+        15.915,
+        9,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.085,
+            7,
+            15.915,
+            7.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.085,
+            7,
+            15.915,
+            7.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_18",
+      "from": [
+        0.1476,
+        9,
+        7.85
+      ],
+      "to": [
+        15.8524,
+        9.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.1476,
+            6.5,
+            15.8524,
+            7
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.1476,
+            6.5,
+            15.8524,
+            7
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_19",
+      "from": [
+        0.2425,
+        9.5,
+        7.85
+      ],
+      "to": [
+        15.7575,
+        10,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.2425,
+            6,
+            15.7575,
+            6.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.2425,
+            6,
+            15.7575,
+            6.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_20",
+      "from": [
+        0.3709,
+        10,
+        7.85
+      ],
+      "to": [
+        15.6291,
+        10.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.3709,
+            5.5,
+            15.6291,
+            6
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.3709,
+            5.5,
+            15.6291,
+            6
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_21",
+      "from": [
+        0.5345,
+        10.5,
+        7.85
+      ],
+      "to": [
+        15.4655,
+        11,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.5345,
+            5,
+            15.4655,
+            5.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.5345,
+            5,
+            15.4655,
+            5.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_22",
+      "from": [
+        0.7356,
+        11,
+        7.85
+      ],
+      "to": [
+        15.2644,
+        11.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.7356,
+            4.5,
+            15.2644,
+            5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.7356,
+            4.5,
+            15.2644,
+            5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_23",
+      "from": [
+        0.9775,
+        11.5,
+        7.85
+      ],
+      "to": [
+        15.0225,
+        12,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0.9775,
+            4,
+            15.0225,
+            4.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            0.9775,
+            4,
+            15.0225,
+            4.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_24",
+      "from": [
+        1.2646,
+        12,
+        7.85
+      ],
+      "to": [
+        14.7354,
+        12.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            1.2646,
+            3.5,
+            14.7354,
+            4
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            1.2646,
+            3.5,
+            14.7354,
+            4
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_25",
+      "from": [
+        1.603,
+        12.5,
+        7.85
+      ],
+      "to": [
+        14.397,
+        13,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            1.603,
+            3,
+            14.397,
+            3.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            1.603,
+            3,
+            14.397,
+            3.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_26",
+      "from": [
+        2.0014,
+        13,
+        7.85
+      ],
+      "to": [
+        13.9986,
+        13.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            2.0014,
+            2.5,
+            13.9986,
+            3
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            2.0014,
+            2.5,
+            13.9986,
+            3
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_27",
+      "from": [
+        2.4726,
+        13.5,
+        7.85
+      ],
+      "to": [
+        13.5274,
+        14,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            2.4726,
+            2,
+            13.5274,
+            2.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            2.4726,
+            2,
+            13.5274,
+            2.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_28",
+      "from": [
+        3.0375,
+        14,
+        7.85
+      ],
+      "to": [
+        12.9625,
+        14.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            3.0375,
+            1.5,
+            12.9625,
+            2
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            3.0375,
+            1.5,
+            12.9625,
+            2
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_29",
+      "from": [
+        3.7329,
+        14.5,
+        7.85
+      ],
+      "to": [
+        12.2671,
+        15,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            3.7329,
+            1,
+            12.2671,
+            1.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            3.7329,
+            1,
+            12.2671,
+            1.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_30",
+      "from": [
+        4.6392,
+        15,
+        7.85
+      ],
+      "to": [
+        11.3608,
+        15.5,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            4.6392,
+            0.5,
+            11.3608,
+            1
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            4.6392,
+            0.5,
+            11.3608,
+            1
+          ],
+          "texture": "#energy"
+        }
+      }
+    },
+    {
+      "name": "curved_field_31",
+      "from": [
+        6.0281,
+        15.5,
+        7.85
+      ],
+      "to": [
+        9.9719,
+        16,
+        8.15
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            6.0281,
+            0,
+            9.9719,
+            0.5
+          ],
+          "texture": "#energy"
+        },
+        "south": {
+          "uv": [
+            6.0281,
+            0,
+            9.9719,
+            0.5
+          ],
+          "texture": "#energy"
+        }
+      }
+    }
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}
