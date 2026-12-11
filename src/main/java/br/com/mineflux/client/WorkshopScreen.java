@@ -54,7 +54,7 @@ final class WorkshopScreen extends Screen {
 
     @Override
     protected void init() {
-        uiScale = Math.max(0.5f, Math.min(1.0f, Math.min((width - 12) / (float) panelWidth(), (height - 12) / (float) panelHeight())));
+        uiScale = Math.max(0.1f, Math.min(1.0f, Math.min((width - 12) / (float) panelWidth(), (height - 12) / (float) panelHeight())));
         left = (width - sx(panelWidth())) / 2;
         top = (height - sx(panelHeight())) / 2;
         icons.clear();
