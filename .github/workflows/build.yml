@@ -1,5 +1,12 @@
 name: build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,6 +16,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: python3 tools/validate_arcana.py
       - run: bash tools/test.sh
       - run: bash tools/preview_nexus.sh
@@ -19,7 +27,10 @@ jobs:
           name: nexus-preview
           path: build/nexus-preview/index.html
           if-no-files-found: error
-      - run: bash ./gradlew build --stacktrace
+      - name: Testar política de retry do build
+        run: bash tools/test_build_retry.sh
+      - name: Build Gradle (retry apenas para falhas HTTP temporárias)
+        run: bash tools/ci_gradle_build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: mineflux-jar
