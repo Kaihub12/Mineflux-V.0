@@ -1,4 +1,11 @@
-# MineFlux 0.15.1 — Nexus Reborn
+# MineFlux 0.15.2 — Stability & Polish (candidato)
+
+## 0.15.2 — Stability & Polish (candidato parcial, 2026-12-12)
+
+- Versão central 0.15.2, build limpo, manifesto com versão e SHA, validação do JAR e artefato identificado por versão/commit; log de origem na inicialização (origens não convencionais podem não expor manifesto).
+- Correção responsiva PR27 já integrada à base; auditoria completa, teste visual, seis skins, preview com NPCs e identificação no menu ainda pendentes. CI e playtest não confirmados. Não integrar antes da validação.
+- Próxima fase após concluir estabilidade: 0.16.0 — Mining Revolution, diversidade, exploração e diversão nas oito minas.
+
 
 MineFlux é um mod de mineração e progressão para **Minecraft 1.21.1**, **NeoForge 21.1** e **Java 21**. O jogador parte do Nexus, entra em uma das oito minas, minera durante uma rodada e reinveste os ganhos em equipamentos, cartas e melhorias.
 

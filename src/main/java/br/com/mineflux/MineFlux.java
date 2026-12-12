@@ -23,6 +23,17 @@ public final class MineFlux {
     public static final String MODID = "mineflux";
 
     public MineFlux(IEventBus modBus, ModContainer container) {
+        var source = MineFlux.class.getProtectionDomain().getCodeSource();
+        var pkg = MineFlux.class.getPackage();
+        String commit = "local-unverified";
+        if (source != null) {
+            try (var jar = new java.util.jar.JarFile(java.nio.file.Path.of(source.getLocation().toURI()).toFile())) {
+                var manifest = jar.getManifest();
+                if (manifest != null) commit = java.util.Objects.toString(manifest.getMainAttributes().getValue("MineFlux-Commit"), commit);
+            } catch (Exception ignored) { /* Execução de desenvolvimento ou origem não convencional. */ }
+        }
+        System.getLogger("MineFlux").log(System.Logger.Level.INFO,
+                "MineFlux version=" + pkg.getImplementationVersion() + " commit=" + commit + " source=" + (source == null ? "unknown" : source.getLocation()));
         ModContent.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, MiningConfig.SPEC);
         modBus.addListener(Network::register);

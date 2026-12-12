@@ -6,7 +6,7 @@ trap 'rm -f "$log"' EXIT
 delay="${GRADLE_RETRY_DELAY_SECONDS:-30}"
 for attempt in 1 2 3; do
   printf 'Gradle: tentativa %s/3\n' "$attempt"
-  if bash ./gradlew build --stacktrace 2>&1 | tee "$log"; then
+  if bash ./gradlew clean build --stacktrace 2>&1 | tee "$log"; then
     exit 0
   else
     status=${PIPESTATUS[0]}

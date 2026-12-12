@@ -30,3 +30,10 @@ tasks.named('processResources') {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Identidade do artefato, independente do nome do arquivo.
+def buildCommit = providers.environmentVariable('GITHUB_SHA').orElse('local-unverified')
+tasks.named('jar') {
+    inputs.property 'buildCommit', buildCommit
+    manifest { attributes('Implementation-Version': project.version.toString(), 'MineFlux-Commit': buildCommit.get()) }
+}
