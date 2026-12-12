@@ -35,7 +35,11 @@ jobs:
         run: bash tools/test_build_retry.sh
       - name: Build Gradle (retry apenas para falhas HTTP temporárias)
         run: bash tools/ci_gradle_build.sh
+      - name: Validar JAR final
+        id: release
+        run: python3 tools/validate_release.py
       - uses: actions/upload-artifact@v4
         with:
-          name: mineflux-jar
-          path: build/libs/*.jar
+          name: mineflux-${{ steps.release.outputs.version }}-${{ github.sha }}
+          path: ${{ steps.release.outputs.jar }}
+          if-no-files-found: error
