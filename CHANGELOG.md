@@ -1,3 +1,9 @@
+## 0.15.2 — Stability & Polish (candidato parcial, 2026-12-12)
+
+- Versão central 0.15.2, build limpo, manifesto com versão e SHA, validação do JAR e artefato identificado por versão/commit; log de origem na inicialização (origens não convencionais podem não expor manifesto).
+- Correção responsiva PR27 já integrada à base; auditoria completa, teste visual, seis skins, preview com NPCs e identificação no menu ainda pendentes. CI e playtest não confirmados. Não integrar antes da validação.
+- Próxima fase após concluir estabilidade: 0.16.0 — Mining Revolution, diversidade, exploração e diversão nas oito minas.
+
 ## UI responsiva — correção em validação (2026-12-11)
 
 - Branch `fix/responsive-ui`: ProgressionScreen, MenuScreen, WorkshopScreen e CardScreen calculam escala pelo espaço disponível, centralizam painéis e aplicam a escala aos controles/renderização. O álbum também converte coordenadas do mouse para manter seleção, filtros, arraste e soltura de cartas coerentes após a escala.
