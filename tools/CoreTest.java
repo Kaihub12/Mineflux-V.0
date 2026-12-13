@@ -667,13 +667,20 @@ public class CoreTest {
         check(NexusMaintenance.portalBudget(0)==0&&NexusMaintenance.portalBudget(3)==10,"orçamento portal");
         check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
         var migration=new HashMap<String,String>();
-        for(int previous:new int[]{0,10,11,12,13,14,15}){
+        for(int previous=0;previous<HubLayout.VERSION;previous++){
             migration.clear();NexusMaintenance.migration(previous,(x,y,z,state)->migration.put(key(x,y,z),state));
             for(var e:W.entrySet())check(e.getValue().equals(migration.get(e.getKey())),"migração final "+previous);
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==16 && HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42,"dimensões Nexus Reborn");
+        check(HubLayout.VERSION==17,"versão do layout Nexus Reborn");
+        check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
+        for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
+            boolean rejected=false;
+            try{NexusMaintenance.migration(invalid,(x,y,z,state)->{throw new AssertionError("migração incompatível escreveu blocos");});}
+            catch(IllegalArgumentException expected){rejected=true;}
+            check(rejected,"versão de migração incompatível "+invalid);
+        }
         check(HubLayout.gearDisplays().size()==Gear.values().length,"seis ferramentas preservadas");
         for(var role:HubLayout.Role.values())
             check(MineLayout.hubPortal(role.pos.x(),role.pos.y(),role.pos.z())==null,"NPC sobre portal");

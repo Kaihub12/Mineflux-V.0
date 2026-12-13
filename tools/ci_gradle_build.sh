@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Não mascara erros de código; três tentativas no máximo para HTTP transitório.
+# Não mascara erros de código; alterna espelhos Maven somente após falha HTTP transitória.
 set -euo pipefail
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 delay="${GRADLE_RETRY_DELAY_SECONDS:-30}"
+routes=(central google repo1)
 for attempt in 1 2 3; do
-  printf 'Gradle: tentativa %s/3\n' "$attempt"
+  export MINEFLUX_MAVEN_ROUTE="${routes[$((attempt - 1))]}"
+  printf 'Gradle: tentativa %s/3, Maven Gson: %s\n' "$attempt" "$MINEFLUX_MAVEN_ROUTE"
   if bash ./gradlew clean build --stacktrace 2>&1 | tee "$log"; then
     exit 0
   else
