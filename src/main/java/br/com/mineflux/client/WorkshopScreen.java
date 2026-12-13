@@ -142,13 +142,12 @@ final class WorkshopScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0xA0080D13);
+        FluxUi.backdrop(g,width,height);
         g.pose().pushPose();
         g.pose().translate(left * (1 - uiScale), top * (1 - uiScale), 0);
         g.pose().scale(uiScale, uiScale, 1.0f);
-        g.fill(left, top, left + panelWidth(), top + panelHeight(), 0xFA121C25);
-        g.fill(left + 129, top + 29, left + panelWidth() - 6, top + panelHeight() - 7, 0xFF1A2834);
-        g.renderOutline(left, top, panelWidth(), panelHeight(), 0xFF3D5060);
+        FluxUi.frame(g,left,top,panelWidth(),panelHeight(),ACCENT);
+        g.fillGradient(left+129,top+29,left+panelWidth()-6,top+panelHeight()-7,0xFF253348,0xFF101C2C);
         g.fill(left + 7, top + 24, left + panelWidth() - 7, top + 25, ACCENT);
         g.fill(left + 7, top + row(viewed) - 1, left + 129, top + row(viewed) + 19, 0xFF635137);
         g.pose().popPose();

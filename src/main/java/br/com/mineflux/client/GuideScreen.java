@@ -93,9 +93,8 @@ final class GuideScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xB0080D13);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFA101A28);
-        graphics.renderOutline(left, top, panelWidth, panelHeight, 0xFF334155);
+        FluxUi.backdrop(graphics,width,height);
+        FluxUi.frame(graphics,left,top,panelWidth,panelHeight,0xFF55E8E4);
         graphics.fill(left + 12, top + 35, left + panelWidth - 12, top + 36, 0xFF22D3EE);
     }
 

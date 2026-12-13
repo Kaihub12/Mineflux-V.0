@@ -84,9 +84,10 @@ final class RoundScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x80000000);
-        g.fill(left, top, left + W, top + H, 0xF00F172A);
-        g.renderOutline(left, top, W, H, 0xFF334155);
+        FluxUi.backdrop(g,width,height);
+        var state=ClientHandlers.mining;
+        int accent=state==null?0xFF55E8E4:br.com.mineflux.core.MineTheme.of(Mine.byId(state.round().mine())).color;
+        FluxUi.frame(g,left,top,W,H,accent);
         g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
     }
 

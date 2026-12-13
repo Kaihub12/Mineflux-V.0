@@ -118,6 +118,7 @@ public final class Hud {
         int width = (int) (g.guiWidth() / scale);
         int center = (width - badge) / 2;
         int rx = width - right - 6;
+        int logicalHeight=(int)(g.guiHeight()/scale);
 
         panel(g, center, 5, badge, 19);
         crystal(g, center + 8, 8);
@@ -138,7 +139,8 @@ public final class Hud {
         panel(g, rx, 5, right, 18);
         g.drawString(font, coins, rx + 8, 10, 0xFFFFD773);
         if (!lines.isEmpty()) {
-            int extra=mining&&state!=null&&state.round().active()?8:0;
+            boolean map=mining&&state!=null&&state.round().active()&&state.dynamicZone()>=0&&logicalHeight>lines.size()*12+100;
+            int extra=mining&&state!=null&&state.round().active()?(map?35:8):0;
             panel(g, rx, 27, right, 8 + lines.size() * 12 + extra);
             if(extra>0){
                 int y=31+lines.size()*12;
@@ -146,6 +148,7 @@ public final class Hud {
                 int fill=(int)(bar*Math.clamp(state.round().used()/(double)Math.max(1,state.round().capacity()),0,1));
                 g.fill(rx+8,y,rx+8+bar,y+4,0xFF292B38);
                 if(fill>0)g.fillGradient(rx+8,y,rx+8+fill,y+4,themeColor,0xFF7A54CA);
+                if(map)zoneMap(g,rx+8,y+8,bar,state,themeColor);
             }
             for (int i = 0; i < lines.size(); i++) {
                 Line line = lines.get(i);
@@ -214,13 +217,18 @@ public final class Hud {
         }
     }
 
+    private static void zoneMap(GuiGraphics g,int x,int y,int width,Network.MineState state,int color){
+        int cell=Math.min(10,(width-6)/4);if(cell<3)return;
+        int start=x+(width-cell*2-2)/2;
+        for(int zone=0;zone<4;zone++){
+            int xx=start+(zone%2)*(cell+2),yy=y+(zone/2)*(cell+2);
+            boolean selected=zone==state.dynamicZone();
+            g.fill(xx,yy,xx+cell,yy+cell,selected?color:0xFF30384B);
+            g.renderOutline(xx,yy,cell,cell,selected?0xFFE8F9FF:0xFF657089);
+        }
+    }
     private static void panel(GuiGraphics g, int x, int y, int width, int height) {
-        int r = x + width, b = y + height;
-        g.fill(x + 2, y, r - 2, b, 0xFF7F489D);
-        g.fill(x, y + 2, r, b - 2, 0xFF9655BA);
-        g.fillGradient(x + 1, y + 2, r - 1, b - 2, 0xED2D173A, 0xE0100B19);
-        g.fill(x + 3, y + 1, r - 3, y + 2, 0xFFE0A4F6);
-        g.fill(x + 3, b - 2, r - 3, b - 1, 0xFF682E88);
+        FluxUi.frame(g,x,y,width,height,0xFF9678CE);
     }
 
     private static void crystal(GuiGraphics g, int x, int y) {

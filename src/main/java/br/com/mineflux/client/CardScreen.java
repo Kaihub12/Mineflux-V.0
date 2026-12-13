@@ -215,10 +215,9 @@ public final class CardScreen extends Screen {
         g.renderTooltip(font,lines,Optional.empty(),net.minecraft.util.Mth.clamp((int)g.pose().last().pose().m30(),0,width),0);
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt){
-        g.fill(0,0,width,height,0xB8081018);
+        FluxUi.backdrop(g,width,height);
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
-        g.fill(left,top,left+W,top+H,0xFF1C1729);
-        g.fill(left+1,top+1,left+W-1,top+2,0xFFE0BB73);g.renderOutline(left,top,W,H,0xFF957345);
+        FluxUi.frame(g,left,top,W,H,0xFFE0BB73);
         if(buildMode){
             g.fill(left+8,top+76,left+W-8,top+77,0xFF344553);
             g.fill(left+8,top+290,left+W-8,top+291,0xFF344553);
@@ -249,7 +248,7 @@ public final class CardScreen extends Screen {
             int x=left+12+i*STEP,y=top+34;boolean unlocked=i<Math.min(a.slots(),view.maxSlots());
             FluxCard equipped=i<a.deck().size()?FluxCard.byId(a.deck().get(i)):null;
             int color=unlocked?(equipped!=null?COLORS[equipped.rarity]:0xFF597185):0xFF4A4F58;
-            g.fill(x,y,x+CELL,y+38,0xFF172330);g.renderOutline(x,y,CELL,38,color);
+            FluxUi.tile(g,x,y,CELL,38,color);
             if(!unlocked){g.renderOutline(x+13,y+13,9,12,0xFF9AA4B2);g.fill(x+11,y+21,x+24,y+30,0xFF727D89);g.fill(x+16,y+23,x+19,y+27,0xFF17212C);}
             else if(i<a.deck().size()){
                 FluxCard c=equipped;if(c!=null){g.blit(MineFlux.id("textures/gui/cards/"+c.id()+".png"),x+4,y+1,26,36,0,0,128,176,128,176);

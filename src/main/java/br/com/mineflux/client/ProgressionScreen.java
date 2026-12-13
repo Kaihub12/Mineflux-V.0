@@ -117,10 +117,9 @@ public final class ProgressionScreen extends Screen {
     private void send(int action,String id,int level){PacketDistributor.sendToServer(new Network.ProgressionAction(action,id,level));}
 
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt) {
-        g.fill(0,0,width,height,0xB9080D13);
+        FluxUi.backdrop(g,width,height);
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
-        g.fill(left,top,left+W,top+H,0xF20F1720);
-        g.renderOutline(left,top,W,H,0xFF425564);
+        FluxUi.frame(g,left,top,W,H,CYAN);
         g.fill(left+8,top+22,left+W-8,top+23,CYAN);
         g.fill(left+8,top+48,left+W-8,top+49,0xFF334155);
         g.fill(left+8,top+309,left+W-8,top+310,0xFF334155);
