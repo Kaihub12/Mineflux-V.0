@@ -41,7 +41,7 @@ public class HubNpc extends PathfinderMob {
         entityData.set(ROLE, role.ordinal());
         hubGeneration = generation;
         setCustomName(Component.translatable("npc.mineflux." + role.name().toLowerCase(java.util.Locale.ROOT)));
-        setCustomNameVisible(true);
+        setCustomNameVisible(false);
         moveTo(role.pos.x() + 0.5, role.pos.y(), role.pos.z() + 0.5, role.pos.yaw(), 0);
         setYBodyRot(role.pos.yaw());
         setYHeadRot(role.pos.yaw());
@@ -69,6 +69,7 @@ public class HubNpc extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         entityData.set(ROLE, tag.getInt("Role"));
         hubGeneration = tag.getInt("HubGeneration");
+        setCustomNameVisible(false);
     }
 
     @Override
@@ -90,7 +91,8 @@ public class HubNpc extends PathfinderMob {
                 }
                 float torso = baseYaw + Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - baseYaw), -35F, 35F);
                 setYBodyRot(net.minecraft.util.Mth.approachDegrees(yBodyRot, torso, 7F));
-                setYHeadRot(net.minecraft.util.Mth.approachDegrees(getYHeadRot(), yaw, 16F));
+                float headYaw=torso+Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw-torso),-55F,55F);
+                setYHeadRot(net.minecraft.util.Mth.approachDegrees(getYHeadRot(),headYaw,10F));
             }
         }
     }

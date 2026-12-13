@@ -46,6 +46,7 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
     @Override
     public void setupAnim(HubNpc entity,float limbSwing,float limbSwingAmount,float ageInTicks,
                           float netHeadYaw,float headPitch){
+        head.zRot=0F; body.zRot=0F; rightArm.zRot=0F; leftArm.zRot=0F;
         super.setupAnim(entity,limbSwing,limbSwingAmount,ageInTicks,netHeadYaw,headPitch);
         var role=entity.role();
         float phase=ageInTicks*.08F+role.ordinal()*1.1F;
@@ -71,6 +72,8 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
         }
         if(role==HubLayout.Role.MERCHANT)head.zRot+=idle*.022F;
         if(role==HubLayout.Role.OPERATOR)leftArm.zRot-=idle*.025F;
+        head.zRot=Math.clamp(head.zRot,-.045F,.045F);
+        head.xRot=Math.clamp(head.xRot,-.45F,.45F);
         hat.copyFrom(head);
     }
 }
