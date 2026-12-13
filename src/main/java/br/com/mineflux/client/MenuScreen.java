@@ -115,30 +115,24 @@ public class MenuScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x80000000);
+        FluxUi.backdrop(g,width,height);
         g.pose().pushPose();
         g.pose().translate(left * (1 - uiScale), top * (1 - uiScale), 0);
         g.pose().scale(uiScale, uiScale, 1.0f);
-        g.fill(left, top, left + W, top + H, 0xF00F172A);
-        g.fill(left, top, left + W, top + 22, 0xFF111C30);
+        FluxUi.frame(g,left,top,W,H,0xFF55E8E4);
         g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
-        g.renderOutline(left, top, W, H, 0xFF334155);
         if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
                 int y = top + 32 + (mine.ordinal()/2) * 46;
                 int x=left+10+(mine.ordinal()%2)*215;
-                g.fill(x, y, x + 205, y + 40, 0xFF172033);
-                g.fill(x, y, x + 3, y + 40, mineColor(mine));
+                FluxUi.tile(g,x,y,205,40,mineColor(mine));
             }
         }
         g.pose().popPose();
     }
 
     private static int mineColor(MineLayout.Mine mine) {
-        return switch(mine.ordinal()) {
-            case 0 -> 0xFFCBD5E1; case 1,5 -> 0xFFC084FC; case 2 -> 0xFFFB923C;
-            case 3 -> 0xFF7DD3FC; case 4 -> 0xFF86EFAC; case 6 -> 0xFFD8B4FE; default -> 0xFF22D3EE;
-        };
+        return br.com.mineflux.core.MineTheme.of(mine).color;
     }
 
     @Override

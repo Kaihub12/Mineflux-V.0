@@ -80,6 +80,19 @@ public class CoreTest {
             check(pit.size() == 17 * 17 * 12 - 2 * 12, "poço incompleto: " + pit.size());
             m.putAll(pit);
             int ox = mine.originX();
+            var theme=br.com.mineflux.core.MineTheme.of(mine);
+            check(m.get(key(ox+14,MineLayout.FLOOR+4,3)).equals(theme.light),"iluminação temática "+mine);
+            check(m.get(key(ox+12,MineLayout.FLOOR,3)).equals(theme.light),"sinalização de piso "+mine);
+            check(m.get(key(ox,MineLayout.FLOOR+9,0)).equals(theme.light),"núcleo suspenso "+mine);
+            Map<String,String> scenery=new HashMap<>();
+            br.com.mineflux.core.MineScenery.build(mine,(x,y,z,block)->{
+                check(y>=MineLayout.FLOOR+7&&y<MineLayout.CEIL,"cenografia invade circulação");
+                check(!MineLayout.isMineable(mine,x,y,z),"cenografia invade minério");
+                scenery.put(key(x,y,z),block);
+            });
+            check(scenery.size()>100,"cenografia temática incompleta "+mine);
+            check(MineLayout.CEIL==MineLayout.FLOOR+23,"altura catedral");
+            check(m.get(key(ox,MineLayout.FLOOR+17,0)).equals(theme.light),"cristal superior "+mine);
             var sp = mine.spawn();
             check(MineLayout.mineAt(ox - 20) == mine && MineLayout.mineAt(ox + 20) == mine, "mineAt");
             check(!m.get(key(sp.x(), sp.y() - 1, sp.z())).equals("minecraft:air")
@@ -157,9 +170,16 @@ public class CoreTest {
                 && crystal.breakSpeedMultiplier(5, -5, 180) == 1.0, "bônus apenas no veio ativo");
         check(magma.breakSpeedMultiplier(-5, -5, 850) == 0.85
                 && magma.breakSpeedMultiplier(5, -5, 850) == 1.0, "calor apenas na zona ativa");
-        var other = new MineDynamics(MineLayout.Mine.IRON, 0, 3);
-        check(other.state(180).phase() == MineDynamics.Phase.NONE
-                && other.breakSpeedMultiplier(-5, -5, 180) == 1.0, "demais minas sem alteração");
+        for(var mine:MineLayout.Mine.values()){
+            var theme=br.com.mineflux.core.MineTheme.of(mine);
+            var event=new MineDynamics(mine,100,0);
+            long warning=100+theme.warningAt, active=warning+MineDynamics.WARNING_TICKS;
+            check(event.state(warning).phase()==MineDynamics.Phase.WARNING,"aviso "+mine);
+            check(event.state(active).phase()==MineDynamics.Phase.ACTIVE,"evento "+mine);
+            check(event.breakSpeedMultiplier(-5,-5,active)==theme.multiplier,"multiplicador "+mine);
+            check(event.breakSpeedMultiplier(5,5,active)==1.0,"fora da zona "+mine);
+            check(event.state(active+MineDynamics.ACTIVE_TICKS).phase()==MineDynamics.Phase.WAITING,"fim evento "+mine);
+        }
         var isolated = new MineDynamics(MineLayout.Mine.CRYSTAL, 100, 1);
         check(crystal.state(100).zone() != isolated.state(100).zone(), "fases isoladas por câmara");
     }
@@ -673,7 +693,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==17,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==19,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;

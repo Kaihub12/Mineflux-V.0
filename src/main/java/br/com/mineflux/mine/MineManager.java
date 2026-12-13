@@ -286,21 +286,26 @@ public final class MineManager {
             chamber = chamber.withLastDynamicSignal(state.signalKey());
             if (state.phase() == MineDynamics.Phase.WARNING || state.phase() == MineDynamics.Phase.ACTIVE) {
                 var zone = Component.translatable(MineDynamics.zoneNameKey(state.zone()));
-                String mine = chamber.mine() == Mine.CRYSTAL ? "crystal" : "magma";
+                String mine = br.com.mineflux.core.MineTheme.of(chamber.mine()).key;
                 String phase = state.phase() == MineDynamics.Phase.WARNING ? "warning" : "active";
                 hint(player, "dynamic." + mine + "." + phase, zone, state.secondsRemaining());
                 player.playNotifySound(state.phase() == MineDynamics.Phase.WARNING
                                 ? SoundEvents.NOTE_BLOCK_HAT.value() : SoundEvents.PLAYER_LEVELUP,
-                        SoundSource.BLOCKS, 0.55F, chamber.mine() == Mine.CRYSTAL ? 1.45F : 0.75F);
+                        SoundSource.BLOCKS, 0.55F, chamber.mine() == Mine.MAGMA ? 0.75F : 1.45F);
             }
         }
 
         if (state.phase() == MineDynamics.Phase.WARNING || state.phase() == MineDynamics.Phase.ACTIVE) {
-            var particle = chamber.mine() == Mine.CRYSTAL
-                    ? (state.phase() == MineDynamics.Phase.WARNING
-                            ? net.minecraft.core.particles.ParticleTypes.WITCH
-                            : net.minecraft.core.particles.ParticleTypes.END_ROD)
-                    : net.minecraft.core.particles.ParticleTypes.FLAME;
+            var particle = switch(chamber.mine()) {
+                case IRON -> net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK;
+                case CRYSTAL -> net.minecraft.core.particles.ParticleTypes.END_ROD;
+                case MAGMA -> net.minecraft.core.particles.ParticleTypes.FLAME;
+                case GLACIAL -> net.minecraft.core.particles.ParticleTypes.SNOWFLAKE;
+                case RADIOACTIVE -> net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK;
+                case ABYSSAL -> net.minecraft.core.particles.ParticleTypes.WITCH;
+                case COSMIC -> net.minecraft.core.particles.ParticleTypes.END_ROD;
+                case FLUX -> net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK;
+            };
             player.serverLevel().sendParticles(player, particle, false,
                     chamber.x() + MineDynamics.zoneCenterX(state.zone()) + 0.5,
                     MineLayout.FLOOR + 1.2,

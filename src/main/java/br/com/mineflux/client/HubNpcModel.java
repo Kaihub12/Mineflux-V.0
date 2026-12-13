@@ -59,6 +59,16 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
         }
         if(role==HubLayout.Role.GUIDE)rightArm.xRot-=.12F;
         else if(role==HubLayout.Role.ENGINEER){rightArm.xRot-=.22F;leftArm.xRot-=.15F;}
+        // Role-specific idle motion follows head tracking and greetings.
+        float idle=(float)Math.sin(phase*.55F);
+        switch(role){
+            case GUIDE -> head.zRot=idle*.035F;
+            case MERCHANT -> rightArm.zRot+=idle*.035F;
+            case ENGINEER -> leftArm.xRot+=idle*.065F;
+            case CURATOR -> head.xRot+=idle*.035F;
+            case OPERATOR -> rightArm.xRot+=idle*.045F;
+            case PROGRESSION -> head.zRot=idle*.045F;
+        }
         hat.copyFrom(head);
     }
 }

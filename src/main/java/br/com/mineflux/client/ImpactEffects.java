@@ -29,6 +29,7 @@ public final class ImpactEffects {
     private static final ModConfigSpec.BooleanValue CAMERA = B.define("cameraEffects", false);
     private static final ModConfigSpec.BooleanValue NEXUS_MOTION = B.define("nexusMotion", true);
     static boolean nexusMotion(){return NEXUS_MOTION.get();}
+    static int intensity(){return INTENSITY.get();}
     public static final ModConfigSpec SPEC = B.build();
     private record Label(Display.TextDisplay entity, Vec3 start, long born) {}
     private record Fragment(Display.ItemDisplay entity, Vec3 start, Vec3 burst, long born,
@@ -56,6 +57,13 @@ public final class ImpactEffects {
             addFragment(pos, rarity, burst);
             if (i < Math.min(8, count))
                 level.addParticle(glint, pos.x, pos.y, pos.z, burst.x * .04, burst.y * .04, burst.z * .04);
+        }
+        if(!p.derived()&&intensity>=2&&mc.options.particles().get()!=net.minecraft.client.ParticleStatus.MINIMAL){
+            int sparks=rarity.ordinal()>=2?12:6;
+            for(int i=0;i<sparks;i++){
+                double a=i*Math.PI*2/sparks;
+                level.addParticle(glint,pos.x+Math.cos(a)*.5,pos.y+.15,pos.z+Math.sin(a)*.5,Math.cos(a)*.07,.03,Math.sin(a)*.07);
+            }
         }
         if (SOUNDS.get()) {
             var sound = switch (rarity) {
@@ -137,11 +145,11 @@ public final class ImpactEffects {
         });
         LABELS.removeIf(label -> {
             long age = level.getGameTime() - label.born;
-            if (age >= 16 || !NUMBERS.get()) {
+            if (age >= 22 || !NUMBERS.get()) {
                 label.entity.discard();
                 return true;
             }
-            label.entity.setPos(label.start.x, label.start.y + .035 * age, label.start.z);
+            label.entity.setPos(label.start.x, label.start.y + .55 * (1-Math.exp(-age*.10)), label.start.z);
             return false;
         });
     }

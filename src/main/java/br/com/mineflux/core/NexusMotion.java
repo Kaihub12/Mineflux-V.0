@@ -9,7 +9,9 @@ public final class NexusMotion {
         new Track("reactor_outer",.5,86.5,.5,16,0,28,-.022,.3,.65,"amethyst_block",.8),
         new Track("forge_piston",-83.5,75,5.5,0,0,1,.07,0,1.1,"iron_block",1.2),
         new Track("tree_crystals",61.5,87.5,-76.5,14,0,7,.018,.7,.8,"amethyst_block",1.7),
-        new Track("tree_light",61.5,94,-76.5,9,0,6,-.025,1,.6,"sea_lantern",.9)
+        new Track("tree_light",61.5,94,-76.5,9,0,6,-.025,1,.6,"sea_lantern",.9),
+        new Track("reactor_crown",.5,102,.5,12,0,16,.026,.6,.48,"sea_lantern",.8),
+        new Track("reactor_aura",.5,96,.5,19,0,12,-.016,.4,.42,"amethyst_block",1.1)
     );
     public static Pose pose(Track t,int index,double tick){
         double a=t.phase+t.speed*tick+index*Math.PI*2/t.count,u=t.radius*Math.cos(a),v=t.radius*Math.sin(a),b=t.bob*Math.sin(a*2);
