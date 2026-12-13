@@ -52,6 +52,15 @@ public final class EvolutionSanctuary {
             if(Math.hypot(x-61,z+63)<7||ALTARS.stream().anyMatch(v->Math.hypot(x-v.x,z-v.z)<5))continue;
             box(s,x,F+1,z,x,F+7,z,DARK);s.set(x,F+7,z,GOLD);s.set(x,F+8,z,LIGHT);
         }
+        // Inlaid botanical beds, outside altar approaches and bridge lanes.
+        for(int dx=-18;dx<=18;dx++)for(int dz=-18;dz<=18;dz++){
+            double r=Math.hypot(dx,dz);int x=X+dx,z=Z+dz;
+            if(r<17||r>19||NexusConnections.lane(x,z)||Math.abs(x-X)<4||Math.abs(z-Z)<4)continue;
+            if(ALTARS.stream().anyMatch(a->Math.hypot(x-a.x,z-a.z)<5||Math.hypot(x-a.approachX,z-a.approachZ)<4))continue;
+            if(Math.hypot(x-61,z+63)<7)continue;
+            if(Math.floorMod(x+z,3)==0)s.set(x,F,z,"moss_block");
+            else if(Math.floorMod(x-z,5)==0)s.set(x,F,z,"sea_lantern");
+        }
         for(int y=F+1;y<=F+2;y++)s.set(61,y,-63,"air");
     }
     static List<P> goals(){return ALTARS.stream().map(a->new P(a.approachX,F+1,a.approachZ)).toList();}

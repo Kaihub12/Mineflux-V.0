@@ -1,9 +1,10 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "metal": "minecraft:block/cut_copper",
-    "accent": "minecraft:block/sea_lantern",
-    "particle": "minecraft:block/cut_copper"
+    "metal": "mineflux:block/steel_casing",
+    "accent": "mineflux:block/flux_core",
+    "particle": "mineflux:block/steel_casing",
+    "edge": "mineflux:block/steel_floor"
   },
   "elements": [
     {
@@ -31,10 +32,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -95,10 +96,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -127,10 +128,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -159,10 +160,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -191,10 +192,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -255,10 +256,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -287,10 +288,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -383,10 +384,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -415,10 +416,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -511,10 +512,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -543,10 +544,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -607,10 +608,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -639,10 +640,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -671,10 +672,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -703,10 +704,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -735,10 +736,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -767,10 +768,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -799,10 +800,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -831,10 +832,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -863,10 +864,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -895,10 +896,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -927,10 +928,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -959,10 +960,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -991,10 +992,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1023,10 +1024,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1087,10 +1088,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1119,10 +1120,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1215,10 +1216,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1247,10 +1248,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1343,10 +1344,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1375,10 +1376,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1471,10 +1472,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1503,10 +1504,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1567,10 +1568,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1599,10 +1600,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1631,10 +1632,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1663,10 +1664,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1695,10 +1696,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1727,10 +1728,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1759,10 +1760,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1791,10 +1792,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1823,10 +1824,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1855,10 +1856,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1887,10 +1888,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1919,10 +1920,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1951,10 +1952,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -1983,10 +1984,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2047,10 +2048,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2079,10 +2080,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2175,10 +2176,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2207,10 +2208,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2303,10 +2304,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2335,10 +2336,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2399,10 +2400,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2431,10 +2432,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2463,10 +2464,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2495,10 +2496,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     },
@@ -2559,10 +2560,10 @@
           "texture": "#metal"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#edge"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#edge"
         }
       }
     }

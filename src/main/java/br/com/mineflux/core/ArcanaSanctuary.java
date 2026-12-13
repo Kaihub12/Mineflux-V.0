@@ -89,7 +89,15 @@ public final class ArcanaSanctuary {
         // Local reservado ao Curador: piso sinalizado, sem criar entidade neste protótipo.
         for(int x=6;x<=8;x++)for(int z=-6;z<=-4;z++)put(s,x,1,z,(x==7&&z==-5)?LIGHT:GOLD);
     }
-    static void build(NexusCandidate.Sink s){floor(s);walls(s);roof(s);cards(s);altar(s);}
+    static void build(NexusCandidate.Sink s){floor(s);walls(s);roof(s);cards(s);altar(s);library(s);}
+    static void library(NexusCandidate.Sink s){
+        for(int side:new int[]{-1,1})for(int z=-12;z<=12;z+=6){
+            for(int y=3;y<=6;y++)put(s,side*16,y,z,y%2==0?"chiseled_bookshelf":"bookshelf");
+            put(s,side*16,7,z,QUARTZ);put(s,side*16,8,z,LIGHT);
+        }
+        for(int z=-8;z<=8;z+=8){for(int x=-4;x<=4;x++)put(s,x,19,z,Math.abs(x)==4?GOLD:LIGHT);}
+        for(int z=-12;z<=12;z+=4)for(int x:new int[]{-5,5})put(s,x,1,z,LIGHT);
+    }
     static List<NexusCandidate.P> goals(){var a=new ArrayList<NexusCandidate.P>();a.add(new NexusCandidate.P(X,F+2,Z+14));a.add(new NexusCandidate.P(X,F+2,Z-6));a.add(new NexusCandidate.P(X+7,F+2,Z-5));for(int i=0;i<22;i++)a.add(new NexusCandidate.P(X+(i<11?-13:13),F+2,Z-15+(i%11)*3));return a;}
     static void validate(Map<NexusCandidate.P,String> w){
         for(int i=0;i<22;i++){int side=i<11?-1:1,z=-15+(i%11)*3;if(!GOLD.equals(w.get(new NexusCandidate.P(X+side*15,F+3,Z+z))))throw new IllegalStateException("Vitrine ausente: "+EXHIBITS.get(i).card().title);}

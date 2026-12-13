@@ -21,7 +21,7 @@ def validate(jar):
         if not name.startswith(prefix) or not name.endswith(".json"):
             continue
         stem = name[len(prefix):-5]
-        if not any(stem == g or stem.startswith(g + "_") for g in GEAR):
+        if not (stem.startswith("nexus_rotors/") or any(stem == g or stem.startswith(g + "_") for g in GEAR)):
             continue
         model = json.loads(jar.read(name))
         assert model.get("elements"), name

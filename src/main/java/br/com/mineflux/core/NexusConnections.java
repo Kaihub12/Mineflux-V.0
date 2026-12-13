@@ -70,7 +70,7 @@ public final class NexusConnections {
             if(!deck(x,z))continue;
             if(lane(x,z)||onIsland(x,z,2.5)){for(int y=F+1;y<=F+3;y++)s.set(x,y,z,"air");continue;}
             boolean exposed=!onIsland(x,z,0)&&(!deck(x+1,z)||!deck(x-1,z)||!deck(x,z+1)||!deck(x,z-1));
-            if(exposed){s.set(x,F+1,z,DARK);s.set(x,F+2,z,COPPER);if(Math.floorMod(x+z,11)==0){s.set(x,F+3,z,LIGHT);s.set(x,F+4,z,COPPER);}}
+            if(exposed){s.set(x,F+1,z,DARK);s.set(x,F+2,z,"polished_blackstone_bricks");if(Math.floorMod(x+z,11)==0){s.set(x,F+3,z,LIGHT);s.set(x,F+4,z,"waxed_oxidized_cut_copper");}}
             else for(int y=F+1;y<=F+2;y++)s.set(x,y,z,"air");
         }
     }
