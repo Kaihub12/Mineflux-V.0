@@ -1,0 +1,32 @@
+// Minecraft 1.21.1 BlockElement only accepts these five rotation angles.
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gearNames = ['industrial_pickaxe','crystalline_pickaxe','volcanic_pickaxe','plasma_drill','abyssal_extractor','quantum_shredder']
+def legalAngles = [-45d,-22.5d,0d,22.5d,45d]
+tasks.named('processResources') {
+    inputs.file(rootProject.file('gradle/render_assets.gradle'))
+    doLast {
+        def models = new File(destinationDir, 'assets/mineflux/models/item')
+        int count = 0
+        models.eachFileMatch(~/.*\.json/) { f ->
+            if (!gearNames.any { n -> f.name == n + '.json' || f.name.startsWith(n + '_') }) return
+            def model = new JsonSlurper().parse(f)
+            if (!model.elements) return
+            // A generated-item root discards the intended cuboids during baking.
+            if (model.parent in ['minecraft:item/generated','item/generated']) model.remove('parent')
+            model.elements.each { element ->
+                if (element.rotation != null) {
+                    double angle = element.rotation.angle as double
+                    double nearest = legalAngles.min { Math.abs(it - angle) }
+                    element.rotation.angle = nearest
+                    if (nearest == 0d) element.remove('rotation')
+                }
+            }
+            f.setText(JsonOutput.toJson(model) + '\n','UTF-8')
+            count++
+        }
+        if (count < 6) throw new GradleException("Modelos de equipamento ausentes: " + count)
+        logger.lifecycle("MineFlux: " + count + " modelos 3D normalizados para 1.21.1")
+    }
+}

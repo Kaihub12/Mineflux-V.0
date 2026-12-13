@@ -181,6 +181,8 @@ def convert_element(source, group_path, pose):
         "name": source.get("name", "cube"), "from": [round(v, 4) for v in low],
         "to": [round(v, 4) for v in high], "faces": {}, "shade": source.get("shade", True),
     }
+    # Vanilla 1.21.1 rejects angles outside these discrete values.
+    residual = min((-45, -22.5, 0, 22.5, 45), key=lambda value: abs(value - residual))
     if abs(residual) > .0001:
         output["rotation"] = {"origin": [round(pivot[0] + 8, 4), round(pivot[1], 4), round(pivot[2] + 8, 4)],
                               "axis": axis, "angle": round(residual, 4), "rescale": False}
@@ -194,7 +196,6 @@ def build_model(data, paths, clip, frame):
     elements = [convert_element(element, paths.get(element["uuid"], ()), pose)
                 for element in data["elements"] if element.get("export", True) and element.get("visibility", True)]
     return {
-        "parent": "minecraft:item/generated",
         "gui_light": "side",
         "textures": {"atlas": TEXTURE, "particle": TEXTURE},
         "elements": elements,

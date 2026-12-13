@@ -1,4 +1,10 @@
-# MineFlux 0.15.2 — Stability & Polish (candidato)
+# MineFlux 0.15.3 — Render Assets Hotfix
+
+## 0.15.3 — Render Assets Hotfix (2026-12-13)
+
+- Corrige causa identificada dos modelos ausentes: o importador produzia rotações arbitrárias de cubos, rejeitadas pelo formato vanilla 1.21.1. O processamento de recursos normaliza todos os modelos e quadros das seis ferramentas aos ângulos permitidos, remove o parent de sprite 2D dos modelos volumétricos e preserva texturas, geometria aproximada, overrides e empunhaduras. A quantização pode alterar detalhes da silhueta e suavidade das animações.
+- Seis skins redesenhadas no atlas Steve 128×128 RGBA: faces completas, membros independentes, sobreposições transparentes e identidade por função; geometria e animações dos NPCs preservadas.
+- CI valida a presença, as referências, os ângulos e as texturas dos modelos efetivamente empacotados no JAR; testes visuais no Minecraft ainda necessários. Não houve alteração em saves, economia ou protocolo.
 
 ## 0.15.2 — Stability & Polish (candidato parcial, 2026-12-12)
 
