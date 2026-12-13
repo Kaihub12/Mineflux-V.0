@@ -50,7 +50,6 @@ public class MenuScreen extends Screen {
                         Component.translatable("menu.mineflux.leave"), b -> action(ServerActions.LEAVE)));
                 addRenderableWidget(new FluxButton(left + sx(134), y, sx(106), Math.max(12,sx(19)),
                         RoundScreen.text("title"), b -> action(ServerActions.SHOW_ROUND)));
-                addRenderableWidget(new FluxButton(left+sx(248),y,sx(172),Math.max(12,sx(19)),Component.translatable("training.mineflux.title"),b->minecraft.setScreen(new TrainingScreen(this))));
             } else {
                 button(y, "menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
                 button(y + sx(23), "round.mineflux.title", ServerActions.SHOW_ROUND);
