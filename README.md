@@ -1,4 +1,10 @@
-# MineFlux 0.15.3 — Render Assets Hotfix
+# MineFlux 0.15.4 — Stability Hotfix
+
+## 0.15.4 — Stability Hotfix (2026-12-13)
+
+- Corrige regressão da CI: CoreTest ainda exigia layout 16 apesar de HubLayout.VERSION já ser 17. Mantém o Nexus atual de 257×257 e reator de 42 blocos, sem forçar reconstrução de mundos v17.
+- Amplia o teste de migração para todas as versões anteriores (0 a 16), valida a versão atual separadamente das dimensões e verifica rejeição de versões incompatíveis. Nenhuma alteração no gerador, saves ou protocolo.
+- CI e inspeção visual do cliente ainda pendentes; próxima fase prevista: 0.16.0 Mining Revolution após estabilidade.
 
 ## 0.15.3 — Render Assets Hotfix (2026-12-13)
 

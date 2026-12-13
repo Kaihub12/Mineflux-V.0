@@ -1,3 +1,9 @@
+## 0.15.4 — Stability Hotfix (2026-12-13)
+
+- Corrige regressão da CI: CoreTest ainda exigia layout 16 apesar de HubLayout.VERSION já ser 17. Mantém o Nexus atual de 257×257 e reator de 42 blocos, sem forçar reconstrução de mundos v17.
+- Amplia o teste de migração para todas as versões anteriores (0 a 16), valida a versão atual separadamente das dimensões e verifica rejeição de versões incompatíveis. Nenhuma alteração no gerador, saves ou protocolo.
+- CI e inspeção visual do cliente ainda pendentes; próxima fase prevista: 0.16.0 Mining Revolution após estabilidade.
+
 ## 0.15.3 — Render Assets Hotfix (2026-12-13)
 
 - Corrige causa identificada dos modelos ausentes: o importador produzia rotações arbitrárias de cubos, rejeitadas pelo formato vanilla 1.21.1. O processamento de recursos normaliza todos os modelos e quadros das seis ferramentas aos ângulos permitidos, remove o parent de sprite 2D dos modelos volumétricos e preserva texturas, geometria aproximada, overrides e empunhaduras. A quantização pode alterar detalhes da silhueta e suavidade das animações.
