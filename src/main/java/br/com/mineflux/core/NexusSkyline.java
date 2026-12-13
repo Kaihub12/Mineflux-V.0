@@ -8,7 +8,7 @@ import static br.com.mineflux.core.NexusCandidate.*;
 public final class NexusSkyline {
     static final int[][] SATELLITES={{-34,54},{34,54},{-42,-37},{42,-37},{0,-91}};
     static final String GOLDEN="waxed_cut_copper",BLACK="polished_blackstone_bricks";
-    static void build(Sink s){
+    static void legacyV19(Sink s){
         // Elevated, decorative crystal islands (not destinations or shortcuts).
         for(int i=0;i<SATELLITES.length;i++){
             int x=SATELLITES[i][0],z=SATELLITES[i][1],y=112+i%2*6;
@@ -65,14 +65,20 @@ public final class NexusSkyline {
             }
         }
     }
+    // Remove precisely the old generated decorations before rebuilding the base.
+    static void clearV19(Sink s){legacyV19((x,y,z,b)->s.set(x,y,z,"air"));}
+    static void build(Sink s){
+        // Original gallery arches already have thematic frames. No floating crowns.
+        // Bridge lights remain integrated into the deck and railing.
+    }
     static void validate(Map<P,String> world){
         for(int i=0;i<SATELLITES.length;i++){
             var p=SATELLITES[i];int y=112+i%2*6;
-            if(!"sea_lantern".equals(world.get(new P(p[0],y+10,p[1]))))throw new IllegalStateException("Cristal celeste ausente");
+            if(world.containsKey(new P(p[0],y+10,p[1])))throw new IllegalStateException("Ilha decorativa antiga");
         }
         for(var m:MineLayout.Mine.values()){
             int x=MineLayout.portalCenter(m)[0],z=MineLayout.portalPlaneZ(m)+(m.ordinal()<4?-1:1);
-            if(!MineTheme.of(m).light.substring(10).equals(world.get(new P(x,F+30,z))))throw new IllegalStateException("Coroa de portal "+m);
+            if(world.containsKey(new P(x,F+30,z)))throw new IllegalStateException("Coroa suspensa");
         }
     }
     private NexusSkyline(){}

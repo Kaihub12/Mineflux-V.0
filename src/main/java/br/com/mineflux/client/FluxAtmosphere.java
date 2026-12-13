@@ -19,19 +19,19 @@ final class FluxAtmosphere {
                 ||ImpactEffects.intensity()==0)return;
         long tick=mc.level.getGameTime();
         if(mc.level.dimension()==HubManager.HUB){
-            if(!ImpactEffects.nexusMotion()||tick%5!=0)return;
+            if(!ImpactEffects.nexusMotion()||tick%12!=0)return;
             for(var role:HubLayout.Role.values()){
                 var p=role.pos;
-                if(mc.player.distanceToSqr(p.x()+.5,p.y(),p.z()+.5)>20*20)continue;
+                if(mc.player.distanceToSqr(p.x()+.5,p.y(),p.z()+.5)>8*8)continue;
                 int rgb=switch(role){case GUIDE->0x55E9DF;case MERCHANT->0xF1C76A;case ENGINEER->0xF48E56;
                     case CURATOR->0xC39AFF;case OPERATOR->0x75BFFF;case PROGRESSION->0xE4A1FF;};
                 double a=tick*.08+role.ordinal();
-                mc.level.addParticle(dust(rgb,.8f),p.x()+.5+Math.cos(a)*.85,p.y()+.2,p.z()+.5+Math.sin(a)*.85,0,.015,0);
+                mc.level.addParticle(dust(rgb,.45f),p.x()+.5+Math.cos(a)*.65,p.y()+.2,p.z()+.5+Math.sin(a)*.85,0,.015,0);
             }
             if(mc.player.distanceToSqr(.5,85,.5)<38*38){
                 double a=tick*.045;
-                for(int i=0;i<4;i++){
-                    double t=a+i*Math.PI/2;
+                for(int i=0;i<2;i++){
+                    double t=a+i*Math.PI;
                     mc.level.addParticle(ParticleTypes.END_ROD,.5+Math.cos(t)*17,85+Math.sin(t*2)*2,.5+Math.sin(t)*17,0,.015,0);
                 }
             }

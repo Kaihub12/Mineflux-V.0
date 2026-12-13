@@ -14,6 +14,10 @@ public final class ArcaneWorkshop {
             s.set(x+a,y,k,k%7==0?GOLD:TILE);
             if(k%7==0)s.set(x+a,y-1,k,DARK);
         }
+        // Connect the side walls to the barrel roof; retain open front and aisle.
+        for(int k=-16;k<=10;k++)for(int a:new int[]{-17,17})
+            box(s,x+a,F+11,k,x+a,F+14,k,DARK);
+        for(int a:new int[]{-16,16})for(int y=F+11;y<=F+16;y++)s.set(x+a,y,10,DARK);
         // Three furnace recesses, glow behind a glass safety screen.
         for(int a:new int[]{-9,0,9}){
             for(int dx=-3;dx<=3;dx++)for(int dy=2;dy<=10;dy++){

@@ -111,7 +111,7 @@ public final class Hud {
         int right = font.width(coins) + 18;
         for (Line line : lines) right = Math.max(right, font.width(line.text()) + 16);
         int badge = font.width("MINEFLUX") + 34;
-        float scale = Math.min(0.88F, (float) (2.75 / mc.getWindow().getGuiScale()));
+        float scale = Math.min(0.76F, (float) (2.38 / mc.getWindow().getGuiScale()));
         scale = Math.min(scale, (g.guiWidth() - 12F) / (2 * Math.max(left, right) + badge + 12));
         g.pose().pushPose();
         g.pose().scale(scale, scale, 1);
@@ -156,7 +156,7 @@ public final class Hud {
             }
         }
         // Map of the actual six Nexus districts, not a decorative mock minimap.
-        if(!mining&&logicalHeight>=152&&left>=76)renderNexusMap(g,mc,6,66,left);
+        if(!mining&&ImpactEffects.minimap()&&logicalHeight>=130&&left>=76)renderNexusMap(g,mc,6,66,68);
         g.pose().popPose();
         if(mc.screen==null)ArcanaReveal.render(g);
         if(mining&&state!=null&&state.round().active()){
@@ -182,7 +182,7 @@ public final class Hud {
             var lesson=br.com.mineflux.core.TutorialGuide.step(state==null?null:state.round(),mining,ClientHandlers.level,state==null?0:state.tier());
             if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE&&!br.com.mineflux.core.TrainingArena.nearby(mc.player.getX(),mc.player.getY(),mc.player.getZ())){
                 var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT));
-                int ww=Math.min(214,g.guiWidth()-20),xx=(g.guiWidth()-ww)/2,yy=g.guiHeight()-92;
+                int ww=Math.min(158,g.guiWidth()-20),xx=8,yy=Math.max(112,g.guiHeight()-82);
                 var wrapped=font.split(tip,ww-12);
                 g.fill(xx,yy,xx+ww,yy+wrapped.size()*10+8,0xC0101725);
                 for(int k=0;k<wrapped.size();k++)g.drawString(font,wrapped.get(k),xx+6,yy+4+k*10,0xFFE1D9F8);
@@ -206,7 +206,8 @@ public final class Hud {
             &&frameHit.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame&&frame.getTags().contains("mineflux_nexus_gear_display"))
             g.drawCenteredString(mc.font,Component.translatable("station.mineflux.hint",mc.options.keyUse.getTranslatedKeyMessage(),Component.translatable("station.mineflux.gear")),g.guiWidth()/2,g.guiHeight()/2+13,0xFFF5E9D5);
         if (mc.screen == null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
-                && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc) {
+                && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc npc) {
+            g.drawCenteredString(mc.font,npc.getDisplayName(),g.guiWidth()/2,g.guiHeight()/2+3,0xFFE7C785);
             g.drawCenteredString(mc.font, Component.translatable("npc.mineflux.interact",
                     mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
         } else if (mc.screen == null && CardWall.choosing()
@@ -220,8 +221,8 @@ public final class Hud {
     }
 
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){
-        int size=Math.min(84,width-12),cx=x+width/2,cy=y+size/2+4;
-        if(size<60)return;
+        int size=Math.min(56,width-12),cx=x+width/2,cy=y+size/2+4;
+        if(size<40)return;
         panel(g,x,y,width,size+8);
         int[] xs={0,0,-88,-61,88,61},zs={0,93,0,-77,0,-77};
         int[] colors={0xFF67E8F9,0xFFFFC96A,0xFFFF9E5B,0xFFC5A1FF,0xFF6BCFF8,0xFF92E9AC};
@@ -255,7 +256,9 @@ public final class Hud {
         }
     }
     private static void panel(GuiGraphics g, int x, int y, int width, int height) {
-        FluxUi.frame(g,x,y,width,height,0xFF9678CE);
+        g.fill(x,y,x+width,y+height,0xB4101622);
+        g.fill(x,y,x+1,y+height,0xFF9678CE);
+        g.fill(x+1,y+height-1,x+width,y+height,0x80556079);
     }
 
     private static void crystal(GuiGraphics g, int x, int y) {

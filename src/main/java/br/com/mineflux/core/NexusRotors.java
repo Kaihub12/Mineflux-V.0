@@ -4,8 +4,8 @@ import java.util.*;
 public final class NexusRotors {
     public record Rotor(String id,int model,double x,double y,double z,float size,float yaw,float speed){}
     public static final List<Rotor> ALL=List.of(
-        new Rotor("reactor_copper",9,.5,85.5,.5,38f,0f,1.2f),
-        new Rotor("reactor_flux",10,.5,85.5,.5,32f,45f,-1.8f),
+        new Rotor("reactor_copper",9,.5,85.5,.5,22f,0f,.65f),
+        new Rotor("reactor_flux",10,.5,85.5,.5,18f,45f,-.85f),
         new Rotor("forge_large",11,-87.5,81.5,-16.7,13f,90f,2.6f),
         new Rotor("forge_small",12,-77.5,79.5,-16.7,7f,90f,-5.2f));
     public static float angle(Rotor rotor,double tick){return (float)((tick*rotor.speed())%360);}
