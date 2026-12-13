@@ -1,3 +1,9 @@
+## 0.16.2 — Visual Cleanup (candidato, 2026-12-13)
+
+- Base 0.16.1 integrada (CI 49154934404). Nexus v20 remove especificamente as decorações desconectadas v19 (coroas, ilhas ornamentais e arcos suspensos) antes de reconstruir o layout. Preserva destinos, estações e economia. Reduz rotores do reator de 38/32 para 22/18, reduz órbitas e conecta paredes ao telhado da oficina. Validação verifica ausência dos antigos pontos de coroas e cristais celestes; não é auditoria global de conectividade. Backup e teste de mundo real necessários.
+- HUD semitransparente com escala máxima .76 em vez de .88, minimapa 56 unidades em vez de 84 e configuração nexusMinimap. Tutorial deslocado para região inferior esquerda, ainda persistente. Nome de NPC exibido ao mirar, rotação lateral restaurada e limitada por quadro, acompanhamento limitado; partículas ambientais menos frequentes. Não altera skins, inventário, protocolo ou progressão.
+- Pendências explícitas: refinamento definitivo de equipamentos, auditoria completa PT/EN, tutorial temporário, revisão dos materiais e partículas verdes de origem ainda não confirmada, prévias do gerador e HUD, validação visual do cliente e teste de migração em save real. CI pendente; não realizar merge nem declarar aprovação visual antes das evidências solicitadas.
+
 ## 0.16.1 — Visual Polish (candidato, 2026-12-13)
 
 - Base 0.16.0 integrada após CI 49154016400 aprovada. Nenhuma alteração em HubLayout, MineLayout, geradores, blocos do mapa, economia, saves ou protocolo.
