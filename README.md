@@ -1,4 +1,10 @@
-# MineFlux 0.16.2 — Visual Cleanup
+# MineFlux 0.17.0 — Gameplay First
+
+## 0.17.0 — Gameplay First (primeira entrega, 2026-12-13)
+
+- Remove o botão do laboratório de simulação da tela de mineração e desativa a abertura da tela TrainingScreen por estação. O antigo acesso na praça passa a ser navegação, preservando índices das estações e IDs do protocolo. A arena física e o simulador puro de testes permanecem; a classe de tela sem acesso permanece para revisão posterior.
+- Orientações do tutorial passam a aparecer por oito segundos de tempo de jogo a cada mudança de etapa ou mundo, depois ficam reduzidas a um lembrete do guia. Etapas dependem do estado real da mineração; sem recompensas fictícias, alterações de economia ou migração de mapa.
+- Base 0.16.2 integrada e aprovada na CI 49170597046. CI desta entrega e teste real pendentes. Próximos itens: reaproveitar a arena física, revisar menus redundantes, materiais dos rotores e arquitetura do Nexus; não confundir esta entrega com a reconstrução visual completa.
 
 ## 0.16.2 — Visual Cleanup (candidato, 2026-12-13)
 

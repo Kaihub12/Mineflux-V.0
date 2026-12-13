@@ -1,3 +1,9 @@
+## 0.17.0 — Gameplay First (primeira entrega, 2026-12-13)
+
+- Remove o botão do laboratório de simulação da tela de mineração e desativa a abertura da tela TrainingScreen por estação. O antigo acesso na praça passa a ser navegação, preservando índices das estações e IDs do protocolo. A arena física e o simulador puro de testes permanecem; a classe de tela sem acesso permanece para revisão posterior.
+- Orientações do tutorial passam a aparecer por oito segundos de tempo de jogo a cada mudança de etapa ou mundo, depois ficam reduzidas a um lembrete do guia. Etapas dependem do estado real da mineração; sem recompensas fictícias, alterações de economia ou migração de mapa.
+- Base 0.16.2 integrada e aprovada na CI 49170597046. CI desta entrega e teste real pendentes. Próximos itens: reaproveitar a arena física, revisar menus redundantes, materiais dos rotores e arquitetura do Nexus; não confundir esta entrega com a reconstrução visual completa.
+
 ## 0.16.2 — Visual Cleanup (candidato, 2026-12-13)
 
 - Base 0.16.1 integrada (CI 49154934404). Nexus v20 remove especificamente as decorações desconectadas v19 (coroas, ilhas ornamentais e arcos suspensos) antes de reconstruir o layout. Preserva destinos, estações e economia. Reduz rotores do reator de 38/32 para 22/18, reduz órbitas e conecta paredes ao telhado da oficina. Validação verifica ausência dos antigos pontos de coroas e cristais celestes; não é auditoria global de conectividade. Backup e teste de mundo real necessários.
