@@ -155,6 +155,8 @@ public final class Hud {
                 g.drawString(font, line.text(), rx + 8, 32 + i * 12, line.color());
             }
         }
+        // Map of the actual six Nexus districts, not a decorative mock minimap.
+        if(!mining&&logicalHeight>=152&&left>=76)renderNexusMap(g,mc,6,66,left);
         g.pose().popPose();
         if(mc.screen==null)ArcanaReveal.render(g);
         if(mining&&state!=null&&state.round().active()){
@@ -215,6 +217,31 @@ public final class Hud {
                         mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
             }
         }
+    }
+
+    private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){
+        int size=Math.min(84,width-12),cx=x+width/2,cy=y+size/2+4;
+        if(size<60)return;
+        panel(g,x,y,width,size+8);
+        int[] xs={0,0,-88,-61,88,61},zs={0,93,0,-77,0,-77};
+        int[] colors={0xFF67E8F9,0xFFFFC96A,0xFFFF9E5B,0xFFC5A1FF,0xFF6BCFF8,0xFF92E9AC};
+        for(int i=1;i<xs.length;i++){
+            int xx=cx+xs[i]*size/240,zz=cy+zs[i]*size/240;
+            int steps=Math.max(Math.abs(xx-cx),Math.abs(zz-cy));
+            for(int k=0;k<=steps;k++){
+                int px=cx+(xx-cx)*k/Math.max(1,steps),pz=cy+(zz-cy)*k/Math.max(1,steps);
+                g.fill(px,pz,px+1,pz+1,0xFF666581);
+            }
+        }
+        for(int i=0;i<xs.length;i++){
+            int xx=cx+xs[i]*size/240,zz=cy+zs[i]*size/240;
+            g.fill(xx-3,zz-3,xx+4,zz+4,0xFF19152A);
+            g.fill(xx-2,zz-2,xx+3,zz+3,colors[i]);
+        }
+        int px=cx+(int)Math.clamp(mc.player.getX()*size/240.,-size/2.+3,size/2.-3);
+        int pz=cy+(int)Math.clamp(mc.player.getZ()*size/240.,-size/2.+3,size/2.-3);
+        g.renderOutline(px-3,pz-3,7,7,0xFFFFFFFF);
+        g.fill(px,pz,px+1,pz+1,0xFFFFFFFF);
     }
 
     private static void zoneMap(GuiGraphics g,int x,int y,int width,Network.MineState state,int color){

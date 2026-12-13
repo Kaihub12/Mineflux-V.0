@@ -13,6 +13,12 @@
 - HUD, menu, oficina, progressão, álbum, guia e recibo adotam acabamento comum FluxUi, molduras metálicas e gradientes, preservando posições e escala dos controles; HUD inclui mapa compacto de quatro quadrantes quando houver espaço.
 - FluxAtmosphere adiciona partículas temáticas a minas, quadrantes ativos, reator e NPCs, feedback de ataque nas ferramentas e feixe visual de Plasma/Quantum; impactos minerais com anéis de brilho e números suavizados. Respeita intensidade zero e partículas mínimas, sem entidades novas nem tráfego. NPCs ganham movimentos de repouso por função. Não são shaders, novos modelos de ferramentas ou novas habilidades; não altera dano, economia ou protocolo. CI e avaliação visual pendentes.
 
+### Cinematic direction — terceira entrega da 0.16.0 (2026-12-13)
+
+- Big Visual Update anterior passou na CI 49152979969. A direção artística é a das imagens conceituais do Nexus arcano-tecnológico, não uma promessa de reprodução pixel a pixel. Nexus v19 acrescenta cinco ilhas celestes ornamentais com cristais, oito coroas de portais e arcos suspensos de pontes, mantendo seis distritos, dez pontes e gatilhos existentes; dois novos anéis de partículas/displays no reator dentro do orçamento de 100 elementos. As ilhas elevadas não são destinos jogáveis. Migração exige backup e teste em save real.
+- Minas v4: pé-direito ampliado de 11 para 23 blocos, vitrais altos, arcos, anéis e cristais em abóbadas. Poço, escadas, spawn e saída permanecem; salas privadas são reconstruídas na entrada. Cinco texturas próprias de bloco substituídas por PNGs RGBA 64×64 com materiais metálicos e circuitos; validação de CRC e dados de pixels na CI. FluxUI recebe acabamento dourado facetado e HUD ganha mapa esquemático com posição do jogador e seis distritos.
+- Não há shader pack, reflexos reais, iluminação volumétrica, reconstrução integral de todos os modelos, oito ilhas-portais independentes ou capturas reais comparadas às referências. Imagens têm efeitos que requerem renderização adicional. CI e playtest desta entrega pendentes; não integrar até build e validação do JAR aprovados. Preservados IDs, protocolo e economia.
+
 ## 0.15.4 — Stability Hotfix (2026-12-13)
 
 - Corrige regressão da CI: CoreTest ainda exigia layout 16 apesar de HubLayout.VERSION já ser 17. Mantém o Nexus atual de 257×257 e reator de 42 blocos, sem forçar reconstrução de mundos v17.
