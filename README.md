@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## 0.17.0 — Grand Overhaul: teste real de migração automatizado (2026-12-13)
+
+- CI anterior da empunhadura/tutorial/NPCs (49176184476) passou. O JAR ganha validação binária de assinatura PNG e recursos de blocos.
+- Adiciona execução dedicada isolada runMigrationServer: seed grava geometria v22 exportada do commit anterior em um mundo Minecraft, verify reabre o save e chama HubManager.ensureBuilt, reopen confere persistência e ausência de regeneração indevida. Verifica versão, geração, materiais amostrados e sentinela fora da área. Logs e resultados são artefatos da CI.
+- Modo de teste exige propriedade JVM específica, variável de fase e arquivo guardião; não existe comando de jogador e não toca o diretório normal do mod. Não equivale a testar o save pessoal, anexos de perfil ou multiplayer real. Execução ainda pendente; não afirmar aprovação antes de logs e resultados.
+
+
 ## 0.17.0 — Grand Overhaul: recibos, álbum e evidência técnica (2026-12-13)
 
 - Recibo e serviços de mercado adaptam escala, botões e áreas de tooltip ao tamanho da janela; estados ainda não sincronizados não provocam acesso nulo. Álbum usa chaves traduzíveis para filtros, ações, nomes, habilidades, raridades, descrições e sombras dos 22 Arcanos, sem modificar IDs ou regras. Busca aceita idioma atual e nomes originais.

@@ -57,3 +57,15 @@ jobs:
           name: mineflux-${{ steps.release.outputs.version }}-${{ github.sha }}
           path: ${{ steps.release.outputs.jar }}
           if-no-files-found: error
+
+      - name: Testar migração em save real isolado (três inicializações)
+        timeout-minutes: 20
+        run: bash tools/test_migration_server.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-smoke-logs
+          path: |
+            build/migration-smoke-server/*.log
+            build/migration-smoke-server/*.ok
+          if-no-files-found: warn
