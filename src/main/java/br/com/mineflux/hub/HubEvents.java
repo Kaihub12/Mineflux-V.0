@@ -104,6 +104,17 @@ public final class HubEvents {
                 NexusInteractions.use(p,station);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
         }
+        var lore=br.com.mineflux.core.NexusLore.at(pos.getX(),pos.getY(),pos.getZ());
+        if(lore!=null){
+            if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p
+                    &&p.isAlive()&&!p.isSpectator()&&lore.near(p.getX(),p.getY(),p.getZ())){
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable(lore.key()),false);
+                p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.35F,1.25F);
+                if(MiningConfig.hubParticleIntensity()>0)
+                    p.serverLevel().sendParticles(p,ParticleTypes.END_ROD,false,pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,6,.3,.25,.3,.01);
+            }
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
+        }
         var altar=br.com.mineflux.core.EvolutionSanctuary.at(pos.getX(),pos.getY(),pos.getZ());
         if(altar!=null){
             if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<=36){

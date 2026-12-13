@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Gameplay First
 
+## 0.17.0 — Grand Overhaul: Nexus v24 e exploração (2026-12-13)
+
+- Nova camada arquitetônica real: reforços dos quatro pilares do reator, bases e faixas temáticas de oito portais, nervuras e tubulações da oficina, três perfis de cobertura do mercado, frisos no santuário, inlays no jardim e suportes sob pontes. Conserva as estações e a geometria base; não é reconstrução total do mapa.
+- Seis runas de lore interativas, uma por distrito: clique normal, texto localizado, som e partículas limitadas pela configuração. Sem comandos, moedas, novos dados persistentes ou protocolo. A circulação e a posição das seis runas são verificadas pelos testes geométricos.
+- FluxUi passa a usar moldura comum leve, sem tripla moldura dourada; as telas preservam controles, não equivale a auditoria individual de todos os menus. Migração v24 usa o mecanismo existente. Build, JAR, preview e teste real deste candidato pendentes; não integrar antes de aprovação e concluir o restante do escopo.
+
+
 ## 0.17.0 — Grand Overhaul: arsenal de seis modelos (2026-12-13)
 
 - Substitui os seis modelos ativos e 24 quadros de animação por geometria nova com materiais próprios. Picaretas industrial (pistão e dentes), cristalina (garfos e cristal) e vulcânica (martelo/ponteira e respiros) têm silhuetas distintas. Plasma usa seis seções helicoidais e dentes móveis; Extrator usa quatro emissores e foco arcano; Quântico usa dois rotores dentados e empunhaduras. Preservados predicados, IDs, stats e posições de vitrines.
