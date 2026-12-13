@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Gameplay First
 
+## 0.17.0 — Nexus v22, materiais e ambientação (2026-12-13)
+
+- Continuação da PR #35, já integrada em ac56db18 após CI 49172662729 aprovada. Mantém a versão do mod 0.17.0, mas usa nova PR porque a #35 está encerrada.
+- Quatro modelos de rotores (duas engrenagens e dois anéis) passam a referenciar os atlas de aço, painel, faixa industrial e núcleo existentes do MineFlux, com material separado nas faces superior/inferior. Validação dos modelos de rotores passa a integrar a verificação dos recursos de origem e do JAR. Não cria novos PNGs; reutiliza texturas existentes.
+- Santuário ganha estantes e iluminação na nave; jardim de evolução recebe canteiros embutidos fora dos acessos aos altares; pontes ganham corrimãos escuros e acabamento oxidado. Nexus v22 aciona reconstrução em saves anteriores. Sem novos dados econômicos ou alterações de protocolo.
+- CI deste candidato e teste visual/migração real pendentes. Ainda faltam reformulação integral dos equipamentos, animação de duas mãos em primeira pessoa, auditoria completa de telas e tradução, atividades novas e evidência visual real.
+
 ## 0.17.0 — Correção Nexus e tutorial (2026-12-13)
 
 - Corrige a inconsistência de estações/âncoras que reprovou a CI da primeira entrega. Retira os cinco controles físicos finais e desativa interações de treino; mantém a simulação pura para testes. Nexus v21 limpa os blocos do treino anterior e instala um pequeno espaço de observação. Mantém as estações restantes, economia e perfis.
