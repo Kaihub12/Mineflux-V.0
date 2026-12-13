@@ -47,7 +47,7 @@ final class GearAnimation {
             state = sprinting ? 2 : 1;
         }
 
-        int ticks = state == 0 ? 72 : state == 1 ? 32 : state == 2 ? 24 : state == action ? 8 : 20;
+        int ticks = state == 0 ? 96 : state == action ? 8 : state == mining ? 12 : state == 1 ? 32 : 24;
         float phase = (entity.tickCount % ticks) / (float) ticks;
         return Math.min(.99999F, (state + phase) / states);
     }

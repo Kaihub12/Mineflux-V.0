@@ -69,6 +69,8 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
             case OPERATOR -> rightArm.xRot+=idle*.045F;
             case PROGRESSION -> head.zRot=idle*.045F;
         }
+        if(role==HubLayout.Role.MERCHANT)head.zRot+=idle*.022F;
+        if(role==HubLayout.Role.OPERATOR)leftArm.zRot-=idle*.025F;
         hat.copyFrom(head);
     }
 }

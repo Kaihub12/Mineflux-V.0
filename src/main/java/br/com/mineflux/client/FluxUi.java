@@ -34,6 +34,8 @@ final class FluxUi {
         g.renderOutline(x,y,w,h,0xFF3D4C64);
         g.fill(x,y,x+3,y+h,accent);
         g.fill(x+3,y,x+w,y+1,0xFF53607C);
+        g.fill(x+w-5,y+h-5,x+w-2,y+h-2,accent);
+        g.fill(x+w-9,y+h-2,x+w-2,y+h-1,0xFF8E774D);
     }
     private FluxUi(){}
 }

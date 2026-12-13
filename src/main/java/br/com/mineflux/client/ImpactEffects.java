@@ -47,6 +47,7 @@ public final class ImpactEffects {
         Vec3 pos = p.pos().getCenter();
         var rarity = CollectionVisuals.rarity(p.resource().toString());
         int intensity = p.derived() ? Math.min(INTENSITY.get(), 1) : INTENSITY.get();
+        if(mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL)intensity=0;
         int count = CollectionVisuals.fragments(p.quantity(), intensity);
         DustParticleOptions glint = glint(rarity);
         for (int i = 0; i < count; i++) {
@@ -59,7 +60,7 @@ public final class ImpactEffects {
                 level.addParticle(glint, pos.x, pos.y, pos.z, burst.x * .04, burst.y * .04, burst.z * .04);
         }
         if(!p.derived()&&intensity>=2&&mc.options.particles().get()!=net.minecraft.client.ParticleStatus.MINIMAL){
-            int sparks=rarity.ordinal()>=2?12:6;
+            int sparks=rarity.ordinal()>=2?16:8;
             for(int i=0;i<sparks;i++){
                 double a=i*Math.PI*2/sparks;
                 level.addParticle(glint,pos.x+Math.cos(a)*.5,pos.y+.15,pos.z+Math.sin(a)*.5,Math.cos(a)*.07,.03,Math.sin(a)*.07);
@@ -86,7 +87,7 @@ public final class ImpactEffects {
             tag.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
             tag.putString("billboard", "center");
             tag.putBoolean("shadow", true);
-            tag.putInt("background", 0x50140722);
+            tag.putInt("background", 0x70100B20);
             entity.load(tag);
             entity.setId(-entity.getId());
             entity.setPos(pos.x, pos.y, pos.z);
