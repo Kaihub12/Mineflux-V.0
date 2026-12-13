@@ -59,7 +59,7 @@ public final class FluxReactor {
             double t=i*Math.PI*2/1440;
             for(int r=radius-1;r<=radius+1;r++)for(int thickness=-1;thickness<=1;thickness++){
                 double u=r*Math.cos(t),v=r*Math.sin(t),x=u*ca-v*ct*sa,z=u*sa+v*ct*ca,y=v*st+thickness;
-                String m=r==radius-1?(i/45%2==0?LIGHT:TEAL):r==radius+1?TRIM:DARK;
+                String m=r==radius-1?(i/45%2==0?LIGHT:TEAL):r==radius+1?(i/90%2==0?TRIM:BLACK):TILE;
                 put(s,(int)Math.round(x),(int)Math.round(centerY+y),(int)Math.round(z),m);
             }
         }

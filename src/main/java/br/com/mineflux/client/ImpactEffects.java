@@ -30,6 +30,8 @@ public final class ImpactEffects {
     private static final ModConfigSpec.BooleanValue NEXUS_MOTION = B.define("nexusMotion", true);
     private static final ModConfigSpec.BooleanValue MINIMAP=B.define("nexusMinimap",true);
     static boolean minimap(){return MINIMAP.get();}
+    private static final ModConfigSpec.BooleanValue TUTORIAL=B.define("contextTutorial",true);
+    static boolean tutorial(){return TUTORIAL.get();}
     static boolean nexusMotion(){return NEXUS_MOTION.get();}
     static int intensity(){return INTENSITY.get();}
     public static final ModConfigSpec SPEC = B.build();

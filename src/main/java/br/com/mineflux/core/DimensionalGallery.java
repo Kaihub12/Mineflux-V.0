@@ -31,6 +31,15 @@ public final class DimensionalGallery {
                 case 6 -> {for(int a=-4;a<=4;a++)for(int y=-3;y<=3;y++)if(Math.abs(Math.hypot(a,y)-3.5)<.65)s.set(x+a,F+18+y,z,TRIM[i]);}
                 case 7 -> {for(int y=16;y<=21;y++)for(int a=-2;a<=2;a++)if(Math.abs(a)+Math.abs(y-18)<=3)s.set(x+a,F+y,z,(a==0)?LIGHT:PURPLE);}
             }
+            // Layered buttresses and luminous lintel attached to the existing frame.
+            for(int a:new int[]{-5,5}){
+                int px=x+a;
+                for(int y=2;y<=10;y++){
+                    s.set(px,F+y,z+side*3,y%4==0?LAMP[i]:FRAME[i]);
+                    if(y==2||y==6||y==10)s.set(px,F+y,z+side*4,TRIM[i]);
+                }
+            }
+            for(int a=-3;a<=3;a++)s.set(x+a,F+14,z+side,Math.abs(a)==2?LAMP[i]:FRAME[i]);
             // Unobstructed opening and all five trigger positions.
             box(s,x-2,F+1,z,x+2,F+5,z,"air");
             for(int a=-2;a<=2;a++)box(s,x+a,F+1,z-side*2,x+a,F+3,z-side*2,"air");

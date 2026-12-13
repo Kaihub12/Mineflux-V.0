@@ -30,6 +30,7 @@ final class NexusLiving {
                 stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(r.model()));
                 CompoundTag tag=new CompoundTag();tag.putString("item_display","fixed");
                 tag.put("item",stack.save(level.registryAccess()));tag.putFloat("view_range",2f);
+                CompoundTag brightness=new CompoundTag();brightness.putInt("sky",12);brightness.putInt("block",12);tag.put("brightness",brightness);
                 tag.putFloat("width",r.size());tag.putFloat("height",r.size());
                 var tr=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(r.size()),null);
                 tag.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,tr).getOrThrow());

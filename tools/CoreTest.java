@@ -47,6 +47,8 @@ public class CoreTest {
         check(cosmic.cosmicPhase()==br.com.mineflux.core.CosmicSacrifice.Phase.SPENT,"fase cósmica encerra");
         for(int i=0;i<br.com.mineflux.core.TrainingSession.COUNT;i++)check(br.com.mineflux.core.TrainingArena.target(br.com.mineflux.core.TrainingArena.x(i),br.com.mineflux.core.TrainingArena.y(i),br.com.mineflux.core.TrainingArena.Z)==i,"alvo único");
         check(br.com.mineflux.core.TrainingArena.target(0,65,0)==-1,"fora da arena");
+        check(br.com.mineflux.core.TutorialGuide.step(null,false,1,0)==br.com.mineflux.core.TutorialGuide.Step.COMPLETE,"aguarda sincronização");
+        check(br.com.mineflux.core.TutorialGuide.step(MiningRound.EMPTY,true,1,0)==br.com.mineflux.core.TutorialGuide.Step.COMPLETE,"não manda voltar ao portal durante sincronização da mina");
         check(br.com.mineflux.core.TutorialGuide.step(MiningRound.EMPTY,false,1,0)==br.com.mineflux.core.TutorialGuide.Step.VISIT_PORTAL,"guia inicial");
         check(br.com.mineflux.core.TutorialGuide.step(MiningRound.EMPTY,false,3,0)==br.com.mineflux.core.TutorialGuide.Step.COMPLETE,"guia encerra");
         var a=new br.com.mineflux.core.TrainingSession(Gear.VOLCANIC,5,List.of(FluxCard.FRACTURE,FluxCard.DUPLICATION),42);
@@ -665,9 +667,9 @@ public class CoreTest {
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
         var stations=br.com.mineflux.core.NexusStations.ALL;
-        check(stations.size()==51,"51 estações");
-        check(br.com.mineflux.core.NexusStations.signedStations().size()==14,"14 placas de serviço");
-        check(br.com.mineflux.core.NexusStations.byIndex(-1)==null&&br.com.mineflux.core.NexusStations.byIndex(51)==null,"índice inválido rejeitado");
+        check(stations.size()==46,"46 estações");
+        check(br.com.mineflux.core.NexusStations.signedStations().size()==8,"8 placas de serviço");
+        check(br.com.mineflux.core.NexusStations.byIndex(-1)==null&&br.com.mineflux.core.NexusStations.byIndex(46)==null,"índice inválido rejeitado");
         for(int i=0;i<stations.size();i++)check(br.com.mineflux.core.NexusStations.byIndex(i)==stations.get(i),"foco estável");
         for(var station:stations){
             check(br.com.mineflux.core.NexusStations.at(station.x(),station.y(),station.z())==station,"estação única "+station);
@@ -680,10 +682,10 @@ public class CoreTest {
         for(int i=0;i<22;i++)check(exhibits.get(i).card().arcanaNumber()==i,"ordem dos Arcanos");
         check(exhibits.get(12).card().rarity==6,"Enforcado Cósmico");
         var anchors=NexusMaintenance.ANCHORS;
-        check(anchors.size()==56,"56 âncoras");
-        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==56,"UUIDs únicos");
+        check(anchors.size()==50,"50 âncoras");
+        check(anchors.stream().map(a->a.uuid(1)).distinct().count()==50,"UUIDs únicos");
         check(anchors.stream().noneMatch(a->a.uuid(1).equals(a.uuid(2))),"identidade muda por geração");
-        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==56,"tags únicas");
+        check(anchors.stream().map(NexusMaintenance.Anchor::tag).distinct().count()==50,"tags únicas");
         check(NexusMaintenance.portalBudget(0)==0&&NexusMaintenance.portalBudget(3)==10,"orçamento portal");
         check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
         var migration=new HashMap<String,String>();
@@ -693,7 +695,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==20,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==21,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;

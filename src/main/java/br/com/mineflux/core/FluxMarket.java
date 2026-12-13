@@ -23,7 +23,9 @@ public final class FluxMarket {
     }
     private static void stall(Sink s,int x,int z,int side,String cloth,String ore){
         for(int a:new int[]{-3,3})for(int b:new int[]{-3,3}){box(s,x+a,F+1,z+b,x+a,F+5,z+b,"spruce_log");s.set(x+a,F+4,z+b,"lantern");}
-        for(int a=-4;a<=4;a++)for(int b=-4;b<=4;b++)s.set(x+a,F+6+(4-Math.abs(b))/3,z+b,a%2==0?cloth:"white_wool");
+        for(int a=-4;a<=4;a++)for(int b=-4;b<=4;b++)s.set(x+a,F+6+(4-Math.abs(b))/3,z+b,Math.abs(a)==4||Math.abs(b)==4?"spruce_planks":a%2==0?cloth:"white_wool");
+        for(int b:new int[]{-3,3})s.set(x-side*3,F+5,z+b,"lantern");
+        for(int b=-2;b<=2;b++)s.set(x+side*2,F+3,z+b,b%2==0?"glass":"air");
         box(s,x+side,F+1,z-2,x+side*3,F+1,z+2,"barrel");
         for(int b=-2;b<=2;b++)s.set(x+side*2,F+2,z+b,b%2==0?ore:GOLD);
         s.set(x-side*3,F+3,z-3,LIGHT);
