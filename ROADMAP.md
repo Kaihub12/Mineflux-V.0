@@ -1,3 +1,8 @@
+## 0.17.0 — Grand Overhaul: arsenal de seis modelos (2026-12-13)
+
+- Substitui os seis modelos ativos e 24 quadros de animação por geometria nova com materiais próprios. Picaretas industrial (pistão e dentes), cristalina (garfos e cristal) e vulcânica (martelo/ponteira e respiros) têm silhuetas distintas. Plasma usa seis seções helicoidais e dentes móveis; Extrator usa quatro emissores e foco arcano; Quântico usa dois rotores dentados e empunhaduras. Preservados predicados, IDs, stats e posições de vitrines.
+- Animação discreta de quatro quadros; poses e escala aproximadas. Não é renderizador esquelético nem confirma empunhadura física em primeira pessoa. Build/JAR e comparação no Minecraft pendentes. Arquivos antigos não referenciados permanecem para compatibilidade e validação. Não representa a conclusão de toda a reconstrução.
+
 ## 0.17.0 — Grand Overhaul: materiais autorais (2026-12-13)
 
 - Candidato sobre a PR #36 já integrada: 22 blocos decorativos novos registrados, com atlas RGBA 64×64 próprios, modelos, blockstates, itens, loot tables e nomes PT-BR/EN-US. A paleta do Nexus v23 troca o cobre e parte dos materiais vanilla por aço, painéis, condutores, núcleo e frisos próprios, preservando a geometria e as posições das estações. Os cinco blocos antigos permanecem registrados.
