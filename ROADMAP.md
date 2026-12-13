@@ -1,3 +1,7 @@
+## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
+
+- O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.
+
 ## 0.17.0 — Nexus v25: acabamento da contenção (2026-12-13)
 
 - Dez texturas 64×64 RGBA substituídas por aço grafite, juntas discretas, vidro com transparência, núcleo roxo e faixa energética ciano. Vidro mantém ID e usa GlassBlock para suprimir faces adjacentes, sem emitir luz própria. Lábio ciano do anel visível por baixo, quatro lanternas apoiadas em bases baixas.

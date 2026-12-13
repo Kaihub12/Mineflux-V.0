@@ -126,6 +126,31 @@ public final class FluxReactor {
         int max=world.keySet().stream().filter(p->Math.hypot(p.x(),p.z())<=23).mapToInt(NexusCandidate.P::y).max().orElseThrow();
         if(max!=F+42)throw new IllegalStateException("Altura do reator: "+max);
         for(var a:NexusConnections.ISLANDS){if(a.x()==0&&a.z()==0)continue;double len=Math.hypot(a.x(),a.z());int x=(int)Math.round(a.x()/len*25),z=(int)Math.round(a.z()/len*25);if(!NexusConnections.stand(world,new NexusCandidate.P(x,F+1,z)))throw new IllegalStateException("Acesso radial bloqueado");}
+        // Every solid block of the new machine must belong to the grounded
+        // structure or the single intentional suspended crystal. No stray shards.
+        var reactor=new HashMap<NexusCandidate.P,String>();
+        build((x,y,z,b)->{if(y>F)reactor.put(new NexusCandidate.P(x,y,z),b);});
+        var grounded=new HashSet<NexusCandidate.P>();
+        var queue=new ArrayDeque<NexusCandidate.P>();
+        for(var pos:reactor.keySet())if(pos.y()==F+1){grounded.add(pos);queue.add(pos);}
+        flood(reactor,grounded,queue);
+        var floating=new HashSet<>(reactor.keySet());floating.removeAll(grounded);
+        var core=new NexusCandidate.P(0,F+21,0);
+        if(!floating.contains(core))throw new IllegalStateException("Cristal ligado à estrutura");
+        var gem=new HashSet<NexusCandidate.P>();gem.add(core);queue.add(core);
+        flood(reactor,gem,queue);
+        if(!gem.equals(floating)||gem.stream().anyMatch(p->Math.abs(p.x())>5||Math.abs(p.z())>5||p.y()<F+12||p.y()>F+26))
+            throw new IllegalStateException("Peças suspensas fora do cristal: "+(floating.size()-gem.size()));
         System.out.println("Reator v25: quatro pilares contínuos, câmara, um anel horizontal, cristal suspenso e cinco acessos livres.");
+    }
+    private static void flood(Map<NexusCandidate.P,String> blocks,Set<NexusCandidate.P> visited,ArrayDeque<NexusCandidate.P> queue){
+        int[][] dirs={{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+        while(!queue.isEmpty()){
+            var p=queue.remove();
+            for(var d:dirs){
+                var n=new NexusCandidate.P(p.x()+d[0],p.y()+d[1],p.z()+d[2]);
+                if(blocks.containsKey(n)&&visited.add(n))queue.add(n);
+            }
+        }
     }
 }

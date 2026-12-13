@@ -21,7 +21,7 @@ for p in sorted(changed):
     sample.setdefault(new[p],p)
 removed=[p for p in sorted(old.keys()-new.keys()) if abs(p[0])<=23 and abs(p[2])<=23 and p[1]>64]
 assert removed,"old reactor removal missing"
-points=set(sample.values()) | set(removed[::max(1,len(removed)//25)])
+points=set(sample.values()) | set(removed)
 write("migration-before-check.tsv",[(p,old[p]) for p in sorted(points)])
 write("migration-after-check.tsv",[(p,new.get(p,"minecraft:air")) for p in sorted(points)])
 print(f"Fixture v{before['version']} -> v{after['version']}: {len(old)} blocks, {len(points)} checkpoints")
