@@ -77,7 +77,7 @@ final class LegacyReactorV24 {
     }
     static void build(NexusCandidate.Sink s){plaza(s);crystal(s);pylons(s);hoop(s,0,0,Math.PI/2,19,21);}
     static void clearOldRotors(NexusCandidate.Sink s){hoop(s,Math.PI/2,0,Math.PI/2,19,21);hoop(s,Math.PI/4,0,Math.PI/7,17,21);}
-    static void architecture(Sink s){
+    static void architecture(NexusCandidate.Sink s){
         // Reinforced outer faces of four existing pylons; anchored to the original support.
         for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1}){
             int x=sx*11,z=sz*11;
@@ -86,8 +86,8 @@ final class LegacyReactorV24 {
                 s.set(x,F+h,z+sz*2,h%3==0?LIGHT:NexusCandidate.GOLD);
             }
             for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
-                if(Math.abs(dx)==2||Math.abs(dz)==2)s.set(x+dx,F+13,z+dz,(dx+dz)%2==0?GOLD:TILE);
-            NexusCandidate.line(s,x,F+14,z,x-sx*2,F+18,z-sz*2,GOLD,0);
+                if(Math.abs(dx)==2||Math.abs(dz)==2)s.set(x+dx,F+13,z+dz,(dx+dz)%2==0?NexusCandidate.GOLD:TILE);
+            NexusCandidate.line(s,x,F+14,z,x-sx*2,F+18,z-sz*2,NexusCandidate.GOLD,0);
         }
     }
 }

@@ -33,9 +33,9 @@ public final class FluxReactor {
                 put(s,x,0,z,t==12||t==20?LIGHT:STEEL);
             }
         }
-        disc(s,1,10,SHELL);disc(s,2,8,DARK);disc(s,3,7,PANEL);disc(s,4,6,SHELL);
+        disc(s,1,10,SHELL);disc(s,2,8,DARK);disc(s,3,7,PANEL);disc(s,4,8,SHELL);
         band(s,1,9,10,STEEL);band(s,3,6,7,STEEL);
-        disc(s,5,3,DARK);put(s,0,5,0,LIGHT);
+        band(s,5,7,8,STEEL);disc(s,5,3,DARK);put(s,0,5,0,LIGHT);
         // Four flush electrical contacts, integrated into the pedestal.
         for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){
             put(s,d[0]*5,4,d[1]*5,ENERGY);put(s,d[0]*7,2,d[1]*7,LIGHT);
