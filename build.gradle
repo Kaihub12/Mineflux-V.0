@@ -29,6 +29,8 @@ tasks.named('processResources') {
     from('CHANGELOG.md') { into 'assets/mineflux'; rename { 'changelog.md' } }
 }
 
+apply from: 'gradle/render_assets.gradle'
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // Identidade do artefato, independente do nome do arquivo.

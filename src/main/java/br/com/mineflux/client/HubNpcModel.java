@@ -20,17 +20,18 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
 
     private static void overlay(PartDefinition parent, String name, int u, int v,
                                 float x,float y,float z,float w,float h,float d){
-        parent.addOrReplaceChild(name,CubeListBuilder.create().texOffs(u,v)
-                .addBox(x,y,z,w,h,d,new CubeDeformation(.25F)),PartPose.ZERO);
+        CubeListBuilder cube=CubeListBuilder.create().texOffs(u,v);
+        if(name.startsWith("left_")) cube.mirror();
+        parent.addOrReplaceChild(name,cube.addBox(x,y,z,w,h,d,new CubeDeformation(.25F)),PartPose.ZERO);
     }
 
     public static LayerDefinition createBodyLayer(){
         MeshDefinition mesh=HumanoidModel.createMesh(CubeDeformation.NONE,0F);
         PartDefinition root=mesh.getRoot();
         // HumanoidModel padrão espelha membros; skins modernas têm UV independente.
-        root.addOrReplaceChild("left_arm",CubeListBuilder.create().texOffs(32,48)
+        root.addOrReplaceChild("left_arm",CubeListBuilder.create().texOffs(32,48).mirror()
                 .addBox(-1F,-2F,-2F,4F,12F,4F),PartPose.offset(5F,2F,0F));
-        root.addOrReplaceChild("left_leg",CubeListBuilder.create().texOffs(16,48)
+        root.addOrReplaceChild("left_leg",CubeListBuilder.create().texOffs(16,48).mirror()
                 .addBox(-2F,0F,-2F,4F,12F,4F),PartPose.offset(1.9F,12F,0F));
         // O hat já está na malha humanoide, com UV (32,0) e expansão .5.
         overlay(root.getChild("body"),"jacket",16,32,-4F,0F,-2F,8F,12F,4F);
