@@ -62,6 +62,7 @@ public final class ClientHandlers {
 
     static void disconnect() {
         QuantumAnimation.reset();
+        Hud.resetTutorial();
         combo = null;
         frenzy = null;
         powers = null;

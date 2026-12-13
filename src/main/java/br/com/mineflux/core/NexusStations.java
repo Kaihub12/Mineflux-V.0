@@ -28,7 +28,7 @@ public final class NexusStations {
         }
         result.add(new Station("navigation",Kind.NAVIGATION,0,0,f,23,0,f+1,23));
         result.add(new Station("navigation",Kind.NAVIGATION,0,-3,f,23,-3,f+1,23));
-        for(var c:TrainingArena.Control.values())result.add(new Station("arena_"+c.name().toLowerCase(Locale.ROOT),Kind.TRAINING_CONTROL,c.ordinal(),TrainingArena.controlX(c),f,TrainingArena.controlZ(),TrainingArena.controlX(c),f+1,TrainingArena.controlZ()-1));
+        // Retired training controls were the final five indices.
         return List.copyOf(result);
     }
     public static Station at(int x,int y,int z){

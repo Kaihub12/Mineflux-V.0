@@ -27,6 +27,22 @@ public final class TrainingArena {
         String[] blocks={"iron_block","gold_block","amethyst_block","redstone_block","emerald_block"};
         for(var c:Control.values())s.set(controlX(c),f,controlZ(),blocks[c.ordinal()]);
     }
+    // Reuse the former target range as a small open observation garden.
+    static void garden(NexusCandidate.Sink s){
+        int f=HubLayout.FLOOR;
+        for(int x=X-1;x<=X+TrainingSession.WIDTH;x++){
+            s.set(x,f,Z-2,"polished_deepslate");
+            s.set(x,f,Z-1,"polished_blackstone_bricks");
+            s.set(x,f,Z,"polished_deepslate");
+        }
+        for(int x:new int[]{X-1,X+TrainingSession.WIDTH}){
+            s.set(x,f+1,Z,"polished_blackstone");
+            s.set(x,f+2,Z,"amethyst_block");
+            s.set(x,f+3,Z,"sea_lantern");
+        }
+        for(int x=X+1;x<X+TrainingSession.WIDTH;x+=2)s.set(x,f,Z-1,"sea_lantern");
+        for(var c:Control.values())s.set(controlX(c),f,controlZ(),"polished_deepslate");
+    }
     static void validate(Map<NexusCandidate.P,String> world,Set<NexusCandidate.P> reachable){
         for(int i=0;i<TrainingSession.COUNT;i++){
             if(!"target".equals(world.get(new NexusCandidate.P(x(i),y(i),Z))))throw new IllegalStateException("Alvo ausente "+i);

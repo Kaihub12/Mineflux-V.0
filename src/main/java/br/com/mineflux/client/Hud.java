@@ -178,21 +178,26 @@ public final class Hud {
                 g.drawCenteredString(font,label,g.guiWidth()/2,y-6,active?0xFF9AF8FF:0xFFE9C3FF);
             }
         }
-        if(mc.screen==null){
-            var lesson=br.com.mineflux.core.TutorialGuide.step(state==null?null:state.round(),mining,ClientHandlers.level,state==null?0:state.tier());
-            if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE){
-                if(lessonWorld!=mc.level||lastLesson!=lesson){lessonWorld=mc.level;lastLesson=lesson;lessonSince=mc.level.getGameTime();}
-                var tip=mc.level.getGameTime()-lessonSince<160?Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT)):Component.translatable("guide.mineflux.tutorial").append(" [").append(ClientSetup.menuKey()).append("]");
-                int ww=Math.min(158,g.guiWidth()-20),xx=8,yy=Math.max(8,g.guiHeight()-82);
-                var wrapped=font.split(tip,ww-12);
-                g.fill(xx,yy,xx+ww,yy+wrapped.size()*10+8,0xC0101725);
-                for(int k=0;k<wrapped.size();k++)g.drawString(font,wrapped.get(k),xx+6,yy+4+k*10,0xFFE1D9F8);
+        if(mc.screen==null && state!=null && ImpactEffects.tutorial()){
+            var lesson=br.com.mineflux.core.TutorialGuide.step(state.round(),mining,ClientHandlers.level,state.tier());
+            long now=mc.player.tickCount;
+            if(now<lessonSince)resetTutorial();
+            if(lastLesson!=lesson){lastLesson=lesson;lessonSince=now;}
+            if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE && now>=lessonSince && now-lessonSince<200){
+                var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT));
+                int ww=Math.min(178,g.guiWidth()-16);
+                if(ww>=80){
+                    var wrapped=font.split(tip,ww-12);
+                    int hh=wrapped.size()*10+8,xx=8,yy=g.guiHeight()-50-hh;
+                    if(yy>=8){
+                        g.fill(xx,yy,xx+ww,yy+hh,0xD0101725);
+                        for(int k=0;k<wrapped.size();k++)g.drawString(font,wrapped.get(k),xx+6,yy+4+k*10,0xFFE1D9F8);
+                    }
+                }
             }
         }
         if(!mining&&mc.screen==null&&mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult stationHit){
             var pos=stationHit.getBlockPos();
-            if(br.com.mineflux.core.TrainingArena.target(pos.getX(),pos.getY(),pos.getZ())>=0)
-                g.drawCenteredString(mc.font,Component.translatable("training.mineflux.target_hint",mc.options.keyUse.getTranslatedKeyMessage()),g.guiWidth()/2,g.guiHeight()/2+13,0xFFF5E9D5);
             var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
             if(station!=null){
                 Component name=Component.translatable(station.key());
@@ -222,7 +227,7 @@ public final class Hud {
     }
 
     private static br.com.mineflux.core.TutorialGuide.Step lastLesson;
-    private static net.minecraft.client.multiplayer.ClientLevel lessonWorld;
+    static void resetTutorial(){lastLesson=null;lessonSince=0;}
     private static long lessonSince;
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){
         int size=Math.min(56,width-12),cx=x+width/2,cy=y+size/2+4;
