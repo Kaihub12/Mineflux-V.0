@@ -20,7 +20,7 @@ with zipfile.ZipFile(jars[0]) as jar:
         for folder in ('blockstates','models/block','models/item'):
             assert f'assets/mineflux/{folder}/{name}.json' in names,name
         assert f'data/mineflux/loot_table/blocks/{name}.json' in names,name
-        assert jar.read(f'assets/mineflux/textures/block/{name}.png')[:8]==b'\\x89PNG\\r\\n\\x1a\\n',name
+        assert jar.read(f'assets/mineflux/textures/block/{name}.png')[:8]==bytes.fromhex('89504e470d0a1a0a'),name
     for locale in ('pt_br','en_us'):
         labels=json.loads(jar.read(f'assets/mineflux/lang/{locale}.json'))
         assert all('block.mineflux.'+name in labels for name in NAMES[5:]),locale
