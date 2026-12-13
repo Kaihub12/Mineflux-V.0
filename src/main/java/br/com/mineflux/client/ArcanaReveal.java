@@ -28,8 +28,14 @@ public final class ArcanaReveal {
         float scale=(float)Math.max(.035,Math.abs(Math.cos(Math.PI*flip)));
         g.pose().pushPose();
         g.pose().translate(x,y,500);
-        g.fill(-94,-100,94,103,0xF0151023);
-        g.renderOutline(-94,-100,188,203,color);
+        FluxUi.frame(g,-94,-100,188,203,color);
+        int arcColor=0xFF000000 | (int)((color & 0xFFFFFF));
+        for(int i=0;i<24;i++){
+            double angle=seconds*.9+i*Math.PI/12;
+            int px=(int)(Math.cos(angle)*85),py=(int)(Math.sin(angle)*86);
+            g.fill(px,py,px+1,py+1,arcColor);
+            if(i%3==0)g.fill(px-1,py-1,px+2,py+2,arcColor);
+        }
         if(card.rarity==6) {
             for(int i=0;i<12;i++){
                 double angle=seconds*2+i*Math.PI/6;
@@ -41,8 +47,12 @@ public final class ArcanaReveal {
         g.pose().translate(0,-7,0);
         g.pose().scale(scale,1,1);
         if(flip<.5){
-            g.fill(-w/2,-h/2,w/2,h/2,0xFF2A1C3A);
-            g.renderOutline(-w/2,-h/2,w,h,color);
+            FluxUi.frame(g,-w/2,-h/2,w,h,color);
+            for(int a=-22;a<=22;a++){
+                int b=22-Math.abs(a);
+                g.fill(a,-b-17,a+1,-b-16,color);
+                g.fill(a,b+17,a+1,b+18,color);
+            }
             g.drawCenteredString(mc.font,"MINEFLUX",0,-4,color);
         }else{
             if(shadow)g.pose().mulPose(Axis.ZP.rotationDegrees(180));

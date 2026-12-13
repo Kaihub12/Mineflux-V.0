@@ -59,14 +59,21 @@ final class FluxAtmosphere {
         }
         if(mc.screen!=null||!mc.options.keyAttack.isDown()||tick%3!=0||!(mc.hitResult instanceof BlockHitResult hit)||hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)return;
         Gear gear=Gear.byId(state.round().toolId());
-        if(gear==null||gear==Gear.ABYSSAL||!mc.player.getMainHandItem().is(br.com.mineflux.registry.ModContent.gearItem(gear)))return;
+        if(gear==null||!mc.player.getMainHandItem().is(br.com.mineflux.registry.ModContent.gearItem(gear)))return;
         var end=hit.getLocation();
         if(mc.player.getEyePosition().distanceTo(end)>6)return;
         var spark=dust(gear.rarity.color,.85f);
-        if(gear==Gear.PLASMA||gear==Gear.QUANTUM){
+        if(gear==Gear.PLASMA||gear==Gear.QUANTUM||gear==Gear.ABYSSAL){
             Vec3 start=mc.player.getEyePosition().add(mc.player.getLookAngle().scale(.7)).add(0,-.26,0);
-            for(int i=1;i<=6;i++){Vec3 p=start.lerp(end,i/6.0);
-                mc.level.addParticle(spark,p.x,p.y,p.z,0,0,0);}
+            int segments=ImpactEffects.intensity()>=2?12:6;
+            for(int i=1;i<=segments;i++){Vec3 p=start.lerp(end,i/(double)segments);
+                mc.level.addParticle(spark,p.x,p.y,p.z,0,0,0);
+                if(i%3==0&&ImpactEffects.intensity()>=2){
+                    double a=tick*.32+i*.72;
+                    mc.level.addParticle(dust(gear==Gear.ABYSSAL?0xFFDF90FF:0xFFB8FFFF,.55f),
+                        p.x+Math.cos(a)*.08,p.y+Math.sin(a)*.08,p.z,0,0,0);
+                }
+            }
         }else{
             for(int i=0;i<3;i++){
                 double a=tick*.4+i*Math.PI*2/3;

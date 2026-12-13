@@ -1,4 +1,11 @@
-# MineFlux 0.16.0 — Mining Revolution
+# MineFlux 0.16.1 — Visual Polish
+
+## 0.16.1 — Visual Polish (candidato, 2026-12-13)
+
+- Base 0.16.0 integrada após CI 49154016400 aprovada. Nenhuma alteração em HubLayout, MineLayout, geradores, blocos do mapa, economia, saves ou protocolo.
+- Seis equipamentos ganham geometria volumétrica nova: três picaretas mecânicas com núcleos e três ferramentas horizontais com duas empunhaduras, broca dentada, emissor abissal e rotores duplos. Quatro poses por equipamento, reaproveitando os predicados e limiares existentes; os arquivos antigos permanecem no repositório. Materiais são texturas vanilla, não novos atlas pintados à mão. Pose de duas mãos existente continua limitada à terceira pessoa e mão secundária vazia. Animações de marcha/ação antigas são substituídas por poses cíclicas mais simples; validar visualmente antes de considerar definitivas.
+- FluxUi ganha detalhes de moldura; revelação dos Arcanos ganha órbita e verso geométrico, preservando todas as 22 ilustrações e mecânicas. Efeitos de feixes e impactos reforçados, intensidade mínima respeitada na coleta e ajustes de idle de NPCs. Não substitui skins nem ilustrações, não adiciona shaders ou áudio próprios.
+- CI, validação do JAR e teste visual pendentes; não integrar sem aprovação. Próxima etapa: validar equipamentos nas mãos, no inventário e vitrines, refinar animações e produzir recursos artísticos definitivos.
 
 ## 0.16.0 — Mining Revolution (candidato, 2026-12-13)
 
