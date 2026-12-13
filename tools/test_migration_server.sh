@@ -21,6 +21,11 @@ simulation-distance=2
 spawn-protection=0
 max-tick-time=-1
 EOF
+# Gradle clean removes earlier previews; regenerate them from the exact checkout.
+if [[ ! -s build/nexus-comparison/before.html || ! -s build/nexus-comparison/after.html ]]; then
+  bash tools/preview_nexus.sh
+  bash tools/compare_overhaul.sh
+fi
 python3 tools/migration_fixture.py
 for phase in seed verify reopen; do
   MINEFLUX_MIGRATION_SMOKE="$phase" timeout 360 bash ./gradlew --no-daemon runMigrationServer 2>&1 | tee "$DIR/$phase.log"
