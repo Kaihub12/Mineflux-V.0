@@ -14,7 +14,11 @@ public final class FluxReactor {
         for(int x=-23;x<=23;x++)for(int z=-23;z<=23;z++){
             double r=Math.hypot(x,z);if(r>22.5)continue;
             if(r>=19.5){put(s,x,0,z,r>21.5?TRIM:TILE);if(r>20.5&&r<21.5&&Math.floorMod(x+z,5)==0)put(s,x,0,z,LIGHT);}
-            else if(r>=12.5){put(s,x,0,z,Math.floorMod(x+z,7)==0?BLACK:TILE);}
+            else if(r>=12.5){
+                double angle=Math.atan2(z,x);
+                put(s,x,0,z,Math.abs(r-16)<.65?(Math.floorMod(x+z,3)==0?LIGHT:TEAL):
+                    Math.abs(Math.sin(angle*8))<.12?TRIM:Math.floorMod(x+z,7)==0?BLACK:TILE);
+            }
         }
         // Five radial conductors embedded in the floor, not barriers on the walkway.
         for(var a:NexusConnections.ISLANDS){if(a.x()==0&&a.z()==0)continue;double len=Math.hypot(a.x(),a.z()),ux=a.x()/len,uz=a.z()/len;
@@ -35,7 +39,9 @@ public final class FluxReactor {
             for(int x=-9;x<=9;x++)for(int z=-9;z<=9;z++){
                 double shape=Math.max(Math.abs(x),Math.abs(z))+.48*Math.min(Math.abs(x),Math.abs(z));
                 if(shape>r)continue;
-                String m=shape>r-1.0?(Math.floorMod(x+z+y,5)==0?MAGENTA:PURPLE):AMETHYST;
+                String m=shape>r-1.0?(Math.floorMod(x+z+y,5)==0?MAGENTA:
+                    Math.floorMod(x-z+y,7)==0?"cyan_stained_glass":PURPLE):AMETHYST;
+                if(shape>r-1.0&&y%6==0&&Math.floorMod(x+z,3)==0)m=LIGHT;
                 if(Math.abs(x)<=1&&Math.abs(z)<=1&&y%4==0)m=LIGHT;
                 put(s,x,y,z,m);
             }

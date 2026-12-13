@@ -8,7 +8,7 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
@@ -157,6 +157,7 @@ public final class MineLayout {
         supports(mine, s);
         themedInstallations(mine, s);
         architecture(mine, s);
+        MineScenery.build(mine,s);
         exit(mine, s);
     }
 

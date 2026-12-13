@@ -83,6 +83,14 @@ public class CoreTest {
             var theme=br.com.mineflux.core.MineTheme.of(mine);
             check(m.get(key(ox+14,MineLayout.FLOOR+4,3)).equals(theme.light),"iluminação temática "+mine);
             check(m.get(key(ox+12,MineLayout.FLOOR,3)).equals(theme.light),"sinalização de piso "+mine);
+            check(m.get(key(ox,MineLayout.FLOOR+9,0)).equals(theme.light),"núcleo suspenso "+mine);
+            Map<String,String> scenery=new HashMap<>();
+            br.com.mineflux.core.MineScenery.build(mine,(x,y,z,block)->{
+                check(y>=MineLayout.FLOOR+7&&y<MineLayout.CEIL,"cenografia invade circulação");
+                check(!MineLayout.isMineable(mine,x,y,z),"cenografia invade minério");
+                scenery.put(key(x,y,z),block);
+            });
+            check(scenery.size()>100,"cenografia temática incompleta "+mine);
             var sp = mine.spawn();
             check(MineLayout.mineAt(ox - 20) == mine && MineLayout.mineAt(ox + 20) == mine, "mineAt");
             check(!m.get(key(sp.x(), sp.y() - 1, sp.z())).equals("minecraft:air")
@@ -683,7 +691,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==17,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==18,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;

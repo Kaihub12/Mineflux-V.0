@@ -12,6 +12,14 @@ public final class NexusConnections {
     static boolean inside(Island i,int x,int z,double inset){return Math.hypot(x-i.x,z-i.z)<=i.r-inset;}
     static boolean onIsland(int x,int z,double inset){for(var i:ISLANDS)if(inside(i,x,z,inset))return true;return false;}
     static double hash(int x,int y,int z){return Math.floorMod(x*73428767^y*425623^z*912931,100)/100.;}
+    static String districtTrim(Island a){
+        if(a.x==0&&a.z==0)return "waxed_oxidized_cut_copper";
+        if(a.x==0)return "waxed_cut_copper";
+        if(a.x<0&&a.z==0)return "polished_blackstone_bricks";
+        if(a.x>0&&a.z==0)return "prismarine_bricks";
+        if(a.x<0)return "purpur_block";
+        return "dark_prismarine";
+    }
     static void island(NexusCandidate.Sink s,Island a){
         for(int x=a.x-a.r;x<=a.x+a.r;x++)for(int z=a.z-a.r;z<=a.z+a.r;z++){
             double dx=x-a.x,dz=z-a.z,r=Math.hypot(dx,dz)/a.r;
@@ -20,9 +28,13 @@ public final class NexusConnections {
             int depth=(int)Math.max(3,4+28*Math.pow(1-r,0.85)+wave*1.6+hash(x,0,z)*3);
             for(int y=1;y<=depth;y++){
                 String b=y<=2?DARK:y<6?"deepslate_tiles":hash(x,y,z)<.16?"tuff":hash(x,y,z)<.26?"cobbled_deepslate":"stone";
+                if(y>=7&&y<depth&&r>.50&&Math.abs(Math.sin(dx*.33+dz*.21+y*.39))<.09)
+                    b=y%5==0?"amethyst_block":districtTrim(a);
                 s.set(x,F-y,z,b);
             }
-            String floor=r>.93?DARK:r>.86?COPPER:hash(x,1,z)<.18?TILE:STONE;
+            String floor=r>.93?DARK:r>.86?districtTrim(a):hash(x,1,z)<.18?TILE:STONE;
+            if(r<.84&&r>.33&&Math.abs(Math.sin(Math.atan2(dz,dx)*6))<.10)floor=districtTrim(a);
+            if(r>.72&&r<.77&&Math.floorMod(x+z,4)==0)floor=LIGHT;
             s.set(x,F,z,floor);
             if(r>.96){s.set(x,F+1,z,DARK);if((x+z)%4==0)s.set(x,F+2,z,COPPER);}
             if(r>.90&&r<.94&&(x+z)%7==0)s.set(x,F,z,LIGHT);
@@ -48,9 +60,9 @@ public final class NexusConnections {
                 if(!e.deck(x,z))continue;
                 double w=Math.abs(e.w(x,z)),t=e.t(x,z);
                 s.set(x,F-1,z,DARK);s.set(x,F-2,z,TILE);
-                s.set(x,F,z,w<.70?((int)t%6==0?LIGHT:"purple_stained_glass"):w>3.5?COPPER:TILE);
+                s.set(x,F,z,w<.70?((int)t%4==0?LIGHT:"cyan_stained_glass"):w>3.5?districtTrim(e.b):w>2.4&&((int)t)%5==0?LIGHT:TILE);
                 // Continuous side truss rises to deck at island ends, dips in the center.
-                if(w>=3.4){double u=(t-e.start())/(e.end()-e.start());int depth=(int)Math.round(3+10*Math.sin(Math.PI*u));s.set(x,F-depth,z,DARK);s.set(x,F-depth-1,z,COPPER);if(((int)t)%9<=1)for(int y=F-depth;y<F-2;y++)s.set(x,y,z,DARK);}
+                if(w>=3.4){double u=(t-e.start())/(e.end()-e.start());int depth=(int)Math.round(3+10*Math.sin(Math.PI*u));s.set(x,F-depth,z,DARK);s.set(x,F-depth-1,z,((int)t)%5==0?LIGHT:districtTrim(e.b));if(((int)t)%9<=1)for(int y=F-depth;y<F-2;y++)s.set(x,y,z,DARK);}
             }
         }
         // Apply railings after all spans so overlapping approaches never seal a lane.
