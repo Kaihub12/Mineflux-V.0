@@ -693,7 +693,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==19,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==20,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
