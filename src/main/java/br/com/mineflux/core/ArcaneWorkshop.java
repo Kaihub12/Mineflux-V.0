@@ -18,6 +18,13 @@ public final class ArcaneWorkshop {
         for(int k=-16;k<=10;k++)for(int a:new int[]{-17,17})
             box(s,x+a,F+11,k,x+a,F+14,k,DARK);
         for(int a:new int[]{-16,16})for(int y=F+11;y<=F+16;y++)s.set(x+a,y,10,DARK);
+        // Layered side facades: masonry panels, illuminated windows and structural pilasters.
+        for(int side:new int[]{-1,1})for(int k=-12;k<=8;k+=5){
+            int px=x+side*17;
+            for(int y=F+4;y<=F+9;y++)for(int dz=-1;dz<=1;dz++)
+                s.set(px,y,k+dz,y==F+4||y==F+9?"polished_blackstone_bricks":dz==0?"cyan_stained_glass":"deepslate_tiles");
+            for(int y=F+2;y<=F+13;y++)s.set(px+side,y,k-2,y%4==0?LIGHT:"polished_deepslate");
+        }
         // Three furnace recesses, glow behind a glass safety screen.
         for(int a:new int[]{-9,0,9}){
             for(int dx=-3;dx<=3;dx++)for(int dy=2;dy<=10;dy++){

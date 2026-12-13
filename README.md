@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Gameplay First
 
+## 0.17.0 — Correção Nexus e tutorial (2026-12-13)
+
+- Corrige a inconsistência de estações/âncoras que reprovou a CI da primeira entrega. Retira os cinco controles físicos finais e desativa interações de treino; mantém a simulação pura para testes. Nexus v21 limpa os blocos do treino anterior e instala um pequeno espaço de observação. Mantém as estações restantes, economia e perfis.
+- Tutorial espera estado sincronizado, evita instruções contraditórias durante transição, aparece por até 200 ticks de jogador, calcula altura a partir do texto, desaparece integralmente e pode ser desativado em contextTutorial. Reinicia ao desconectar. Substitui partículas verdes do mercado por END_ROD.
+- Ajusta iluminação dos quatro rotores locais, painéis e pilastras na oficina, contrafortes e lintéis dos portais, coberturas e vitrines do mercado e materiais do anel estático. São alterações reais do gerador, não uma reconstrução integral; aparência e migração em mundo real ainda não testadas.
+- CI, JAR e prévia offline deste commit pendentes; não integrar antes de aprovação. A main anterior 82ea72c7 foi integrada apesar de CI reprovada; não repetir.
+
 ## 0.17.0 — Gameplay First (primeira entrega, 2026-12-13)
 
 - Remove o botão do laboratório de simulação da tela de mineração e desativa a abertura da tela TrainingScreen por estação. O antigo acesso na praça passa a ser navegação, preservando índices das estações e IDs do protocolo. A arena física e o simulador puro de testes permanecem; a classe de tela sem acesso permanece para revisão posterior.
