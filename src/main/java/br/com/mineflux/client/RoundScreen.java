@@ -21,6 +21,8 @@ final class RoundScreen extends Screen {
     private static final int W = 304;
     private static final int H = 242;
     private int left, top;
+    private float uiScale=1F;
+    private int sx(int n){return Math.round(n*uiScale);}
 
     RoundScreen() { super(text("title")); }
 
@@ -34,9 +36,10 @@ final class RoundScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
+        uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/H)));
+        left=(width-sx(W))/2;top=(height-sx(H))/2;
         var state = ClientHandlers.mining;
+        if(state==null){addButton(10,210,284,Component.translatable("gui.done"),this::onClose,true);return;}
         var round = state.round();
         boolean hub = minecraft.level != null && minecraft.level.dimension().equals(HubManager.HUB);
         if (round.active()) {
@@ -66,7 +69,7 @@ final class RoundScreen extends Screen {
     }
 
     private void addButton(int x, int y, int w, Component name, Runnable action, boolean enabled) {
-        var button = new FluxButton(left + x, top + y, w, 20, name, b -> action.run());
+        var button = new FluxButton(left+sx(x),top+sx(y),sx(w),Math.max(1,sx(20)), name, b -> action.run());
         button.active = enabled;
         addRenderableWidget(button);
     }
@@ -77,7 +80,7 @@ final class RoundScreen extends Screen {
 
     private void transact(int action) {
         var state = ClientHandlers.mining;
-        PacketDistributor.sendToServer(new Network.RoundAction(action, state.round().id(), state.tier()));
+        if(state!=null)PacketDistributor.sendToServer(new Network.RoundAction(action, state.round().id(), state.tier()));
     }
 
     void refresh() { rebuildWidgets(); }
@@ -87,17 +90,24 @@ final class RoundScreen extends Screen {
         FluxUi.backdrop(g,width,height);
         var state=ClientHandlers.mining;
         int accent=state==null?0xFF55E8E4:br.com.mineflux.core.MineTheme.of(Mine.byId(state.round().mine())).color;
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
         FluxUi.frame(g,left,top,W,H,accent);
         g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
+        g.pose().popPose();
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         var state = ClientHandlers.mining;
+        if(state==null)return;
+        int physicalX=mouseX,physicalY=mouseY;
+        mouseX=(int)(left+(mouseX-left)/uiScale);mouseY=(int)(top+(mouseY-top)/uiScale);
+        Component hovered=null;
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
         var round = state.round();
         var name = text(round.active() ? "bag" : round.exists() ? "results" : "title");
-        g.drawCenteredString(font, name, width / 2, top + 8, 0xFF22D3EE);
+        g.drawCenteredString(font, name, left+W/2, top + 8, 0xFF22D3EE);
         if (round.exists()) {
             var mine = Component.translatable("mine.mineflux." + Mine.byId(round.mine()).name().toLowerCase(Locale.ROOT));
             line(g, 28, text(round.active() ? "time" : "duration", mine, clock(round.active() ? state.secondsLeft() : round.duration())));
@@ -146,10 +156,12 @@ final class RoundScreen extends Screen {
                 Component tip = round.exists()
                         ? text("priced_subtotal", icon.getHoverName(), qty, unitPrice, qty * unitPrice)
                         : text("priced_item", icon.getHoverName(), unitPrice);
-                g.renderTooltip(font, tip, mouseX, mouseY);
+                hovered=tip;
             }
             i++;
         }
+        g.pose().popPose();
+        if(hovered!=null)g.renderTooltip(font,hovered,physicalX,physicalY);
     }
 
     private void line(GuiGraphics g, int y, Component content) {

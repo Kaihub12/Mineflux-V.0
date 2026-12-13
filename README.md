@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## 0.17.0 — Grand Overhaul: recibos, álbum e evidência técnica (2026-12-13)
+
+- Recibo e serviços de mercado adaptam escala, botões e áreas de tooltip ao tamanho da janela; estados ainda não sincronizados não provocam acesso nulo. Álbum usa chaves traduzíveis para filtros, ações, nomes, habilidades, raridades, descrições e sombras dos 22 Arcanos, sem modificar IDs ou regras. Busca aceita idioma atual e nomes originais.
+- Preview técnico calcula cores médias de PNGs reais dos blocos. CI produz comparação navegável do Nexus v22 (commit 9af1b8f9) com o candidato, incluindo contagens de posições alteradas e dois visualizadores com modelos/texturas reais. Não é captura de jogo, e as artes das cartas continuam com texto em português.
+- JAR verifica também recursos dos 22 blocos. Ainda pendentes teste visual em cliente, alinhamento da empunhadura, migração real e revisão dos demais textos localizados fora do álbum. CI do candidato pendente; manter draft até validação.
+
+
 ## 0.17.0 — Grand Overhaul: apresentação em jogo (2026-12-13)
 
 - Plasma, Abissal e Quântico usam RenderHandEvent para desenhar modelo ativo e dois braços da skin em primeira pessoa; vibração local durante ataque. Opção twoHandView retorna ao vanilla. Mão secundária ocupada, invisibilidade ou uso de item preservam caminho padrão. Alinhamento e conforto ainda não testados no cliente.

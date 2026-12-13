@@ -22,7 +22,8 @@ const blocks=[];
 for(let i=0;i<buf.length;i+=8){const x=dv.getInt16(i),y=dv.getInt16(i+2),z=dv.getInt16(i+4),p=dv.getUint16(i+6);vox[idx(x,y,z)]=p;blocks.push([x,y,z,p]);}
 const shades={white:"#dddfe5",orange:"#d99036",magenta:"#c15cbb",light_blue:"#62aee2",yellow:"#e6c84c",lime:"#94c84f",pink:"#df8bb2",gray:"#646a70",light_gray:"#a4abb5",cyan:"#47aab7",purple:"#8d60ba",blue:"#5373bd",brown:"#79583d",green:"#64845b",red:"#bd5953",black:"#343740"};
 function colorOf(s){
- let n=s.split("[")[0].replace("minecraft:",""),c;
+ let n=s.split("[")[0].replace("minecraft:",""),c=D.materialColors?.[n.replace("mineflux:","").replace("block/","")];
+ if(c)return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
  for(const k of Object.keys(shades).sort((a,b)=>b.length-a.length))if(n.startsWith(k+"_")){c=shades[k];break;}
  if(!c){if(/amethyst|purpur|chorus/.test(n))c="#a27bd1";else if(/oxidized|prismarine/.test(n))c="#4b9b91";else if(/copper/.test(n))c="#b57958";else if(/gold|lantern|glowstone|magma|fire/.test(n))c="#e7b65a";else if(/ice|sea_lantern|quartz|end_rod/.test(n))c="#9bd1dd";else if(/leaves|moss|grass/.test(n))c="#648b59";else if(/log|planks|barrel|chest|wood/.test(n))c="#80674e";else if(/blackstone|obsidian/.test(n))c="#33313f";else if(/deepslate/.test(n))c="#4a4c58";else if(/water/.test(n))c="#467eb7";else if(/glass/.test(n))c="#a7c8d4";else c="#8b939b";}
  return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);

@@ -16,14 +16,17 @@ import java.util.Locale;
 final class MarketServiceScreen extends Screen {
     private final Kind service;
     private int left,top;
+    private float uiScale=1F;
+    private int sx(int n){return Math.round(n*uiScale);}
     private static final int W=326,H=190;
     MarketServiceScreen(Kind service){super(Component.translatable("station.mineflux."+service.name().toLowerCase(Locale.ROOT)));this.service=service;}
     private void button(int y,Component label,Runnable task,boolean active){
-        var b=new FluxButton(left+16,top+y,W-32,20,label,v->task.run());b.active=active;addRenderableWidget(b);
+        var b=new FluxButton(left+sx(16),top+sx(y),sx(W-32),Math.max(1,sx(20)),label,v->task.run());b.active=active;addRenderableWidget(b);
     }
     @Override protected void init(){
-        left=(width-W)/2;top=(height-H)/2;
-        var s=ClientHandlers.mining;if(s==null)return;
+        uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/H)));
+        left=(width-sx(W))/2;top=(height-sx(H))/2;
+        var s=ClientHandlers.mining;if(s==null){button(160,Component.translatable("gui.done"),this::onClose,true);return;}
         var r=s.round();
         if(service==Kind.SELL)button(112,RoundScreen.text("sell"),()->send(ServerActions.SELL),r.pending()&&!r.active());
         if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
@@ -37,12 +40,16 @@ final class MarketServiceScreen extends Screen {
     }
     void refresh(){rebuildWidgets();}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){
-        g.fill(0,0,width,height,0xA008101C);g.fill(left,top,left+W,top+H,0xF0111C2B);
-        g.renderOutline(left,top,W,H,0xFF6E829D);g.fill(left,top+27,left+W,top+29,0xFF32CBD8);
+        FluxUi.backdrop(g,width,height);
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
+        FluxUi.frame(g,left,top,W,H,0xFF55E8E4);
+        g.fill(left,top+27,left+W,top+29,0xFF32CBD8);g.pose().popPose();
     }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
-        super.render(g,mx,my,delta);g.drawCenteredString(font,title,width/2,top+9,0xFF76F1E9);
+        super.render(g,mx,my,delta);
         var s=ClientHandlers.mining;if(s==null)return;var r=s.round();
+        g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
+        g.drawCenteredString(font,title,left+W/2,top+9,0xFF76F1E9);
         g.drawString(font,Component.translatable("station.mineflux.balance.detail",Economy.abbreviated(ClientHandlers.coins),ClientHandlers.level),left+16,top+39,0xFFFFD773);
         if(service==Kind.BAG){
             g.drawString(font,Component.translatable("station.mineflux.bag.tier",s.tier(),MiningConfig.MAX_TIER),left+16,top+57,0xFFE2E8F0);
@@ -55,6 +62,7 @@ final class MarketServiceScreen extends Screen {
             g.drawString(font,RoundScreen.text("profit",Economy.abbreviated(r.payout())),left+16,top+73,0xFFFFD773);
             g.drawString(font,RoundScreen.text(r.sold()?"status_sold":r.pending()?"status_pending":"status_empty"),left+16,top+89,r.pending()?0xFFFACC15:0xFF94A3B8);
         }else g.drawString(font,RoundScreen.text("empty"),left+16,top+57,0xFF94A3B8);
+        g.pose().popPose();
     }
     @Override public boolean isPauseScreen(){return false;}
 }
