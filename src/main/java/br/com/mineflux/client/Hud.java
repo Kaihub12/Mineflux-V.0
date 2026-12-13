@@ -124,7 +124,9 @@ public final class Hud {
         g.drawString(font, "MINE", center + 21, 11, 0xFFFFF6FF);
         g.drawString(font, "FLUX", center + 21 + font.width("MINE"), 11, 0xFFF78BFF);
         panel(g, 6, 5, left, 30);
-        g.drawString(font, location, 14, 10, 0xFFEFC4FF);
+        int themeColor=mining&&state!=null?br.com.mineflux.core.MineTheme.of(MineLayout.Mine.byId(state.round().mine())).color:0xFFEFC4FF;
+        g.fill(6,5,6+left,7,themeColor);
+        g.drawString(font, location, 14, 10, themeColor);
         g.drawString(font, coords, 14, 22, 0xFFDFD6E9);
         panel(g, 6, 39, left, 23);
         g.drawString(font, progress, 14, 44, 0xFFF3EAF9);
@@ -136,7 +138,15 @@ public final class Hud {
         panel(g, rx, 5, right, 18);
         g.drawString(font, coins, rx + 8, 10, 0xFFFFD773);
         if (!lines.isEmpty()) {
-            panel(g, rx, 27, right, 8 + lines.size() * 12);
+            int extra=mining&&state!=null&&state.round().active()?8:0;
+            panel(g, rx, 27, right, 8 + lines.size() * 12 + extra);
+            if(extra>0){
+                int y=31+lines.size()*12;
+                int bar=right-16;
+                int fill=(int)(bar*Math.clamp(state.round().used()/(double)Math.max(1,state.round().capacity()),0,1));
+                g.fill(rx+8,y,rx+8+bar,y+4,0xFF292B38);
+                if(fill>0)g.fillGradient(rx+8,y,rx+8+fill,y+4,themeColor,0xFF7A54CA);
+            }
             for (int i = 0; i < lines.size(); i++) {
                 Line line = lines.get(i);
                 g.drawString(font, line.text(), rx + 8, 32 + i * 12, line.color());
@@ -251,25 +261,16 @@ public final class Hud {
         if (zone < 0 || zone > 3) return null;
         var mine = MineLayout.Mine.byId(state.round().mine());
         var phase = MineDynamics.Phase.byId(state.dynamicPhase());
-        String key = switch (mine) {
-            case CRYSTAL -> switch (phase) {
-                case WAITING -> "hud.mineflux.dynamic.crystal.next";
-                case WARNING -> "hud.mineflux.dynamic.crystal.warning";
-                case ACTIVE -> "hud.mineflux.dynamic.crystal.active";
-                default -> null;
-            };
-            case MAGMA -> switch (phase) {
-                case WAITING -> "hud.mineflux.dynamic.magma.next";
-                case WARNING -> "hud.mineflux.dynamic.magma.warning";
-                case ACTIVE -> "hud.mineflux.dynamic.magma.active";
-                default -> null;
-            };
+        var theme = br.com.mineflux.core.MineTheme.of(mine);
+        String suffix = switch(phase){
+            case WAITING -> "next";
+            case WARNING -> "warning";
+            case ACTIVE -> "active";
             default -> null;
         };
-        if (key == null) return null;
-        int color = phase == MineDynamics.Phase.ACTIVE
-                ? (mine == MineLayout.Mine.CRYSTAL ? 0xFF67E8F9 : 0xFFFF8157)
-                : phase == MineDynamics.Phase.WARNING ? 0xFFFFD773 : 0xFFCBD5E1;
+        if(suffix==null)return null;
+        String key="hud.mineflux.dynamic."+theme.key+"."+suffix;
+        int color=phase==MineDynamics.Phase.ACTIVE?theme.color:phase==MineDynamics.Phase.WARNING?0xFFFFD773:0xFFCBD5E1;
         return new Line(Component.translatable(key,
                 Component.translatable(MineDynamics.zoneNameKey(zone)), state.dynamicSeconds()), color);
     }

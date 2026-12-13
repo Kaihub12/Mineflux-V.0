@@ -1,4 +1,10 @@
-# MineFlux 0.15.4 — Stability Hotfix
+# MineFlux 0.16.0 — Mining Revolution
+
+## 0.16.0 — Mining Revolution (candidato, 2026-12-13)
+
+- Base 0.15.4 aprovada na CI 49145328238 e integrada. Oito minas ganham paredes arquitetônicas, pilares, vitrais, iluminação emissiva, sinalização de piso e oito desenhos de teto próprios, mantendo poço de 17×17×12, escadas e saídas. Layout de mina v2; câmaras são reconstruídas na entrada, Nexus v17 preservado.
+- Oito eventos localizados por quadrante com aviso, duração e recarga: prospecção +15%, ressonância +20%, calor -15%, fissura glacial +30%, pulso radioativo +25%, ruptura abissal +35%, convergência astral +40% e sobrecarga Flux +45% de velocidade. Sem bônus de moedas diretos, sem mudança de economia ou save. Estado existente de rede usado no HUD e previsão cliente; servidor continua autoritativo. Eventos e partículas isolados por câmara.
+- HUD recebe cor temática, barra de capacidade e mensagens de evento localizadas PT/EN. Corrige estado hanging aplicado indevidamente a lâmpadas sólidas. CoreTest cobre todos os eventos, limites e iluminação. CI e teste visual no cliente pendentes. Não inclui cavernas secretas, novos objetivos, sons exclusivos ou reconstrução integral do Nexus; próximas etapas após validar esta entrega.
 
 ## 0.15.4 — Stability Hotfix (2026-12-13)
 

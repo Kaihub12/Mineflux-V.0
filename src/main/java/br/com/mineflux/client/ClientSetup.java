@@ -156,6 +156,16 @@ public final class ClientSetup {
                 &&state.activeUntil()>player.level().getGameTime())event.setNewSpeed(event.getNewSpeed()*br.com.mineflux.core.Balance.FRENZY_SPEED);
         if(player==Minecraft.getInstance().player&&player.level().dimension()==br.com.mineflux.mine.MineManager.MINES)
             event.setNewSpeed(event.getNewSpeed()*br.com.mineflux.core.Balance.BREAK_SPEED_SCALE);
+        if(player==Minecraft.getInstance().player&&player.level().dimension()==br.com.mineflux.mine.MineManager.MINES
+                &&round!=null&&round.round().active()&&round.dynamicPhase()==br.com.mineflux.core.MineDynamics.Phase.ACTIVE.ordinal()){
+            var pos=event.getPosition().orElse(null);
+            if(pos!=null){
+                int origin=Math.floorDiv(pos.getX()+br.com.mineflux.core.MineLayout.SPACING/2,br.com.mineflux.core.MineLayout.SPACING)*br.com.mineflux.core.MineLayout.SPACING;
+                if(pos.getY()<=br.com.mineflux.core.MineLayout.FLOOR&&pos.getY()>br.com.mineflux.core.MineLayout.FLOOR-br.com.mineflux.core.MineLayout.DEPTH
+                        &&br.com.mineflux.core.MineDynamics.zoneAt(pos.getX()-origin,pos.getZ())==round.dynamicZone())
+                    event.setNewSpeed(event.getNewSpeed()*(float)br.com.mineflux.core.MineTheme.of(br.com.mineflux.core.MineLayout.Mine.byId(round.round().mine())).multiplier);
+            }
+        }
     }
 
     private static void tickFrenzyVisual(Minecraft mc){

@@ -8,7 +8,7 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
@@ -156,7 +156,53 @@ public final class MineLayout {
         }
         supports(mine, s);
         themedInstallations(mine, s);
+        architecture(mine, s);
         exit(mine, s);
+    }
+
+    /** Oito ambientes com molduras, vitrais e luzes integradas. Não toca no poço nem na circulação central. */
+    private static void architecture(Mine mine, HubLayout.Sink s) {
+        MineTheme t=MineTheme.of(mine);int ox=mine.originX();
+        for(int side:new int[]{-1,1}) {
+            for(int a=-12;a<=12;a++) {
+                for(int y=FLOOR+1;y<CEIL;y++) {
+                    int h=y-FLOOR;
+                    boolean frame=a%6==0||h==1||h==9;
+                    String block=frame?t.column:(h==3||h==7)?t.trim:t.wall;
+                    if(!frame&&Math.abs(a%6)==3&&h>=4&&h<=6)block=t.light;
+                    s.set(ox+side*ROOM,y,a,block);
+                    s.set(ox+a,y,side*ROOM,block);
+                }
+            }
+            // Pilares de parede com vitrais iluminados, longe do spawn e da saída.
+            for(int a:new int[]{-11,-5,5,11}) {
+                for(int h=2;h<=7;h++) {
+                    s.set(ox+side*13,FLOOR+h,a,h==2||h==7?t.trim:h==4||h==5?t.light:t.glass);
+                    s.set(ox+a,FLOOR+h,side*13,h==2||h==7?t.trim:h==4||h==5?t.light:t.glass);
+                }
+            }
+        }
+        // Desenhos de teto distintos por mina, em blocos reais emissivos.
+        for(int x=-12;x<=12;x++)for(int z=-12;z<=12;z++){
+            int d=x*x+z*z; boolean pattern=switch(mine){
+                case IRON -> Math.abs(x)==6||Math.abs(z)==6;
+                case CRYSTAL -> Math.abs(x)+Math.abs(z)==11||Math.abs(x)+Math.abs(z)==6;
+                case MAGMA -> Math.abs(z)==8||Math.abs(z)==3&&Math.abs(x)<9;
+                case GLACIAL -> (x==z||x==-z)&&Math.abs(x)>2;
+                case RADIOACTIVE -> Math.abs(x)==Math.abs(z)&&Math.abs(x)%3==0||Math.abs(x)==10||Math.abs(z)==10;
+                case ABYSSAL -> d>=68&&d<=82||d>=16&&d<=24;
+                case COSMIC -> d>=90&&d<=110||d>=32&&d<=45||x==0&&z==0;
+                case FLUX -> (Math.abs(x)%5==0&&Math.abs(z)<11)||(Math.abs(z)%5==0&&Math.abs(x)<11);
+            };
+            if(pattern)s.set(ox+x,CEIL,z,t.light);
+            else if((x+z)%7==0)s.set(ox+x,CEIL,z,t.trim);
+        }
+        // Bordas do piso: faixas seguras, sem gelo escorregadio, magma ou blocos que machucam.
+        for(int a=-12;a<=12;a++)for(int side:new int[]{-1,1}){
+            if(Math.abs(a)<=2)continue;
+            String b=a%3==0?t.light:t.trim;
+            s.set(ox+side*12,FLOOR,a,b);s.set(ox+a,FLOOR,side*12,b);
+        }
     }
 
     /** Máquinas cenográficas próprias por bioma; deixam poço, spawn e saída livres. */
@@ -207,7 +253,7 @@ public final class MineLayout {
         for (int sz : new int[] {-c, 0, c}) {
             for (int dx = -c; dx <= c; dx++) s.set(ox + dx, CEIL - 2, sz, "mineflux:steel_casing");
             for (int dx : new int[] {-6, 0, 6})
-                s.set(ox + dx, CEIL - 3, sz, mine.lamp + "[hanging=true]");
+                s.set(ox + dx, CEIL - 3, sz, mine.lamp.endsWith("lantern") && !mine.lamp.endsWith("sea_lantern") ? mine.lamp + "[hanging=true]" : mine.lamp);
         }
         for (int t = -12; t <= 12; t += 4) {
             if (t == 0) continue;
