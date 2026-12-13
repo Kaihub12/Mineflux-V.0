@@ -1,3 +1,9 @@
+## 0.17.0 — Nexus v25: reconstrução do reator industrial arcano (2026-12-13)
+
+- Substitui o centro do Nexus por quatro pilares robustos, anel horizontal único ligado às colunas, câmara octogonal de vidro, pedestal escalonado e cristal suspenso de 15 blocos de altura. Praça com piso grafite contínuo e guias discretas. Sem fragmentos, rotores do reator nem 26 displays orbitais; partículas restritas ao eixo de energia. Mantidos cinco acessos e as dimensões gerais, serviços, distritos e regras.
+- Migração v25 limpa precisamente o volume acima do piso produzido pelo reator v24 e suas antigas peças, antes de regenerar o HUB. O smoke passa a usar o candidato v24 real como baseline e testa posições removidas, materiais e persistência. O comparativo navegável agora confronta v24 e v25.
+- Paleta central diferencia aço, revestimento, energia ciano e núcleo roxo. Texturas estruturais são revisadas em commit de recursos. Sem cobre no mapa. CI do v24 (49176805684) passou incluindo migração v22. CI do v25 pendente; não integrar automaticamente. A referência conceitual não é uma captura do jogo; sombras/reflexos dependem de shaders.
+
 ## 0.17.0 — Grand Overhaul: teste real de migração automatizado (2026-12-13)
 
 - CI anterior da empunhadura/tutorial/NPCs (49176184476) passou. O JAR ganha validação binária de assinatura PNG e recursos de blocos.

@@ -28,6 +28,7 @@ public final class NexusMaintenance {
         if(previous==11)HubLayout.clearProvisionalDistricts(sink);
         if(previous==11||previous==12)HubLayout.clearProvisionalEvolution(sink);
         if(previous>=11){var erase=(NexusCandidate.Sink)(x,y,z,material)->sink.set(x,y,z,"minecraft:air");FluxReactor.clearOldRotors(erase);ArcaneWorkshop.clearOldRotors(erase);}
+        if(previous>0&&previous<25)FluxReactor.clearV24((x,y,z,b)->sink.set(x,y,z,"minecraft:air"));
         if(previous>=19)NexusSkyline.clearV19((x,y,z,b)->sink.set(x,y,z,"minecraft:air"));
         if(previous>=11)TrainingArena.build((x,y,z,b)->sink.set(x,y,z,"minecraft:air"));
         HubLayout.build(sink);

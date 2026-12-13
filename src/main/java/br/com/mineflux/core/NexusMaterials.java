@@ -37,6 +37,19 @@ public final class NexusMaterials {
         boolean reactor=Math.hypot(x,z)<=23, workshop=Math.abs(x+88)<=19&&Math.abs(z)<=18,
                 archive=Math.abs(x+61)<=20&&Math.abs(z+77)<=20,
                 market=Math.hypot(x,z-93)<25, garden=Math.hypot(x-61,z+77)<22;
+        // Central structure stays graphite. Energy is confined to explicit accents.
+        if(reactor){
+            if(b.equals("cyan_concrete"))return material("conduit");
+            if(b.equals("cyan_stained_glass")&&h>=5&&Math.hypot(x,z)<=8.1)return material("core_glass");
+            if(b.equals("purple_stained_glass")&&h>=12&&h<=26&&Math.hypot(x,z)<=6)return state;
+            if(b.equals("amethyst_block")&&h>=12&&h<=26)return material("core_block");
+            if(b.equals("sea_lantern"))return state;
+            if(b.equals("polished_deepslate"))return material("steel_block");
+            if(b.equals("deepslate_tiles"))return material("steel_tiles");
+            if(b.equals("deepslate_bricks"))return material("dark_bricks");
+            if(b.equals("polished_blackstone_bricks"))return material("reactor_shell");
+            if(b.contains("copper"))return material("beam");
+        }
         if(b.contains("copper")){
             if(archive)return material("sanctuary_trim");
             if(market)return material("market_trim");

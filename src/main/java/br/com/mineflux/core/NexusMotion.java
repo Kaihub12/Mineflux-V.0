@@ -5,8 +5,6 @@ public final class NexusMotion {
     public record Track(String name,double x,double y,double z,double radius,int plane,int count,double speed,double phase,double size,String material,double bob){}
     public record Pose(double x,double y,double z){}
     public static final List<Track> TRACKS=List.of(
-        new Track("reactor_inner",.5,85.5,.5,10,0,12,.025,0,.72,"sea_lantern",.35),
-        new Track("reactor_outer",.5,86.5,.5,13,0,14,-.016,.3,.65,"amethyst_block",.8),
         new Track("forge_piston",-83.5,75,5.5,0,0,1,.07,0,1.1,"iron_block",1.2),
         new Track("tree_crystals",61.5,87.5,-76.5,14,0,7,.018,.7,.8,"amethyst_block",1.7),
         new Track("tree_light",61.5,94,-76.5,9,0,6,-.025,1,.6,"sea_lantern",.9)
@@ -20,7 +18,7 @@ public final class NexusMotion {
         };
     }
     public static void validate(){
-        int count=TRACKS.stream().mapToInt(Track::count).sum();if(count>100)throw new IllegalStateException("Orçamento de animações");
+        int count=TRACKS.stream().mapToInt(Track::count).sum();if(count>100||TRACKS.stream().anyMatch(t->t.name().startsWith("reactor_")))throw new IllegalStateException("Orçamento de animações");
         for(var t:TRACKS)for(int i=0;i<t.count;i++)for(int tick=0;tick<400;tick+=11){
             var p=pose(t,i,tick);
             if(!Double.isFinite(p.x)||!Double.isFinite(p.y)||!Double.isFinite(p.z)||Math.abs(p.x)>128||Math.abs(p.z)>128||p.y<72||p.y>110)throw new IllegalStateException("Trajetória inválida "+t.name);

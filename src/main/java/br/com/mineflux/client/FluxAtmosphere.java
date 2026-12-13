@@ -26,10 +26,13 @@ final class FluxAtmosphere {
                 mc.level.addParticle(dust(0xB6A1FF,.45f),site.x()+.5+Math.cos(a)*.22,site.y()+1.1,site.z()+.5+Math.sin(a)*.22,0,.018,0);
             }
             if(mc.player.distanceToSqr(.5,85,.5)<38*38){
-                double a=tick*.045;
-                for(int i=0;i<(ImpactEffects.intensity()>=2?3:1);i++){
-                    double t=a+i*Math.PI*2/3;
-                    mc.level.addParticle(ParticleTypes.END_ROD,.5+Math.cos(t)*17,85+Math.sin(t*2)*2,.5+Math.sin(t)*17,0,.015,0);
+                // Axial energy only, contained between the crystal and its mechanical contacts.
+                double phase=(tick%48)/48.0;
+                int count=ImpactEffects.intensity()>=2?3:1;
+                for(int i=0;i<count;i++){
+                    double t=(phase+i/(double)count)%1;
+                    mc.level.addParticle(dust(0x63DBED,.65f),.5,70+t*5,.5,0,.035,0);
+                    mc.level.addParticle(dust(0x63DBED,.65f),.5,91+t*3,.5,0,.035,0);
                 }
             }
             return;

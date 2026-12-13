@@ -5,20 +5,7 @@ import static br.com.mineflux.core.NexusCandidate.*;
 /** Attached decorative architecture; no new services or floating islands. */
 public final class NexusArchitecture {
     static void build(Sink s){
-        reactor(s);portals(s);workshop(s);market(s);sanctuary(s);garden(s);bridges(s);
-    }
-    private static void reactor(Sink s){
-        // Reinforced outer faces of four existing pylons; anchored to the original support.
-        for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1}){
-            int x=sx*11,z=sz*11;
-            for(int h=5;h<=12;h++){
-                s.set(x+sx*2,F+h,z,h%3==0?LIGHT:DARK);
-                s.set(x,F+h,z+sz*2,h%3==0?LIGHT:GOLD);
-            }
-            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
-                if(Math.abs(dx)==2||Math.abs(dz)==2)s.set(x+dx,F+13,z+dz,(dx+dz)%2==0?GOLD:TILE);
-            line(s,x,F+14,z,x-sx*2,F+18,z-sz*2,GOLD,0);
-        }
+        portals(s);workshop(s);market(s);sanctuary(s);garden(s);bridges(s);
     }
     private static void portals(Sink s){
         for(var mine:MineLayout.Mine.values()){

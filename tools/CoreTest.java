@@ -703,7 +703,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==24,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==25,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
@@ -722,6 +722,12 @@ public class CoreTest {
             int[] c=MineLayout.portalCenter(mine);
             for(int dx=-2;dx<=2;dx++)check(MineLayout.hubPortal(c[0]+dx,HubLayout.FLOOR+1,c[1])==mine,"gatilho portal "+mine);
         }
+        check(air(19,HubLayout.FLOOR+21,0)&&air(0,HubLayout.FLOOR+40,19),"arcos antigos ausentes");
+        check(br.com.mineflux.core.NexusMotion.TRACKS.stream().noneMatch(t->t.name().startsWith("reactor_")),"sem blocos orbitais do reator");
+        check(br.com.mineflux.core.NexusRotors.ALL.stream().noneMatch(t->t.id().startsWith("reactor_")),"sem rotores flutuantes");
+        migration.clear();NexusMaintenance.migration(24,(x,y,z,state)->migration.put(key(x,y,z),state));
+        check("minecraft:air".equals(migration.get(key(19,HubLayout.FLOOR+21,0))),"limpa arco vertical v24");
+        check("minecraft:air".equals(migration.get(key(0,HubLayout.FLOOR+41,0))),"limpa topo do arco antigo");
         check(air(0,HubLayout.FLOOR+6,0)&&air(0,HubLayout.FLOOR+7,0),"cristal suspenso");
         check(!air(0,HubLayout.FLOOR+21,0),"núcleo do cristal");
         check(air(72,HubLayout.FLOOR+5,0),"muralha antiga removida");
