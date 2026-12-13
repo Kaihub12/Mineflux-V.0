@@ -33,6 +33,12 @@ public final class FluxReactor {
                 put(s,x,0,z,t==12||t==20?LIGHT:STEEL);
             }
         }
+        // Small grounded warm-white lantern plinths away from the axial paths and the guide.
+        for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1}){
+            int x=sx*16,z=sz*8;
+            box(s,x-1,1,z-1,x+1,1,z+1,SHELL);
+            put(s,x,2,z,"lantern");
+        }
         disc(s,1,10,SHELL);disc(s,2,8,DARK);disc(s,3,7,PANEL);disc(s,4,8,SHELL);
         band(s,1,9,10,STEEL);band(s,3,6,7,STEEL);
         band(s,5,7,8,STEEL);disc(s,5,3,DARK);put(s,0,5,0,LIGHT);
@@ -93,6 +99,8 @@ public final class FluxReactor {
     }
     static void containmentRing(NexusCandidate.Sink s){
         band(s,33,15,18,SHELL);
+        // The inner luminous lip is visible from ground level, not hidden on the upper face.
+        band(s,33,15,15,ENERGY);
         band(s,34,14,19,DARK);
         band(s,35,14,14,ENERGY);band(s,35,15,19,PANEL);
         band(s,36,14,19,SHELL);band(s,37,16,18,STEEL);

@@ -7,7 +7,7 @@ def read(name):
     data=json.JSONDecoder().raw_decode((root/name).read_text(encoding="utf-8").split("const D=",1)[1])[0]
     return data,{(x,y,z):data["palette"][p] for x,y,z,p in struct.iter_unpack(">hhhH",base64.b64decode(data["voxels"]))}
 before,old=read("before.html");after,new=read("after.html")
-assert before["version"]==24 and after["version"]>22
+assert before["version"]==24 and after["version"]==25
 def write(name,items):
     with (out/name).open("w",encoding="utf-8") as f:
         for (x,y,z),state in items:

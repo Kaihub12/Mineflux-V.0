@@ -1,3 +1,8 @@
+## 0.17.0 — Nexus v25: acabamento da contenção (2026-12-13)
+
+- Dez texturas 64×64 RGBA substituídas por aço grafite, juntas discretas, vidro com transparência, núcleo roxo e faixa energética ciano. Vidro mantém ID e usa GlassBlock para suprimir faces adjacentes, sem emitir luz própria. Lábio ciano do anel visível por baixo, quatro lanternas apoiadas em bases baixas.
+- Preview inclui opção de ocultar apenas o vidro da câmara para inspeção do núcleo, pois a visualização de voxels usa cores opacas simplificadas. Testes de núcleo, circulação e recursos do primeiro candidato v25 passaram na CI 49181168036; build e migração do candidato final pendentes. Não é reprodução de shaders nem teste visual real.
+
 ## 0.17.0 — Nexus v25: reconstrução do reator industrial arcano (2026-12-13)
 
 - Substitui o centro do Nexus por quatro pilares robustos, anel horizontal único ligado às colunas, câmara octogonal de vidro, pedestal escalonado e cristal suspenso de 15 blocos de altura. Praça com piso grafite contínuo e guias discretas. Sem fragmentos, rotores do reator nem 26 displays orbitais; partículas restritas ao eixo de energia. Mantidos cinco acessos e as dimensões gerais, serviços, distritos e regras.

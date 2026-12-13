@@ -53,7 +53,7 @@ public final class ModContent {
         block("flux_conduit", 7);
         block("flux_hazard_panel", 0);
         block("flux_core_block", 12);
-        block("flux_core_glass", 5);
+        block("flux_core_glass", 0);
         block("flux_arcane_lamp", 15);
         block("flux_rune_tile", 3);
         block("flux_prism_block", 5);
@@ -91,7 +91,9 @@ public final class ModContent {
         BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
                 .strength(4.0F, 12.0F).sound(SoundType.METAL).lightLevel(state -> light);
         if (name.equals("flux_core_glass")) props.noOcclusion();
-        DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(name, props);
+        DeferredBlock<Block> block = name.equals("flux_core_glass")
+                ? BLOCKS.register(name, () -> new net.minecraft.world.level.block.GlassBlock(props))
+                : BLOCKS.registerSimpleBlock(name, props);
         ITEMS.registerSimpleBlockItem(block);
         HUB_BLOCKS.add(block);
     }
