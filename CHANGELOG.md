@@ -1,3 +1,10 @@
+## 0.17.0 — Grand Overhaul: apresentação em jogo (2026-12-13)
+
+- Plasma, Abissal e Quântico usam RenderHandEvent para desenhar modelo ativo e dois braços da skin em primeira pessoa; vibração local durante ataque. Opção twoHandView retorna ao vanilla. Mão secundária ocupada, invisibilidade ou uso de item preservam caminho padrão. Alinhamento e conforto ainda não testados no cliente.
+- Tutorial no tick, seis ticks estáveis, oito segundos e uma exibição por etapa por login. Não inicia sobre menus nem abre changelog automaticamente. Testes puros de transição, expiração e reset. HUD identifica runas e funções de NPCs, localiza frenesi e sombra e ajusta barra ao espaço.
+- NPCs com giro mais suave e idle moderado; remove partículas genéricas locais e feixe abissal duplicado. Frenesi respeita configuração de partículas. Botões comuns ajustam rótulos e guia/menu corrigem escala e tradução. Sem alteração de saves, economia, layout v24 ou protocolo.
+- CI dos três commits anteriores aprovada (49174244551, 49174434912, 49174672215); JAR e preview técnico existentes. CI deste candidato pendente. Teste visual, migração de save real e auditoria completa de menus ainda pendentes.
+
 ## 0.17.0 — Grand Overhaul: Nexus v24 e exploração (2026-12-13)
 
 - Nova camada arquitetônica real: reforços dos quatro pilares do reator, bases e faixas temáticas de oito portais, nervuras e tubulações da oficina, três perfis de cobertura do mercado, frisos no santuário, inlays no jardim e suportes sob pontes. Conserva as estações e a geometria base; não é reconstrução total do mapa.

@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 final class GuideScreen extends Screen {
-    private static final Component PATCH_NOTES = Component.literal("Patch Notes");
+    private static final Component PATCH_NOTES = Component.translatable("guide.mineflux.patch_notes");
     private static final Component TUTORIAL = Component.translatable("guide.mineflux.tutorial");
     private final Screen parent;
     private final List<Component> history;
@@ -59,11 +59,11 @@ final class GuideScreen extends Screen {
                 Component.translatable("guide.mineflux.step_upgrade")) : history;
         for (Component line : content) {
             if (line.getString().isEmpty()) lines.add(FormattedCharSequence.EMPTY);
-            else lines.addAll(font.split(line, panelWidth - 28));
+            else lines.addAll(font.split(line, Math.max(1,panelWidth - 28)));
         }
         page = Math.clamp(page, 0, pageCount() - 1);
-        button(left + 12, top + 10, 100, PATCH_NOTES, () -> tab(false), tutorial);
-        button(Math.min(left + 118, Math.max(left + 12, left + panelWidth - 112)), top + 10, Math.min(100, Math.max(1, panelWidth - 24)), TUTORIAL, () -> tab(true), !tutorial);
+        button(left + 8, top + 10, Math.max(1,(panelWidth-24)/2), PATCH_NOTES, () -> tab(false), tutorial);
+        button(left+panelWidth/2+4, top + 10, Math.max(1,(panelWidth-24)/2), TUTORIAL, () -> tab(true), !tutorial);
         int footer = top + panelHeight - 27;
         button(left + 12, footer, 26, Component.literal("<"), () -> move(-1), page > 0);
         button(left + 44, footer, 26, Component.literal(">"), () -> move(1), page + 1 < pageCount());

@@ -13,10 +13,17 @@ public class FluxButton extends Button {
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        boolean hot = isHoveredOrFocused();
+        boolean hot = active && isHoveredOrFocused();
         g.fill(getX(), getY(), getX() + width, getY() + height, hot ? 0xFF164E63 : 0xFF1E293B);
         g.renderOutline(getX(), getY(), width, height, hot ? 0xFF22D3EE : 0xFF475569);
-        g.drawCenteredString(Minecraft.getInstance().font, getMessage(),
-                getX() + width / 2, getY() + (height - 8) / 2, active ? 0xFFF1F5F9 : 0xFF64748B);
+        var font=Minecraft.getInstance().font;
+        if(width<4||height<4)return;
+        float scale=Math.min(1F,Math.min((width-4F)/Math.max(1,font.width(getMessage())),(height-3F)/9F));
+        if(scale<=0)return;
+        g.pose().pushPose();
+        g.pose().translate(getX()+width/2F,getY()+height/2F,0);
+        g.pose().scale(scale,scale,1);
+        g.drawCenteredString(font,getMessage(),0,-4,active?0xFFF1F5F9:0xFF94A3B8);
+        g.pose().popPose();
     }
 }

@@ -46,11 +46,13 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
     @Override
     public void setupAnim(HubNpc entity,float limbSwing,float limbSwingAmount,float ageInTicks,
                           float netHeadYaw,float headPitch){
-        head.zRot=0F; body.zRot=0F; rightArm.zRot=0F; leftArm.zRot=0F;
+        head.zRot=0F; body.zRot=0F; body.xRot=0F; body.yRot=0F; rightArm.zRot=0F; leftArm.zRot=0F;
         super.setupAnim(entity,limbSwing,limbSwingAmount,ageInTicks,netHeadYaw,headPitch);
         var role=entity.role();
         float phase=ageInTicks*.08F+role.ordinal()*1.1F;
-        float breath=(float)Math.sin(phase)*.04F;
+        float breath=(float)Math.sin(phase)*.025F;
+        body.xRot=breath*.25F;
+        head.yRot=Math.clamp(head.yRot,-.70F,.70F);
         rightArm.xRot+=breath;leftArm.xRot-=breath;
         float greeting=(float)Math.sin(Math.PI*Math.clamp(attackTime,0F,1F));
         switch(role){

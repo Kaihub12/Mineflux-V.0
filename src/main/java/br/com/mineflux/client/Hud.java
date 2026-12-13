@@ -111,6 +111,7 @@ public final class Hud {
         int right = font.width(coins) + 18;
         for (Line line : lines) right = Math.max(right, font.width(line.text()) + 16);
         int badge = font.width("MINEFLUX") + 34;
+        if(g.guiWidth()<80||g.guiHeight()<80)return;
         float scale = Math.min(0.76F, (float) (2.38 / mc.getWindow().getGuiScale()));
         scale = Math.min(scale, (g.guiWidth() - 12F) / (2 * Math.max(left, right) + badge + 12));
         g.pose().pushPose();
@@ -162,7 +163,7 @@ public final class Hud {
         if(mining&&state!=null&&state.round().active()){
             var frenzy=ClientHandlers.frenzy;
             if(frenzy!=null&&frenzy.round().equals(state.round().id())){
-                long tick=mc.level.getGameTime();int barWidth=142,x=(g.guiWidth()-barWidth)/2,y=g.guiHeight()-47;
+                long tick=mc.level.getGameTime();int barWidth=Math.min(142,g.guiWidth()-20),x=(g.guiWidth()-barWidth)/2,y=g.guiHeight()-47;
                 int fill=barWidth*frenzy.charge()/br.com.mineflux.core.MiningFrenzy.MAX_CHARGE;
                 g.fill(x-3,y-8,x+barWidth+3,y+6,0xB9101420);g.renderOutline(x-3,y-8,barWidth+6,14,0xFF744A91);
                 g.fill(x,y,x+barWidth,y+3,0xFF2A2435);
@@ -173,25 +174,24 @@ public final class Hud {
                                 frenzy.charge()>=br.com.mineflux.core.MiningFrenzy.MAX_CHARGE?
                                         Component.translatable("hud.mineflux.frenzy.ready").getString():
                                         Component.translatable("hud.mineflux.frenzy.charging").getString();
-                String label="FRENESI · "+frenzy.charge()+"% · "+status+
-                        (active?"":" · ["+ClientSetup.FRENZY_KEY.getTranslatedKeyMessage().getString()+"]");
-                g.drawCenteredString(font,label,g.guiWidth()/2,y-6,active?0xFF9AF8FF:0xFFE9C3FF);
+                Component label=Component.translatable("hud.mineflux.frenzy.compact",frenzy.charge(),status).append(active?"":" · ["+ClientSetup.FRENZY_KEY.getTranslatedKeyMessage().getString()+"]");
+                if(font.width(label)<g.guiWidth()-12)g.drawCenteredString(font,label,g.guiWidth()/2,y-6,active?0xFF9AF8FF:0xFFE9C3FF);
             }
         }
-        if(mc.screen==null && state!=null && ImpactEffects.tutorial()){
-            var lesson=br.com.mineflux.core.TutorialGuide.step(state.round(),mining,ClientHandlers.level,state.tier());
-            long now=mc.player.tickCount;
-            if(now<lessonSince)resetTutorial();
-            if(lastLesson!=lesson){lastLesson=lesson;lessonSince=now;}
-            if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE && now>=lessonSince && now-lessonSince<200){
-                var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT));
-                int ww=Math.min(178,g.guiWidth()-16);
+        if(mc.screen==null && ImpactEffects.tutorial()){
+            var lesson=TUTORIAL.visible();
+            if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE){
+                var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),ClientSetup.menuKey(),ClientSetup.roundKey());
+                int ww=Math.min(204,g.guiWidth()/2-8);
                 if(ww>=80){
-                    var wrapped=font.split(tip,ww-12);
-                    int hh=wrapped.size()*10+8,xx=8,yy=g.guiHeight()-50-hh;
+                    var wrapped=font.split(tip,ww-14);
+                    int hh=wrapped.size()*10+23,xx=8,yy=g.guiHeight()-54-hh;
                     if(yy>=8){
-                        g.fill(xx,yy,xx+ww,yy+hh,0xD0101725);
-                        for(int k=0;k<wrapped.size();k++)g.drawString(font,wrapped.get(k),xx+6,yy+4+k*10,0xFFE1D9F8);
+                        g.fill(xx,yy,xx+ww,yy+hh,0xE0101725);g.fill(xx,yy,xx+2,yy+hh,0xFF55E8E4);
+                        g.drawString(font,Component.translatable("hud.mineflux.tutorial"),xx+7,yy+5,0xFF55E8E4);
+                        for(int k=0;k<wrapped.size();k++)g.drawString(font,wrapped.get(k),xx+7,yy+17+k*10,0xFFE1EAF5);
+                        int rem=(ww-2)*TUTORIAL.remaining()/br.com.mineflux.core.TutorialPrompt.DURATION;
+                        if(rem>0)g.fill(xx+2,yy+hh-2,xx+2+rem,yy+hh,0xFF55E8E4);
                     }
                 }
             }
@@ -199,6 +199,9 @@ public final class Hud {
         if(!mining&&mc.screen==null&&mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult stationHit){
             var pos=stationHit.getBlockPos();
             var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
+            var lore=br.com.mineflux.core.NexusLore.at(pos.getX(),pos.getY(),pos.getZ());
+            if(station==null&&lore!=null)
+                g.drawCenteredString(font,Component.translatable("lore.mineflux.hint",mc.options.keyUse.getTranslatedKeyMessage()),g.guiWidth()/2,g.guiHeight()/2+13,0xFFB9E9F1);
             if(station!=null){
                 Component name=Component.translatable(station.key());
                 if(station.kind()==br.com.mineflux.core.NexusStations.Kind.ARCANA)
@@ -213,9 +216,10 @@ public final class Hud {
             g.drawCenteredString(mc.font,Component.translatable("station.mineflux.hint",mc.options.keyUse.getTranslatedKeyMessage(),Component.translatable("station.mineflux.gear")),g.guiWidth()/2,g.guiHeight()/2+13,0xFFF5E9D5);
         if (mc.screen == null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof br.com.mineflux.entity.HubNpc npc) {
-            g.drawCenteredString(mc.font,npc.getDisplayName(),g.guiWidth()/2,g.guiHeight()/2+3,0xFFE7C785);
+            g.drawCenteredString(mc.font,npc.getDisplayName(),g.guiWidth()/2,g.guiHeight()/2+4,0xFFB9F5F1);
+            g.drawCenteredString(mc.font,Component.translatable("npc.mineflux.function."+npc.role().name().toLowerCase(Locale.ROOT)),g.guiWidth()/2,g.guiHeight()/2+15,0xFFE4EAF4);
             g.drawCenteredString(mc.font, Component.translatable("npc.mineflux.interact",
-                    mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
+                    mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 26, 0xFFF5E9D5);
         } else if (mc.screen == null && CardWall.choosing()
                 && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
             var pos = hit.getBlockPos();
@@ -226,9 +230,17 @@ public final class Hud {
         }
     }
 
-    private static br.com.mineflux.core.TutorialGuide.Step lastLesson;
-    static void resetTutorial(){lastLesson=null;lessonSince=0;}
-    private static long lessonSince;
+    private static final br.com.mineflux.core.TutorialPrompt TUTORIAL=new br.com.mineflux.core.TutorialPrompt();
+    static void resetTutorial(){TUTORIAL.reset();}
+    static void tickTutorial(Minecraft mc){
+        var state=ClientHandlers.mining;
+        boolean inMine=mc.level!=null&&mc.level.dimension()==MineManager.MINES;
+        boolean inHub=mc.level!=null&&mc.level.dimension()==HubManager.HUB;
+        var step=mc.player==null||(!inMine&&!inHub)||state==null||!ImpactEffects.tutorial()
+            ?br.com.mineflux.core.TutorialGuide.Step.COMPLETE
+            :br.com.mineflux.core.TutorialGuide.step(state.round(),inMine,ClientHandlers.level,state.tier());
+        TUTORIAL.tick(step,mc.screen==null&&!mc.options.hideGui&&!mc.getDebugOverlay().showDebugScreen());
+    }
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){
         int size=Math.min(56,width-12),cx=x+width/2,cy=y+size/2+4;
         if(size<40)return;
@@ -290,7 +302,7 @@ public final class Hud {
         }
         if(raw.startsWith("!") && sep>1) {
             FluxCard card=FluxCard.byId(raw.substring(1,sep));
-            if(card!=null)return Component.literal("Sombra: "+card.title+" · "+raw.substring(sep+1)+"s");
+            if(card!=null)return Component.translatable("hud.mineflux.shadow",card.title,raw.substring(sep+1));
         }
         if (sep > 0) {
             FluxCard card = FluxCard.byId(raw.substring(0, sep));

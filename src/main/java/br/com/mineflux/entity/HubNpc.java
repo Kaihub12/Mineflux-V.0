@@ -84,15 +84,15 @@ public class HubNpc extends PathfinderMob {
                 Player nearest = server.getNearestPlayer(this, 7.0);
                 float baseYaw = role().pos.yaw();
                 float yaw = baseYaw;
-                if (nearest != null) {
+                if (nearest != null && !nearest.isSpectator()) {
                     double dx = nearest.getX() - getX();
                     double dz = nearest.getZ() - getZ();
                     yaw = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
                 }
-                float torso = baseYaw + Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - baseYaw), -35F, 35F);
-                setYBodyRot(net.minecraft.util.Mth.approachDegrees(yBodyRot, torso, 7F));
-                float headYaw=torso+Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw-torso),-55F,55F);
-                setYHeadRot(net.minecraft.util.Mth.approachDegrees(getYHeadRot(),headYaw,10F));
+                float torso = baseYaw + Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - baseYaw), -22F, 22F);
+                setYBodyRot(net.minecraft.util.Mth.approachDegrees(yBodyRot, torso, 3F));
+                float headYaw=torso+Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw-torso),-40F,40F);
+                setYHeadRot(net.minecraft.util.Mth.approachDegrees(getYHeadRot(),headYaw,5F));
             }
         }
     }

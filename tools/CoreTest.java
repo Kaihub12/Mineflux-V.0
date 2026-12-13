@@ -739,6 +739,7 @@ public class CoreTest {
         progression();
         frenzy();
         training();
+        tutorialPrompt();
 
         if (args.length > 0) {
             try (var out = new PrintWriter(args[0])) {
@@ -753,4 +754,25 @@ public class CoreTest {
         }
         System.out.println("OK: " + W.size() + " posições, " + reachable + " caminháveis");
     }
+    static void tutorialPrompt(){
+        var p=new br.com.mineflux.core.TutorialPrompt();
+        var visit=br.com.mineflux.core.TutorialGuide.Step.VISIT_PORTAL;
+        var mine=br.com.mineflux.core.TutorialGuide.Step.MINE;
+        var done=br.com.mineflux.core.TutorialGuide.Step.COMPLETE;
+        for(int i=0;i<3;i++){p.tick(visit,true);p.tick(done,true);}
+        check(p.visible()==done,"transição instável");
+        for(int i=0;i<10;i++)p.tick(visit,false);
+        check(p.visible()==done,"menu não consome tutorial");
+        p.tick(visit,true);check(p.visible()==visit,"tutorial estável");
+        for(int i=0;i<160;i++)p.tick(visit,true);
+        check(p.visible()==done,"expiração");
+        for(int i=0;i<10;i++)p.tick(mine,true);
+        check(p.visible()==mine,"nova etapa");
+        for(int i=0;i<10;i++)p.tick(visit,true);
+        check(p.visible()==done,"não repetir");
+        p.reset();
+        for(int i=0;i<10;i++)p.tick(visit,true);
+        check(p.visible()==visit,"reset");
+    }
+
 }
