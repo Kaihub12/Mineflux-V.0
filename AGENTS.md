@@ -28,3 +28,5 @@ Estas diretrizes são obrigatórias e permanentes para todas as sessões de dese
 ## Verificação e Veracidade
 - Nunca invente APIs, assinaturas, comportamentos não verificados ou resultados de testes/compilação.
 - Execute a compilação e os testes disponíveis após alterações relevantes (ex.: `tools/test.sh` / `CoreTest` e `./gradlew build` ou `gradlew.bat build`), relatando com exatidão o que passou, o que falhou ou o que não pôde ser executado.
+
+- Nunca integrar uma atualização à `main` com CI ausente, pendente, cancelada ou reprovada. Exigir build completa e validação do JAR do commit candidato. Testes de cliente que não puderem ser executados permanecem explicitamente pendentes.

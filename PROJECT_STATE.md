@@ -4,6 +4,13 @@
 - Amplia o teste de migração para todas as versões anteriores (0 a 16), valida a versão atual separadamente das dimensões e verifica rejeição de versões incompatíveis. Nenhuma alteração no gerador, saves ou protocolo.
 - CI e inspeção visual do cliente ainda pendentes; próxima fase prevista: 0.16.0 Mining Revolution após estabilidade.
 
+### Complemento de estabilidade — CI e recursos (2026-12-13)
+
+- Execução 49144633604: Arcanos, skins, CoreTest (Nexus v17 e migrações), preview e retry passaram. Build Gradle bloqueado por HTTP 429 do Maven Central para Gson 2.10.1; JAR não produzido.
+- Roteamento explícito do grupo Gson no pluginManagement: Maven Central, espelho Google e repo1, por tentativa, apenas após falha HTTP transitória; sem mudar versão ou mascarar erro de compilação. Cache via setup-gradle e testes do roteamento de retry.
+- Pré-validação dos modelos e texturas de origem, sem dependência de Gradle, simula normalização; validação independente do JAR permanece obrigatória. Nova regra documental proíbe merge com CI não aprovada. Proteção efetiva da branch depende das configurações do GitHub.
+- Novo CI e teste visual no Minecraft pendentes; nenhum lançamento declarado validado até build e JAR aprovados.
+
 ## 0.15.3 — Render Assets Hotfix (2026-12-13)
 
 - Corrige causa identificada dos modelos ausentes: o importador produzia rotações arbitrárias de cubos, rejeitadas pelo formato vanilla 1.21.1. O processamento de recursos normaliza todos os modelos e quadros das seis ferramentas aos ângulos permitidos, remove o parent de sprite 2D dos modelos volumétricos e preserva texturas, geometria aproximada, overrides e empunhaduras. A quantização pode alterar detalhes da silhueta e suavidade das animações.

@@ -10,6 +10,7 @@ cat > gradlew <<'MOCK'
 n=0
 [[ ! -f calls ]] || read -r n < calls
 n=$((n+1)); echo "$n" > calls
+printf '%s\n' "$MINEFLUX_MAVEN_ROUTE" >> routes_seen
 case "$CASE" in
   recovered)
     if [[ "$n" -eq 1 ]]; then
@@ -25,9 +26,11 @@ MOCK
 for test in 'recovered:0:2' 'compile:7:1' 'exhausted:9:3' 'mixed:8:1' 'success:0:1'; do
   IFS=: read -r CASE expected count <<< "$test"
   export CASE
-  rm -f calls
+  rm -f calls routes_seen
   status=0
   bash "$script" || status=$?
   [[ "$status" -eq "$expected" && "$(cat calls)" -eq "$count" ]]
+  expected_routes=$(printf '%s\n' central google repo1 | head -n "$count")
+  [[ "$(cat routes_seen)" == "$expected_routes" ]]
 done
 echo 'OK: recuperação HTTP, limite de tentativas e propagação de erro.'

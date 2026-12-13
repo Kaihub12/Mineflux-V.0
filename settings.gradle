@@ -1,5 +1,23 @@
 pluginManagement {
+    // Gradle Plugin Portal redireciona dependências Maven Central ao mesmo host.
+    // Rotas explícitas, limitadas ao Gson, sem mudar coordenadas ou versão.
+    def route = System.getenv('MINEFLUX_MAVEN_ROUTE') ?: 'central'
+    def centralRoutes = [
+        central: 'https://repo.maven.apache.org/maven2/',
+        google: 'https://maven-central.storage-download.googleapis.com/maven2/',
+        repo1: 'https://repo1.maven.org/maven2/'
+    ]
+    if (!centralRoutes.containsKey(route)) throw new GradleException("Rota Maven inválida: " + route)
     repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "MineFluxGson-" + route
+                    url = uri(centralRoutes[route])
+                }
+            }
+            filter { includeGroup('com.google.code.gson') }
+        }
         gradlePluginPortal()
     }
 }
