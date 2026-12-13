@@ -8,12 +8,12 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
     public static final int ROOM = 14;    // paredes em +-ROOM
-    public static final int CEIL = FLOOR + 11;
+    public static final int CEIL = FLOOR + 23;
     public static final int SPACING = 256;
 
     /** Ordinal usado em rede e salvamento: só acrescente no final. */
@@ -158,6 +158,7 @@ public final class MineLayout {
         themedInstallations(mine, s);
         architecture(mine, s);
         MineScenery.build(mine,s);
+        MineCathedral.build(mine,s);
         exit(mine, s);
     }
 

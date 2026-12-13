@@ -91,6 +91,8 @@ public class CoreTest {
                 scenery.put(key(x,y,z),block);
             });
             check(scenery.size()>100,"cenografia temática incompleta "+mine);
+            check(MineLayout.CEIL==MineLayout.FLOOR+23,"altura catedral");
+            check(m.get(key(ox,MineLayout.FLOOR+17,0)).equals(theme.light),"cristal superior "+mine);
             var sp = mine.spawn();
             check(MineLayout.mineAt(ox - 20) == mine && MineLayout.mineAt(ox + 20) == mine, "mineAt");
             check(!m.get(key(sp.x(), sp.y() - 1, sp.z())).equals("minecraft:air")
@@ -691,7 +693,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==18,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==19,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
