@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Gameplay First
 
+## 0.17.0 — Grand Overhaul: materiais autorais (2026-12-13)
+
+- Candidato sobre a PR #36 já integrada: 22 blocos decorativos novos registrados, com atlas RGBA 64×64 próprios, modelos, blockstates, itens, loot tables e nomes PT-BR/EN-US. A paleta do Nexus v23 troca o cobre e parte dos materiais vanilla por aço, painéis, condutores, núcleo e frisos próprios, preservando a geometria e as posições das estações. Os cinco blocos antigos permanecem registrados.
+- A migração usa o gerador existente; não muda perfis, economia, inventários, cartas, minas ou protocolo. Testes de núcleo verificam ausência de cobre no mapa, materiais registrados e determinismo. A validação de recursos passa a verificar 27 texturas e a estrutura dos novos blocos.
+- Texturas são padrões procedurais originais; os blocos são decorativos de geometria cúbica, não tubulações conectáveis nem máquinas funcionais. A transparência do vidro, o acabamento visual, a compilação, o JAR e a migração de save real precisam de confirmação. A arquitetura integral, seis ferramentas, animações, telas, exploração adicional e auditoria de tradução continuam pendentes. Não integrar antes da CI aprovada nem declarar Grand Overhaul concluído.
+
+
 ## 0.17.0 — Nexus v22, materiais e ambientação (2026-12-13)
 
 - Continuação da PR #35, já integrada em ac56db18 após CI 49172662729 aprovada. Mantém a versão do mod 0.17.0, mas usa nova PR porque a #35 está encerrada.

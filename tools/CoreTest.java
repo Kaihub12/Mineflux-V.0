@@ -666,6 +666,10 @@ public class CoreTest {
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
+        check(W.values().stream().noneMatch(s->s.contains("copper")),"Nexus sem cobre");
+        check(W.values().stream().anyMatch(s->s.equals("mineflux:flux_steel_tiles")),"piso próprio");
+        check(W.values().stream().anyMatch(s->s.equals("mineflux:flux_core_block")),"núcleo próprio");
+        check(W.values().stream().filter(s->s.startsWith("mineflux:flux_")).allMatch(br.com.mineflux.core.NexusMaterials.IDS::contains),"paleta registrada");
         var stations=br.com.mineflux.core.NexusStations.ALL;
         check(stations.size()==46,"46 estações");
         check(br.com.mineflux.core.NexusStations.signedStations().size()==8,"8 placas de serviço");
@@ -695,7 +699,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==22,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==23,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;

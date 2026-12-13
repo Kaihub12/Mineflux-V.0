@@ -41,6 +41,28 @@ public final class ModContent {
         block("hazard_stripe", 0);
         block("flux_panel", 14);
         block("flux_core", 15);
+        block("flux_steel_block", 0);
+        block("flux_steel_tiles", 0);
+        block("flux_dark_bricks", 0);
+        block("flux_dark_panels", 0);
+        block("flux_beam", 0);
+        block("flux_reinforced_frame", 0);
+        block("flux_machine_casing", 0);
+        block("flux_gear_block", 0);
+        block("flux_pipe", 0);
+        block("flux_conduit", 7);
+        block("flux_hazard_panel", 0);
+        block("flux_core_block", 12);
+        block("flux_core_glass", 5);
+        block("flux_arcane_lamp", 15);
+        block("flux_rune_tile", 3);
+        block("flux_prism_block", 5);
+        block("flux_crystal_cluster", 5);
+        block("flux_reactor_shell", 0);
+        block("flux_library_panel", 0);
+        block("flux_market_trim", 0);
+        block("flux_sanctuary_trim", 0);
+        block("flux_garden_stone", 0);
     }
 
     public static final Supplier<EntityType<HubNpc>> HUB_NPC = ENTITIES.register("hub_npc",
@@ -66,8 +88,10 @@ public final class ModContent {
     public static EvolvingTool gearItem(Gear gear) { return GEAR.get(gear).get(); }
 
     private static void block(String name, int light) {
-        DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of()
-                .strength(4.0F, 12.0F).sound(SoundType.METAL).lightLevel(state -> light));
+        BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
+                .strength(4.0F, 12.0F).sound(SoundType.METAL).lightLevel(state -> light);
+        if (name.equals("flux_core_glass")) props.noOcclusion();
+        DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(name, props);
         ITEMS.registerSimpleBlockItem(block);
         HUB_BLOCKS.add(block);
     }
