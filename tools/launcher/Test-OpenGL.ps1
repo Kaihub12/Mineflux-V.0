@@ -1,5 +1,6 @@
-param([string]$MesaDir = '')
+param([string]$MesaDir = '', [switch]$CompileOnly)
 $ErrorActionPreference = 'Stop'
+try {
 # Isolated WGL test. Never changes registry, Windows DLLs or the active Java.
 if (-not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell x64.' }
 Add-Type -TypeDefinition @'
@@ -13,10 +14,10 @@ public static class MineFluxGL {
           accum, accumRed, accumGreen, accumBlue, accumAlpha, depth, stencil, aux, layer, reserved;
         public uint layerMask, visibleMask, damageMask;
     }
-    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr LoadLibraryEx(string file, IntPtr reserved, uint flags);
+    [DllImport("kernel32.dll", EntryPoint="LoadLibraryExW", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr LoadLibraryEx(string file, IntPtr reserved, uint flags);
     [DllImport("kernel32.dll", CharSet=CharSet.Ansi, ExactSpelling=true)] static extern IntPtr GetProcAddress(IntPtr h, string name);
-    [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool SetDllDirectory(string path);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr CreateWindowExW(uint ex, string cls, string name, uint style, int x,int y,int w,int h, IntPtr parent,IntPtr menu,IntPtr inst,IntPtr param);
+    [DllImport("kernel32.dll", EntryPoint="SetDllDirectoryW", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)] static extern bool SetDllDirectory(string path);
+    [DllImport("user32.dll", EntryPoint="CreateWindowExW", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr CreateWindowExW(uint ex, string cls, string name, uint style, int x,int y,int w,int h, IntPtr parent,IntPtr menu,IntPtr inst,IntPtr param);
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr w);
     [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr w,IntPtr dc);
     [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr w);
@@ -38,8 +39,8 @@ public static class MineFluxGL {
     static string Read(GetString get,uint k) { return Marshal.PtrToStringAnsi(get(k)) ?? ""; }
     public static string[] Probe(string dll,bool mesa) {
         // Load exact path, in this disposable subprocess only.
-        if(mesa) SetDllDirectory(System.IO.Path.GetDirectoryName(dll));
-        IntPtr lib=LoadLibraryEx(dll,IntPtr.Zero,8);
+        if(mesa && !SetDllDirectory(System.IO.Path.GetDirectoryName(dll))) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"SetDllDirectory");
+        IntPtr lib=LoadLibraryEx(dll,IntPtr.Zero,0x1100);
         if(lib==IntPtr.Zero) throw new Exception("LoadLibrary failed: "+Marshal.GetLastWin32Error());
         var create=(Create)Fn(lib,"wglCreateContext",typeof(Create));
         var current=(Current)Fn(lib,"wglMakeCurrent",typeof(Current));
@@ -47,9 +48,10 @@ public static class MineFluxGL {
         var proc=(GetProc)Fn(lib,"wglGetProcAddress",typeof(GetProc));
         var get=(GetString)Fn(lib,"glGetString",typeof(GetString));
         var w=CreateWindowExW(0,"STATIC","MineFlux GL",0x80000000,0,0,16,16,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
-        if(w==IntPtr.Zero) throw new Exception("WGL window failed");
+        if(w==IntPtr.Zero) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"CreateWindowExW");
         IntPtr dc=GetDC(w),legacy=IntPtr.Zero,core=IntPtr.Zero;
         try {
+            if(dc==IntPtr.Zero) throw new Exception("GetDC failed");
             PFD p=new PFD();p.size=(ushort)Marshal.SizeOf(typeof(PFD));p.version=1;p.flags=0x25;p.color=24;p.depth=24;
             int id;
             if(mesa) {
@@ -84,15 +86,21 @@ public static class MineFluxGL {
     }
 }
 '@
+if($CompileOnly){[Console]::Out.WriteLine('WGL C# compiled');exit 0}
 $mesa = [bool]$MesaDir
 if($mesa){
     $MesaDir = (Resolve-Path -LiteralPath $MesaDir).Path
     $dll = Join-Path $MesaDir 'opengl32.dll'
     if(-not (Test-Path -LiteralPath (Join-Path $MesaDir 'libgallium_wgl.dll') -PathType Leaf)){throw 'libgallium_wgl.dll ausente.'}
     $env:GALLIUM_DRIVER='llvmpipe'
-    $env:LIBGL_ALWAYS_SOFTWARE='true'
+    $env:LIBGL_ALWAYS_SOFTWARE='1'
 }else{
     $dll = Join-Path $env:SystemRoot 'System32\opengl32.dll'
 }
 $result=[MineFluxGL]::Probe($dll,$mesa)
-[pscustomobject]@{version=$result[0];renderer=$result[1];vendor=$result[2];core=($result[3] -eq 'true')} | ConvertTo-Json -Compress
+[Console]::Out.WriteLine(([pscustomobject]@{version=$result[0];renderer=$result[1];vendor=$result[2];core=($result[3] -eq 'true')} | ConvertTo-Json -Compress))
+exit 0
+}catch{
+ [Console]::Error.WriteLine($_.Exception.ToString())
+ exit 1
+}

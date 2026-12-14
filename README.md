@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Diagnóstico WGL e Java 21 — correção (2026-12-14)
+
+O launcher passa a capturar stdout, stderr e código de saída do teste WGL por ProcessStartInfo. O Mesa é testado antes e depois da cópia do JDK. Busca Java 21 x64 automaticamente e aceita a pasta bin ou a raiz. CI Windows e teste real pendentes.
+
+
 ## Correção do launcher Windows (2026-12-14)
 
 A versão anterior continha trechos duplicados e uma expressão de manifesto truncada, causando ParserError antes da abertura. O candidato restaura o script íntegro e mantém a validação de versão do JAR, a seleção do Mesa e a entrada sem Python. CI Windows obrigatória; teste real pendente.

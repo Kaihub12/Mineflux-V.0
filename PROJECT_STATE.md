@@ -1,3 +1,7 @@
+## Correção WGL e descoberta Java (2026-12-14)
+
+Base `5ce80ec` após PR #48. Usuário abriu a interface, mas encontrou erro WGL vazio e JDK inválido. Candidato troca Start-Process por ProcessStartInfo com leitura assíncrona dos dois fluxos, timeout e código de saída explícito. P/Invoke usa entrypoints Unicode exatos e carregamento isolado 0x1100, como na sondagem Mesa anterior. C# compilado em teste CI; não se presume êxito gráfico. Descoberta/normalização do JDK21 e teste Mesa antes de copiar. Preserva bloqueio em OpenGL insuficiente, autenticação, saves e entrada sem Python. CI e execução real pendentes.
+
 ## Correção do launcher Windows (2026-12-14)
 
 Base `3454009` após PR #47. Erro de sintaxe reproduzido pelo usuário: substituições de texto interpretaram caracteres especiais de substituição e duplicaram partes do PowerShell. Reconstruído a partir do script íntegro `cb89492`, reaplicando alterações literalmente, validação do manifesto por linha, persistência da seleção Mesa e política de execução restrita ao subprocesso de diagnóstico. Um único ShowDialog principal. Sem alteração em mundos, autenticação ou mod. PowerShell indisponível no ambiente local; CI Windows e build/JAR pendentes.
