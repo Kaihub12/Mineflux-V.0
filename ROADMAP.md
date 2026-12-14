@@ -1,3 +1,8 @@
+## Correção WGL e Java (2026-12-14)
+
+- Candidato: mensagens completas de falha WGL, teste C# na CI e busca automática do JDK21.
+- Pendente: confirmar CI/JAR, diagnóstico real e renderer no Minecraft.
+
 ## Correção do launcher Windows (2026-12-14)
 
 - Corrigir ParserError e duplicação do script, manter recursos da PR #47 e exigir testes de sintaxe Windows antes de integração.
