@@ -1,3 +1,7 @@
+## Correção de overlays Mesa no JDK (2026-12-14)
+
+Base `e0039b8` após PR #51. Usuário relatou falha na resolução de bin/dxil.dll no JDK Adoptium. O perappdeploy original Mesa cria links para DLLs gráficas, inclusive dxil.dll; hipótese de link residual, não confirmada por inspeção do PC. A cópia isolada ignora nomes gráficos conhecidos somente no bin do JDK antes de tentar resolvê-los, preservando o JDK original. Usa bundle Mesa desktop OpenGL verificado e exige llvmpipe com Core 3.2 ou superior. Outros links externos/ciclos continuam bloqueados. Teste de regressão inclui junção dxil quebrada e overlays antigos. CI e teste real pendentes.
+
 ## Correção JDK com links (2026-12-14)
 
 Base `708da96` após PR #50. Usuário confirmou extração e progresso até o teste OpenGL Mesa, mas a cópia do JDK bloqueou qualquer reparse point. Nova resolução física via GetFinalPathNameByHandleW, materialização de links internos sem copiar junções, rejeição de destino externo e ciclo, limites de profundidade, arquivos e bytes. Remove somente cópia parcial em caso de falha; preserva JDK original, Mesa e saves. Testes Windows com junções reais adicionados. CI e execução real pendentes.
