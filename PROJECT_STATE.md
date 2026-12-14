@@ -1,3 +1,9 @@
+## Revisão de texturas industriais e arcanas (2026-12-14)
+
+Segunda revisão da PR #40. A primeira amostra repetia o símbolo do núcleo nos conduítes e carcaças. Agora os trechos de energia usam linhas contínuas e as carcaças distinguem chapas, grelhas e fechos. A montagem usa posições ilustrativas. O cliente escolhe variantes por posição. O layout v28 e os pesos 4/1/1 permanecem iguais.
+CoreTest, ArcanaSim e validação de 39 PNGs passaram. A exportação preservou os 437.993 blocos do Nexus v28.
+
+
 ## Materiais do Nexus v28 (2026-12-14)
 
 Base `07f374a` após a integração da #39. Os modelos ponderados usam proporção 4/1/1 para reduzir a repetição sem alterar IDs ou saves. O validador antigo só aceitava um modelo por bloco. Agora verifica variantes, transparência e a correspondência dos recursos no JAR. CoreTest, ArcanaSim, exportação da prévia e validação dos 39 PNGs passaram. A prévia WebGL usa a cor média do modelo principal e não mostra os detalhes das variantes.

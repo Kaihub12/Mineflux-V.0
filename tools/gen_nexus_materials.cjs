@@ -42,6 +42,18 @@ function face(name, variant, x, y) {
         return ((k^(k>>>16))>>>0)%9-4;
     }
     const brushed=grain(x>>3,y)+grain(x>>2,y>>2);
+    const glint=[-12,-6,0,7,18,7,0,0][mod((x>>2)+(y>>3)+variant,8)];
+    const bronze=[78,45,37], honey=[246,185,98], silver=[134,157,164];
+    // O selo do Fluxo usa duas garras de latão em torno de um losango fendido.
+    function seal(base,scale,light) {
+        const q=a+Math.floor(b*.75);
+        if(a<1 && b<scale+3)return b<scale-1?ice:light;
+        if(q<scale-1)return u<0?light:shade(light,-48);
+        if(q<scale+1)return black;
+        if(q<scale+3 && b<scale-1)return v<0?honey:brass;
+        if(q<scale+4 && b<scale)return bronze;
+        return base;
+    }
     function bevel(c,i,j,w,h,contrast=10) {
         return shade(c, i===w-1||j===h-1?-contrast:i===0||j===0?contrast:0);
     }
@@ -55,14 +67,24 @@ function face(name, variant, x, y) {
     case 'garden_stone': {
         const row=y>>3, i=mod(x+row*12+variant*8,16), j=y%8;
         const base=name==='garden_stone'?[52,77,75]:slate;
-        c=bevel(shade(base,grain((x+row*12)>>4,row)*2),i,j,16,8,11);
-        if(j===1 && grain(i,row)>2)c=shade(c,6);
+        const tone=grain((x+row*12+variant*8)>>4,row);
+        c=bevel(shade(base,tone*2),i,j,16,8,15);
+        if(i+j<2 || i-j>13 || j-i>5)c=carbon;
+        if(j===1 && i>2 && i<7+tone)c=shade(c,9);
+        if(j===6 && i>8+tone)c=shade(c,-7);
+        if(name==='garden_stone' && tone>1 && j<3 && i>8)c=patina;
         break;
     }
     case 'steel_tiles': {
         const i=mod(x+(y>>4)*16+variant*8,32);
-        c=bevel(shade(iron,(y<16?1:-1)*(variant-1)*4),i,y%16,32,16,9);
-        if(i>3 && i<10 && y%16===3)c=shade(c,4);
+        const j=y%16;
+        c=bevel(shade(iron,(y<16?1:-1)*(variant-1)*4),i,j,32,16,13);
+        const corner=Math.min(i,31-i)+Math.min(j,15-j);
+        if(corner<3)c=corner===2?iron:slate;
+        if(j===2 && i>=5 && i<13+variant*3)c=shade(iron,12);
+        if(j===13 && i>18 && i<28)c=slate;
+        if(i===3 && j===3 || i===28 && j===12)c=carbon;
+        if(variant===2 && y>16 && i>21 && i<28 && j===10)c=shade(brass,-52);
         break;
     }
     case 'steel_block':
@@ -72,46 +94,67 @@ function face(name, variant, x, y) {
         const base={steel_block:iron,dark_panels:slate,machine_casing:[58,57,60],reactor_shell:carbon}[name];
         c=shade(base,[0,-3,3][variant]+(mod(x+y*2+variant*11,32)<9?2:0));
         if(name==='reactor_shell'){
-            c=bevel(c,x,1,32,3,9);
-            if(a===12.5)c=slate;
-            if(a===11.5)c=black;
+            // Nervuras contínuas nas colunas. Sem linhas de junta horizontais.
+            c=a>14?black:a>12?shade(iron,glint):a>10?black:a>8?slate:c;
+            if(a===7.5)c=shade(slate,-5);
+            if(a===11.5 && variant===1 && b<8)c=b<6?bronze:brass;
+            if(a<6 && variant===2 && Math.abs(a-v-3)<1)c=slate;
         } else if(name==='machine_casing'){
-            c=bevel(c,1,y,3,32,13);
-            if(variant===1 && x>=18 && x<29 && y>=5 && y<12)
-                c=[black,iron,carbon][(y-5)%3];
-            if(variant===2 && y===27 && x>3 && x<10)c=copper;
+            const bevelEdge=Math.max(b,d-10);
+            if(bevelEdge>13)c=bevelEdge>15?black:v<0?iron:carbon;
+            if(a===13.5 && b<10)c=slate;
+            if(a===11.5 && b===9.5)c=silver;
+            if(variant===1 && a<10 && b<7)
+                c=[black,carbon,iron,shade(iron,12)][y%4];
+            if(variant===2 && b<4 && a<12)c=a>9?brass:b<2?copper:bronze;
+            if(variant===2 && a<5 && b<4)c=b>2?black:a<2?patina:slate;
+            if(!variant && v>8 && v<11 && u>1 && u<10)c=u<4?copper:carbon;
         } else if(name==='dark_panels'){
-            c=bevel(c,1,y,3,32,8);
-            if(variant===2 && x>=6 && x<=13 && y===28)c=carbon;
-        } else if(variant===1 && x<7 && y===4)c=shade(c,8);
+            c=bevel(c,1,y,3,32,10);
+            if(b===13.5 && a<10)c=v<0?shade(slate,8):carbon;
+            if(variant===2 && b<8 && a<11 && b>4)c=(x+y)%5<2?carbon:iron;
+        } else {
+            c=shade(c,Math.trunc(glint*.45));
+            if(variant===1 && x<7 && y===4)c=shade(c,8);
+            if(variant===2 && a>12 && b<6)c=u<0?slate:shade(iron,11);
+        }
         break;
     }
     case 'beam':
     case 'reinforced_frame':
-        c=a>13?carbon:a>11?iron:a>10?black:a>8?shade(iron,22):slate;
+        c=a>14?black:a>12?iron:a>10?silver:a>8?slate:a>6?black:slate;
+        if(a>10 && a<13)c=shade(iron,glint+20);
+        if(a<6)c=shade(carbon,u<0?10:0);
         if(name==='reinforced_frame'){
-            if(b>10)c=bevel(iron,x,y,32,32,19);
+            if(b>9)c=b>14?black:b>13?iron:b>10?slate:carbon;
+            if(a<7 && b>10 && b<14)c=b>12?brass:bronze;
             c=stud(10.5,12.5)||c;
-            if(b===9.5 && a<8)c=copper;
+            if(d<9)c=seal(carbon,4,patina);
         }
         break;
     case 'pipe':
     case 'conduit': {
         const energy=name==='conduit';
-        c=a>10?carbon:a>8?black:shade(energy?patina:copper,Math.round(42-6*a-3*u));
-        if(u===-4.5)c=energy?shade(patina,38):shade(brass,27);
-        if(energy && a<3)c=a<1?ice:cyan;
-        if(b<2)c=b<1?shade(iron,Math.round(30-4*a)):black;
-        if(b<2 && a>11)c=carbon;
-        if(b<1 && a<4)c=energy?cyan:brass;
+        const band=mod(y+1,32);
+        const tube=energy?patina:copper;
+        c=a>12?slate:a>10?black:a>8?bronze:shade(tube,
+            u< -6?-15:u< -4?40:u< -2?67:u<2?22:u<5?0:-31);
+        if(energy && a<6)c=a>4?black:a>2?cyan:a>1?ice:patina;
+        if(band<7 && a<13)c=[black,silver,iron,slate,slate,carbon,black][band];
+        if(band<6 && band>1 && a>7 && a<11)c=a<9?bronze:brass;
+        if(energy && band<7 && a<4)c=a>2?brass:patina;
+        if(energy && a<1)c=ice;
         break;
     }
     case 'gear_block': {
         const angle=Math.atan2(v,u);
-        const tooth=Math.cos(angle*10)>-.2;
-        const metal=r<5 || (r>=9 && r<(tooth?14:11)) || Math.cos(angle*5)>.63 && r<10;
-        c=r<2?black:metal?shade(brass,Math.round(-2*v+u)):r<14?black:slate;
-        if(r>=5 && r<6)c=copper;
+        const tooth=Math.cos(angle*8)>-.32;
+        const outer=tooth?14:11;
+        const metal=r<5 || (r>=8 && r<outer) || Math.cos(angle*4)>.56 && r<9;
+        c=r<14?black:slate;
+        if(metal)c=r>=outer-1||r<5&&r>4?bronze:shade(brass,Math.round(-2*v-u));
+        if(metal && (r<9 && r>8 || r>outer-2 && v<0))c=honey;
+        if(r<3)c=r<2?iron:black;
         break;
     }
     case 'hazard_panel':
@@ -125,20 +168,29 @@ function face(name, variant, x, y) {
     case 'prism_block':
     case 'crystal_cluster': {
         const purple=name==='crystal_cluster';
-        const t=mod(x+(y>>1),16);
-        c=shade(purple?violet:name==='core_block'?cyan:patina,
-            (t<2?41:t<8?12:-15)+(mod(y-x,24)<8?18:-6));
-        if(name==='core_block' && d<10)c=d<6?ice:shade(cyan,27);
-        if(purple && Math.abs(u+v)<1 && a<7)c=[217,175,249];
+        // Three planes meet at each ridge, with a broken highlight on one side.
+        const k=mod(x+Math.floor(y/2),16), j=mod(y-Math.floor(x/2),22);
+        const base=purple?violet:name==='core_block'?cyan:patina;
+        const facet=k<2?52:k<8?11:k<12?-17:-35;
+        c=shade(base,facet+(j<k?17:-7));
+        if(j===k && k>3)c=shade(base,49);
+        if(purple && k===2 && j<7)c=[237,199,255];
+        if(name==='core_block'){
+            if(d<14)c=shade(patina,facet);
+            c=seal(c,8,cyan);
+        }
         break;
     }
     case 'arcane_lamp':
-        c=edge>13?carbon:d>19?iron:d>17?brass:d>14?black:d>10?patina:d>6?cyan:ice;
-        if(a<1||b<1)c=edge>11?brass:ice;
+        c=edge>13?carbon:d>19?iron:d>17?brass:d>14?black:d>10?patina:cyan;
+        if(b<1 && a>10)c=brass;
+        c=seal(c,7,ice);
         break;
     case 'rune_tile':
-        c=d===13?brass:d===12?black:carbon;
-        if((Math.abs(a+Math.abs(v+3)-5)<1)||(a<1 && b<10)||(a<4 && v===5.5))c=violet;
+        c=d===13?bronze:d===12?black:carbon;
+        if(a<1 || b<1)c=edge>12?brass:black;
+        if(b<1 && a>9 && a<12)c=violet;
+        c=seal(c,5,violet);
         break;
     case 'library_panel': {
         const book=mod(x+(y>>4)*2,4), k=grain(x>>2,y>>4)+4;
@@ -152,7 +204,10 @@ function face(name, variant, x, y) {
     case 'market_trim':
     case 'sanctuary_trim':
         c=b>12?carbon:b>10?brass:b>8?black:name==='market_trim'?copper:[62,45,84];
-        if(name==='sanctuary_trim' && (d===7 || (b<1 && a>=7)))c=brass;
+        if(name==='sanctuary_trim'){
+            if(b<1 && a>=7)c=brass;
+            if(b<8)c=seal(c,4,violet);
+        }
         if(name==='market_trim' && mod(x+y,16)<3 && b<9)c=shade(copper,19);
         break;
     default: throw Error(name);
@@ -180,7 +235,7 @@ for(const name of names){
 fs.writeFileSync('docs/materiais_nexus.png',png(672,(x,y)=>{
     const col=Math.floor(x/112), row=Math.floor(y/112);
     if(row>=4){
-        const left=x<336;
+        const left=x<320;
         return face(left?'steel_tiles':'machine_casing',mod((x>>6)+2*(y>>6),3),x%64>>1,y%64>>1);
     }
     const sample=tiles[row*6+col];
@@ -188,4 +243,25 @@ fs.writeFileSync('docs/materiais_nexus.png',png(672,(x,y)=>{
     if(!sample || x%112<8 || y%112<8 || x%112>=104 || y%112>=104)return bg;
     const p=sample(Math.floor((x%112-8)/3)*2,Math.floor((y%112-8)/3)*2);
     return p[3]===255?p:[...p.slice(0,3).map((v,i)=>bg[i]+(v-bg[i])*p[3]/255),255];
+}));
+// Amostra plana para conferir juntas, contraste e frequência dos detalhes.
+// A distribuição 4:1:1 é ilustrativa. O jogo sorteia por posição.
+function surface(x,y) {
+    const col=x>>6, row=y>>6;
+    const variant=[0,0,1,0,2,0][mod(col*5+row*3+Math.floor(col/3),6)];
+    const wall=['beam','machine_casing','machine_casing','pipe','machine_casing','gear_block',
+        'machine_casing','pipe','machine_casing','machine_casing','beam'];
+    const chamber=['reactor_shell','beam','dark_panels','reactor_shell','conduit','core_block',
+        'conduit','reactor_shell','dark_panels','beam','reactor_shell'];
+    let name=row<3?wall[col]:row===3?'dark_panels':row<6?'steel_tiles':chamber[col];
+    if(row!==1 && name==='gear_block')name='machine_casing';
+    if(row!==7 && name==='core_block')name='reactor_shell';
+    return face(name,bulk.includes(name)?variant:0,x%64>>1,y%64>>1);
+}
+const trim=['garden_stone','sanctuary_trim','market_trim','crystal_cluster','prism_block',
+    'rune_tile','arcane_lamp','hazard_panel','library_panel','reinforced_frame','dark_bricks'];
+fs.writeFileSync('docs/superficies_nexus.png',png(704,(x,y)=>{
+    if(y<576)return surface(x,y);
+    if(y<608 || y>=672)return [17,21,30,255];
+    return face(trim[x>>6],0,x%64>>1,(y-608)>>1);
 }));

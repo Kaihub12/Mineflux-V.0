@@ -1,5 +1,17 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Revisão de texturas industriais e arcanas (2026-12-14)
+
+![Comparação da oficina, piso e reator antes e depois](docs/comparativo_nexus.png)
+
+A metade superior mostra o commit `8966703`. A inferior mostra a revisão. É uma amostra plana com a mesma disposição de peças. [Superfícies completas](docs/superficies_nexus.png).
+
+Referências consultadas em 14/12/2026, sem incorporar recursos externos.
+
+- [Faithful](https://texture-packs.com/resourcepack/faithful/) recebeu 4,3/5 em 610 avaliações. A gradação dos materiais inspirou os reflexos em faixas.
+- [Bare Bones](https://texture-packs.com/resourcepack/bare-bones/) recebeu 4,2/5 em 406 avaliações. As áreas de cor uniforme inspiraram o uso de grafite entre os detalhes.
+- [Create Deco](https://www.curseforge.com/minecraft/mc-mods/create-deco) tinha 2.272 favoritos e [Chipped](https://www.curseforge.com/minecraft/mc-mods/chipped) tinha 6.512. As galerias [industriais](https://modrinth.com/mod/create-deco/gallery) e [de materiais](https://modrinth.com/mod/chipped/gallery) orientaram as conexões de cobre e as diferenças entre peças de uma mesma família. Favoritos indicam interesse e não medem satisfação.
+
 ## Materiais do Nexus v28 (2026-12-14)
 
 ![Materiais do Nexus e amostras de piso e parede](docs/materiais_nexus.png)

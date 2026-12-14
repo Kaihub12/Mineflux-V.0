@@ -1,3 +1,8 @@
+## Revisão de texturas industriais e arcanas (2026-12-14)
+
+- [x] Comparar referências públicas de materiais, redesenhar superfícies e avaliar repetição lado a lado.
+- [ ] Conferir as peças com mipmaps e luz ambiente do Minecraft.
+
 ## Materiais do Nexus v28 (2026-12-14)
 
 - [x] Revisar a paleta dos 22 materiais e reduzir a repetição nas seis superfícies de maior uso.

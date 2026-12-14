@@ -1,3 +1,7 @@
+## Revisão de texturas industriais e arcanas (2026-12-14)
+
+Verificar a PR #40 no cliente. Usar a montagem de superfícies para comparar os fechos da fundição, a orientação das tubulações horizontais e o contraste entre os conduítes e a câmara. A amostra não simula a iluminação nem a orientação das faces em jogo. Manter integração manual.
+
 ## Materiais do Nexus v28 (2026-12-14)
 
 No cliente NeoForge, verificar o piso da praça de perto e de longe, o cristal visto pela ponte sul e as grelhas na fachada da fundição. Conferir a orientação dos tubos horizontais, que ainda usam a mesma face em todos os lados. Comparar com `docs/materiais_nexus.png` e verificar o log de carregamento dos modelos antes da integração manual.
