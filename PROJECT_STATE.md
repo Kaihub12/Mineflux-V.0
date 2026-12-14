@@ -1,3 +1,11 @@
+## Nexus v28 · Relevo e travessias (2026-12-14)
+
+Base `bd14863` após integração da #38. O gerador cria a superfície rochosa antes dos distritos e acrescenta cabos e fachadas após os edifícios. A casca acompanha a altura dos vizinhos para reduzir o volume gerado. A prévia passou de 324.131 para 437.993 blocos.
+
+No servidor isolado NeoForge 21.1.244, a migração v27 → v28 e a reabertura passaram nos 114.254 pontos alterados. A geração permaneceu em 2 na reabertura e o bloco sentinela fora da obra foi preservado.
+
+O primeiro traçado das pontes secundárias partia da origem e bloqueava o acesso em (-16, -23). O cálculo agora usa a origem de cada trecho. O teste da crista verifica a superfície em uma faixa de alturas porque a montanha é oca. CoreTest confirmou 17.114 posições alcançáveis, seis distritos, oito portais e dez pontes. ArcanaSim e validadores dos recursos passaram. Falta medir desempenho e conferir a iluminação no cliente.
+
 ## Nexus v27 · Primeira etapa da reconstrução (2026-12-14)
 
 A PR #37 foi integrada à main. A nova etapa parte de `6b2eb5a`. O HUB mantém a ilha oeste e posiciona a entrada principal da oficina no eixo da ponte. O atalho leva a (-74, 66, 0), olhando para oeste. O engenheiro fica em (-82, 66, -2), ao lado da bancada de módulos. O NPC anterior usa a verificação de geração já existente.

@@ -1,5 +1,15 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Nexus v28 · Cidadela nas escarpas (2026-12-14)
+
+Uma crista de rocha liga o santuário ao jardim. Na travessia do mercado, os cabos das pontes enquadram o cristal de 17 blocos. A fundição permanece a oeste, com entrada de frente para a ponte e tubulações na fachada voltada para a pedreira.
+
+![Geometria do Nexus v28](docs/nexus_v28.png)
+
+[Travessia sul](docs/ponte_v28.png) · [Reator](docs/reator_v28.png) · [Fundição](docs/fundicao_v28.png)
+
+As imagens vêm do visualizador WebGL do gerador. Cores, transparências e iluminação são aproximadas. Para comparar as versões, execute `bash tools/preview_nexus.sh` e depois `bash tools/compare_overhaul.sh`. Abra `build/nexus-comparison/index.html`.
+
 ## Nexus v27 · Primeira etapa da cidadela arcana (2026-12-14)
 
 ![Vista técnica do HUB com a pedreira sob a ponte entre o mercado e a oficina](docs/nexus_v27.png)

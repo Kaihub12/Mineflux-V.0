@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BASE=ff8ed4fefda76cbae490879983413134cf26d477
+BASE=28fec448ddb0ecafada11d5cda4e70c74e00d77b
 TEMP=$(mktemp -d)
 trap 'rm -rf "$TEMP"' EXIT
 git archive "$BASE" | tar -x -C "$TEMP"

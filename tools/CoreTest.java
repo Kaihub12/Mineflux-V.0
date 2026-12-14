@@ -44,6 +44,16 @@ public class CoreTest {
         for (int h : new int[]{5, 6, 24, 25}) check(air(0, f+h, 0), "vão de suspensão "+h);
         for (int h : new int[]{7, 23})
             check(at(0, f+h, 0).equals("mineflux:flux_core_block"), "ponta do núcleo "+h);
+        check(at(-104,f+20,16).equals("minecraft:ochre_froglight"),"coletor da fundição");
+        check(at(12,f+12,88).equals("minecraft:light_blue_stained_glass"),"lanternim do mercado");
+        check(java.util.stream.IntStream.rangeClosed(15,40).anyMatch(h -> !air(0,f+h,-108)),"crista atrás da ponte norte");
+        for(int z=32;z<=65;z++){
+            check(standable(0,z),"faixa central da ponte sul "+z);
+            for(int side:new int[]{-4,4}){
+                int h=5+(int)Math.round(9*Math.pow(2.0*(z-32)/33-1,2));
+                check(!air(side,f+h,z),"cabo da ponte sul "+z);
+            }
+        }
         check(at(5, f+10, 6).equals("mineflux:flux_core_glass"), "vidro de contenção");
         check(at(0, f+26, 13).equals("mineflux:flux_conduit"), "alimentação do anel");
         check(air(19,f+21,0)&&air(0,f+40,19),"arcos antigos ausentes");
@@ -756,7 +766,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==27,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==28,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==36 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;

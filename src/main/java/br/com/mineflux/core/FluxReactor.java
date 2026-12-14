@@ -109,10 +109,10 @@ public final class FluxReactor {
                 String facet;
                 if (radius==0) facet=PURPLE;
                 else if (radius==1 && d>0) facet="purple_stained_glass";
-                else if (d>=radius) facet="cyan_stained_glass";
+                else if (d>=radius) facet=x+z>radius-1?"light_blue_stained_glass":"cyan_stained_glass";
                 else if (d==0 || i==8 && d<=2) facet=LIGHT;
                 else if (i==8 || d==radius-1) facet="light_blue_stained_glass";
-                else facet="light_blue_concrete";
+                else facet=i<6?"blue_stained_glass":x<0?"cyan_concrete":"light_blue_concrete";
                 s.set(x,F+7+i,z,facet);
             }
         }

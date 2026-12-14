@@ -1,3 +1,9 @@
+## 0.17.0 · Nexus v28 (2026-12-14)
+
+- Acrescentamos escarpas estratificadas, cabos nas dez pontes e coberturas com lanternins no mercado.
+- A fundição ganhou um coletor de vapor e uma passarela na face sul. O cristal recebeu facetas em vidro azul e ciano, mantendo um anel e quatro pilares.
+- A migração automática da v27 acrescenta 113.862 blocos e troca 392 materiais, sem remover posições ocupadas no mapa gerado. Construções manuais nas áreas do novo relevo podem ser sobrescritas.
+
 ## 0.17.0 · Nexus v27 (2026-12-14)
 
 - O cristal cresceu de 9 para 17 blocos de altura. Quatro pilares com runas emolduram o núcleo e sustentam um único anel. A praça ganhou um emblema de picareta.
