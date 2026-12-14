@@ -1,3 +1,7 @@
+## Validação prioritária — extrator LZMA (2026-12-14)
+
+Confirmar CI completa e JAR. Reabrir launcher no Windows 10 que apresentou erro de codec; verificar reutilização do pacote Mesa, download único do 7zr, extração seletiva, preparação do JDK e teste WGL, depois F3. Não mesclar antes de CI/JAR.
+
 ## Validação prioritária — fluxo Mesa responsivo (2026-12-14)
 
 Testar CI completa e JAR. No Windows 10, verificar que a janela responde durante download e extração, logs de porcentagem, reaproveitamento do arquivo após falha, tar e 7-Zip, ausência de JDK sem perda do cache, GPU nativa sem download e fallback automático. Confirmar llvmpipe no Minecraft e saves preservados. Não mesclar antes de CI/JAR.
