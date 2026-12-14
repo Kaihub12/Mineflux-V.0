@@ -1,3 +1,9 @@
+## Nexus v29 · Núcleo vivo (2026-12-14)
+
+- [x] Sincronizar levitação, rotação, abertura das facetas, filamentos e descarga no anel.
+- [x] Compartilhar a malha entre a prévia e o cliente, com pose fixa opcional.
+- [ ] Avaliar em jogo o brilho da praça à noite, os modos gráficos e o custo de renderização.
+
 ## Revisão de texturas industriais e arcanas (2026-12-14)
 
 - [x] Comparar referências públicas de materiais, redesenhar superfícies e avaliar repetição lado a lado.

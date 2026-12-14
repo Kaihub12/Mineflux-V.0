@@ -24,9 +24,6 @@ final class FluxAtmosphere {
                 double a=tick*.07+site.x()*.2;
                 mc.level.addParticle(dust(0xB6A1FF,.45f),site.x()+.5+Math.cos(a)*.22,site.y()+1.1,site.z()+.5+Math.sin(a)*.22,0,.018,0);
             }
-            // Um pulso axial entre o cristal e o anel superior, contido no vão de dois blocos.
-            if(mc.player.distanceToSqr(.5,HubLayout.FLOOR+15,.5)<30*30 && tick%24==0)
-                mc.level.addParticle(dust(0x63DBED,.55f),.5,HubLayout.FLOOR+24.3,.5,0,.025,0);
             return;
         }
         if(mc.level.dimension()!=MineManager.MINES)return;

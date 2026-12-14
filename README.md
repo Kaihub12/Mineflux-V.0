@@ -1,5 +1,13 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Nexus v29 · Núcleo vivo (2026-12-14)
+
+![Ciclo de seis segundos do núcleo](docs/nucleo_v29.gif)
+
+A gema levita e gira. As facetas se abrem em dois pulsos e o brilho percorre os quatro contatos do anel. O GIF usa a malha do cliente na prévia WebGL, com a praça externa oculta. Materiais e iluminação do Minecraft podem variar.
+
+O núcleo é desenhado localmente. Desativar `nexusMotion` ou zerar a intensidade dos efeitos mantém uma pose fixa. Para ver o ciclo no visualizador, execute `bash tools/preview_nexus.sh` e selecione o reator em `build/nexus-preview/index.html`.
+
 ## Revisão de texturas industriais e arcanas (2026-12-14)
 
 ![Comparação da oficina, piso e reator antes e depois](docs/comparativo_nexus.png)

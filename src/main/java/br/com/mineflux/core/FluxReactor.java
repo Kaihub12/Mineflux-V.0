@@ -21,7 +21,7 @@ public final class FluxReactor {
         chamber(s);
         containmentRing(s);
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) pylon(s, sx, sz);
-        crystal(s);
+
     }
 
     private static void plaza(Sink s) {
@@ -52,7 +52,7 @@ public final class FluxReactor {
         disc(s,0,F+3,0,8,RECESS);
         disc(s,0,F+4,0,4,PLATE);
         disc(s,0,F+4,0,2,SOCKET);
-        s.set(0,F+4,0,LIGHT);
+        s.set(0,F+4,0,PURPLE);
         for (int sx : new int[]{-1,1}) for (int sz : new int[]{-1,1}) {
             box(s,6*sx,F+4,6*sz,6*sx,F+25,6*sz,BEAM);
             box(s,5*sx,F+4,6*sz,5*sx,F+24,7*sz,GLASS);
@@ -98,7 +98,7 @@ public final class FluxReactor {
         }
     }
 
-    private static void crystal(Sink s) {
+    static void legacyCrystal(Sink s) {
         // Dezessete camadas facetadas com luz sob o vidro.
         int[] profile={0,1,1,2,3,3,4,5,5,5,4,3,3,2,1,1,0};
         for (int i=0;i<profile.length;i++) {
@@ -121,7 +121,9 @@ public final class FluxReactor {
     static void validate(Map<P, String> world) {
         for (int h : new int[]{5, 6, 24, 25})
             if (world.containsKey(new P(0, F + h, 0))) throw new IllegalStateException("Cristal sem suspensão");
-        if (!LIGHT.equals(world.get(new P(0, F + 15, 0)))) throw new IllegalStateException("Núcleo ausente");
+        for (var p : world.keySet())
+            if (p.y()>=F+6 && p.y()<=F+25 && Math.hypot(p.x(),p.z())<=5.6)
+                throw new IllegalStateException("Câmara obstruída "+p);
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
             for (int h = 1; h <= 27; h++)
                 if (!world.containsKey(new P(sx * 8, F + h, sz * 8))) throw new IllegalStateException("Pilar interrompido");
@@ -144,15 +146,12 @@ public final class FluxReactor {
                     throw new IllegalStateException("Acesso radial bloqueado em " + x + "," + z);
             }
         }
-        // Uma máquina ligada ao chão e um único cristal suspenso, conectados por faces em cada volume.
+        // Apenas a máquina permanece no mundo. A gema é renderizada pelo cliente.
         Set<P> remaining = new HashSet<>();
         for (var p : world.keySet()) {
             if (p.y() > F && Math.hypot(p.x(), p.z()) <= 21) remaining.add(p);
         }
         removeComponent(remaining, new P(0, F + 1, 0));
-        if (remaining.stream().anyMatch(p -> p.y() < F+7 || p.y() > F+23 || Math.abs(p.x()) > 5 || Math.abs(p.z()) > 5))
-            throw new IllegalStateException("Peça suspensa fora do cristal");
-        removeComponent(remaining, new P(0, F + 15, 0));
         if (!remaining.isEmpty()) throw new IllegalStateException("Fragmentos desconectados");
         System.out.println("Reator validado: altura " + HubLayout.REACTOR_HEIGHT + ", núcleo suspenso e cinco acessos livres.");
     }

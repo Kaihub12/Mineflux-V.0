@@ -1,3 +1,11 @@
+## Nexus v29 · Núcleo vivo (2026-12-14)
+
+A geometria de LivingCore usa o relógio do HUB e o tempo parcial de renderização. O cliente desenha a malha após as entidades de bloco e antes do vidro. Nenhuma entidade é persistida. A prévia exporta 120 quadros do mesmo gerador. A pose fixa preserva a gema quando o movimento está desligado.
+
+CoreTest encontrou o polo fora da faixa de material e um filamento abaixo da base. A correção reserva o centro em Y=68 e ajusta a origem do filamento. A primeira comparação usou uma exportação anterior à correção do polo e divergiu no servidor. Os arquivos de comparação foram gerados novamente. CoreTest e ArcanaSim passaram com 17.114 posições acessíveis. A aparência no cliente e o desempenho com shaders seguem pendentes.
+
+O servidor NeoForge confirmou todos os 642 pontos na migração v28 → v29 e na reabertura sem nova geração. As prévias 2D e WebGL alternam quadros e repetem a pose em seis segundos.
+
 ## Revisão de texturas industriais e arcanas (2026-12-14)
 
 Segunda revisão da PR #40. A primeira amostra repetia o símbolo do núcleo nos conduítes e carcaças. Agora os trechos de energia usam linhas contínuas e as carcaças distinguem chapas, grelhas e fechos. A montagem usa posições ilustrativas. O cliente escolhe variantes por posição. O layout v28 e os pesos 4/1/1 permanecem iguais.

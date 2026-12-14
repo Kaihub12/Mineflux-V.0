@@ -40,7 +40,7 @@ public final class NexusMaterials {
         // A base e as colunas usam grafite. Só as juntas oxidadas alimentam o anel.
         if(reactor){
             if(b.equals("light_gray_stained_glass") && h>0)return material("core_glass");
-            if(b.equals("amethyst_block") && h>=7)return material("core_block");
+            if(b.equals("amethyst_block") && (h>=7 || h==4 && x==0 && z==0))return material("core_block");
             if(b.equals("sea_lantern"))return state;
             if(b.equals("polished_deepslate"))return material("steel_block");
             if(b.equals("polished_blackstone_bricks"))return material("reactor_shell");

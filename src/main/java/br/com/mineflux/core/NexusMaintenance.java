@@ -43,6 +43,7 @@ public final class NexusMaintenance {
             if(previous>=24)LegacyWorkshop.trim(record);
             for(var p:occupied)erase.set(p.x(),p.y(),p.z(),"air");
         }
+        if(previous==27 || previous==28)FluxReactor.legacyCrystal(erase);
         if(previous==26)LegacyReactorV26.clear(erase);
         if(previous==25)LegacyReactorV25.clear(erase);
         if(previous>=11&&previous<24){

@@ -1,3 +1,7 @@
+## Nexus v29 · Núcleo vivo (2026-12-14)
+
+FluxReactor constrói a máquina fixa e fornece o volume antigo para a migração. LivingCore emite quadriláteros coloridos sem dependências do Minecraft. CoreRenderer consome essa malha apenas na dimensão do HUB, com verificação de distância e campo de visão. NexusPreview exporta os mesmos vértices em ponto fixo com precisão de 1/256 de bloco.
+
 ## V15 — skins dos NPCs (integração em preparação)
 
 2026-12-11 — Pacote de seis skins PNG RGBA 128×128, UV Steve, criado fora do repositório. Nesta branch o modelo usa membros esquerdos com UV independente, chapéu, jaqueta, mangas e calças em camadas externas; preserva animações dos seis papéis. Acessórios genéricos antigos foram substituídos pelas sobreposições para não cobrir a arte nova. O exportador usa o mesmo atlas lógico de 64 unidades e a resolução física de 128 pixels. CI exige os seis PNGs válidos. **Pendência bloqueante: enviar os seis PNGs finais ao diretório textures/entity desta branch antes de integrar.** As texturas existentes não foram substituídas pelo conector. Inspeção no jogo e navegador ainda pendentes; layout v16 e protocolo 23 intactos.
