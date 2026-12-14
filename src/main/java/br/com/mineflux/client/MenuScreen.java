@@ -74,6 +74,8 @@ public class MenuScreen extends Screen {
             }
         }
         if (role == HubLayout.Role.GUIDE) {
+            addRenderableWidget(new FluxButton(left + sx(8), top + sx(H - 26), sx(68), Math.max(12,sx(18)),
+                    Component.translatable("performance.mineflux.menu"), b -> minecraft.setScreen(new PerformanceScreen(this))));
             addRenderableWidget(new FluxButton(left + sx(190), top + sx(H - 26), sx(76), Math.max(12,sx(18)),
                     Component.translatable("guide.mineflux.tutorial"), b -> minecraft.setScreen(new GuideScreen(this, true))));
             addRenderableWidget(new FluxButton(left + sx(274), top + sx(H - 26), sx(96), Math.max(12,sx(18)),
