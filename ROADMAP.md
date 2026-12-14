@@ -1,3 +1,8 @@
+## Correção do launcher Windows (2026-12-14)
+
+- Corrigir ParserError e duplicação do script, manter recursos da PR #47 e exigir testes de sintaxe Windows antes de integração.
+- Pendente: CI, JAR, abertura real e teste Mesa no Minecraft.
+
 ## Launcher sem Python (2026-12-14)
 
 - Candidato: entrada PowerShell/WinForms, WGL nativo/C# e Mesa isolado, Prism, heap/perfis, instalação de mods, backups e cópia de mundos.
