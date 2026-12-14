@@ -1,44 +1,52 @@
-## Correção de overlays Mesa no JDK (2026-12-14)
+## 0.17.0 — descontinuação do launcher (2026-12-14)
+
+Base `3fff562`. Por decisão do usuário após falhas sucessivas com Java e overlays Mesa, removidos launcher Windows, frontend Python, configurador externo, extrator, gerenciamento automático de Mesa/Java/Prism/mods, testes e workflows exclusivos dessas ferramentas e execução Gradle `performanceTest` criada para o launcher. Preservados `runClient`, servidor, migrationServer, build/JAR, testes do mod, ferramentas de desenvolvimento não relacionadas e todo código Java de desempenho (PerformanceProfiles, PerformanceScreen, ImpactEffects e integração do menu), recursos, mapas, progressão e saves. Nenhuma alteração em dados locais ou drivers. Mesa pode ser usado separadamente pelo jogador, sem integração automática. CI e validação real pendentes. Não integrar antes de build/JAR aprovados.
+
+## Histórico — launcher descontinuado e fase inicial de desempenho
+
+Os registros a seguir são históricos. Instruções de launcher e pré-configurador, links e tarefas associados foram descontinuados; o menu Java permanece. Não são instruções atuais nem tarefas pendentes.
+
+### Correção de overlays Mesa no JDK (2026-12-14)
 
 Base `e0039b8` após PR #51. Usuário relatou falha na resolução de bin/dxil.dll no JDK Adoptium. O perappdeploy original Mesa cria links para DLLs gráficas, inclusive dxil.dll; hipótese de link residual, não confirmada por inspeção do PC. A cópia isolada ignora nomes gráficos conhecidos somente no bin do JDK antes de tentar resolvê-los, preservando o JDK original. Usa bundle Mesa desktop OpenGL verificado e exige llvmpipe com Core 3.2 ou superior. Outros links externos/ciclos continuam bloqueados. Teste de regressão inclui junção dxil quebrada e overlays antigos. CI e teste real pendentes.
 
-## Correção JDK com links (2026-12-14)
+### Correção JDK com links (2026-12-14)
 
 Base `708da96` após PR #50. Usuário confirmou extração e progresso até o teste OpenGL Mesa, mas a cópia do JDK bloqueou qualquer reparse point. Nova resolução física via GetFinalPathNameByHandleW, materialização de links internos sem copiar junções, rejeição de destino externo e ciclo, limites de profundidade, arquivos e bytes. Remove somente cópia parcial em caso de falha; preserva JDK original, Mesa e saves. Testes Windows com junções reais adicionados. CI e execução real pendentes.
 
-## Correção LZMA no Windows 10 (2026-12-14)
+### Correção LZMA no Windows 10 (2026-12-14)
 
 Usuário confirmou download Mesa 25.3.3 até 100%, mas tar.exe retornou LZMA codec is unsupported e não havia 7-Zip instalado. PR #50 passa a usar 7zr.exe portátil oficial 26.03, com SHA-256 publicado fixado no script, cache local em tools/7zip e verificação antes de executar. Extrai apenas as duas entradas DLL x64, valida presença e tamanho; preserva arquivo Mesa. Sem instalação global, privilégios ou Python. CI Windows inclui teste de extração LZMA com arquivos fictícios e rejeição de executável adulterado. Teste real e CI ainda não confirmados.
 
-## Mesa automático — correção de responsividade (2026-12-14)
+### Mesa automático — correção de responsividade (2026-12-14)
 
 Usuário relatou travamento da interface e falha no fluxo automático. PR #50 agora usa Start-Job para operações demoradas e Timer WinForms para receber resultados, logs e porcentagem, bloqueando ações concorrentes e fechamento durante operação. Download streaming com limites, SHA256 e arquivo persistente; extração imediata seletiva pelo tar ou 7-Zip instalado. Extração ocorre antes da descoberta do JDK, cache reaproveitado. GPU nativa preferida; fallback automático configurável, teste WGL obrigatório; Prism iniciado pelo processo principal. Se tar/7-Zip ou JDK ausentes, erro explícito e pacote preservado. Não altera drivers, saves ou autenticação. Testes de integridade e fallback simulados adicionados. Não houve execução Windows, download real ou teste F3 neste ambiente; CI/JAR pendentes.
 
-## Mesa automático (candidato, 2026-12-14)
+### Mesa automático (candidato, 2026-12-14)
 
 Base `d0fb805` após PR #49. Download sob demanda no frontend PowerShell, versão selecionada 25.3.3 MSVC, API original pal1000/mesa-dist-win com digest SHA256 obrigatório e tamanho limitado. Windows tar extrai apenas duas entradas x64; cache local verifica hashes e teste WGL precede utilização. OpenGL nativo suficiente evita download; fallback exige consentimento, JDK21 e confirmação llvmpipe. Mesa manual preservado; Sodium excluído em software. Não altera sistema, saves nem autenticação. O digest e pacote ainda precisam ser verificados em execução real; tar Windows pode não suportar 7z. CI/JAR e F3 pendentes.
 
-## Correção WGL e descoberta Java (2026-12-14)
+### Correção WGL e descoberta Java (2026-12-14)
 
 Base `5ce80ec` após PR #48. Usuário abriu a interface, mas encontrou erro WGL vazio e JDK inválido. Candidato troca Start-Process por ProcessStartInfo com leitura assíncrona dos dois fluxos, timeout e código de saída explícito. P/Invoke usa entrypoints Unicode exatos e carregamento isolado 0x1100, como na sondagem Mesa anterior. C# compilado em teste CI; não se presume êxito gráfico. Descoberta/normalização do JDK21 e teste Mesa antes de copiar. Preserva bloqueio em OpenGL insuficiente, autenticação, saves e entrada sem Python. CI e execução real pendentes.
 
-## Correção do launcher Windows (2026-12-14)
+### Correção do launcher Windows (2026-12-14)
 
 Base `3454009` após PR #47. Erro de sintaxe reproduzido pelo usuário: substituições de texto interpretaram caracteres especiais de substituição e duplicaram partes do PowerShell. Reconstruído a partir do script íntegro `cb89492`, reaplicando alterações literalmente, validação do manifesto por linha, persistência da seleção Mesa e política de execução restrita ao subprocesso de diagnóstico. Um único ShowDialog principal. Sem alteração em mundos, autenticação ou mod. PowerShell indisponível no ambiente local; CI Windows e build/JAR pendentes.
 
-## Launcher nativo Windows — candidato (2026-12-14)
+### Launcher nativo Windows — candidato (2026-12-14)
 
 Base `fb1c97b`. Migração dos dois atalhos do jogador para PowerShell/WinForms, C# P/Invoke WGL em subprocesso, perfis/heap, downloads Modrinth com SHA512 e metadados, build JAR local, backups e importação por cópia. Mesa x64: usuário seleciona DLLs originais, copia JDK21 separado, usa `.local` e testa WGL llvmpipe antes de selecionar Java no Prism. Não distribui DLLs fornecidas nem altera sistema. WGL separado não prova seleção do renderer no Minecraft; confirmação F3 necessária. Configurações específicas MineFlux são aplicadas na tela Java M → Desemp.; TOML não editado pelo novo launcher. Python legado permanece em tools/CI, sem dependência do jogador. A PR #44 já está na main; o modo de teste permanece no frontend legado, sem migração ao launcher nativo. CI Windows e JAR, GUI, instalação e teste real pendentes. Não integrar sem verificação.
 
-## Launcher — teste NeoForge (candidato, 2026-12-14)
+### Launcher — teste NeoForge (candidato, 2026-12-14)
 
 Base main `fb1c97b` após integração da PR #43. Nova execução `runPerformanceTest` com `devLogin = true`, diretório e heap dedicados, sem mudar `runClient` existente. UI usa detecção WGL, download dos mods elegíveis, backup transacional e importação de cópias em `%LOCALAPPDATA%/MineFlux/dev-test`. O mod é carregado do código-fonte; JAR MineFlux duplicado bloqueia início. O console Gradle/DevLogin é separado da UI para não capturar credenciais. Prism preservado. OpenGL 1.1 bloqueia execução; Mesa manual. Desenvolvimento autorizado, não distribuição do Minecraft sem licença. Testes unitários adicionados; execução real, CI, JAR e compatibilidade conjunta dos mods pendentes.
 
-## MineFlux Launcher — candidato (2026-12-14)
+### MineFlux Launcher — candidato (2026-12-14)
 
 Base main `95dc0e1` após PR #42. Nova UI Windows independente dos perfis do Launcher oficial, usa CLI documentada do Prism, instância separada, componentes Minecraft 1.21.1/NeoForge definidos no projeto, heap com chaves confirmadas, mods via configurador existente, backup transacional, importação por cópia sem sobrescrever mundo. Autenticação delegada ao Prism sem interceptar credenciais. Build local do JAR e verificação de versão/ID, reparo via recompilação; atualização automática remota de artefatos não implementada. Diagnóstico GDI Generic/OpenGL 1.1 bloqueia lançamento; Mesa permanece manual e não testado. Testes Python adicionados à CI, sem resultado confirmado. UI/Prism/Java/downloads e jogo real pendentes. Não mesclar sem CI e JAR.
 
-## MineFlux Performance — candidato (2026-12-14)
+### MineFlux Performance — candidato (2026-12-14)
 
 Base 0.17.0 / Nexus v29. `PerformanceProfiles` e `PerformanceScreen` usam as opções reais do Minecraft e `ImpactEffects.SPEC`; preservam tutorial, sons, progressão, mapa e servidor. Backup das opções e TOML existente, snapshot de valores e restauração via APIs. A ferramenta Windows em `tools/performance/` preserva o configurador anterior, adiciona integração com TOML existente, detecção WGL, escolha de heap e mods, backups separados. Automático conservador; máximo manual. OpenGL não mede velocidade da GPU; CPU/driver podem não ser totalmente identificados na tela nativa. Mesa permanece manual. CI, JAR, UI, GPU/driver, downloads e Celeron 4 GB ainda não validados neste candidato.
 

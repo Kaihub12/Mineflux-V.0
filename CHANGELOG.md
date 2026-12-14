@@ -1,3 +1,7 @@
+## 0.17.0 — Descontinuação do MineFlux Launcher (2026-12-14)
+
+- Removidos launcher próprio, configurador externo de pré-inicialização, automação Mesa/Java/Prism/mods e workflows/testes exclusivos; removida tarefa `performanceTest` do launcher. O mod Java, menu Desemp., cliente e servidor NeoForge, migração de saves e CI principal permanecem. Nenhum mundo ou arquivo local foi apagado. Histórico mantido. CI/JAR e teste real pendentes.
+
 ## 0.17.0 — Correção de overlays gráficos do JDK (candidato, 2026-12-14)
 
 - Ignora dxil.dll e demais overlays gráficos antigos conhecidos no bin ao preparar cópia isolada do Java, inclusive links quebrados. Mantém verificação de links e usa somente o novo Mesa verificado, sem modificar o JDK original. Teste de regressão adicionado; CI e execução real pendentes.
