@@ -1,3 +1,8 @@
+## JDK isolado — links internos (2026-12-14)
+
+- Candidato: cópia física segura do JDK com links internos, bloqueio de links externos e ciclos.
+- Pendente: CI/JAR, preparação real do Java Mesa e confirmação LWJGL/F3.
+
 ## Correção do extrator Mesa (2026-12-14)
 
 - Candidato: 7zr portátil oficial com SHA-256 fixado, download automático e extração seletiva sem tar do Windows.
