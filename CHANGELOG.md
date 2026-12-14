@@ -1,3 +1,7 @@
+## 0.17.0 — JDK isolado com links internos (candidato, 2026-12-14)
+
+- Substitui rejeição indiscriminada de links por cópia segura de destinos internos do JDK. Resolve aliases do diretório raiz, impede links externos e ciclos, preserva JDK original e cache Mesa. Testes de junções Windows adicionados; validação real pendente.
+
 ## 0.17.0 — Extrator LZMA portátil (candidato, 2026-12-14)
 
 - Corrige erro LZMA codec is unsupported do tar do Windows 10 usando download automático do 7zr oficial 26.03 com SHA-256 fixado. Extrai DLLs x64 sem exigir instalação global. Mantém pacote Mesa verificado e adiciona teste de extração LZMA na CI. Validação real pendente.
