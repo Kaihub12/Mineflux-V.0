@@ -109,6 +109,7 @@ public final class NexusConnections {
         for(int dx=-2;dx<=2;dx++)if(!seen.contains(new NexusCandidate.P(HubLayout.CARD_WALL_X+dx,HubLayout.CARD_WALL_Y,HubLayout.CARD_WALL_Z-1)))throw new IllegalStateException("Parede de cartas inacessível "+dx);
         for(var site:HubLayout.secretSites())if(!seen.contains(new NexusCandidate.P(site[0],site[1],site[2])))throw new IllegalStateException("Segredo inacessível "+Arrays.toString(site));
         NexusStations.validate(w,seen);
+        for(var site:NexusLore.SITES)if(!seen.contains(new NexusCandidate.P(site.x(),site.y()+1,site.z())))throw new IllegalStateException("Lore inacessível "+site.id());
         if(w.values().contains("target"))throw new IllegalStateException("Alvo de treino residual");
         System.out.println("25 pontos internos do Santuário, 6 NPCs, 6 atalhos, parede de cartas e 4 descobertas alcançáveis.");
         System.out.println("Circulação validada: "+seen.size()+" posições alcançáveis, 6 distritos, 8 portais e 10 pontes (modelo geométrico).");return seen.size();

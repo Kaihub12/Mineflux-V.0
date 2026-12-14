@@ -2,9 +2,9 @@ package br.com.mineflux.core;
 
 import java.util.*;
 
-/** Layout V20 — Nexus Reborn. IDs de serviços e setores preservados. */
+/** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=22, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=42;
+    public static final int VERSION=26, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=22;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
@@ -44,12 +44,17 @@ public final class HubLayout {
     }
     /** Mesma geometria para o jogo e o exportador offline; estados vanilla normalizados. */
     public static void build(Sink s){
+        buildGeometry((x,y,z,b)->s.set(x,y,z,NexusMaterials.at(x,y,z,b)));
+    }
+    private static void buildGeometry(Sink s){
         NexusCandidate.build((x,y,z,b)->s.set(x,y,z,"minecraft:"+b));
+        NexusArchitecture.build((x,y,z,b)->s.set(x,y,z,"minecraft:"+b));
         for(int dx=-2;dx<=2;dx++)for(int dy=0;dy<=2;dy++)
             s.set(CARD_WALL_X+dx,CARD_WALL_Y+dy,CARD_WALL_Z,dy==0?"minecraft:crying_obsidian":"minecraft:purpur_block");
         for(int dx=-2;dx<=2;dx++)s.set(CARD_WALL_X+dx,CARD_WALL_Y-1,CARD_WALL_Z-1,"minecraft:sea_lantern");
         String[] markers={"minecraft:gilded_blackstone","minecraft:amethyst_block","minecraft:gold_block","minecraft:sea_lantern"};
         var sites=secretSites();for(int i=0;i<sites.length;i++){var p=sites[i];s.set(p[0],p[1]-1,p[2],markers[i]);}
+        NexusLore.build(s);
     }
     /** Limpeza restrita ao volume gerado pelo layout anterior; não mexe nas outras dimensões. */
     public static void clearLegacy(Sink s){
@@ -66,7 +71,7 @@ public final class HubLayout {
     }
     public static int validate(){
         Map<NexusCandidate.P,String> world=new HashMap<>();
-        build((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.substring("minecraft:".length()));});
+        buildGeometry((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.substring("minecraft:".length()));});
         if(world.keySet().stream().anyMatch(p->Math.abs(p.x())>HALF||Math.abs(p.z())>HALF||p.y()<0||p.y()>=256))throw new IllegalStateException("Bloco fora do Nexus");
         int count=NexusConnections.validate(world);
         FluxReactor.validate(world);ArcanaSanctuary.validate(world);NexusAtmosphere.validate(world);NexusMotion.validate();NexusRotors.validate();NexusSkyline.validate(world);

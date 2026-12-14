@@ -45,7 +45,7 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new FluxButton(left + sx(30), y, sx(W - 60), Math.max(12,sx(19)),
                         Component.translatable("progression.mineflux.menu"), b ->
                         PacketDistributor.sendToServer(new Network.ProgressionAction(0, "", 0))));
-                y += 23;
+                y += sx(23);
                 addRenderableWidget(new FluxButton(left + sx(20), y, sx(106), Math.max(12,sx(19)),
                         Component.translatable("menu.mineflux.leave"), b -> action(ServerActions.LEAVE)));
                 addRenderableWidget(new FluxButton(left + sx(134), y, sx(106), Math.max(12,sx(19)),
@@ -77,7 +77,7 @@ public class MenuScreen extends Screen {
             addRenderableWidget(new FluxButton(left + sx(190), top + sx(H - 26), sx(76), Math.max(12,sx(18)),
                     Component.translatable("guide.mineflux.tutorial"), b -> minecraft.setScreen(new GuideScreen(this, true))));
             addRenderableWidget(new FluxButton(left + sx(274), top + sx(H - 26), sx(96), Math.max(12,sx(18)),
-                    Component.literal("Patch Notes"), b -> minecraft.setScreen(new GuideScreen(this, false))));
+                    Component.translatable("guide.mineflux.patch_notes"), b -> minecraft.setScreen(new GuideScreen(this, false))));
         }
         addRenderableWidget(new FluxButton(left + sx(80), top + sx(H - 26), sx(100), Math.max(12,sx(18)),
                 Component.translatable("gui.done"), b -> onClose()));

@@ -13,6 +13,17 @@ if len(jars) != 1 or jars[0].name != f"mineflux-{version}.jar":
     raise SystemExit(f"JAR inesperado: {jars}")
 with zipfile.ZipFile(jars[0]) as jar:
     validate_render_assets(jar)
+    import json
+    from validate_block_textures import NAMES
+    names=set(jar.namelist())
+    for name in NAMES[5:]:
+        for folder in ('blockstates','models/block','models/item'):
+            assert f'assets/mineflux/{folder}/{name}.json' in names,name
+        assert f'data/mineflux/loot_table/blocks/{name}.json' in names,name
+        assert jar.read(f'assets/mineflux/textures/block/{name}.png')[:8]==bytes.fromhex('89504e470d0a1a0a'),name
+    for locale in ('pt_br','en_us'):
+        labels=json.loads(jar.read(f'assets/mineflux/lang/{locale}.json'))
+        assert all('block.mineflux.'+name in labels for name in NAMES[5:]),locale
     if jar.testzip() is not None:
         raise SystemExit("JAR corrompido")
     metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())

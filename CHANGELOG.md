@@ -1,3 +1,61 @@
+## 0.17.0 · Nexus v26 · Reator do Fluxo (2026-12-13)
+
+- A máquina passa de 42 para 22 blocos de altura. Quatro pilares com contrafortes sustentam um anel. A câmara tem vidro nos cantos e quatro faces abertas para o cristal suspenso de nove blocos.
+- A praça ganhou cinco faixas niveladas com as pontes. Saíram as bases de lanternas e as faíscas espalhadas no ponto de chegada. Os pulsos ficam nos vãos do núcleo. A oficina e o jardim conservam suas animações.
+- Corrigida a compilação do vidro com `TransparentBlock` no Minecraft 1.21.1. O ID foi mantido. A prévia inclui transparência, enquadramento do reator e vista frontal sem WebGL.
+- A migração automática distingue os reatores até a v24 e o da v25. A versão do mod, os serviços, a economia, as cartas, a progressão e o protocolo permanecem iguais.
+
+## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
+
+- O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.
+
+## 0.17.0 — Nexus v25: acabamento da contenção (2026-12-13)
+
+- Dez texturas 64×64 RGBA substituídas por aço grafite, juntas discretas, vidro com transparência, núcleo roxo e faixa energética ciano. Vidro mantém ID e usa GlassBlock para suprimir faces adjacentes, sem emitir luz própria. Lábio ciano do anel visível por baixo, quatro lanternas apoiadas em bases baixas.
+- Preview inclui opção de ocultar apenas o vidro da câmara para inspeção do núcleo, pois a visualização de voxels usa cores opacas simplificadas. Testes de núcleo, circulação e recursos do primeiro candidato v25 passaram na CI 49181168036; build e migração do candidato final pendentes. Não é reprodução de shaders nem teste visual real.
+
+## 0.17.0 — Nexus v25: reconstrução do reator industrial arcano (2026-12-13)
+
+- Substitui o centro do Nexus por quatro pilares robustos, anel horizontal único ligado às colunas, câmara octogonal de vidro, pedestal escalonado e cristal suspenso de 15 blocos de altura. Praça com piso grafite contínuo e guias discretas. Sem fragmentos, rotores do reator nem 26 displays orbitais; partículas restritas ao eixo de energia. Mantidos cinco acessos e as dimensões gerais, serviços, distritos e regras.
+- Migração v25 limpa precisamente o volume acima do piso produzido pelo reator v24 e suas antigas peças, antes de regenerar o HUB. O smoke passa a usar o candidato v24 real como baseline e testa posições removidas, materiais e persistência. O comparativo navegável agora confronta v24 e v25.
+- Paleta central diferencia aço, revestimento, energia ciano e núcleo roxo. Texturas estruturais são revisadas em commit de recursos. Sem cobre no mapa. CI do v24 (49176805684) passou incluindo migração v22. CI do v25 pendente; não integrar automaticamente. A referência conceitual não é uma captura do jogo; sombras/reflexos dependem de shaders.
+
+## 0.17.0 — Grand Overhaul: teste real de migração automatizado (2026-12-13)
+
+- CI anterior da empunhadura/tutorial/NPCs (49176184476) passou. O JAR ganha validação binária de assinatura PNG e recursos de blocos.
+- Adiciona execução dedicada isolada runMigrationServer: seed grava geometria v22 exportada do commit anterior em um mundo Minecraft, verify reabre o save e chama HubManager.ensureBuilt, reopen confere persistência e ausência de regeneração indevida. Verifica versão, geração, materiais amostrados e sentinela fora da área. Logs e resultados são artefatos da CI.
+- Modo de teste exige propriedade JVM específica, variável de fase e arquivo guardião; não existe comando de jogador e não toca o diretório normal do mod. Não equivale a testar o save pessoal, anexos de perfil ou multiplayer real. Execução ainda pendente; não afirmar aprovação antes de logs e resultados.
+
+## 0.17.0 — Grand Overhaul: recibos, álbum e evidência técnica (2026-12-13)
+
+- Recibo e serviços de mercado adaptam escala, botões e áreas de tooltip ao tamanho da janela; estados ainda não sincronizados não provocam acesso nulo. Álbum usa chaves traduzíveis para filtros, ações, nomes, habilidades, raridades, descrições e sombras dos 22 Arcanos, sem modificar IDs ou regras. Busca aceita idioma atual e nomes originais.
+- Preview técnico calcula cores médias de PNGs reais dos blocos. CI produz comparação navegável do Nexus v22 (commit 9af1b8f9) com o candidato, incluindo contagens de posições alteradas e dois visualizadores com modelos/texturas reais. Não é captura de jogo, e as artes das cartas continuam com texto em português.
+- JAR verifica também recursos dos 22 blocos. Ainda pendentes teste visual em cliente, alinhamento da empunhadura, migração real e revisão dos demais textos localizados fora do álbum. CI do candidato pendente; manter draft até validação.
+
+## 0.17.0 — Grand Overhaul: apresentação em jogo (2026-12-13)
+
+- Plasma, Abissal e Quântico usam RenderHandEvent para desenhar modelo ativo e dois braços da skin em primeira pessoa; vibração local durante ataque. Opção twoHandView retorna ao vanilla. Mão secundária ocupada, invisibilidade ou uso de item preservam caminho padrão. Alinhamento e conforto ainda não testados no cliente.
+- Tutorial no tick, seis ticks estáveis, oito segundos e uma exibição por etapa por login. Não inicia sobre menus nem abre changelog automaticamente. Testes puros de transição, expiração e reset. HUD identifica runas e funções de NPCs, localiza frenesi e sombra e ajusta barra ao espaço.
+- NPCs com giro mais suave e idle moderado; remove partículas genéricas locais e feixe abissal duplicado. Frenesi respeita configuração de partículas. Botões comuns ajustam rótulos e guia/menu corrigem escala e tradução. Sem alteração de saves, economia, layout v24 ou protocolo.
+- CI dos três commits anteriores aprovada (49174244551, 49174434912, 49174672215); JAR e preview técnico existentes. CI deste candidato pendente. Teste visual, migração de save real e auditoria completa de menus ainda pendentes.
+
+## 0.17.0 — Grand Overhaul: Nexus v24 e exploração (2026-12-13)
+
+- Nova camada arquitetônica real: reforços dos quatro pilares do reator, bases e faixas temáticas de oito portais, nervuras e tubulações da oficina, três perfis de cobertura do mercado, frisos no santuário, inlays no jardim e suportes sob pontes. Conserva as estações e a geometria base; não é reconstrução total do mapa.
+- Seis runas de lore interativas, uma por distrito: clique normal, texto localizado, som e partículas limitadas pela configuração. Sem comandos, moedas, novos dados persistentes ou protocolo. A circulação e a posição das seis runas são verificadas pelos testes geométricos.
+- FluxUi passa a usar moldura comum leve, sem tripla moldura dourada; as telas preservam controles, não equivale a auditoria individual de todos os menus. Migração v24 usa o mecanismo existente. Build, JAR, preview e teste real deste candidato pendentes; não integrar antes de aprovação e concluir o restante do escopo.
+
+## 0.17.0 — Grand Overhaul: arsenal de seis modelos (2026-12-13)
+
+- Substitui os seis modelos ativos e 24 quadros de animação por geometria nova com materiais próprios. Picaretas industrial (pistão e dentes), cristalina (garfos e cristal) e vulcânica (martelo/ponteira e respiros) têm silhuetas distintas. Plasma usa seis seções helicoidais e dentes móveis; Extrator usa quatro emissores e foco arcano; Quântico usa dois rotores dentados e empunhaduras. Preservados predicados, IDs, stats e posições de vitrines.
+- Animação discreta de quatro quadros; poses e escala aproximadas. Não é renderizador esquelético nem confirma empunhadura física em primeira pessoa. Build/JAR e comparação no Minecraft pendentes. Arquivos antigos não referenciados permanecem para compatibilidade e validação. Não representa a conclusão de toda a reconstrução.
+
+## 0.17.0 — Grand Overhaul: materiais autorais (2026-12-13)
+
+- Candidato sobre a PR #36 já integrada: 22 blocos decorativos novos registrados, com atlas RGBA 64×64 próprios, modelos, blockstates, itens, loot tables e nomes PT-BR/EN-US. A paleta do Nexus v23 troca o cobre e parte dos materiais vanilla por aço, painéis, condutores, núcleo e frisos próprios, preservando a geometria e as posições das estações. Os cinco blocos antigos permanecem registrados.
+- A migração usa o gerador existente; não muda perfis, economia, inventários, cartas, minas ou protocolo. Testes de núcleo verificam ausência de cobre no mapa, materiais registrados e determinismo. A validação de recursos passa a verificar 27 texturas e a estrutura dos novos blocos.
+- Texturas são padrões procedurais originais; os blocos são decorativos de geometria cúbica, não tubulações conectáveis nem máquinas funcionais. A transparência do vidro, o acabamento visual, a compilação, o JAR e a migração de save real precisam de confirmação. A arquitetura integral, seis ferramentas, animações, telas, exploração adicional e auditoria de tradução continuam pendentes. Não integrar antes da CI aprovada nem declarar Grand Overhaul concluído.
+
 ## 0.17.0 — Nexus v22, materiais e ambientação (2026-12-13)
 
 - Continuação da PR #35, já integrada em ac56db18 após CI 49172662729 aprovada. Mantém a versão do mod 0.17.0, mas usa nova PR porque a #35 está encerrada.

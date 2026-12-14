@@ -31,7 +31,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
-    private static boolean startupNotesShown;
     private static final String CATEGORY = "key.categories.mineflux";
     private static final KeyMapping HUB_KEY =
             new KeyMapping("key.mineflux.hub", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
@@ -108,6 +107,7 @@ public final class ClientSetup {
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));
         NeoForge.EVENT_BUS.addListener(ImpactEffects::camera);
+        NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientHandlers.disconnect());
@@ -115,16 +115,11 @@ public final class ClientSetup {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!startupNotesShown && (mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen
-                || (mc.player != null && mc.screen == null))) {
-            startupNotesShown = true;
-            mc.setScreen(new GuideScreen(mc.screen, false));
-            return;
-        }
         ImpactEffects.tick();
         CardWall.tick(mc);
         NexusLiving.tick(mc);
         FluxAtmosphere.tick(mc);
+        Hud.tickTutorial(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
         while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);
@@ -138,7 +133,6 @@ public final class ClientSetup {
                 PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.FRENZY,state.round().id(),state.tier()));
         }
         tickFrenzyVisual(mc);
-        tickAbyssalBeam(mc);
         while (HUB_KEY.consumeClick()) {
             PacketDistributor.sendToServer(new Network.Action(HubLayout.Sector.PLAZA.ordinal()));
         }
@@ -170,7 +164,8 @@ public final class ClientSetup {
     }
 
     private static void tickFrenzyVisual(Minecraft mc){
-        if(mc.player==null||mc.level==null||mc.player.tickCount%2!=0)return;
+        if(mc.player==null||mc.level==null||mc.player.tickCount%2!=0||ImpactEffects.intensity()==0
+                ||mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL)return;
         var state=ClientHandlers.frenzy;var round=ClientHandlers.mining;
         if(state==null||round==null||!round.round().active()||!state.round().equals(round.round().id())
                 ||state.activeUntil()<=mc.level.getGameTime())return;
@@ -181,18 +176,6 @@ public final class ClientSetup {
                 hand.z+(player.getRandom().nextDouble()-.5)*spread,0,.015,0);
         if(player.tickCount%8==0)mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
                 hand.x,hand.y,hand.z,0,.025,0);
-    }
-
-    private static void tickAbyssalBeam(Minecraft mc){
-        if(mc.player==null||mc.level==null||mc.screen!=null||!mc.options.keyAttack.isDown()||mc.player.tickCount%3!=0)return;
-        var state=ClientHandlers.mining;
-        if(mc.level.dimension()!=br.com.mineflux.mine.MineManager.MINES||state==null||!state.round().active()||
-            !state.round().toolId().equals(Gear.ABYSSAL.id)||!mc.player.getMainHandItem().is(ModContent.gearItem(Gear.ABYSSAL)))return;
-        if(mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL)return;
-        if(!(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)||hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)return;
-        var eye=mc.player.getEyePosition();var start=eye.add(mc.player.getLookAngle().scale(.7)).add(0,-.26,0);var end=hit.getLocation();
-        if(start.distanceTo(end)>6)return;
-        for(int i=0;i<8;i++){var at=start.lerp(end,i/8.0);mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.WITCH,at.x,at.y,at.z,0,0,0);}
     }
 
     private static void tryPower(Minecraft mc, int action) {

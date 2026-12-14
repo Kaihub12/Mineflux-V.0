@@ -34,6 +34,8 @@ public final class ImpactEffects {
     static boolean tutorial(){return TUTORIAL.get();}
     static boolean nexusMotion(){return NEXUS_MOTION.get();}
     static int intensity(){return INTENSITY.get();}
+    private static final ModConfigSpec.BooleanValue TWO_HAND_VIEW=B.define("twoHandView",true);
+    static boolean twoHandView(){return TWO_HAND_VIEW.get();}
     public static final ModConfigSpec SPEC = B.build();
     private record Label(Display.TextDisplay entity, Vec3 start, long born) {}
     private record Fragment(Display.ItemDisplay entity, Vec3 start, Vec3 burst, long born,

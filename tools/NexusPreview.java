@@ -65,6 +65,7 @@ public final class NexusPreview {
             points.add(marker(title,station.x(),station.y(),station.z()));
         }
         String data="{\"version\":"+HubLayout.VERSION+",\"floor\":"+HubLayout.FLOOR+",\"half\":"+HubLayout.HALF+
+            ",\"reactorHeight\":"+HubLayout.REACTOR_HEIGHT+
             ",\"minY\":"+minY+",\"maxY\":"+maxY+",\"count\":"+world.size()+
             ",\"commit\":"+json(System.getenv().getOrDefault("GITHUB_SHA","local"))+
             ",\"palette\":["+String.join(",",palette.stream().map(NexusPreview::json).toList())+
@@ -105,6 +106,23 @@ public final class NexusPreview {
             rotors.add("{\"id\":"+json(r.id())+",\"x\":"+r.x()+",\"y\":"+r.y()+",\"z\":"+r.z()+",\"size\":"+r.size()+",\"yaw\":"+r.yaw()+",\"speed\":"+r.speed()+",\"model\":"+model+"}");
         }
         data=data.substring(0,data.length()-1)+",\"portalModels\":["+String.join(",",portalModels)+"],\"rotors\":["+String.join(",",rotors)+"]}";
+        // Average RGB of real custom textures, not invented gray stand-ins.
+        var materialColors=new ArrayList<String>();
+        for(String state:palette){
+            if(!state.startsWith("mineflux:"))continue;
+            String name=state.substring(9).split("\\[",2)[0];
+            Path texture=Path.of("src/main/resources/assets/mineflux/textures/block",name+".png");
+            if(!Files.isRegularFile(texture))continue;
+            var image=javax.imageio.ImageIO.read(texture.toFile());
+            if(image==null)continue;
+            long r=0,g=0,b=0,w=0;
+            for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++){
+                int pixel=image.getRGB(x,y),alpha=pixel>>>24;
+                r+=((pixel>>>16)&255)*alpha;g+=((pixel>>>8)&255)*alpha;b+=(pixel&255)*alpha;w+=alpha;
+            }
+            if(w>0)materialColors.add(json(name)+":"+json(String.format(Locale.ROOT,"#%02x%02x%02x",r/w,g/w,b/w)));
+        }
+        data=data.substring(0,data.length()-1)+",\"materialColors\":{"+String.join(",",materialColors)+"}}";
         String html=Files.readString(template,StandardCharsets.UTF_8);
         require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
         Files.createDirectories(output.toAbsolutePath().getParent());

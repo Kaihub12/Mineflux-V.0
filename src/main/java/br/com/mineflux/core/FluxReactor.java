@@ -1,89 +1,176 @@
 package br.com.mineflux.core;
 
-import java.util.*;
-/** Static block architecture. No gameplay or Minecraft entity changes. */
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import static br.com.mineflux.core.NexusCandidate.*;
+
+/** Câmara estática do Nexus. Alturas relativas ao piso, com o núcleo entre os dois polos. */
 public final class FluxReactor {
-    static final int F=NexusCandidate.F;
-    static final String DARK="deepslate_bricks", TILE="deepslate_tiles", TRIM="waxed_cut_copper", TEAL="waxed_oxidized_cut_copper", LIGHT="sea_lantern", AMETHYST="amethyst_block", PURPLE="purple_stained_glass", MAGENTA="magenta_stained_glass", BLACK="polished_blackstone_bricks";
-    static void put(NexusCandidate.Sink s,int x,int y,int z,String m){s.set(x,F+y,z,m);}
-    static void disc(NexusCandidate.Sink s,int y,int r,String m){NexusCandidate.disc(s,0,F+y,0,r,m);}
-    static void ring(NexusCandidate.Sink s,int y,int r,String m){NexusCandidate.ring(s,0,F+y,0,r,m);}
-    static void box(NexusCandidate.Sink s,int x,int y,int z,int X,int Y,int Z,String m){NexusCandidate.box(s,x,F+y,z,X,F+Y,Z,m);}
-    // Two concentric promenades; lower level stays accessible from all five radial routes.
-    static void plaza(NexusCandidate.Sink s){
-        for(int x=-23;x<=23;x++)for(int z=-23;z<=23;z++){
-            double r=Math.hypot(x,z);if(r>22.5)continue;
-            if(r>=19.5){put(s,x,0,z,r>21.5?TRIM:TILE);if(r>20.5&&r<21.5&&Math.floorMod(x+z,5)==0)put(s,x,0,z,LIGHT);}
-            else if(r>=12.5){
-                double angle=Math.atan2(z,x);
-                put(s,x,0,z,Math.abs(r-16)<.65?(Math.floorMod(x+z,3)==0?LIGHT:TEAL):
-                    Math.abs(Math.sin(angle*8))<.12?TRIM:Math.floorMod(x+z,7)==0?BLACK:TILE);
+    static final int PLAZA_RADIUS = 28;
+    private static final String GRAPHITE = "gray_concrete", RECESS = "black_concrete";
+    private static final String PLATE = "polished_blackstone", BEAM = "cut_copper";
+    private static final String SHELL = "polished_blackstone_bricks";
+    private static final String SOCKET = "waxed_cut_copper", CONDUIT = "waxed_oxidized_cut_copper";
+    private static final String GLASS = "light_gray_stained_glass";
+
+    static void build(Sink s) {
+        plaza(s);
+        chamber(s);
+        containmentRing(s);
+        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) pylon(s, sx, sz);
+        crystal(s);
+    }
+
+    private static void plaza(Sink s) {
+        // O piso termina antes dos guarda-corpos. Os cinco caminhos seguem o eixo de cada ponte.
+        for (int x = -PLAZA_RADIUS; x <= PLAZA_RADIUS; x++) for (int z = -PLAZA_RADIUS; z <= PLAZA_RADIUS; z++) {
+            double r = Math.hypot(x, z);
+            if (r > PLAZA_RADIUS) continue;
+            String floor = r < 13 ? PLATE : r < 14 ? STONE : GRAPHITE;
+            if (r >= 14) for (var route : NexusConnections.SEGMENTS) {
+                if (!route.a().equals(NexusConnections.ISLANDS[0]) || route.t(x, z) < 0) continue;
+                double w = Math.abs(route.w(x, z));
+                if (w > 3.5) continue;
+                floor = w > 2.5 ? STONE : TILE;
+                if (w < .6 && r >= 25) floor = r < 26 ? LIGHT : CONDUIT;
+                break;
+            }
+            s.set(x, F, z, floor);
+        }
+        disc(s, 0, F + 1, 0, 10, GRAPHITE);
+        disc(s, 0, F + 2, 0, 8, SHELL);
+    }
+
+    private static void chamber(Sink s) {
+        // Os dois polos compartilham o perfil. O vidro dos cantos deixa as quatro vistas abertas.
+        for (int sign : new int[]{-1, 1}) {
+            disc(s, 0, F + 11 + sign * 9, 0, 6, GRAPHITE);
+            disc(s, 0, F + 11 + sign * 8, 0, 7, RECESS);
+            disc(s, 0, F + 11 + sign * 7, 0, 3, PLATE);
+            disc(s, 0, F + 11 + sign * 7, 0, 1, SOCKET);
+            s.set(0, F + 11 + sign * 7, 0, LIGHT);
+        }
+        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
+            box(s, sx * 5, F + 4, sz * 5, sx * 5, F + 18, sz * 5, BEAM);
+            box(s, sx * 4, F + 4, sz * 5, sx * 4, F + 18, sz * 6, GLASS);
+            box(s, sx * 5, F + 4, sz * 4, sx * 6, F + 18, sz * 4, GLASS);
+        }
+        disc(s, 0, F + 21, 0, 4, PLATE);
+        disc(s, 0, F + 22, 0, 2, GRAPHITE);
+    }
+
+    private static void pylon(Sink s, int sx, int sz) {
+        // Sapata chanfrada, fuste com duas nervuras e ombro inclinado preso à tampa.
+        int x = sx * 7, z = sz * 7;
+        for (int h = 1; h <= 19; h++) {
+            boolean collar = h <= 4 || h >= 15 && h <= 18;
+            int width = collar ? 2 : 1;
+            String casing = h == 4 || h == 15 ? SHELL : GRAPHITE;
+            for (int i = -width; i <= width; i++) for (int j = -width; j <= width; j++) {
+                if (Math.abs(i) + Math.abs(j) <= 3) s.set(x + i, F + h, z + j, casing);
+            }
+            if (h >= 5 && h <= 14) {
+                String inset = h == 5 || h == 14 ? SOCKET : h == 13 ? CONDUIT : RECESS;
+                s.set(x + 2 * sx, F + h, z, BEAM);
+                s.set(x, F + h, z + 2 * sz, BEAM);
+                s.set(x + sx, F + h, z - sz, inset);
+                s.set(x - sx, F + h, z + sz, inset);
             }
         }
-        // Five radial conductors embedded in the floor, not barriers on the walkway.
-        for(var a:NexusConnections.ISLANDS){if(a.x()==0&&a.z()==0)continue;double len=Math.hypot(a.x(),a.z()),ux=a.x()/len,uz=a.z()/len;
-            for(int t=12;t<=29;t++)for(int w=-1;w<=1;w++){
-                int x=(int)Math.round(ux*t-uz*w),z=(int)Math.round(uz*t+ux*w);
-                put(s,x,0,z,w==0?(t%3==0?LIGHT:PURPLE):TRIM);
-            }
-        }
-        disc(s,1,12,BLACK);disc(s,2,10,TILE);disc(s,3,8,TRIM);disc(s,4,6,BLACK);
-        ring(s,1,12,TRIM);ring(s,2,10,LIGHT);ring(s,3,8,TEAL);ring(s,4,5,LIGHT);disc(s,4,3,PURPLE);
-        // Accessible stepped dais, a central lower cap separated from the levitating crystal.
-        for(int k=0;k<4;k++){double a=Math.PI/4+k*Math.PI/2;int x=(int)Math.round(9*Math.cos(a)),z=(int)Math.round(9*Math.sin(a));put(s,x,3,z,LIGHT);}
-    }
-    static void crystal(NexusCandidate.Sink s){
-        for(int y=8;y<=35;y++){
-            double t=y<=21?(y-8)/13.0:(35-y)/14.0;
-            double r=.5+7.5*t;
-            for(int x=-9;x<=9;x++)for(int z=-9;z<=9;z++){
-                double shape=Math.max(Math.abs(x),Math.abs(z))+.48*Math.min(Math.abs(x),Math.abs(z));
-                if(shape>r)continue;
-                String m=shape>r-1.0?(Math.floorMod(x+z+y,5)==0?MAGENTA:
-                    Math.floorMod(x-z+y,7)==0?"cyan_stained_glass":PURPLE):AMETHYST;
-                if(shape>r-1.0&&y%6==0&&Math.floorMod(x+z,3)==0)m=LIGHT;
-                if(Math.abs(x)<=1&&Math.abs(z)<=1&&y%4==0)m=LIGHT;
-                put(s,x,y,z,m);
-            }
-        }
-        // Detached shards outside the main gem; no entity animation assumed.
-        for(int k=0;k<6;k++){
-            double a=k*Math.PI/3+.23;int cx=(int)Math.round(11*Math.cos(a)),cz=(int)Math.round(11*Math.sin(a)),cy=17+(k%3)*4;
-            for(int dy=-3;dy<=3;dy++)for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)if(Math.abs(x)+Math.abs(z)+Math.abs(dy)<=3)put(s,cx+x,cy+dy,cz+z,dy%2==0?AMETHYST:PURPLE);
+        for (int i = 0; i < 3; i++) {
+            // Contrafortes externos com a base mais larga que o fuste.
+            int foot = 10 - i;
+            box(s, sx * foot, F + 1, z - 1, sx * foot, F + 2 + i, z + 1, i == 0 ? PLATE : GRAPHITE);
+            box(s, x - 1, F + 1, sz * foot, x + 1, F + 2 + i, sz * foot, i == 0 ? PLATE : GRAPHITE);
+            int d = 6 - i;
+            box(s, sx * (d - 1), F + 18 + i, sz * (d - 1),
+                    sx * (d + 1), F + 19 + i, sz * (d + 1), i == 1 ? PLATE : GRAPHITE);
         }
     }
-    // Continuous voxel ring in a tilted plane. Dense sampling fills diagonals.
-    static void hoop(NexusCandidate.Sink s,double ax,double az,double tilt,int radius,int centerY){
-        double ca=Math.cos(ax),sa=Math.sin(ax),ct=Math.cos(tilt),st=Math.sin(tilt);
-        for(int i=0;i<1440;i++){
-            double t=i*Math.PI*2/1440;
-            for(int r=radius-1;r<=radius+1;r++)for(int thickness=-1;thickness<=1;thickness++){
-                double u=r*Math.cos(t),v=r*Math.sin(t),x=u*ca-v*ct*sa,z=u*sa+v*ct*ca,y=v*st+thickness;
-                String m=r==radius-1?(i/45%2==0?LIGHT:TEAL):r==radius+1?(i/90%2==0?TRIM:BLACK):TILE;
-                put(s,(int)Math.round(x),(int)Math.round(centerY+y),(int)Math.round(z),m);
+
+    private static void containmentRing(Sink s) {
+        // Uma única cinta horizontal. A faixa de energia fica acima da ponta do cristal.
+        for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) {
+            double r = Math.hypot(x, z);
+            if (r < 11.5 || r > 13.5) continue;
+            s.set(x, F + 17, z, r < 12.5 && (x == 0 || z == 0) ? CONDUIT : SHELL);
+            s.set(x, F + 18, z, x == 0 || z == 0 ? CONDUIT : "cyan_concrete");
+            s.set(x, F + 19, z, GRAPHITE);
+        }
+    }
+
+    private static void crystal(Sink s) {
+        // Facetas contínuas de vidro ciano, com violeta apenas nas pontas.
+        int[] widths = {0, 1, 1, 2, 2, 3, 2, 1, 0};
+        for (int i = 0; i < widths.length; i++) {
+            int w = widths[i];
+            for (int x = -w; x <= w; x++) for (int z = -w; z <= w; z++) {
+                int d = Math.abs(x) + Math.abs(z);
+                if (d > w + w / 2) continue;
+                String facet = "cyan_stained_glass";
+                if (w == 0) facet = PURPLE;
+                else if (d == 0 && i == 4) facet = LIGHT;
+                else if (d < w) facet = i == 4 ? "light_blue_stained_glass" : "light_blue_concrete";
+                s.set(x, F + 7 + i, z, facet);
             }
         }
     }
-    static void pylons(NexusCandidate.Sink s){
-        for(int k=0;k<4;k++){
-            double a=Math.PI/4+k*Math.PI/2;int x=(int)Math.round(16*Math.cos(a)),z=(int)Math.round(16*Math.sin(a));
-            box(s,x-2,1,z-2,x+2,2,z+2,BLACK);box(s,x-1,3,z-1,x+1,12,z+1,DARK);
-            for(int y=3;y<=12;y++){put(s,x+2,y,z,y%3==0?LIGHT:TRIM);put(s,x-2,y,z,y%3==0?LIGHT:TEAL);put(s,x,y,z+2,TRIM);put(s,x,y,z-2,TRIM);}
-            box(s,x-2,13,z-2,x+2,13,z+2,TRIM);box(s,x-1,14,z-1,x+1,16,z+1,TEAL);put(s,x,17,z,LIGHT);
-            // Inward angled arms attach near the lower gyroscope shell.
-            int tx=(int)Math.round(13*Math.cos(a)),tz=(int)Math.round(13*Math.sin(a));
-            NexusCandidate.line(s,x,F+14,z,tx,F+21,tz,TRIM,1);
+
+    static void validate(Map<P, String> world) {
+        for (int h : new int[]{5, 6, 16, 17})
+            if (world.containsKey(new P(0, F + h, 0))) throw new IllegalStateException("Cristal sem suspensão");
+        if (!LIGHT.equals(world.get(new P(0, F + 11, 0)))) throw new IllegalStateException("Núcleo ausente");
+        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
+            for (int h = 1; h <= 19; h++)
+                if (!world.containsKey(new P(sx * 7, F + h, sz * 7))) throw new IllegalStateException("Pilar interrompido");
+            if (!GLASS.equals(world.get(new P(sx * 4, F + 11, sz * 5))))
+                throw new IllegalStateException("Vidro da câmara ausente");
+        }
+        for (int d : new int[]{-13, 13}) {
+            if (!CONDUIT.equals(world.get(new P(d, F + 18, 0))) || !CONDUIT.equals(world.get(new P(0, F + 18, d))))
+                throw new IllegalStateException("Anel sem contato de energia");
+        }
+        int max = world.keySet().stream().filter(p -> Math.hypot(p.x(), p.z()) <= 23)
+                .mapToInt(P::y).max().orElseThrow();
+        if (max != F + HubLayout.REACTOR_HEIGHT) throw new IllegalStateException("Altura do reator: " + max);
+        for (var route : NexusConnections.SEGMENTS) {
+            if (!route.a().equals(NexusConnections.ISLANDS[0])) continue;
+            for (int t = 14; t <= 29; t++) for (int w = -2; w <= 2; w++) {
+                int x = (int)Math.round(route.ux() * t - route.uz() * w);
+                int z = (int)Math.round(route.uz() * t + route.ux() * w);
+                if (!NexusConnections.stand(world, new P(x, F + 1, z)))
+                    throw new IllegalStateException("Acesso radial bloqueado em " + x + "," + z);
+            }
+        }
+        // Uma máquina ligada ao chão e um único cristal suspenso, conectados por faces em cada volume.
+        Set<P> remaining = new HashSet<>();
+        for (var p : world.keySet()) {
+            if (p.y() > F && Math.hypot(p.x(), p.z()) <= 21) remaining.add(p);
+        }
+        removeComponent(remaining, new P(0, F + 1, 0));
+        if (remaining.stream().anyMatch(p -> p.y() < F+7 || p.y() > F+15 || Math.abs(p.x()) > 3 || Math.abs(p.z()) > 3))
+            throw new IllegalStateException("Peça suspensa fora do cristal");
+        removeComponent(remaining, new P(0, F + 11, 0));
+        if (!remaining.isEmpty()) throw new IllegalStateException("Fragmentos desconectados");
+        System.out.println("Reator validado: altura " + HubLayout.REACTOR_HEIGHT + ", núcleo suspenso e cinco acessos livres.");
+    }
+
+    private static void removeComponent(Set<P> blocks, P start) {
+        if (!blocks.remove(start)) throw new IllegalStateException("Base ausente ou cristal ligado à estrutura");
+        var queue = new ArrayDeque<P>();
+        queue.add(start);
+        int[][] directions = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+        while (!queue.isEmpty()) {
+            var p = queue.remove();
+            for (var d : directions) {
+                var n = new P(p.x()+d[0], p.y()+d[1], p.z()+d[2]);
+                if (blocks.remove(n)) queue.add(n);
+            }
         }
     }
-    static void build(NexusCandidate.Sink s){plaza(s);crystal(s);pylons(s);hoop(s,0,0,Math.PI/2,19,21);}
-    static void clearOldRotors(NexusCandidate.Sink s){hoop(s,Math.PI/2,0,Math.PI/2,19,21);hoop(s,Math.PI/4,0,Math.PI/7,17,21);}
-    static void validate(Map<NexusCandidate.P,String> world){
-        // No connection between crystal and pedestal along center; upper crown reaches +42.
-        if(world.containsKey(new NexusCandidate.P(0,F+6,0))||world.containsKey(new NexusCandidate.P(0,F+7,0)))throw new IllegalStateException("Cristal sem suspensão");
-        if(!AMETHYST.equals(world.get(new NexusCandidate.P(0,F+21,0))))throw new IllegalStateException("Núcleo ausente");
-        int max=world.keySet().stream().filter(p->Math.hypot(p.x(),p.z())<=23).mapToInt(NexusCandidate.P::y).max().orElseThrow();
-        if(max!=F+42)throw new IllegalStateException("Altura do reator: "+max);
-        for(var a:NexusConnections.ISLANDS){if(a.x()==0&&a.z()==0)continue;double len=Math.hypot(a.x(),a.z());int x=(int)Math.round(a.x()/len*25),z=(int)Math.round(a.z()/len*25);if(!NexusConnections.stand(world,new NexusCandidate.P(x,F+1,z)))throw new IllegalStateException("Acesso radial bloqueado");}
-        System.out.println("Reator validado: altura 42 blocos, núcleo suspenso, cinco acessos radiais livres.");
-    }
+
+    private FluxReactor() {}
 }

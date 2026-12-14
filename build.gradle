@@ -17,6 +17,13 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        migrationServer {
+            server()
+            gameDirectory = project.file('build/migration-smoke-server')
+            programArgument '--nogui'
+            systemProperty 'mineflux.migrationSmoke', 'true'
+            jvmArgument '-Xmx3G'
+        }
     }
     mods {
         mineflux { sourceSet sourceSets.main }

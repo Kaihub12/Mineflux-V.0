@@ -16,6 +16,8 @@ import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.NexusMaintenance;
+import br.com.mineflux.core.NexusMotion;
+import br.com.mineflux.core.NexusRotors;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.core.MiningRound;
@@ -35,6 +37,35 @@ public class CoreTest {
     static boolean standable(int x, int z) {
         int y = HubLayout.FLOOR + 1;
         return !air(x, y - 1, z) && air(x, y, z) && air(x, y + 1, z);
+    }
+
+    static void reactor() {
+        int f = HubLayout.FLOOR;
+        for (int h : new int[]{5, 6, 16, 17}) check(air(0, f+h, 0), "vão de suspensão "+h);
+        for (int h : new int[]{7, 15})
+            check(at(0, f+h, 0).equals("mineflux:flux_core_block"), "ponta do núcleo "+h);
+        check(at(4, f+10, 5).equals("mineflux:flux_core_glass"), "vidro de contenção");
+        check(at(0, f+18, 13).equals("mineflux:flux_conduit"), "alimentação do anel");
+        check(air(19,f+21,0)&&air(0,f+40,19),"arcos antigos ausentes");
+        for (int z = 4; z <= 22; z++) for (int h = 7; h <= 15; h++)
+            check(air(0, f+h, z), "vista do cristal obstruída a partir do spawn");
+        check(NexusMotion.TRACKS.stream().noneMatch(t -> t.name().startsWith("reactor_")),
+                "órbita na praça");
+        check(NexusRotors.ALL.stream().noneMatch(r -> r.id().startsWith("reactor_")),
+                "rotor na praça");
+
+        int lights = 0;
+        var luminous = Set.of("mineflux:flux_conduit", "mineflux:flux_arcane_lamp", "mineflux:flux_core_block",
+                "minecraft:lantern", "minecraft:sea_lantern");
+        for (int x = -21; x <= 21; x++) for (int z = -21; z <= 21; z++) {
+            double radius = Math.hypot(x, z);
+            if (radius > 21) continue;
+            if (radius >= 14) check(standable(x, z), "circulação da praça");
+            for (int y = f; y <= HubLayout.CEIL; y++) {
+                if (luminous.contains(at(x, y, z))) lights++;
+            }
+        }
+        check(lights < 100, "excesso de blocos luminosos no reator e piso");
     }
 
     static void training(){
@@ -666,6 +697,14 @@ public class CoreTest {
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
+        check(W.values().stream().noneMatch(s->s.contains("copper")),"Nexus sem cobre");
+        for(var site:br.com.mineflux.core.NexusLore.SITES){
+            check(at(site.x(),site.y(),site.z()).equals("mineflux:flux_rune_tile"),"runa de lore "+site.id());
+            check(br.com.mineflux.core.NexusLore.at(site.x(),site.y(),site.z())==site,"identidade da runa");
+        }
+        check(W.values().stream().anyMatch(s->s.equals("mineflux:flux_steel_tiles")),"piso próprio");
+        check(W.values().stream().anyMatch(s->s.equals("mineflux:flux_core_block")),"núcleo próprio");
+        check(W.values().stream().filter(s->s.startsWith("mineflux:flux_")).allMatch(br.com.mineflux.core.NexusMaterials.IDS::contains),"paleta registrada");
         var stations=br.com.mineflux.core.NexusStations.ALL;
         check(stations.size()==46,"46 estações");
         check(br.com.mineflux.core.NexusStations.signedStations().size()==8,"8 placas de serviço");
@@ -691,12 +730,28 @@ public class CoreTest {
         var migration=new HashMap<String,String>();
         for(int previous=0;previous<HubLayout.VERSION;previous++){
             migration.clear();NexusMaintenance.migration(previous,(x,y,z,state)->migration.put(key(x,y,z),state));
+            if(previous>=11 && previous<=24) {
+                int f=HubLayout.FLOOR;
+                check("minecraft:air".equals(migration.get(key(19,f+21,0))),"limpa arco vertical "+previous);
+                check("minecraft:air".equals(migration.get(key(0,f+41,0))),"limpa topo do arco "+previous);
+                check("minecraft:air".equals(migration.get(key(0,f+42,0))),"topo do aro antigo "+previous);
+                check("minecraft:air".equals(migration.get(key(11,f+17,3))),"fragmento antigo "+previous);
+                check(!migration.containsKey(key(19,f+40,1)),"limpeza fora do reator "+previous);
+                check(Objects.equals(migration.get(key(0,f+21,20)), previous<15 ? "minecraft:air" : null),
+                        "aro adicional das versões 11 a 14");
+            }
+            if(previous==25) {
+                int f=HubLayout.FLOOR;
+                for(var p : List.of(key(13,f+42,13), key(16,f+2,8), key(7,f+30,0), key(17,f+34,0)))
+                    check("minecraft:air".equals(migration.get(p)), "peça da v25 não removida em "+p);
+                check(!migration.containsKey(key(19,f+40,1)), "limpeza fora da geometria v25");
+            }
             for(var e:W.entrySet())check(e.getValue().equals(migration.get(e.getKey())),"migração final "+previous);
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==22,"versão do layout Nexus Reborn");
-        check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==42 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
+        check(HubLayout.VERSION==26,"versão do layout Nexus Reborn");
+        check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==22 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
             try{NexusMaintenance.migration(invalid,(x,y,z,state)->{throw new AssertionError("migração incompatível escreveu blocos");});}
@@ -714,8 +769,7 @@ public class CoreTest {
             int[] c=MineLayout.portalCenter(mine);
             for(int dx=-2;dx<=2;dx++)check(MineLayout.hubPortal(c[0]+dx,HubLayout.FLOOR+1,c[1])==mine,"gatilho portal "+mine);
         }
-        check(air(0,HubLayout.FLOOR+6,0)&&air(0,HubLayout.FLOOR+7,0),"cristal suspenso");
-        check(!air(0,HubLayout.FLOOR+21,0),"núcleo do cristal");
+        reactor();
         check(air(72,HubLayout.FLOOR+5,0),"muralha antiga removida");
         Map<String,String> rebuilt=new HashMap<>();
         HubLayout.build((x,y,z,b)->rebuilt.put(key(x,y,z),b));
@@ -731,6 +785,7 @@ public class CoreTest {
         progression();
         frenzy();
         training();
+        tutorialPrompt();
 
         if (args.length > 0) {
             try (var out = new PrintWriter(args[0])) {
@@ -745,4 +800,25 @@ public class CoreTest {
         }
         System.out.println("OK: " + W.size() + " posições, " + reachable + " caminháveis");
     }
+    static void tutorialPrompt(){
+        var p=new br.com.mineflux.core.TutorialPrompt();
+        var visit=br.com.mineflux.core.TutorialGuide.Step.VISIT_PORTAL;
+        var mine=br.com.mineflux.core.TutorialGuide.Step.MINE;
+        var done=br.com.mineflux.core.TutorialGuide.Step.COMPLETE;
+        for(int i=0;i<3;i++){p.tick(visit,true);p.tick(done,true);}
+        check(p.visible()==done,"transição instável");
+        for(int i=0;i<10;i++)p.tick(visit,false);
+        check(p.visible()==done,"menu não consome tutorial");
+        p.tick(visit,true);check(p.visible()==visit,"tutorial estável");
+        for(int i=0;i<160;i++)p.tick(visit,true);
+        check(p.visible()==done,"expiração");
+        for(int i=0;i<10;i++)p.tick(mine,true);
+        check(p.visible()==mine,"nova etapa");
+        for(int i=0;i<10;i++)p.tick(visit,true);
+        check(p.visible()==done,"não repetir");
+        p.reset();
+        for(int i=0;i<10;i++)p.tick(visit,true);
+        check(p.visible()==visit,"reset");
+    }
+
 }

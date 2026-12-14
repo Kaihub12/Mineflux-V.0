@@ -104,6 +104,17 @@ public final class HubEvents {
                 NexusInteractions.use(p,station);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
         }
+        var lore=br.com.mineflux.core.NexusLore.at(pos.getX(),pos.getY(),pos.getZ());
+        if(lore!=null){
+            if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p
+                    &&p.isAlive()&&!p.isSpectator()&&lore.near(p.getX(),p.getY(),p.getZ())){
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable(lore.key()),false);
+                p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.35F,1.25F);
+                if(MiningConfig.hubParticleIntensity()>0)
+                    p.serverLevel().sendParticles(p,ParticleTypes.END_ROD,false,pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,6,.3,.25,.3,.01);
+            }
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
+        }
         var altar=br.com.mineflux.core.EvolutionSanctuary.at(pos.getX(),pos.getY(),pos.getZ());
         if(altar!=null){
             if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<=36){
@@ -131,10 +142,6 @@ public final class HubEvents {
         if(player.tickCount%40==0)HubManager.reconcile(player);
         ambient(player);
         discover(player);
-        if (MiningConfig.hubParticleIntensity()>0 && player.tickCount % 10 == 0 && Math.abs(player.getX()) < 22 && Math.abs(player.getZ()) < 22) {
-            player.serverLevel().sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false,
-                    0.5, HubLayout.FLOOR + 7.0, 0.5, 4, 0.65, 3.8, 0.65, 0.02);
-        }
         if (player.tickCount % 100 == 0) player.getFoodData().setFoodLevel(20);
     }
 
@@ -165,8 +172,11 @@ public final class HubEvents {
         HubLayout.Sector sector=HubLayout.Sector.at(player.getX(),player.getZ());
         HubLayout.Point point=sector.pos;
         double dx=player.getX()-point.x(),dz=player.getZ()-point.z();
-        if(dx*dx+dz*dz>24*24)return;
-        if(intensity>0&&player.tickCount%12==0) {
+        boolean nearEntrance=dx*dx+dz*dz<=24*24;
+        boolean plaza=sector==HubLayout.Sector.PLAZA;
+        // O pulso fica no vão do núcleo. O som continua ancorado na entrada da praça.
+        if(intensity>0 && player.tickCount%(plaza?30:12)==0
+                && (plaza ? Math.hypot(player.getX()-.5,player.getZ()-.5)<30 : nearEntrance)) {
             var particle=switch(sector) {
                 case PLAZA -> ParticleTypes.ELECTRIC_SPARK;
                 case MARKET -> ParticleTypes.END_ROD;
@@ -175,9 +185,10 @@ public final class HubEvents {
                 case PORTALS -> ParticleTypes.PORTAL;
                 case EVOLUTION -> ParticleTypes.END_ROD;
             };
-            player.serverLevel().sendParticles(player,particle,false,point.x(),HubLayout.FLOOR+2.2,point.z(),intensity*2,2.0,1.1,2.0,0.01);
+            if(plaza) player.serverLevel().sendParticles(player,particle,false,.5,HubLayout.FLOOR+5.5,.5,1,0,.1,0,0);
+            else player.serverLevel().sendParticles(player,particle,false,point.x(),HubLayout.FLOOR+2.2,point.z(),intensity*2,2.0,1.1,2.0,0.01);
         }
-        if(MiningConfig.hubAmbientSound()&&player.tickCount%240==0){
+        if(nearEntrance&&MiningConfig.hubAmbientSound()&&player.tickCount%240==0){
             var sound=switch(sector){
                 case PLAZA -> SoundEvents.BEACON_AMBIENT;
                 case WORKSHOP -> SoundEvents.ANVIL_USE;

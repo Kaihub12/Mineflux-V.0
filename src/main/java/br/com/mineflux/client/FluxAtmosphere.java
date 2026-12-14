@@ -3,7 +3,6 @@ import br.com.mineflux.core.*;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -20,21 +19,14 @@ final class FluxAtmosphere {
         long tick=mc.level.getGameTime();
         if(mc.level.dimension()==HubManager.HUB){
             if(!ImpactEffects.nexusMotion()||tick%12!=0)return;
-            for(var role:HubLayout.Role.values()){
-                var p=role.pos;
-                if(mc.player.distanceToSqr(p.x()+.5,p.y(),p.z()+.5)>8*8)continue;
-                int rgb=switch(role){case GUIDE->0x55E9DF;case MERCHANT->0xF1C76A;case ENGINEER->0xF48E56;
-                    case CURATOR->0xC39AFF;case OPERATOR->0x75BFFF;case PROGRESSION->0xE4A1FF;};
-                double a=tick*.08+role.ordinal();
-                mc.level.addParticle(dust(rgb,.45f),p.x()+.5+Math.cos(a)*.65,p.y()+.2,p.z()+.5+Math.sin(a)*.85,0,.015,0);
+            for(var site:NexusLore.SITES){
+                if(mc.player.distanceToSqr(site.x()+.5,site.y()+1,site.z()+.5)>12*12)continue;
+                double a=tick*.07+site.x()*.2;
+                mc.level.addParticle(dust(0xB6A1FF,.45f),site.x()+.5+Math.cos(a)*.22,site.y()+1.1,site.z()+.5+Math.sin(a)*.22,0,.018,0);
             }
-            if(mc.player.distanceToSqr(.5,85,.5)<38*38){
-                double a=tick*.045;
-                for(int i=0;i<2;i++){
-                    double t=a+i*Math.PI;
-                    mc.level.addParticle(ParticleTypes.END_ROD,.5+Math.cos(t)*17,85+Math.sin(t*2)*2,.5+Math.sin(t)*17,0,.015,0);
-                }
-            }
+            // Um pulso axial entre o cristal e o polo superior, contido no vão de dois blocos.
+            if(mc.player.distanceToSqr(.5,HubLayout.FLOOR+11,.5)<30*30 && tick%24==0)
+                mc.level.addParticle(dust(0x63DBED,.55f),.5,HubLayout.FLOOR+16.3,.5,0,.025,0);
             return;
         }
         if(mc.level.dimension()!=MineManager.MINES)return;
@@ -65,7 +57,7 @@ final class FluxAtmosphere {
         var spark=dust(gear.rarity.color,.85f);
         if(gear==Gear.PLASMA||gear==Gear.QUANTUM||gear==Gear.ABYSSAL){
             Vec3 start=mc.player.getEyePosition().add(mc.player.getLookAngle().scale(.7)).add(0,-.26,0);
-            int segments=ImpactEffects.intensity()>=2?12:6;
+            int segments=ImpactEffects.intensity()>=2?14:6;
             for(int i=1;i<=segments;i++){Vec3 p=start.lerp(end,i/(double)segments);
                 mc.level.addParticle(spark,p.x,p.y,p.z,0,0,0);
                 if(i%3==0&&ImpactEffects.intensity()>=2){
