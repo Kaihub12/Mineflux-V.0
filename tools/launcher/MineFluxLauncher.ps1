@@ -32,18 +32,39 @@ function Set-Settings([string]$Text,[hashtable]$Values,[string]$Separator='='){
  foreach($key in ($Values.Keys | Sort-Object)){$lines+= "$key$Separator$($Values[$key])"}
  ($lines -join $NL)+$NL
 }
+function Invoke-WglProbe([string]$MesaDir='',[switch]$CompileOnly){
+ $probe=Join-Path $PSScriptRoot 'Test-OpenGL.ps1'
+ $psi=New-Object System.Diagnostics.ProcessStartInfo
+ $psi.FileName=Join-Path $PSHOME 'powershell.exe'
+ $psi.Arguments='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$probe+'"'
+ if($MesaDir){$psi.Arguments+=' -MesaDir "'+$MesaDir.TrimEnd('\')+'"'}
+ if($CompileOnly){$psi.Arguments+=' -CompileOnly'}
+ $psi.UseShellExecute=$false
+ $psi.CreateNoWindow=$true
+ $psi.RedirectStandardOutput=$true
+ $psi.RedirectStandardError=$true
+ $process=New-Object System.Diagnostics.Process
+ $process.StartInfo=$psi
+ try{
+  if(-not $process.Start()){throw 'Nao foi possivel iniciar teste WGL.'}
+  $stdout=$process.StandardOutput.ReadToEndAsync()
+  $stderr=$process.StandardError.ReadToEndAsync()
+  if(-not $process.WaitForExit(60000)){$process.Kill();$process.WaitForExit();throw 'Teste WGL excedeu 60 segundos.'}
+  $out=$stdout.GetAwaiter().GetResult()
+  $err=$stderr.GetAwaiter().GetResult()
+  $code=$process.ExitCode
+  if($code -ne 0){throw ('Teste WGL falhou (codigo '+$code+'): '+($err+' '+$out).Trim())}
+  if($CompileOnly){return $out.Trim()}
+  if(-not $out.Trim()){throw ('Teste WGL sem resultado. stderr: '+$err)}
+  $gl=$out|ConvertFrom-Json
+  if(-not $gl.version -or -not $gl.renderer){throw ('Resultado WGL incompleto: '+$out)}
+  $gl
+ }finally{$process.Dispose()}
+}
 function Get-Hardware([string]$MesaDir=''){
  $cpu=Get-CimInstance Win32_Processor;$pc=Get-CimInstance Win32_ComputerSystem
  $video=Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion
- $args=@('-NoProfile','-ExecutionPolicy','Bypass','-File',('"{0}"' -f (Join-Path $PSScriptRoot 'Test-OpenGL.ps1')))
- if($MesaDir){$args+=@('-MesaDir',('"{0}"' -f $MesaDir))}
- $out=[IO.Path]::GetTempFileName();$err=[IO.Path]::GetTempFileName()
- try{
-  $p=Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList $args -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
-  if(-not $p.WaitForExit(25000)){$p.Kill();throw 'Teste WGL excedeu o limite.'}
-  if($p.ExitCode -ne 0){throw ("Teste WGL falhou: "+(Read-Text $err))}
-  $gl=(Read-Text $out)|ConvertFrom-Json
- }finally{Remove-Item -LiteralPath $out,$err -Force -ErrorAction SilentlyContinue}
+ $gl=Invoke-WglProbe $MesaDir
  [pscustomobject]@{cpu=($cpu.Name -join '; ');cores=($cpu|Measure-Object NumberOfCores -Sum).Sum;ram=[math]::Round($pc.TotalPhysicalMemory/1GB,2);gpu=@($video);gl=$gl}
 }
 function Select-Profile($hardware,[string]$mode,[bool]$sodium){
@@ -156,11 +177,28 @@ function Invoke-Transaction([hashtable]$changes){
  }catch{Restore-Backup $backup -Pending;throw}
  $backup
 }
+function Resolve-Java21([string]$candidate){
+ if(-not $candidate -or -not(Test-Path -LiteralPath $candidate)){return}
+ $root=(Resolve-Path -LiteralPath $candidate).Path
+ if(Test-Path -LiteralPath $root -PathType Leaf){$root=Split-Path $root -Parent}
+ if((Split-Path $root -Leaf) -eq 'bin'){$root=Split-Path $root -Parent}
+ $release=Read-Text (Join-Path $root 'release')
+ if($release -match '(?m)^JAVA_VERSION="21(?:[.\-+]|")' -and $release -match '(?m)^OS_ARCH="(?:amd64|x86_64)"' -and (Test-Path -LiteralPath (Join-Path $root 'bin\java.exe') -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $root 'bin\javaw.exe') -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $root 'bin\javac.exe') -PathType Leaf)){$root}
+}
+function Find-Java21{
+ $candidates=@($env:JAVA_HOME)
+ $cmd=Get-Command java.exe -ErrorAction SilentlyContinue
+ if($cmd){$candidates+= $cmd.Source}
+ $folders=@("$env:ProgramFiles\Java","$env:ProgramFiles\Eclipse Adoptium","$env:ProgramFiles\Microsoft","$env:ProgramFiles\Amazon Corretto","$env:ProgramFiles\BellSoft","$env:ProgramFiles\Zulu","$env:USERPROFILE\.gradle\jdks","$env:USERPROFILE\.jdks")
+ foreach($dir in $folders){if(Test-Path -LiteralPath $dir){$candidates+=@(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue|ForEach-Object {$_.FullName})}}
+ foreach($candidate in $candidates){$found=Resolve-Java21 $candidate;if($found){return $found}}
+}
 function New-MesaJava([string]$jdk,[string]$mesa){
- $jdk=(Resolve-Path -LiteralPath $jdk).Path;$mesa=(Resolve-Path -LiteralPath $mesa).Path
- if(-not (Test-Path -LiteralPath (Join-Path $jdk 'bin\java.exe')) -or -not (Test-Path -LiteralPath (Join-Path $jdk 'bin\javaw.exe'))){throw 'Selecione a raiz de um JDK 21.'}
- if((Read-Text (Join-Path $jdk 'release')) -notmatch '(?m)^JAVA_VERSION="21(?:[.\-+]|")' -or (Read-Text (Join-Path $jdk 'release')) -notmatch '(?m)^OS_ARCH="(?:amd64|x86_64)"'){throw 'JDK 21 x64 necessario.'}
+ $jdk=Resolve-Java21 $jdk;$mesa=(Resolve-Path -LiteralPath $mesa).Path
+ if(-not $jdk){throw 'JDK 21 x64 nao localizado. Selecione a pasta que contem bin\javac.exe e o arquivo release; a pasta bin tambem e aceita.'}
  foreach($f in @('opengl32.dll','libgallium_wgl.dll')){if(-not(Test-Path -LiteralPath (Join-Path $mesa $f) -PathType Leaf)){throw "DLL ausente: $f"}}
+ $sourceProbe=Get-Hardware $mesa
+ if(-not $sourceProbe.gl.core -or $sourceProbe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa original nao confirmou contexto Core llvmpipe.'}
  $dest=Join-Path $Data ('java-mesa\'+[guid]::NewGuid().ToString('N'))
  Assert-Safe $dest $Data
  foreach($item in Get-ChildItem -LiteralPath $jdk -Recurse -Force){if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'JDK contem links ou juncoes.'}}
@@ -303,7 +341,11 @@ Button 'JOGAR / REPARAR' 20 430 240 {
  Log ("Backup: "+$backup);Log 'O Prism gerencia o login Microsoft e o jogo.'
  Open-Prism $exe $true ([bool]$state.mesaJava)
 }
-Button 'Diagnostico' 270 430 160 {Log ((Get-Hardware)|ConvertTo-Json -Depth 5)}
+Button 'Diagnostico' 270 430 160 {
+ $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
+ Log ($h|ConvertTo-Json -Depth 5)
+ $jdk=Find-Java21;if($jdk){Log ('JDK 21: '+$jdk)}else{Log 'JDK 21 nao encontrado automaticamente.'}
+}
 Button 'Instalar Prism' 440 430 160 {
  if(Get-Prism){Log 'Prism ja instalado.';return}
  if([Windows.Forms.MessageBox]::Show('Instalar Prism oficial via winget?','MineFlux','YesNo') -ne 'Yes'){return}
@@ -315,7 +357,13 @@ Button 'Mesa isolado' 20 480 240 {
  if([Windows.Forms.MessageBox]::Show('Use DLLs x64 confiaveis da release original do Mesa. Sera feita uma copia do JDK, sem alterar Windows. Continuar?','MineFlux','YesNo') -ne 'Yes'){return}
  Assert-Closed
  $mesa=Folder 'Pasta x64 do Mesa3D (DLLs)';if(-not $mesa){return}
- $jdk=Folder 'Raiz do JDK 21 x64';if(-not $jdk){return}
+ $jdk=Find-Java21
+ if($jdk){
+  Log ('JDK 21 encontrado: '+$jdk)
+  if([Windows.Forms.MessageBox]::Show(('Usar JDK encontrado? '+$jdk),'MineFlux','YesNo') -ne 'Yes'){$jdk=$null}
+ }
+ if(-not $jdk){$jdk=Folder 'JDK 21 x64: selecione a pasta que contem bin (ou a propria bin)'}
+ if(-not $jdk){return}
  $m=New-MesaJava $jdk $mesa;$state.mesaJava=$m.java
  Log ($m.hardware|ConvertTo-Json -Depth 5);Log ('Java Mesa para esta sessao: '+$m.java)
 }
