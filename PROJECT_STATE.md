@@ -1,3 +1,7 @@
+## Correção LZMA no Windows 10 (2026-12-14)
+
+Usuário confirmou download Mesa 25.3.3 até 100%, mas tar.exe retornou LZMA codec is unsupported e não havia 7-Zip instalado. PR #50 passa a usar 7zr.exe portátil oficial 26.03, com SHA-256 publicado fixado no script, cache local em tools/7zip e verificação antes de executar. Extrai apenas as duas entradas DLL x64, valida presença e tamanho; preserva arquivo Mesa. Sem instalação global, privilégios ou Python. CI Windows inclui teste de extração LZMA com arquivos fictícios e rejeição de executável adulterado. Teste real e CI ainda não confirmados.
+
 ## Mesa automático — correção de responsividade (2026-12-14)
 
 Usuário relatou travamento da interface e falha no fluxo automático. PR #50 agora usa Start-Job para operações demoradas e Timer WinForms para receber resultados, logs e porcentagem, bloqueando ações concorrentes e fechamento durante operação. Download streaming com limites, SHA256 e arquivo persistente; extração imediata seletiva pelo tar ou 7-Zip instalado. Extração ocorre antes da descoberta do JDK, cache reaproveitado. GPU nativa preferida; fallback automático configurável, teste WGL obrigatório; Prism iniciado pelo processo principal. Se tar/7-Zip ou JDK ausentes, erro explícito e pacote preservado. Não altera drivers, saves ou autenticação. Testes de integridade e fallback simulados adicionados. Não houve execução Windows, download real ou teste F3 neste ambiente; CI/JAR pendentes.
