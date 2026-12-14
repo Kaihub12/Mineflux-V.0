@@ -1,3 +1,7 @@
+## 0.17.0 — Extrator LZMA portátil (candidato, 2026-12-14)
+
+- Corrige erro LZMA codec is unsupported do tar do Windows 10 usando download automático do 7zr oficial 26.03 com SHA-256 fixado. Extrai DLLs x64 sem exigir instalação global. Mantém pacote Mesa verificado e adiciona teste de extração LZMA na CI. Validação real pendente.
+
 ## 0.17.0 — Correção do Mesa automático (candidato, 2026-12-14)
 
 - Retira download, diagnóstico, extração e preparação da thread da janela; mostra progresso e resultados. Baixa para disco, valida e preserva pacote, extrai DLLs automaticamente via tar ou 7-Zip instalado e prepara Java isolado. Fallback automático configurável, sem seleção manual de DLLs. CI e teste real pendentes.
