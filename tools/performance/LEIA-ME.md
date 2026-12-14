@@ -1,5 +1,10 @@
 # MineFlux — ferramenta de pré-inicialização integrada ao repositório
 
+## Entrada atual do jogador (candidato)
+
+`INICIAR.cmd` redireciona ao launcher PowerShell/WinForms, sem Python. A documentação abaixo descreve o configurador legado preservado para testes de desenvolvimento. Consulte [manual do launcher](../launcher/README.md) para o Mesa isolado e as limitações.
+
+
 Use `INICIAR.cmd` nesta pasta antes de iniciar o Minecraft. As seis chaves cliente de `ImpactEffects.java` agora são reconhecidas no TOML real existente; campos ausentes ou não reconhecidos são ignorados e informados, sem criar configuração de servidor. A tela nativa também está disponível no menu inicial e no menu M; ela não pode trocar mods, heap ou driver em execução. O modo automático é conservador e o máximo é manual.
 
 ## Manual original de referência
