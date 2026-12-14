@@ -1,3 +1,7 @@
+## MineFlux Performance — candidato (2026-12-14)
+
+Base 0.17.0 / Nexus v29. `PerformanceProfiles` e `PerformanceScreen` usam as opções reais do Minecraft e `ImpactEffects.SPEC`; preservam tutorial, sons, progressão, mapa e servidor. Backup das opções e TOML existente, snapshot de valores e restauração via APIs. A ferramenta Windows em `tools/performance/` preserva o configurador anterior, adiciona integração com TOML existente, detecção WGL, escolha de heap e mods, backups separados. Automático conservador; máximo manual. OpenGL não mede velocidade da GPU; CPU/driver podem não ser totalmente identificados na tela nativa. Mesa permanece manual. CI, JAR, UI, GPU/driver, downloads e Celeron 4 GB ainda não validados neste candidato.
+
 ## Nexus v29 · Núcleo vivo (2026-12-14)
 
 A geometria de LivingCore usa o relógio do HUB e o tempo parcial de renderização. O cliente desenha a malha após as entidades de bloco e antes do vidro. Nenhuma entidade é persistida. A prévia exporta 120 quadros do mesmo gerador. A pose fixa preserva a gema quando o movimento está desligado.
