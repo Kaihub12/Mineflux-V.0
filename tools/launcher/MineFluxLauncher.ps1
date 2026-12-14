@@ -240,40 +240,51 @@ function Test-MesaArchive([string]$path,$asset){
  if(-not(Test-Path -LiteralPath $path -PathType Leaf)){return $false}
  return ((Get-Item -LiteralPath $path).Length -eq $asset.size -and (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $asset.digest.Substring(7))
 }
+# Standalone 7zr from the official ip7z release. No installer, admin, PATH or Python.
+# Published SHA-256: https://github.com/ip7z/7zip/releases/expanded_assets/26.03
+$SevenZipVersion='26.03'
+$SevenZipSha256='ad4c82fadcbdf93c03b4fc440f300509c7d60c5c2f4d183e35d9d70d6957037d'
+function Test-PortableExtractor([string]$path){
+ if(-not(Test-Path -LiteralPath $path -PathType Leaf)){return $false}
+ $length=(Get-Item -LiteralPath $path).Length
+ if($length -le 0 -or $length -gt 2MB){return $false}
+ return ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $SevenZipSha256)
+}
+function Get-PortableExtractor{
+ $dir=Join-Path $Data ('tools\7zip\'+$SevenZipVersion)
+ Assert-Safe $dir $Data
+ New-Item -ItemType Directory -Path $dir -Force|Out-Null
+ $exe=Join-Path $dir '7zr.exe'
+ Assert-Safe $exe $dir
+ if(Test-PortableExtractor $exe){Log 'Extrator portatil ja verificado.';return $exe}
+ $temp=Join-Path $dir ('7zr-'+[guid]::NewGuid().ToString('N')+'.download')
+ Assert-Safe $temp $dir
+ try{
+  Log 'Baixando extrator portatil 7-Zip oficial (cerca de 589 KB)...'
+  $ProgressPreference='SilentlyContinue'
+  $uri='https://github.com/ip7z/7zip/releases/download/'+$SevenZipVersion+'/7zr.exe'
+  Invoke-WebRequest -Uri $uri -UseBasicParsing -OutFile $temp -TimeoutSec 60
+  if(-not(Test-PortableExtractor $temp)){throw 'SHA256 do extrator portatil divergente. Arquivo nao sera executado.'}
+  if(Test-Path -LiteralPath $exe){Remove-Item -LiteralPath $exe -Force}
+  [IO.File]::Move($temp,$exe)
+  Log 'Extrator portatil baixado e verificado.'
+  return $exe
+ }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
+}
 function Expand-MesaArchive([string]$archive,[string]$extract){
- $tar=Join-Path $env:SystemRoot 'System32\tar.exe'
- $dllNames=@('opengl32.dll','libgallium_wgl.dll')
- $ok=$false
- if(Test-Path -LiteralPath $tar -PathType Leaf){
-  try{
-   $entries=@(& $tar -tf $archive 2>$null)
-   if($LASTEXITCODE -ne 0){throw 'tar nao leu 7z'}
-   $selected=@()
-   foreach($n in $dllNames){
-    $found=@($entries|Where-Object {$_ -cmatch ('^(?:\./)?x64/'+[regex]::Escape($n)+'$')})
-    if($found.Count -ne 1){throw ('Entrada x64 ausente: '+$n)}
-    $selected+=$found[0]
-   }
-   & $tar -xf $archive -C $extract @selected | Out-Host
-   if($LASTEXITCODE -ne 0){throw 'tar falhou na extracao'}
-   $ok=$true
-  }catch{Log ('Extrator Windows: '+$_.Exception.Message)}
- }
- if(-not $ok){
-  $paths=@("$env:ProgramFiles\7-Zip\7z.exe","$env:LOCALAPPDATA\Programs\7-Zip\7z.exe")
-  $cmd=Get-Command 7z.exe -ErrorAction SilentlyContinue
-  if($cmd){$paths+=$cmd.Source}
-  $seven=$paths|Where-Object {Test-Path -LiteralPath $_ -PathType Leaf}|Select-Object -First 1
-  if(-not $seven){throw 'O tar do Windows nao conseguiu extrair 7z e o 7-Zip nao esta instalado. Instale 7-Zip oficial e tente novamente; o download verificado foi preservado.'}
-  Log 'Usando 7-Zip instalado para extracao automatica.'
-  & $seven x $archive ('-o'+$extract) '-y' 'x64\opengl32.dll' 'x64\libgallium_wgl.dll' | Out-Host
-  if($LASTEXITCODE -ne 0){throw '7-Zip falhou; pacote verificado preservado.'}
- }
- foreach($n in $dllNames){
+ # Windows 10 tar may lack the LZMA codec; use the portable, verified decoder instead.
+ $seven=Get-PortableExtractor
+ if(-not(Test-PortableExtractor $seven)){throw 'Extrator portatil invalido.'}
+ Log 'Extraindo Mesa com 7-Zip portatil (LZMA/LZMA2)...'
+ & $seven x $archive ('-o'+$extract) '-y' '-bsp0' 'x64\opengl32.dll' 'x64\libgallium_wgl.dll' | Out-Host
+ if($LASTEXITCODE -ne 0){throw ('Extrator portatil falhou (codigo '+$LASTEXITCODE+'); pacote Mesa preservado.')}
+ foreach($n in @('opengl32.dll','libgallium_wgl.dll')){
   $p=Join-Path $extract ('x64\'+$n)
   Assert-Safe $p $extract
   if(-not(Test-Path -LiteralPath $p -PathType Leaf)){throw ('DLL nao extraida: '+$n)}
+  if((Get-Item -LiteralPath $p).Length -le 0){throw ('DLL vazia: '+$n)}
  }
+ Log 'Extracao automatica concluida.'
 }
 function Get-MesaPackage{
  $cache=Join-Path $Data ('mesa-cache\'+$MesaVersion)
