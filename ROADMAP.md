@@ -1,3 +1,8 @@
+## Correção do extrator Mesa (2026-12-14)
+
+- Candidato: 7zr portátil oficial com SHA-256 fixado, download automático e extração seletiva sem tar do Windows.
+- Pendente: CI de extração LZMA, JAR e teste Mesa no Windows 10/F3.
+
 ## Mesa automático — responsividade (2026-12-14)
 
 - Candidato: worker separado, progresso do download, cache de arquivo verificado, extração imediata, fallback 7-Zip instalado e preparação automática.
