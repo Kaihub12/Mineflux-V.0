@@ -1,3 +1,10 @@
+## 0.17.0 · Nexus v27 (2026-12-14)
+
+- O cristal cresceu de 9 para 17 blocos de altura. Quatro pilares com runas emolduram o núcleo e sustentam um único anel. A praça ganhou um emblema de picareta.
+- A oficina agora recebe o jogador pelo lado da ponte do Nexus. O interior inclui três fornos com vidro, chaminés, prensa e ponte rolante. As bancadas e vitrines mantêm seus pontos de interação.
+- A pedreira cenográfica e o guindaste ocupam o espaço abaixo e acima da ponte para o mercado. A galeria dos oito portais ganhou arcos interligados e o santuário ganhou uma ampulheta em mosaico.
+- A migração limpa o reator da v26 e a oficina anterior. Economia, progressão, cartas e protocolo permanecem iguais.
+
 ## 0.17.0 · Nexus v26 · Reator do Fluxo (2026-12-13)
 
 - A máquina passa de 42 para 22 blocos de altura. Quatro pilares com contrafortes sustentam um anel. A câmara tem vidro nos cantos e quatro faces abertas para o cristal suspenso de nove blocos.

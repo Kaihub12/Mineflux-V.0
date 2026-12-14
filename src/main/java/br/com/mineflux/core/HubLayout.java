@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=26, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=22;
+    public static final int VERSION=27, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
@@ -13,7 +13,7 @@ public final class HubLayout {
     public enum Role {
         GUIDE(new Point(3,FLOOR+1,23,180f)),
         MERCHANT(new Point(0,FLOOR+1,82,180f)),
-        ENGINEER(new Point(-88,FLOOR+2,10,180f)),
+        ENGINEER(new Point(-82,FLOOR+2,-2,-90f)),
         CURATOR(new Point(-54,FLOOR+2,-82,0f)),
         OPERATOR(new Point(88,FLOOR+1,0,90f)),
         PROGRESSION(new Point(61,FLOOR+1,-63,0f));
@@ -21,7 +21,7 @@ public final class HubLayout {
         public static Role byId(int id){return id>=0&&id<values().length?values()[id]:GUIDE;}
     }
     public enum Sector {
-        PLAZA(SPAWN), MARKET(new Point(0,FLOOR+1,80,0f)), WORKSHOP(new Point(-88,FLOOR+2,11,180f)),
+        PLAZA(SPAWN), MARKET(new Point(0,FLOOR+1,80,0f)), WORKSHOP(new Point(-74,FLOOR+2,0,90f)),
         ARCHIVE(new Point(-54,FLOOR+2,-83,0f)), PORTALS(new Point(86,FLOOR+1,0,-90f)), EVOLUTION(new Point(61,FLOOR+1,-63,0f));
         public final Point pos; Sector(Point p){pos=p;}
         public static Sector at(double x,double z){

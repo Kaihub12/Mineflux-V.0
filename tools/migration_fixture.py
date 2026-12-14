@@ -7,7 +7,7 @@ def read(name):
     data=json.JSONDecoder().raw_decode((root/name).read_text(encoding="utf-8").split("const D=",1)[1])[0]
     return data,{(x,y,z):data["palette"][p] for x,y,z,p in struct.iter_unpack(">hhhH",base64.b64decode(data["voxels"]))}
 before,old=read("before.html");after,new=read("after.html")
-assert before["version"] in (24,25) and after["version"]==26
+assert before["version"] in (24,25,26) and after["version"]==27
 (out/"migration-baseline-version.txt").write_text(str(before["version"]), encoding="utf-8")
 def write(name,items):
     with (out/name).open("w",encoding="utf-8") as f:

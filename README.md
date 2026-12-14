@@ -1,5 +1,15 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Nexus v27 · Primeira etapa da cidadela arcana (2026-12-14)
+
+![Vista técnica do HUB com a pedreira sob a ponte entre o mercado e a oficina](docs/nexus_v27.png)
+
+A partir da praça, siga pela ponte oeste. O pórtico dourado da [oficina](docs/oficina_v27.png) dá acesso direto às duas bancadas e às seis vitrines. O atalho desembarca no corredor central, de frente para o interior. Ao sul ficam a ponte rolante e a passagem lateral.
+
+O [reator](docs/reator_v27.png) tem um cristal de 17 blocos de altura entre quatro pilares de 36 blocos. Os detalhes em ametista e os símbolos dourados reaparecem no santuário e na galeria das minas. As imagens são prévias técnicas do gerador com cores e iluminação aproximadas.
+
+O HUB atualiza o layout automaticamente. Para testar, use uma cópia do mundo anterior. A versão do mod permanece 0.17.0.
+
 ## Reator do Fluxo · Nexus v26 (2026-12-13)
 
 A praça abre cinco caminhos planos a partir do reator. Do ponto de chegada dá para ver o cristal ciano inteiro entre os pilares, com as pontas violetas separadas dos dois polos. O anel horizontal se apoia nos quatro pilares de grafite.

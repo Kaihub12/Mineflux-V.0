@@ -1,3 +1,11 @@
+## Nexus v27 · Primeira etapa da reconstrução (2026-12-14)
+
+A PR #37 foi integrada à main. A nova etapa parte de `6b2eb5a`. O HUB mantém a ilha oeste e posiciona a entrada principal da oficina no eixo da ponte. O atalho leva a (-74, 66, 0), olhando para oeste. O engenheiro fica em (-82, 66, -2), ao lado da bancada de módulos. O NPC anterior usa a verificação de geração já existente.
+
+A primeira base dos pilares bloqueou uma radial e o primeiro ponto do engenheiro ficou além do alcance da bancada. Os dois casos foram corrigidos e cobertos por testes. A limpeza da oficina respeita os vãos do projeto anterior. A comparação de 18 geometrias históricas das v11 a v25 produziu os mesmos 324.131 blocos da geração limpa. A v26 foi testada em servidor isolado, com 39.158 coordenadas alteradas. O modelo de circulação alcançou 17.035 posições, seis distritos, dez pontes e oito portais.
+
+As prévias mostram o gerador. Permanecem pendentes a inspeção no cliente, a medição de desempenho, a conferência dos NPCs em uma cópia do save pessoal e a revisão do restante do mapa.
+
 ## PR #37 · Nexus v26 · 0.17.0 (2026-12-13)
 
 O centro usa um anel fixo acima do cristal, quatro apoios e janelas de contenção. O teto do HUB continua em piso +42. A máquina termina em +22 e o cristal ocupa +7 a +15. No raio de 21 blocos a partir do piso, a contagem de blocos que emitem luz caiu de 2.454 na v24 para 25 na v26. O vidro de contenção da v26 é translúcido e sem emissão.

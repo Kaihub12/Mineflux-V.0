@@ -41,13 +41,13 @@ public class CoreTest {
 
     static void reactor() {
         int f = HubLayout.FLOOR;
-        for (int h : new int[]{5, 6, 16, 17}) check(air(0, f+h, 0), "vão de suspensão "+h);
-        for (int h : new int[]{7, 15})
+        for (int h : new int[]{5, 6, 24, 25}) check(air(0, f+h, 0), "vão de suspensão "+h);
+        for (int h : new int[]{7, 23})
             check(at(0, f+h, 0).equals("mineflux:flux_core_block"), "ponta do núcleo "+h);
-        check(at(4, f+10, 5).equals("mineflux:flux_core_glass"), "vidro de contenção");
-        check(at(0, f+18, 13).equals("mineflux:flux_conduit"), "alimentação do anel");
+        check(at(5, f+10, 6).equals("mineflux:flux_core_glass"), "vidro de contenção");
+        check(at(0, f+26, 13).equals("mineflux:flux_conduit"), "alimentação do anel");
         check(air(19,f+21,0)&&air(0,f+40,19),"arcos antigos ausentes");
-        for (int z = 4; z <= 22; z++) for (int h = 7; h <= 15; h++)
+        for (int z = 6; z <= 22; z++) for (int h = 7; h <= 23; h++)
             check(air(0, f+h, z), "vista do cristal obstruída a partir do spawn");
         check(NexusMotion.TRACKS.stream().noneMatch(t -> t.name().startsWith("reactor_")),
                 "órbita na praça");
@@ -65,7 +65,7 @@ public class CoreTest {
                 if (luminous.contains(at(x, y, z))) lights++;
             }
         }
-        check(lights < 100, "excesso de blocos luminosos no reator e piso");
+        check(lights < 160, "excesso de blocos luminosos no reator e piso");
     }
 
     static void training(){
@@ -740,6 +740,12 @@ public class CoreTest {
                 check(Objects.equals(migration.get(key(0,f+21,20)), previous<15 ? "minecraft:air" : null),
                         "aro adicional das versões 11 a 14");
             }
+            if(previous==26) {
+                int f=HubLayout.FLOOR;
+                check("minecraft:air".equals(migration.get(key(0,f+22,2))),"tampa da v26");
+                check("minecraft:air".equals(migration.get(key(-88,f+1,22))),"acesso sul antigo");
+                check(!migration.containsKey(key(-84,f+5,12)),"vão livre da entrada antiga");
+            }
             if(previous==25) {
                 int f=HubLayout.FLOOR;
                 for(var p : List.of(key(13,f+42,13), key(16,f+2,8), key(7,f+30,0), key(17,f+34,0)))
@@ -750,8 +756,8 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==26,"versão do layout Nexus Reborn");
-        check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==22 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
+        check(HubLayout.VERSION==27,"versão do layout Nexus Reborn");
+        check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==36 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
             try{NexusMaintenance.migration(invalid,(x,y,z,state)->{throw new AssertionError("migração incompatível escreveu blocos");});}
@@ -770,6 +776,14 @@ public class CoreTest {
             for(int dx=-2;dx<=2;dx++)check(MineLayout.hubPortal(c[0]+dx,HubLayout.FLOOR+1,c[1])==mine,"gatilho portal "+mine);
         }
         reactor();
+        var workshop=HubLayout.Sector.WORKSHOP.pos;
+        check(workshop.z()==0 && workshop.yaw()==90f, "chegada voltada para a fundição");
+        for(int x=-104;x<=-64;x++)for(int z=-1;z<=1;z++){
+            check(!air(x,HubLayout.FLOOR+1,z),"piso da oficina");
+            for(int h=2;h<=5;h++)check(air(x,HubLayout.FLOOR+h,z),"corredor da oficina");
+        }
+        var engineer=HubLayout.Role.ENGINEER.pos;
+        check(br.com.mineflux.core.NexusStations.nearWorkshop(engineer.x(),engineer.y(),engineer.z()),"engenheiro perto das bancadas");
         check(air(72,HubLayout.FLOOR+5,0),"muralha antiga removida");
         Map<String,String> rebuilt=new HashMap<>();
         HubLayout.build((x,y,z,b)->rebuilt.put(key(x,y,z),b));
