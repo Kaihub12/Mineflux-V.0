@@ -97,4 +97,44 @@ try{
  if((Read-Text (Join-Path $extract 'x64\libgallium_wgl.dll')) -ne 'test fixture two'){throw 'Extracted file differs'}
  if(Test-Path (Join-Path $extract 'ignore.txt')){throw 'Unselected archive entry extracted'}
 }finally{$Data=$oldData;if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force}}
-Write-Host 'Launcher parser, WGL compilation, Mesa archive, portable LZMA extraction and fallback tests passed.'
+# Real Windows junctions, without admin or developer mode.
+$oldData=$Data
+$tmp=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-jdk-links-'+[guid]::NewGuid().ToString('N'))
+try{
+ $Data=$tmp
+ $jdk=Join-Path $tmp 'jdk'
+ $real=Join-Path $jdk 'legal\real'
+ New-Item -ItemType Directory -Path $real -Force|Out-Null
+ New-Item -ItemType Directory -Path (Join-Path $jdk 'bin') -Force|Out-Null
+ [IO.File]::WriteAllLines((Join-Path $jdk 'release'),[string[]]@('JAVA_VERSION="21.0.1"','OS_ARCH="amd64"'))
+ foreach($exe in @('java.exe','javaw.exe','javac.exe')){[IO.File]::WriteAllText((Join-Path $jdk ('bin\'+$exe)),'test')}
+ [IO.File]::WriteAllText((Join-Path $real 'notice.txt'),'license fixture')
+ $link=Join-Path $jdk 'legal\alias'
+ New-Item -ItemType Junction -Path $link -Target $real|Out-Null
+ $alias=Join-Path $tmp 'jdk-alias'
+ New-Item -ItemType Junction -Path $alias -Target $jdk|Out-Null
+ $copy=Join-Path $tmp 'copy'
+ Copy-JdkTree $alias $copy
+ if((Read-Text (Join-Path $copy 'legal\alias\notice.txt')) -ne 'license fixture'){throw 'Internal JDK junction not copied'}
+ if((Get-Item (Join-Path $copy 'legal\alias')).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Junction retained in copy'}
+ $outside=Join-Path $tmp 'outside'
+ New-Item -ItemType Directory -Path $outside|Out-Null
+ $external=Join-Path $jdk 'external'
+ New-Item -ItemType Junction -Path $external -Target $outside|Out-Null
+ $rejected=$false
+ try{Copy-JdkTree $jdk (Join-Path $tmp 'bad-copy')}catch{$rejected=$_.Exception.Message -match 'Link externo'}
+ if(-not $rejected -or (Test-Path (Join-Path $tmp 'bad-copy'))){throw 'External JDK junction not rejected safely'}
+ [IO.Directory]::Delete($external)
+ $cycle=Join-Path $jdk 'cycle'
+ New-Item -ItemType Junction -Path $cycle -Target $jdk|Out-Null
+ $rejected=$false
+ try{Copy-JdkTree $jdk (Join-Path $tmp 'cycle-copy')}catch{$rejected=$_.Exception.Message -match 'Ciclo'}
+ if(-not $rejected -or (Test-Path (Join-Path $tmp 'cycle-copy'))){throw 'JDK junction cycle not rejected safely'}
+}finally{
+ $Data=$oldData
+ foreach($j in @($cycle,$external,$alias,$link)){
+  if($j -and (Test-Path -LiteralPath $j)){[IO.Directory]::Delete($j)}
+ }
+ if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force}
+}
+Write-Host 'Launcher parser, WGL compilation, Mesa extraction, fallback and JDK junction tests passed.'
