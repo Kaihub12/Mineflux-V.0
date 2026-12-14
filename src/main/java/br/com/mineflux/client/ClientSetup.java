@@ -106,6 +106,12 @@ public final class ClientSetup {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {
+            if (e.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen screen)
+                e.addListener(new FluxButton(6,6,116,20,
+                    net.minecraft.network.chat.Component.translatable("performance.mineflux.title"),
+                    b -> Minecraft.getInstance().setScreen(new PerformanceScreen(screen))));
+        });
         NeoForge.EVENT_BUS.addListener(ImpactEffects::camera);
         NeoForge.EVENT_BUS.addListener(CoreRenderer::render);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
