@@ -1,3 +1,9 @@
+## Nexus v28 · Segunda etapa da cidadela (2026-12-14)
+
+- [x] Integrar relevo ao norte e às laterais, dar profundidade à fundição e cobrir as alas do mercado.
+- [x] Enquadrar o cristal na travessia sul e verificar circulação e acesso às estações.
+- [ ] Avaliar no cliente os encontros das escarpas com a pedreira e as cascatas, além do custo de carregar a geometria adicional.
+
 ## Nexus v27 · Cidadela industrial arcana (2026-12-14)
 
 - [x] Ampliar o cristal, integrar runas aos pilares e destacar a entrada da praça.

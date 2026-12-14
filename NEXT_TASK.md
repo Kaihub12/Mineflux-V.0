@@ -1,3 +1,9 @@
+## Revisão em jogo do Nexus v28 (2026-12-14)
+
+1. Conferir o JAR e a CI do commit da PR antes de qualquer integração manual.
+2. Testar em uma cópia do save. Percorrer mercado, ponte sul, praça e oficina a oeste, verificando a leitura do cristal e a entrada da fundição.
+3. Inspecionar as laterais das pontes diagonais, as quedas d’água e o relevo visto de baixo. Medir o tempo de geração e os quadros por segundo com a mesma distância de renderização da v27.
+
 ## Próxima revisão do Nexus v27 (2026-12-14)
 
 1. Conferir a CI e o JAR da nova PR. Manter a integração manual.
