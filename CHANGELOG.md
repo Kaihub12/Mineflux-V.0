@@ -1,3 +1,7 @@
+## 0.17.0 — Correção WGL e Java (2026-12-14)
+
+- Corrige captura de saída/código WGL, explicita P/Invoke Unicode, adiciona compilação C# à CI e testa Mesa original antes da cópia. Busca JDK21 x64 automaticamente e aceita pasta bin ou raiz. CI e teste real pendentes.
+
 ## 0.17.0 — Correção do launcher Windows (2026-12-14)
 
 - Corrigida corrupção do script PowerShell que impedia a abertura: removidas duplicações, restaurada verificação do manifesto por linha e mantidas seleção Mesa e entrada sem Python. CI Windows e teste real pendentes.
