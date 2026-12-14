@@ -1,5 +1,23 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Revisão de texturas industriais e arcanas (2026-12-14)
+
+![Comparação da oficina, piso e reator antes e depois](docs/comparativo_nexus.png)
+
+A metade superior mostra o commit `8966703`. A inferior mostra a revisão. É uma amostra plana com a mesma disposição de peças. [Superfícies completas](docs/superficies_nexus.png).
+
+Referências consultadas em 14/12/2026, sem incorporar recursos externos.
+
+- [Faithful](https://texture-packs.com/resourcepack/faithful/) recebeu 4,3/5 em 610 avaliações. A gradação dos materiais inspirou os reflexos em faixas.
+- [Bare Bones](https://texture-packs.com/resourcepack/bare-bones/) recebeu 4,2/5 em 406 avaliações. As áreas de cor uniforme inspiraram o uso de grafite entre os detalhes.
+- [Create Deco](https://www.curseforge.com/minecraft/mc-mods/create-deco) tinha 2.272 favoritos e [Chipped](https://www.curseforge.com/minecraft/mc-mods/chipped) tinha 6.512. As galerias [industriais](https://modrinth.com/mod/create-deco/gallery) e [de materiais](https://modrinth.com/mod/chipped/gallery) orientaram as conexões de cobre e as diferenças entre peças de uma mesma família. Favoritos indicam interesse e não medem satisfação.
+
+## Materiais do Nexus v28 (2026-12-14)
+
+![Materiais do Nexus e amostras de piso e parede](docs/materiais_nexus.png)
+
+Os 22 materiais usam PNGs RGBA de 64 × 64 com desenho em grade de 32 × 32. Piso, aço, tijolos, painéis, carcaça e revestimento do reator têm três variantes cada. Para gerar novamente os recursos e a amostra, execute `node tools/gen_nexus_materials.cjs` com Node 22.2+ e depois `python3 tools/validate_block_textures.py`.
+
 ## Nexus v28 · Cidadela nas escarpas (2026-12-14)
 
 Uma crista de rocha liga o santuário ao jardim. Na travessia do mercado, os cabos das pontes enquadram o cristal de 17 blocos. A fundição permanece a oeste, com entrada de frente para a ponte e tubulações na fachada voltada para a pedreira.

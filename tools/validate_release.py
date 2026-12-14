@@ -14,13 +14,20 @@ if len(jars) != 1 or jars[0].name != f"mineflux-{version}.jar":
 with zipfile.ZipFile(jars[0]) as jar:
     validate_render_assets(jar)
     import json
-    from validate_block_textures import NAMES
+    from validate_block_textures import NAMES, EXTRA
     names=set(jar.namelist())
     for name in NAMES[5:]:
         for folder in ('blockstates','models/block','models/item'):
             assert f'assets/mineflux/{folder}/{name}.json' in names,name
         assert f'data/mineflux/loot_table/blocks/{name}.json' in names,name
         assert jar.read(f'assets/mineflux/textures/block/{name}.png')[:8]==bytes.fromhex('89504e470d0a1a0a'),name
+    for name in NAMES[5:] + EXTRA:
+        paths = [f"models/block/{name}.json", f"textures/block/{name}.png"]
+        if name not in EXTRA:
+            paths.append(f"blockstates/{name}.json")
+        for path in paths:
+            resource = "assets/mineflux/"+path
+            assert jar.read(resource) == (Path("src/main/resources")/resource).read_bytes(),resource
     for locale in ('pt_br','en_us'):
         labels=json.loads(jar.read(f'assets/mineflux/lang/{locale}.json'))
         assert all('block.mineflux.'+name in labels for name in NAMES[5:]),locale

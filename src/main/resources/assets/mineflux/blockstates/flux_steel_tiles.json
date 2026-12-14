@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mineflux:block/flux_steel_tiles"
-    }
+    "": [
+      {
+        "model": "mineflux:block/flux_steel_tiles",
+        "weight": 4
+      },
+      {
+        "model": "mineflux:block/flux_steel_tiles_1",
+        "weight": 1
+      },
+      {
+        "model": "mineflux:block/flux_steel_tiles_2",
+        "weight": 1
+      }
+    ]
   }
 }
