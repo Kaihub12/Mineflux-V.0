@@ -47,4 +47,27 @@ foreach($invalid in @('','sha256:bad')){
 }
 if(-not(Test-GlCore ([pscustomobject]@{version='4.5 Mesa';core=$true}))){throw 'Valid GL rejected'}
 if(Test-GlCore ([pscustomobject]@{version='1.1';core=$false})){throw 'Invalid GL accepted'}
-Write-Host 'Launcher parser, WGL compilation, Mesa metadata and pure tests passed.'
+$tmp=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-archive-test-'+[guid]::NewGuid().ToString('N'))
+try{
+ New-Item -ItemType Directory -Path $tmp|Out-Null
+ $archive=Join-Path $tmp 'test.7z'
+ [IO.File]::WriteAllText($archive,'test archive')
+ $meta=[pscustomobject]@{size=(Get-Item $archive).Length;digest=('sha256:'+(Get-FileHash $archive -Algorithm SHA256).Hash)}
+ if(-not(Test-MesaArchive $archive $meta)){throw 'Valid archive rejected'}
+ [IO.File]::WriteAllText($archive,'modified archive')
+ if(Test-MesaArchive $archive $meta){throw 'Modified archive accepted'}
+}finally{Remove-Item -LiteralPath $tmp -Recurse -Force}
+# Verify automatic fallback decisions without invoking graphics hardware or downloads.
+$state=@{mesaJava=$null}
+$script:fakeGl=[pscustomobject]@{version='4.5';core=$true;renderer='GPU'}
+$script:fallbackCalls=0
+function Log($message){}
+function Get-Hardware([string]$MesaDir=''){[pscustomobject]@{gl=$script:fakeGl}}
+function Enable-AutoMesa([string]$jdk=''){$script:fallbackCalls++;[pscustomobject]@{gl=[pscustomobject]@{version='4.5';core=$true;renderer='llvmpipe'}}}
+if((Get-LaunchHardware $true).gl.renderer -ne 'GPU' -or $script:fallbackCalls -ne 0){throw 'Native GPU should not download Mesa'}
+$script:fakeGl=[pscustomobject]@{version='1.1';core=$false;renderer='GDI Generic'}
+if((Get-LaunchHardware $true).gl.renderer -ne 'llvmpipe' -or $script:fallbackCalls -ne 1){throw 'Automatic fallback failed'}
+$rejected=$false
+try{Get-LaunchHardware $false|Out-Null}catch{$rejected=$true}
+if(-not $rejected -or $script:fallbackCalls -ne 1){throw 'Disabled fallback was ignored'}
+Write-Host 'Launcher parser, WGL compilation, Mesa archive and fallback tests passed.'
