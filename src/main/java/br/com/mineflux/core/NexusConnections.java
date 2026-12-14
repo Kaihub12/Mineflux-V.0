@@ -8,7 +8,7 @@ public final class NexusConnections {
     record Island(int x,int z,int r) {}
     static final Island[] ISLANDS={new Island(0,0,30),new Island(0,93,26),new Island(-88,0,27),new Island(88,0,29),new Island(-61,-77,28),new Island(61,-77,28)};
     static final int[][] LINKS={{0,1},{0,2},{0,3},{0,4},{0,5},{1,2},{1,3},{2,4},{3,5},{4,5}};
-    static final int[][] GOALS={{0,65,23},{0,65,82},{-88,66,10},{88,65,0},{-61,66,-63},{61,65,-63}};
+    static final int[][] GOALS={{0,65,23},{0,65,82},{-74,66,0},{88,65,0},{-61,66,-63},{61,65,-63}};
     static boolean inside(Island i,int x,int z,double inset){return Math.hypot(x-i.x,z-i.z)<=i.r-inset;}
     static boolean onIsland(int x,int z,double inset){for(var i:ISLANDS)if(inside(i,x,z,inset))return true;return false;}
     static double hash(int x,int y,int z){return Math.floorMod(x*73428767^y*425623^z*912931,100)/100.;}

@@ -1,3 +1,10 @@
+## Próxima revisão do Nexus v27 (2026-12-14)
+
+1. Conferir a CI e o JAR da nova PR. Manter a integração manual.
+2. Em uma cópia de mundo anterior, chegar pela ponte oeste e pelo atalho. Verificar a orientação, a presença de um único engenheiro e o acesso às duas bancadas, às seis ferramentas e à descoberta ao sul.
+3. Ver o cristal do spawn, da oficina e do mercado. Conferir iluminação, vidro, runas, colisões e desempenho. Reabrir a cópia para verificar a persistência.
+4. Comparar a silhueta do HUB com a referência e planejar a próxima etapa de relevo, mercado e jardim sem mudar os serviços existentes.
+
 ## PR #37 · Próxima verificação do Nexus v26 (2026-12-13)
 
 1. Conferir a CI e a identidade do JAR do último commit da PR. Manter o merge manual.

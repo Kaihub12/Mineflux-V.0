@@ -35,11 +35,11 @@ const concreteAndLight={
 };
 const colors=D.palette.map(s=>concreteAndLight[s]||colorOf(s)), cut=$("cut");
 const reactorRadius=16;
-const glass=D.palette.map(s=>["minecraft:light_blue_stained_glass","minecraft:cyan_stained_glass","mineflux:flux_core_glass"].includes(s));
+const glass=D.palette.map(s=>["minecraft:purple_stained_glass","minecraft:light_blue_stained_glass","minecraft:cyan_stained_glass","mineflux:flux_core_glass"].includes(s));
 function reactorGlass(p,x,y,z){return glass[p]&&y>D.floor&&Math.abs(x)<=reactorRadius&&Math.abs(z)<=reactorRadius;}
 const chamberGlass=D.palette.indexOf("mineflux:flux_core_glass");
 const visible=(p,x,y,z)=>p>=0&&!(p===chamberGlass&&D.version>=25&&$("hideChamber").checked&&
-    Math.hypot(x,z)<=8.1&&y>D.floor&&y<=D.floor+D.reactorHeight);
+    Math.hypot(x,z)<=10&&y>D.floor&&y<=D.floor+D.reactorHeight);
 cut.min=D.minY;cut.max=D.maxY;cut.value=D.maxY;
 const canvas=$("scene"),map=$("map"),ctx=map.getContext("2d");
 const gl=canvas.getContext("webgl",{antialias:true,alpha:false});
@@ -176,7 +176,7 @@ function focusLiving(){
  cut.value=D.maxY;dirty=true;
  if(!program){setMode("living");return;}
  [centerX,centerY,centerZ]=livingCenters[livingChoice];
- if(livingChoice===0){az=.16;el=.06;zoom=14.5;}
+ if(livingChoice===0){az=.16;el=.06;zoom=10.2;}
  else{az=livingChoice===1?Math.PI:0.76;el=.35;zoom=5.5;}
  setMode("3d");
 }

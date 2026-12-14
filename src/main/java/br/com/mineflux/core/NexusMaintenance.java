@@ -29,6 +29,21 @@ public final class NexusMaintenance {
         if(previous==11||previous==12)HubLayout.clearProvisionalEvolution(sink);
         NexusCandidate.Sink erase=(x,y,z,material)->sink.set(x,y,z,"minecraft:air");
         if(previous>=11&&previous<=24)LegacyReactorV24.clear(previous,erase);
+        if(previous>=12 && previous<=26){
+            // O pórtico antigo abria o corredor depois de erguer as paredes.
+            // Respeitar a última escrita evita limpar os vãos usados pelos jogadores.
+            var occupied=new LinkedHashSet<NexusCandidate.P>();
+            NexusCandidate.Sink record=(x,y,z,b)->{
+                if(y<=HubLayout.FLOOR)return;
+                var p=new NexusCandidate.P(x,y,z);
+                if(b.equals("air"))occupied.remove(p);
+                else occupied.add(p);
+            };
+            LegacyWorkshop.build(record);
+            if(previous>=24)LegacyWorkshop.trim(record);
+            for(var p:occupied)erase.set(p.x(),p.y(),p.z(),"air");
+        }
+        if(previous==26)LegacyReactorV26.clear(erase);
         if(previous==25)LegacyReactorV25.clear(erase);
         if(previous>=11&&previous<24){
             ArcaneWorkshop.clearOldRotors(erase);

@@ -1,3 +1,10 @@
+## Nexus v27 · Cidadela industrial arcana (2026-12-14)
+
+- [x] Ampliar o cristal, integrar runas aos pilares e destacar a entrada da praça.
+- [x] Alinhar a fundição à ponte oeste e reconstruir o salão, os fornos e a área de carga.
+- [x] Iniciar a pedreira, a galeria monumental e a fachada dos Arcanos.
+- [ ] Conferir proporções e distância de renderização no cliente. Avaliar a continuidade do relevo entre ilhas, a estação de carga do mercado e os terraços do jardim a partir da referência aprovada.
+
 ## 0.17.0 · Nexus v26 · Revisão da praça central (2026-12-13)
 
 - [x] Dar ao reator uma silhueta única, liberar a linha de visão do ponto de chegada e distinguir grafite, vidro, conduítes e cristal.
