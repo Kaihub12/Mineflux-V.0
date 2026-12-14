@@ -1,3 +1,8 @@
+## 0.17.0 — MineFlux Launcher (candidato, 2026-12-14)
+
+- Nova entrada `MINEFLUX.cmd`, interface Windows com JOGAR, atualizar/reparar código local, diagnóstico, quatro perfis, instalação do motor Prism, conta Microsoft, importação de mundo e restauração. Instância dedicada fora do checkout. O Prism instala dependências e mantém autenticação oficial; não distribui cliente alterado.
+- Integra detecção OpenGL/heap e mods opcionais existentes, backup e validação do JAR local. Sem alteração de mecânicas, layout ou versão. Atualização remota de releases, Mesa automático e testes reais pendentes; CI Python e JAR exigidos antes de merge.
+
 ## 0.17.0 — MineFlux Performance (candidato, 2026-12-14)
 
 - Tela cliente no menu inicial e M com quatro perfis, RAM física, threads, renderer/OpenGL e heap ativo. Mínimo reduz partículas, números flutuantes, animações Nexus, minimapa e empunhadura especial; mantém mecânicas e tutorial. Backup/restauração de valores locais; não toca saves nem configurações de servidor.
