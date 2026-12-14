@@ -40,7 +40,7 @@ public static class MineFluxGL {
     public static string[] Probe(string dll,bool mesa) {
         // Load exact path, in this disposable subprocess only.
         if(mesa && !SetDllDirectory(System.IO.Path.GetDirectoryName(dll))) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"SetDllDirectory");
-        IntPtr lib=LoadLibraryEx(dll,IntPtr.Zero,8);
+        IntPtr lib=LoadLibraryEx(dll,IntPtr.Zero,0x1100);
         if(lib==IntPtr.Zero) throw new Exception("LoadLibrary failed: "+Marshal.GetLastWin32Error());
         var create=(Create)Fn(lib,"wglCreateContext",typeof(Create));
         var current=(Current)Fn(lib,"wglMakeCurrent",typeof(Current));
@@ -93,7 +93,7 @@ if($mesa){
     $dll = Join-Path $MesaDir 'opengl32.dll'
     if(-not (Test-Path -LiteralPath (Join-Path $MesaDir 'libgallium_wgl.dll') -PathType Leaf)){throw 'libgallium_wgl.dll ausente.'}
     $env:GALLIUM_DRIVER='llvmpipe'
-    $env:LIBGL_ALWAYS_SOFTWARE='true'
+    $env:LIBGL_ALWAYS_SOFTWARE='1'
 }else{
     $dll = Join-Path $env:SystemRoot 'System32\opengl32.dll'
 }
