@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Extrator LZMA portátil (2026-12-14)
+
+Em Windows 10 sem codec LZMA, o launcher baixa automaticamente o 7zr.exe oficial 26.03 (~589 KB), valida SHA-256 fixado e extrai as duas DLLs x64. Não exige 7-Zip instalado nem administrador. Reutiliza o arquivo Mesa previamente verificado em mesa-archives; CI Windows e execução real pendentes.
+
+
 ## Launcher responsivo e extração automática (2026-12-14)
 
 JOGAR / REPARAR usa GPU nativa quando possível; com Mesa automático ativo, baixa, verifica, extrai e prepara o Java isolado em sequência. A janela recebe logs e porcentagem do download de um processo de trabalho separado. Arquivo verificado permanece em mesa-archives para novas tentativas. O tar do Windows extrai automaticamente, com alternativa 7-Zip instalado. CI e execução real pendentes.
