@@ -257,7 +257,7 @@ function Get-MesaPackage{
    Assert-Safe $file $cache
    if(-not(Test-Path -LiteralPath $file -PathType Leaf) -or (Get-HashOrNull $file) -ne $m.hashes.$n){$valid=$false}
   }
-  if($valid){return $cache}
+  if($valid){Log ('Mesa ja extraido em '+$cache);return $cache}
   throw 'Cache Mesa alterado. Renomeie a pasta mesa-cache e tente novamente.'
  }
  if(Test-Path -LiteralPath $cache){throw 'Cache Mesa incompleto. Renomeie a pasta mesa-cache e tente novamente.'}
@@ -314,6 +314,10 @@ function Enable-AutoMesa([string]$jdk=''){
  Assert-Closed
  # Download and extract first, even if Java needs to be selected afterwards.
  $mesa=Get-MesaPackage
+ if($state.mesaJava){
+  try{$existing=Get-Hardware (Split-Path $state.mesaJava -Parent);if((Test-GlCore $existing.gl) -and $existing.gl.renderer -match 'llvmpipe'){return $existing}}catch{Log ('Java Mesa anterior: '+$_.Exception.Message)}
+  $state.mesaJava=$null
+ }
  if(-not $jdk){$jdk=Find-Java21}
  if(-not (Resolve-Java21 $jdk)){throw ('Mesa ja extraido em '+$mesa+'. JDK 21 x64 nao localizado. Instale o JDK ou selecione-o no launcher e tente novamente.')}
  $m=New-MesaJava $jdk $mesa
@@ -504,6 +508,7 @@ function Start-LauncherWork([string]$task,[hashtable]$options){
    $ProgressPreference='SilentlyContinue'
    . $launcher -Library
    $state=@{mesaJava=$opts.mesaJava}
+   $launchExe=$null
    function Log($message){Write-Information -MessageData ([string]$message) -InformationAction Continue}
    try{
     switch($task){
@@ -517,8 +522,8 @@ function Start-LauncherWork([string]$task,[hashtable]$options){
       Log 'Compilando e preparando a instancia...'
       $backup=Prepare-Instance $p $state.mesaJava
       Log ('Backup: '+$backup)
-      Log 'Abrindo Prism para login e jogo.'
-      Open-Prism $exe $true ([bool]$state.mesaJava)
+      Log 'Instancia preparada; abrindo Prism para login e jogo.'
+      $launchExe=$exe
      }
      'Mesa' {$h=Enable-AutoMesa $opts.jdk;Log ($h|ConvertTo-Json -Depth 5)}
      'MesaManual' {
@@ -539,7 +544,7 @@ function Start-LauncherWork([string]$task,[hashtable]$options){
      }
      default {throw 'Tarefa desconhecida.'}
     }
-    [pscustomobject]@{minefluxResult=$true;ok=$true;mesaJava=$state.mesaJava;error=''}
+    [pscustomobject]@{minefluxResult=$true;ok=$true;mesaJava=$state.mesaJava;launchExe=$launchExe;error=''}
    }catch{
     [pscustomobject]@{minefluxResult=$true;ok=$false;mesaJava=$state.mesaJava;error=$_.Exception.Message}
    }
@@ -560,7 +565,10 @@ $timer.Add_Tick({
  foreach($item in $items){
   if($item.PSObject.Properties['minefluxResult']){
    $state.mesaJava=$item.mesaJava
-   if($item.ok){Log 'Etapa concluida.'}else{Log ('ERRO: '+$item.error)}
+   if($item.ok){
+    Log 'Etapa concluida.'
+    if($item.launchExe){try{Open-Prism $item.launchExe $true ([bool]$state.mesaJava)}catch{Log ('ERRO ao abrir Prism: '+$_.Exception.Message)}}
+   }else{Log ('ERRO: '+$item.error)}
   }else{Log ([string]$item)}
  }
  if($job.State -in @('Completed','Failed','Stopped')){
