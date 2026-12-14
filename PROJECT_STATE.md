@@ -1,3 +1,7 @@
+## Materiais do Nexus v28 (2026-12-14)
+
+Base `07f374a` após a integração da #39. Os modelos ponderados usam proporção 4/1/1 para reduzir a repetição sem alterar IDs ou saves. O validador antigo só aceitava um modelo por bloco. Agora verifica variantes, transparência e a correspondência dos recursos no JAR. CoreTest, ArcanaSim, exportação da prévia e validação dos 39 PNGs passaram. A prévia WebGL usa a cor média do modelo principal e não mostra os detalhes das variantes.
+
 ## Nexus v28 · Relevo e travessias (2026-12-14)
 
 Base `bd14863` após integração da #38. O gerador cria a superfície rochosa antes dos distritos e acrescenta cabos e fachadas após os edifícios. A casca acompanha a altura dos vizinhos para reduzir o volume gerado. A prévia passou de 324.131 para 437.993 blocos.

@@ -1,3 +1,7 @@
+## Materiais do Nexus v28 (2026-12-14)
+
+Redesenhamos 22 texturas e acrescentamos 12 variantes. O vidro da câmara perdeu a borda contínua, o cobre distingue os tubos dos conduítes ciano e a oficina ganhou grelhas esparsas. O layout permanece na v28 e a troca de recursos dispensa reconstrução do HUB.
+
 ## 0.17.0 · Nexus v28 (2026-12-14)
 
 - Acrescentamos escarpas estratificadas, cabos nas dez pontes e coberturas com lanternins no mercado.

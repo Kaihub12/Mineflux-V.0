@@ -1,3 +1,7 @@
+## Materiais do Nexus v28 (2026-12-14)
+
+No cliente NeoForge, verificar o piso da praça de perto e de longe, o cristal visto pela ponte sul e as grelhas na fachada da fundição. Conferir a orientação dos tubos horizontais, que ainda usam a mesma face em todos os lados. Comparar com `docs/materiais_nexus.png` e verificar o log de carregamento dos modelos antes da integração manual.
+
 ## Revisão em jogo do Nexus v28 (2026-12-14)
 
 1. Conferir o JAR e a CI do commit da PR antes de qualquer integração manual.

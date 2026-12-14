@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mineflux:block/flux_reactor_shell"
-    }
+    "": [
+      {
+        "model": "mineflux:block/flux_reactor_shell",
+        "weight": 4
+      },
+      {
+        "model": "mineflux:block/flux_reactor_shell_1",
+        "weight": 1
+      },
+      {
+        "model": "mineflux:block/flux_reactor_shell_2",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -1,5 +1,11 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Materiais do Nexus v28 (2026-12-14)
+
+![Materiais do Nexus e amostras de piso e parede](docs/materiais_nexus.png)
+
+Os 22 materiais usam PNGs RGBA de 64 × 64 com desenho em grade de 32 × 32. Piso, aço, tijolos, painéis, carcaça e revestimento do reator têm três variantes cada. Para gerar novamente os recursos e a amostra, execute `node tools/gen_nexus_materials.cjs` com Node 22.2+ e depois `python3 tools/validate_block_textures.py`.
+
 ## Nexus v28 · Cidadela nas escarpas (2026-12-14)
 
 Uma crista de rocha liga o santuário ao jardim. Na travessia do mercado, os cabos das pontes enquadram o cristal de 17 blocos. A fundição permanece a oeste, com entrada de frente para a ponte e tubulações na fachada voltada para a pedreira.
