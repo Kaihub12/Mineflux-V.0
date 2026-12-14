@@ -1,5 +1,10 @@
 # MineFlux Launcher (experimental)
 
+## Extrator portátil automático (2026-12-14)
+
+A etapa de extração não depende mais de tar.exe ou de 7-Zip instalado. O launcher baixa `7zr.exe` oficial 26.03 de https://github.com/ip7z/7zip/releases/tag/26.03 e valida o SHA-256 publicado, armazenando-o em `%LOCALAPPDATA%/MineFlux/tools/7zip/26.03`. Reaproveita o pacote Mesa verificado de `mesa-archives` e extrai apenas as duas DLLs x64. Sem administrador, instalação global ou Python. CI e execução real pendentes.
+
+
 ## Fluxo automático corrigido
 
 A caixa Mesa automatico se necessario vem marcada. JOGAR / REPARAR testa a GPU e, se necessário, baixa a release, valida SHA256, extrai automaticamente e prepara Java. O botão Mesa automatico permite preparar sem iniciar o jogo. A janela continua recebendo progresso por worker separado. Pacote verificado fica em `%LOCALAPPDATA%/MineFlux/mesa-archives`; DLLs em `mesa-cache`. Caso o tar do Windows não leia 7z, usa 7-Zip instalado; se ambos indisponíveis, instale 7-Zip oficial e tente de novo, sem novo download. Se não houver JDK21, a extração permanece pronta e o botão Java 21 permite selecionar a instalação. Sem Python. Teste Windows e CI pendentes.
