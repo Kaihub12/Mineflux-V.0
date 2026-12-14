@@ -417,6 +417,18 @@ function Resolve-JdkPhysical([string]$path){
  Initialize-JdkPaths
  [MineFluxJdkPaths]::Resolve($path)
 }
+# Files placed beside java.exe by previous Mesa per-application deployments.
+# Never resolve or copy these from the original JDK. Use only the new verified
+# Mesa desktop GL bundle; llvmpipe does not require the D3D12 dxil runtime.
+function Test-JdkMesaOverlay([string]$root,[string]$path){
+ $bin=Join-Path $root 'bin'
+ if((Split-Path $path -Parent) -ine $bin){return $false}
+ return ((Split-Path $path -Leaf) -in @(
+  'opengl32.dll','opengl32sw.dll','libgallium_wgl.dll','libglapi.dll',
+  'dxil.dll','openglon12.dll','libEGL.dll','libGLESv1_CM.dll','libGLESv2.dll',
+  'java.exe.local','javaw.exe.local'
+ ))
+}
 function Copy-JdkTree([string]$source,[string]$destination){
  $root=(Resolve-JdkPhysical $source).TrimEnd('\')
  Assert-Safe $root $root
@@ -424,15 +436,21 @@ function Copy-JdkTree([string]$source,[string]$destination){
  if(Test-Path -LiteralPath $destination){throw 'Destino Java ja existe.'}
  if($destination.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Destino dentro do JDK original.'}
  $ancestry=New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
- $limits=@{items=0;bytes=[long]0;links=0}
+ $limits=@{items=0;bytes=[long]0;links=0;overlays=0}
  function Copy-JdkNode([string]$src,[string]$dst,[int]$depth){
   if($depth -gt 64){throw 'Profundidade excessiva no JDK.'}
   $limits.items++
   if($limits.items -gt 50000){throw 'Quantidade excessiva de arquivos no JDK.'}
+  # Check the lexical bin entry before touching it: broken links cannot be resolved.
+  if(Test-JdkMesaOverlay $root $src){
+   $limits.overlays++
+   Log ('Ignorando overlay grafico antigo na copia: '+(Split-Path $src -Leaf))
+   return
+  }
   $item=Get-Item -LiteralPath $src -Force
   $actual=$item.FullName
   if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){
-   $actual=Resolve-JdkPhysical $item.FullName
+   try{$actual=Resolve-JdkPhysical $item.FullName}catch{throw ('Nao foi possivel resolver link do JDK: '+$src+'; '+$_.Exception.Message)}
    if($actual -ine $root -and -not $actual.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){
     throw ('Link externo ao JDK bloqueado: '+$src+' -> '+$actual)
    }
@@ -457,7 +475,7 @@ function Copy-JdkTree([string]$source,[string]$destination){
  try{
   Copy-JdkNode $root $destination 0
   if(-not(Resolve-Java21 $destination)){throw 'Copia nao contem JDK 21 x64 completo.'}
-  Log ('Java isolado copiado; '+$limits.links+' links internos convertidos em arquivos/pastas normais.')
+  Log ('Java isolado copiado; '+$limits.links+' links internos materializados, '+$limits.overlays+' overlays antigos ignorados.')
  }catch{
   if(Test-Path -LiteralPath $destination){Remove-Item -LiteralPath $destination -Recurse -Force}
   throw
@@ -469,7 +487,7 @@ function New-MesaJava([string]$jdk,[string]$mesa){
  foreach($f in @('opengl32.dll','libgallium_wgl.dll')){if(-not(Test-Path -LiteralPath (Join-Path $mesa $f) -PathType Leaf)){throw "DLL ausente: $f"}}
  Log 'Testando OpenGL do Mesa...'
  $sourceProbe=Get-Hardware $mesa
- if(-not $sourceProbe.gl.core -or $sourceProbe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa original nao confirmou contexto Core llvmpipe.'}
+ if(-not(Test-GlCore $sourceProbe.gl) -or $sourceProbe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa original nao confirmou contexto Core llvmpipe.'}
  $dest=Join-Path $Data ('java-mesa\'+[guid]::NewGuid().ToString('N'))
  Assert-Safe $dest $Data
  New-Item -ItemType Directory -Path (Split-Path $dest -Parent) -Force|Out-Null
@@ -480,7 +498,7 @@ function New-MesaJava([string]$jdk,[string]$mesa){
  foreach($exe in @('java.exe','javaw.exe')){Write-Text (Join-Path $bin ($exe+'.local')) 'MineFlux isolated Mesa'}
  Log 'Validando Java isolado com Mesa...'
  $probe=Get-Hardware $bin
- if(-not $probe.gl.core -or $probe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa isolado nao confirmou contexto Core llvmpipe.'}
+ if(-not(Test-GlCore $probe.gl) -or $probe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa isolado nao confirmou contexto Core llvmpipe.'}
  [pscustomobject]@{java=Join-Path $bin 'javaw.exe';hardware=$probe}
 }
 function Prepare-Instance($profile,[string]$javaPath=''){
