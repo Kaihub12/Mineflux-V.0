@@ -690,5 +690,19 @@
   "gui.mineflux.arcana.kind.venda": "Venda",
   "gui.mineflux.arcana.kind.coleta": "Coleta",
   "gui.mineflux.arcana.kind.corte": "Corte",
-  "gui.mineflux.arcana.kind.suporte": "Suporte"
+  "gui.mineflux.arcana.kind.suporte": "Suporte",
+  "performance.mineflux.menu": "Desemp.",
+  "performance.mineflux.title": "Desempenho MineFlux",
+  "performance.mineflux.minimum": "MÍNIMO",
+  "performance.mineflux.medium": "MÉDIO",
+  "performance.mineflux.maximum": "MÁXIMO",
+  "performance.mineflux.automatic": "AUTOMÁTICO",
+  "performance.mineflux.restore": "Restaurar backup",
+  "performance.mineflux.ready": "Selecione um perfil para aplicar.",
+  "performance.mineflux.applied": "Aplicado. Reinicie para atualizar todos os recursos.",
+  "performance.mineflux.restored": "Restaurado. Reinicie para atualizar todos os recursos.",
+  "performance.mineflux.no_backup": "Nenhum backup local disponível.",
+  "performance.mineflux.error": "Falha: %s. Verifique a pasta de backups.",
+  "performance.mineflux.recommended": "Perfil recomendado: %s",
+  "performance.mineflux.prelaunch": "RAM e mods: use o configurador antes de iniciar."
 }
