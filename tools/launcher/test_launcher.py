@@ -47,4 +47,40 @@ class LauncherTests(unittest.TestCase):
             root=Path(tmp)
             with self.assertRaises(ValueError):m.safe_path(root/".."/"outside",root)
 
+
+    def test_dev_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"test with spaces"
+            args,env=m.dev_test_command(root,1536)
+            self.assertEqual(args[-1],"runPerformanceTest")
+            self.assertEqual(env["MINEFLUX_DEV_TEST_DIR"],str(root.resolve()))
+            self.assertEqual(env["MINEFLUX_DEV_TEST_HEAP"],"1536")
+            with self.assertRaises(ValueError):m.dev_test_command(root,99999)
+    def test_dev_plan_and_restore(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"test"
+            root.mkdir()
+            world=root/"saves"/"old"
+            world.mkdir(parents=True);(world/"level.dat").write_bytes(b"keep")
+            changes=m.plan_dev_test(root,"MÍNIMO",set())
+            self.assertTrue(all(p not in world.parents and p!=world for p in changes))
+            self.assertNotIn(root/"instance.cfg",changes)
+            m.perf.transaction(root,changes)
+            self.assertTrue((root/"options.txt").is_file())
+            m.restore_latest(root,dev=True)
+            self.assertFalse((root/"options.txt").exists())
+            self.assertEqual((world/"level.dat").read_bytes(),b"keep")
+    def test_dev_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);src=root/"old";src.mkdir();(src/"level.dat").write_bytes(b"world")
+            dst=m.copy_world(src,root/"dev",dev=True)
+            self.assertEqual(dst,root/"dev"/"saves"/"old")
+            self.assertEqual((src/"level.dat").read_bytes(),b"world")
+            with self.assertRaises(ValueError):m.copy_world(src,root/"dev",dev=True)
+    def test_dev_duplicate_mineflux(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);mods=root/"mods";mods.mkdir()
+            with zipfile.ZipFile(mods/"mineflux.jar","w") as z:z.writestr("META-INF/neoforge.mods.toml",'[[mods]]\nmodId="mineflux"\n')
+            with self.assertRaises(ValueError):m.plan_dev_test(root,"MÍNIMO",set())
+
 if __name__=="__main__":unittest.main()

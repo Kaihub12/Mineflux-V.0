@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## MineFlux Launcher — teste NeoForge (2026-12-14)
+
+O botão **Testar mod (NeoForge)** executa o código-fonte em um cliente de desenvolvimento isolado, sem depender do Prism ou da lista de perfis do Launcher oficial. Usa DevLogin para autenticação Microsoft licenciada. Aplica os perfis, heap e mods de desempenho elegíveis antes do teste. Saves em `%LOCALAPPDATA%/MineFlux/dev-test/saves`; importe somente cópias. O botão JOGAR continua usando Prism. [Manual](tools/launcher/README.md). CI e teste real pendentes.
+
+
 ## MineFlux Launcher — candidato (2026-12-14)
 
 Abra `MINEFLUX.cmd` para usar a interface própria de instalação, diagnóstico, perfis, importação de mundos e jogo. O backend Prism oficial gerencia Minecraft/NeoForge e login Microsoft com licença Java, sem depender de `launcher_profiles.json`. Dados persistentes em `%LOCALAPPDATA%/MineFlux`, fora da pasta de código. [Manual](tools/launcher/README.md). Requer Python 3.11+ e JDK 21 para build local. Atualizar/reparar recompila a versão do código local, não baixa novos commits; distribuição de releases e Mesa isolado automático pendentes. CI e execução Windows pendentes.

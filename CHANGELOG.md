@@ -1,3 +1,7 @@
+## 0.17.0 — Launcher: teste NeoForge (candidato, 2026-12-14)
+
+- Adiciona `runPerformanceTest` autenticado via DevLogin, com heap e pasta de teste independentes, sem alterar o `runClient` convencional nem o modo Prism. Interface permite testar o código-fonte com perfis e mods elegíveis, restaurar e importar cópias dos mundos. Console Gradle separado. Nenhuma alteração de autenticação ou mecânicas. CI e teste real pendentes.
+
 ## 0.17.0 — MineFlux Launcher (candidato, 2026-12-14)
 
 - Nova entrada `MINEFLUX.cmd`, interface Windows com JOGAR, atualizar/reparar código local, diagnóstico, quatro perfis, instalação do motor Prism, conta Microsoft, importação de mundo e restauração. Instância dedicada fora do checkout. O Prism instala dependências e mantém autenticação oficial; não distribui cliente alterado.

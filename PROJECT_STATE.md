@@ -1,3 +1,7 @@
+## Launcher — teste NeoForge (candidato, 2026-12-14)
+
+Base main `fb1c97b` após integração da PR #43. Nova execução `runPerformanceTest` com `devLogin = true`, diretório e heap dedicados, sem mudar `runClient` existente. UI usa detecção WGL, download dos mods elegíveis, backup transacional e importação de cópias em `%LOCALAPPDATA%/MineFlux/dev-test`. O mod é carregado do código-fonte; JAR MineFlux duplicado bloqueia início. O console Gradle/DevLogin é separado da UI para não capturar credenciais. Prism preservado. OpenGL 1.1 bloqueia execução; Mesa manual. Desenvolvimento autorizado, não distribuição do Minecraft sem licença. Testes unitários adicionados; execução real, CI, JAR e compatibilidade conjunta dos mods pendentes.
+
 ## MineFlux Launcher — candidato (2026-12-14)
 
 Base main `95dc0e1` após PR #42. Nova UI Windows independente dos perfis do Launcher oficial, usa CLI documentada do Prism, instância separada, componentes Minecraft 1.21.1/NeoForge definidos no projeto, heap com chaves confirmadas, mods via configurador existente, backup transacional, importação por cópia sem sobrescrever mundo. Autenticação delegada ao Prism sem interceptar credenciais. Build local do JAR e verificação de versão/ID, reparo via recompilação; atualização automática remota de artefatos não implementada. Diagnóstico GDI Generic/OpenGL 1.1 bloqueia lançamento; Mesa permanece manual e não testado. Testes Python adicionados à CI, sem resultado confirmado. UI/Prism/Java/downloads e jogo real pendentes. Não mesclar sem CI e JAR.
