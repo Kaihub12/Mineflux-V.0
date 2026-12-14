@@ -193,6 +193,105 @@ function Find-Java21{
  foreach($dir in $folders){if(Test-Path -LiteralPath $dir){$candidates+=@(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue|ForEach-Object {$_.FullName})}}
  foreach($candidate in $candidates){$found=Resolve-Java21 $candidate;if($found){return $found}}
 }
+# Fixed upstream release; reject assets lacking a published SHA-256 digest.
+$MesaVersion='25.3.3'
+function Get-MesaAsset($release,[string]$version){
+ $name='mesa3d-'+$version+'-release-msvc.7z'
+ if($release.tag_name -cne $version -or $release.draft -or $release.prerelease){throw 'Release Mesa inesperada.'}
+ $assets=@($release.assets|Where-Object {$_.name -ceq $name})
+ if($assets.Count -ne 1){throw 'Pacote Mesa MSVC nao encontrado na release oficial.'}
+ $a=$assets[0]
+ $url='https://github.com/pal1000/mesa-dist-win/releases/download/'+$version+'/'+$name
+ if($a.browser_download_url -cne $url -or $a.digest -notmatch '^sha256:[a-fA-F0-9]{64}$' -or $a.size -le 0 -or $a.size -gt 1073741824){throw 'Metadados Mesa invalidos ou SHA256 ausente.'}
+ $a
+}
+function Get-MesaPackage{
+ $cache=Join-Path $Data ('mesa-cache\'+$MesaVersion)
+ Assert-Safe $cache $Data
+ $dllNames=@('opengl32.dll','libgallium_wgl.dll')
+ $marker=Join-Path $cache 'verified.json'
+ if(Test-Path -LiteralPath $marker -PathType Leaf){
+  $m=(Read-Text $marker)|ConvertFrom-Json
+  $valid=$m.version -ceq $MesaVersion
+  foreach($n in $dllNames){
+   $file=Join-Path $cache $n
+   Assert-Safe $file $cache
+   if(-not(Test-Path -LiteralPath $file -PathType Leaf) -or (Get-HashOrNull $file) -ne $m.hashes.$n){$valid=$false}
+  }
+  if($valid){return $cache}
+  throw 'Cache Mesa alterado. Renomeie a pasta mesa-cache e tente novamente.'
+ }
+ if(Test-Path -LiteralPath $cache){throw 'Cache Mesa incompleto. Renomeie a pasta mesa-cache e tente novamente.'}
+ $headers=@{'User-Agent'='MineFluxLauncher/2.1';Accept='application/vnd.github+json'}
+ $release=Invoke-RestMethod -Uri ('https://api.github.com/repos/pal1000/mesa-dist-win/releases/tags/'+$MesaVersion) -Headers $headers -TimeoutSec 40 -MaximumRedirection 0
+ $asset=Get-MesaAsset $release $MesaVersion
+ $stage=Join-Path $Data ('mesa-download-'+[guid]::NewGuid().ToString('N'))
+ Assert-Safe $stage $Data
+ New-Item -ItemType Directory -Path $stage -Force|Out-Null
+ try{
+  $archive=Join-Path $stage 'mesa.7z'
+  Log ('Baixando Mesa3D '+$MesaVersion+' da release original ('+[math]::Round($asset.size/1MB)+' MB)...')
+  Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $archive -Headers @{'User-Agent'='MineFluxLauncher/2.1'} -TimeoutSec 600
+  if((Get-Item -LiteralPath $archive).Length -ne $asset.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ine $asset.digest.Substring(7)){throw 'Integridade do pacote Mesa invalida.'}
+  $tar=Join-Path $env:SystemRoot 'System32\tar.exe'
+  if(-not(Test-Path -LiteralPath $tar -PathType Leaf)){throw 'tar.exe do Windows indisponivel. Use Mesa manual.'}
+  $entries=@(& $tar -tf $archive)
+  if($LASTEXITCODE -ne 0){throw 'Windows tar nao consegue ler o pacote 7z. Use Mesa manual.'}
+  $selected=@()
+  foreach($n in $dllNames){
+   $matches=@($entries|Where-Object {$_ -cmatch ('^(?:\./)?x64/'+[regex]::Escape($n)+'$')})
+   if($matches.Count -ne 1){throw ('DLL x64 ausente ou ambigua: '+$n)}
+   $selected+=$matches[0]
+  }
+  # Only extract the two exact verified release entries; do not execute upstream scripts.
+  $extract=Join-Path $stage 'extract'
+  New-Item -ItemType Directory -Path $extract|Out-Null
+  & $tar -xf $archive -C $extract @selected | Out-Host
+  if($LASTEXITCODE -ne 0){throw 'Extracao Mesa falhou.'}
+  $ready=Join-Path $stage 'ready'
+  New-Item -ItemType Directory -Path $ready|Out-Null
+  $hashes=@{}
+  foreach($n in $dllNames){
+   $source=Join-Path $extract ('x64\'+$n)
+   Assert-Safe $source $extract
+   if(-not(Test-Path -LiteralPath $source -PathType Leaf)){throw ('DLL nao extraida: '+$n)}
+   Copy-Item -LiteralPath $source -Destination (Join-Path $ready $n)
+   $hashes[$n]=Get-HashOrNull (Join-Path $ready $n)
+  }
+  $gl=Invoke-WglProbe $ready
+  if(-not(Test-GlCore $gl) -or $gl.renderer -notmatch 'llvmpipe'){throw 'Pacote Mesa nao confirmou llvmpipe OpenGL 3.2 Core.'}
+  Write-Text (Join-Path $ready 'verified.json') (@{version=$MesaVersion;archiveDigest=$asset.digest;hashes=$hashes}|ConvertTo-Json -Depth 4)
+  New-Item -ItemType Directory -Path (Split-Path $cache -Parent) -Force|Out-Null
+  [IO.Directory]::Move($ready,$cache)
+  return $cache
+ }finally{if(Test-Path -LiteralPath $stage){Remove-Item -LiteralPath $stage -Recurse -Force}}
+}
+function Test-GlCore($gl){
+ if(-not $gl -or -not $gl.core){return $false}
+ $m=[regex]::Match([string]$gl.version,'^(\d+)\.(\d+)')
+ if(-not $m.Success){return $false}
+ return ([version]($m.Groups[1].Value+'.'+$m.Groups[2].Value) -ge [version]'3.2')
+}
+function Enable-AutoMesa {
+ Assert-Closed
+ $jdk=Find-Java21
+ if(-not $jdk){$jdk=Folder 'Selecione o JDK 21 x64 (raiz ou bin)'}
+ if(-not (Resolve-Java21 $jdk)){throw 'JDK 21 x64 necessario para preparar Mesa.'}
+ $mesa=Get-MesaPackage
+ $m=New-MesaJava $jdk $mesa
+ $state.mesaJava=$m.java
+ Log ('Mesa isolado selecionado: '+$m.java)
+ return $m.hardware
+}
+function Get-LaunchHardware {
+ # Prefer native GPU, unless a Mesa installation was explicitly selected.
+ if($state.mesaJava){return (Get-Hardware (Split-Path $state.mesaJava -Parent))}
+ $native=$null
+ try{$native=Get-Hardware}catch{Log ('Diagnostico nativo: '+$_.Exception.Message)}
+ if($native -and (Test-GlCore $native.gl)){return $native}
+ if([Windows.Forms.MessageBox]::Show('OpenGL nativo insuficiente ou nao confirmado. Baixar e testar Mesa3D isolado? Pode ser muito lento. Nenhum driver do Windows sera alterado.','MineFlux','YesNo') -ne 'Yes'){throw 'Mesa nao autorizado; jogo nao iniciado.'}
+ return (Enable-AutoMesa)
+}
 function New-MesaJava([string]$jdk,[string]$mesa){
  $jdk=Resolve-Java21 $jdk;$mesa=(Resolve-Path -LiteralPath $mesa).Path
  if(-not $jdk){throw 'JDK 21 x64 nao localizado. Selecione a pasta que contem bin\javac.exe e o arquivo release; a pasta bin tambem e aceita.'}
@@ -332,7 +431,7 @@ function Button($name,$x,$y,$width,[scriptblock]$action){
 Button 'JOGAR / REPARAR' 20 430 240 {
  $exe=Get-Prism;if(-not $exe){throw 'Instale o Prism primeiro.'}
  Assert-Closed
- $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
+ $h=Get-LaunchHardware
  Log ($h|ConvertTo-Json -Depth 5)
  $p=Select-Profile $h $mode.SelectedItem $sodium.Checked
  Log ("Perfil "+$p.mode+" / "+$p.heap+" MiB / "+($p.mods -join ', '))
@@ -353,7 +452,12 @@ Button 'Instalar Prism' 440 430 160 {
  if($LASTEXITCODE -ne 0){throw 'Instalacao falhou.'}
 }
 Button 'Conta Microsoft' 610 430 170 {$exe=Get-Prism;if(-not $exe){throw 'Prism ausente.'};Open-Prism $exe $false $false}
-Button 'Mesa isolado' 20 480 240 {
+Button 'Mesa automatico' 20 480 240 {
+ if([Windows.Forms.MessageBox]::Show('Baixar Mesa3D original e preparar Java isolado? Nenhum driver sera alterado.','MineFlux','YesNo') -ne 'Yes'){return}
+ $h=Enable-AutoMesa
+ Log ($h|ConvertTo-Json -Depth 5)
+}
+Button 'Mesa manual' 270 530 160 {
  if([Windows.Forms.MessageBox]::Show('Use DLLs x64 confiaveis da release original do Mesa. Sera feita uma copia do JDK, sem alterar Windows. Continuar?','MineFlux','YesNo') -ne 'Yes'){return}
  Assert-Closed
  $mesa=Folder 'Pasta x64 do Mesa3D (DLLs)';if(-not $mesa){return}
@@ -377,5 +481,5 @@ Button 'Pasta MineFlux' 20 530 240 {New-Item -ItemType Directory -Path $Data -Fo
 Log ('Dados: '+$Data)
 Log 'Java 21 x64, conta Microsoft licenciada. Python nao necessario.'
 Log 'Use M > Desemp. no jogo para as opcoes do MineFlux.'
-Log 'Mesa: selecione somente DLLs confiaveis; carregamento LWJGL precisa ser verificado.'
+Log 'Mesa automatico: download verificado quando necessario; confirme llvmpipe no F3.'
 [void]$form.ShowDialog()
