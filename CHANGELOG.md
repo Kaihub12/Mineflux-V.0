@@ -1,3 +1,8 @@
+## 0.17.0 — Launcher Windows sem Python (candidato, 2026-12-14)
+
+- Atalhos do jogador passam a PowerShell/WinForms; diagnóstico WGL em C# isolado. Perfis, heap, downloads com verificação, build local, backups e importação de mundos; autenticação continua Prism.
+- Opção experimental Mesa: cópia exclusiva do JDK21, DLLs x64 locais confiáveis e teste llvmpipe, sem tocar drivers do Windows. Sem redistribuição de DLLs. Configurações do MineFlux via tela Java. Python legado não é acionado pelo jogador; modo de teste da PR #44 ainda separado. CI Windows e teste real pendentes.
+
 ## 0.17.0 — MineFlux Launcher (candidato, 2026-12-14)
 
 - Nova entrada `MINEFLUX.cmd`, interface Windows com JOGAR, atualizar/reparar código local, diagnóstico, quatro perfis, instalação do motor Prism, conta Microsoft, importação de mundo e restauração. Instância dedicada fora do checkout. O Prism instala dependências e mantém autenticação oficial; não distribui cliente alterado.
