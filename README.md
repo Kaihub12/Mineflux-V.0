@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Java isolado com links internos (2026-12-14)
+
+A preparação do Mesa aceita JDK 21 com junções e links internos: resolve o caminho físico e materializa os arquivos na cópia isolada, sem modificar a instalação original. Destinos externos e ciclos continuam bloqueados. Cache Mesa preservado. CI e teste real pendentes.
+
+
 ## Extrator LZMA portátil (2026-12-14)
 
 Em Windows 10 sem codec LZMA, o launcher baixa automaticamente o 7zr.exe oficial 26.03 (~589 KB), valida SHA-256 fixado e extrai as duas DLLs x64. Não exige 7-Zip instalado nem administrador. Reutiliza o arquivo Mesa previamente verificado em mesa-archives; CI Windows e execução real pendentes.

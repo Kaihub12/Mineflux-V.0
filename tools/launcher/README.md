@@ -1,5 +1,10 @@
 # MineFlux Launcher (experimental)
 
+## JDK com junções e links
+
+O launcher agora resolve o caminho físico do JDK escolhido e materializa links internos na cópia isolada. Não segue links externos nem ciclos; mensagens indicam o caminho bloqueado. Se um destino externo for necessário, selecione outro JDK 21 x64. Não precisa baixar o Mesa novamente. CI e execução real pendentes.
+
+
 ## Extrator portátil automático (2026-12-14)
 
 A etapa de extração não depende mais de tar.exe ou de 7-Zip instalado. O launcher baixa `7zr.exe` oficial 26.03 de https://github.com/ip7z/7zip/releases/tag/26.03 e valida o SHA-256 publicado, armazenando-o em `%LOCALAPPDATA%/MineFlux/tools/7zip/26.03`. Reaproveita o pacote Mesa verificado de `mesa-archives` e extrai apenas as duas DLLs x64. Sem administrador, instalação global ou Python. CI e execução real pendentes.

@@ -1,3 +1,7 @@
+## Validação prioritária — JDK com links (2026-12-14)
+
+Confirmar CI completa e JAR. Reabrir launcher na máquina que apresentou JDK contem links ou juncoes. Verificar cache Mesa reaproveitado, cópia do JDK, quantidade de links materializados, Java isolado e WGL; confirmar renderer no F3. Se houver link externo, registrar caminho e selecionar JDK íntegro. Não mesclar antes de CI/JAR.
+
 ## Validação prioritária — extrator LZMA (2026-12-14)
 
 Confirmar CI completa e JAR. Reabrir launcher no Windows 10 que apresentou erro de codec; verificar reutilização do pacote Mesa, download único do 7zr, extração seletiva, preparação do JDK e teste WGL, depois F3. Não mesclar antes de CI/JAR.
