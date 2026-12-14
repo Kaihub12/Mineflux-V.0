@@ -1,6 +1,7 @@
 # Windows PowerShell 5.1 x64; no Python runtime.
 param([switch]$Library)
 $ErrorActionPreference='Stop'
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
 $Project=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Data=Join-Path $env:LOCALAPPDATA 'MineFlux'
 $Prism=Join-Path $Data 'prism'
@@ -48,7 +49,8 @@ function Get-Hardware([string]$MesaDir=''){
 function Select-Profile($hardware,[string]$mode,[bool]$sodium){
  $gl=$hardware.gl
  if($gl.version -notmatch '^(\d+)\.(\d+)'){throw 'OpenGL desconhecido.'}
- $version=[version]("$($Matches[1]).$($Matches[2])")
+ $match=[regex]::Match($gl.version,'^(\d+)\.(\d+)')
+ $version=[version]($match.Groups[1].Value+'.'+$match.Groups[2].Value)
  if(-not $gl.core -or $version -lt [version]'3.2'){throw 'OpenGL 3.2 Core indisponivel. Use driver oficial ou Mesa isolado.'}
  $software=$gl.renderer -match 'llvmpipe|softpipe|GDI Generic|software|swiftshader|d3d12'
  if($software -or ($mode -eq 'AUTOMATICO' -and ($hardware.ram -lt 7 -or $hardware.cores -lt 4 -or $hardware.cpu -match 'celeron|pentium|atom' -or $version -lt [version]'4.5'))){$mode='MINIMO'}
@@ -147,7 +149,7 @@ function Invoke-Transaction([hashtable]$changes){
     New-Item -ItemType Directory -Force -Path (Split-Path $r.path -Parent)|Out-Null
     $temp=$r.path+'.mineflux-'+[guid]::NewGuid().ToString('N')
     Copy-Item -LiteralPath $changes[$r.path] -Destination $temp
-    try{if(Test-Path -LiteralPath $r.path){[IO.File]::Replace($temp,$r.path,$null)}else{[IO.File]::Move($temp,$r.path)}}finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
+    try{if(Test-Path -LiteralPath $r.path){[IO.File]::Replace($temp,$r.path,[NullString]::Value)}else{[IO.File]::Move($temp,$r.path)}}finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
    }elseif(Test-Path -LiteralPath $r.path){Remove-Item -LiteralPath $r.path -Force}
   }
   $manifest.state='applied';Write-Text $mp ($manifest|ConvertTo-Json -Depth 6)
@@ -179,6 +181,9 @@ function Prepare-Instance($profile,[string]$javaPath=''){
  if(-not(Test-Path -LiteralPath $jar)){throw 'JAR ausente.'}
  $ids=@(Get-ModIds $jar)
  if($ids.Count -ne 1 -or $ids[0] -ne 'mineflux'){throw 'JAR MineFlux invalido.'}
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ $z=[IO.Compression.ZipFile]::OpenRead($jar)
+ try{$entry=$z.GetEntry('META-INF/MANIFEST.MF');if(-not $entry){throw 'Manifesto ausente.'};$reader=New-Object IO.StreamReader($entry.Open());try{$manifest=$reader.ReadToEnd()}finally{$reader.Dispose()};if($manifest -notmatch ('(?m)^Implementation-Version: '+[regex]::Escape($info.mod_version)+'\r?
  $stage=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-'+[guid]::NewGuid().ToString('N'))
  New-Item -ItemType Directory -Path $stage|Out-Null
  try{
@@ -256,6 +261,265 @@ $sodium=New-Object Windows.Forms.CheckBox;$sodium.Text='Confirmo GPU/driver comp
 $log=New-Object Windows.Forms.TextBox;$log.Multiline=$true;$log.ReadOnly=$true;$log.ScrollBars='Vertical';$log.BackColor=[Drawing.Color]::FromArgb(10,18,32);$log.ForeColor=[Drawing.Color]::White;$log.Font=New-Object Drawing.Font('Consolas',10);$log.SetBounds(20,110,760,305);$log.Anchor='Top,Bottom,Left,Right';$form.Controls.Add($log)
 function Log($text){$log.AppendText([string]$text+$NL);$log.Refresh()}
 $state=@{mesaJava=$null;busy=$false}
+# Reuse the isolated Java selected by the previous successful setup.
+$cfgRaw=Read-Text (Join-Path $Instance 'instance.cfg')
+if($cfgRaw -match '(?m)^JavaPath=(.+)
+$buttons=New-Object System.Collections.ArrayList
+function Folder([string]$label){$dialog=New-Object Windows.Forms.FolderBrowserDialog;$dialog.Description=$label;if($dialog.ShowDialog() -eq 'OK'){$dialog.SelectedPath}}
+function Button($name,$x,$y,$width,[scriptblock]$action){
+ $b=New-Object Windows.Forms.Button;$b.Text=$name;$b.SetBounds($x,$y,$width,38);$b.Anchor='Bottom,Left';$b.ForeColor=[Drawing.Color]::Black;$b.BackColor=[Drawing.Color]::LightGray
+ $b.Tag=$action
+ $b.Add_Click({param($sender,$e)
+  if($state.busy){return};$state.busy=$true
+  foreach($item in $buttons){$item.Enabled=$false}
+  try{& $sender.Tag}catch{Log ("ERRO: "+$_.Exception.Message);[Windows.Forms.MessageBox]::Show($_.Exception.Message,'MineFlux')|Out-Null}
+  finally{$state.busy=$false;foreach($item in $buttons){$item.Enabled=$true}}
+ })
+ $form.Controls.Add($b);[void]$buttons.Add($b)
+}
+Button 'JOGAR / REPARAR' 20 430 240 {
+ $exe=Get-Prism;if(-not $exe){throw 'Instale o Prism primeiro.'}
+ Assert-Closed
+ $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
+ Log ($h|ConvertTo-Json -Depth 5)
+ $p=Select-Profile $h $mode.SelectedItem $sodium.Checked
+ Log ("Perfil "+$p.mode+" / "+$p.heap+" MiB / "+($p.mods -join ', '))
+ Log 'Compilando e preparando a instancia... acompanhe o console.'
+ $backup=Prepare-Instance $p $state.mesaJava
+ Log ("Backup: "+$backup);Log 'O Prism gerencia o login Microsoft e o jogo.'
+ Open-Prism $exe $true ([bool]$state.mesaJava)
+}
+Button 'Diagnostico' 270 430 160 {Log ((Get-Hardware)|ConvertTo-Json -Depth 5)}
+Button 'Instalar Prism' 440 430 160 {
+ if(Get-Prism){Log 'Prism ja instalado.';return}
+ if([Windows.Forms.MessageBox]::Show('Instalar Prism oficial via winget?','MineFlux','YesNo') -ne 'Yes'){return}
+ & winget.exe install --exact --id PrismLauncher.PrismLauncher
+ if($LASTEXITCODE -ne 0){throw 'Instalacao falhou.'}
+}
+Button 'Conta Microsoft' 610 430 170 {$exe=Get-Prism;if(-not $exe){throw 'Prism ausente.'};Open-Prism $exe $false $false}
+Button 'Mesa isolado' 20 480 240 {
+ if([Windows.Forms.MessageBox]::Show('Use DLLs x64 confiaveis da release original do Mesa. Sera feita uma copia do JDK, sem alterar Windows. Continuar?','MineFlux','YesNo') -ne 'Yes'){return}
+ Assert-Closed
+ $mesa=Folder 'Pasta x64 do Mesa3D (DLLs)';if(-not $mesa){return}
+ $jdk=Folder 'Raiz do JDK 21 x64';if(-not $jdk){return}
+ $m=New-MesaJava $jdk $mesa;$state.mesaJava=$m.java
+ Log ($m.hardware|ConvertTo-Json -Depth 5);Log ('Java Mesa para esta sessao: '+$m.java)
+}
+Button 'Voltar ao nativo' 270 480 160 {$state.mesaJava=$null;Log 'Renderizador nativo selecionado.'}
+Button 'Importar mundo' 440 480 160 {$src=Folder 'Mundo antigo (level.dat)';if($src){Import-World $src;Log 'Mundo copiado.'}}
+Button 'Restaurar backup' 610 480 170 {
+ Assert-Closed
+ $b=Folder 'Pasta de backup dentro de .mineflux-backups';if($b){Restore-Backup $b;Log 'Backup restaurado.'}
+}
+Button 'Pasta MineFlux' 20 530 240 {New-Item -ItemType Directory -Path $Data -Force|Out-Null;Start-Process explorer.exe ('"{0}"' -f $Data)}
+Log ('Dados: '+$Data)
+Log 'Java 21 x64, conta Microsoft licenciada. Python nao necessario.'
+Log 'Use M > Desemp. no jogo para as opcoes do MineFlux.'
+Log 'Mesa: selecione somente DLLs confiaveis; carregamento LWJGL precisa ser verificado.'
+[void]$form.ShowDialog()
+){
+ $previous=$Matches[1].Trim().Replace('/','\')
+ $mesaRoot=Join-Path $Data 'java-mesa'
+ if($previous.StartsWith($mesaRoot+'\',[StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $previous -PathType Leaf)){
+  Assert-Safe $previous $mesaRoot
+  $state.mesaJava=$previous
+ }
+}
+$buttons=New-Object System.Collections.ArrayList
+function Folder([string]$label){$dialog=New-Object Windows.Forms.FolderBrowserDialog;$dialog.Description=$label;if($dialog.ShowDialog() -eq 'OK'){$dialog.SelectedPath}}
+function Button($name,$x,$y,$width,[scriptblock]$action){
+ $b=New-Object Windows.Forms.Button;$b.Text=$name;$b.SetBounds($x,$y,$width,38);$b.Anchor='Bottom,Left';$b.ForeColor=[Drawing.Color]::Black;$b.BackColor=[Drawing.Color]::LightGray
+ $b.Tag=$action
+ $b.Add_Click({param($sender,$e)
+  if($state.busy){return};$state.busy=$true
+  foreach($item in $buttons){$item.Enabled=$false}
+  try{& $sender.Tag}catch{Log ("ERRO: "+$_.Exception.Message);[Windows.Forms.MessageBox]::Show($_.Exception.Message,'MineFlux')|Out-Null}
+  finally{$state.busy=$false;foreach($item in $buttons){$item.Enabled=$true}}
+ })
+ $form.Controls.Add($b);[void]$buttons.Add($b)
+}
+Button 'JOGAR / REPARAR' 20 430 240 {
+ $exe=Get-Prism;if(-not $exe){throw 'Instale o Prism primeiro.'}
+ Assert-Closed
+ $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
+ Log ($h|ConvertTo-Json -Depth 5)
+ $p=Select-Profile $h $mode.SelectedItem $sodium.Checked
+ Log ("Perfil "+$p.mode+" / "+$p.heap+" MiB / "+($p.mods -join ', '))
+ Log 'Compilando e preparando a instancia... acompanhe o console.'
+ $backup=Prepare-Instance $p $state.mesaJava
+ Log ("Backup: "+$backup);Log 'O Prism gerencia o login Microsoft e o jogo.'
+ Open-Prism $exe $true ([bool]$state.mesaJava)
+}
+Button 'Diagnostico' 270 430 160 {Log ((Get-Hardware)|ConvertTo-Json -Depth 5)}
+Button 'Instalar Prism' 440 430 160 {
+ if(Get-Prism){Log 'Prism ja instalado.';return}
+ if([Windows.Forms.MessageBox]::Show('Instalar Prism oficial via winget?','MineFlux','YesNo') -ne 'Yes'){return}
+ & winget.exe install --exact --id PrismLauncher.PrismLauncher
+ if($LASTEXITCODE -ne 0){throw 'Instalacao falhou.'}
+}
+Button 'Conta Microsoft' 610 430 170 {$exe=Get-Prism;if(-not $exe){throw 'Prism ausente.'};Open-Prism $exe $false $false}
+Button 'Mesa isolado' 20 480 240 {
+ if([Windows.Forms.MessageBox]::Show('Use DLLs x64 confiaveis da release original do Mesa. Sera feita uma copia do JDK, sem alterar Windows. Continuar?','MineFlux','YesNo') -ne 'Yes'){return}
+ Assert-Closed
+ $mesa=Folder 'Pasta x64 do Mesa3D (DLLs)';if(-not $mesa){return}
+ $jdk=Folder 'Raiz do JDK 21 x64';if(-not $jdk){return}
+ $m=New-MesaJava $jdk $mesa;$state.mesaJava=$m.java
+ Log ($m.hardware|ConvertTo-Json -Depth 5);Log ('Java Mesa para esta sessao: '+$m.java)
+}
+Button 'Voltar ao nativo' 270 480 160 {$state.mesaJava=$null;Log 'Renderizador nativo selecionado.'}
+Button 'Importar mundo' 440 480 160 {$src=Folder 'Mundo antigo (level.dat)';if($src){Import-World $src;Log 'Mundo copiado.'}}
+Button 'Restaurar backup' 610 480 170 {
+ Assert-Closed
+ $b=Folder 'Pasta de backup dentro de .mineflux-backups';if($b){Restore-Backup $b;Log 'Backup restaurado.'}
+}
+Button 'Pasta MineFlux' 20 530 240 {New-Item -ItemType Directory -Path $Data -Force|Out-Null;Start-Process explorer.exe ('"{0}"' -f $Data)}
+Log ('Dados: '+$Data)
+Log 'Java 21 x64, conta Microsoft licenciada. Python nao necessario.'
+Log 'Use M > Desemp. no jogo para as opcoes do MineFlux.'
+Log 'Mesa: selecione somente DLLs confiaveis; carregamento LWJGL precisa ser verificado.'
+[void]$form.ShowDialog()
+)){throw 'Versao do JAR divergente.'}}finally{$z.Dispose()}
+ $stage=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-'+[guid]::NewGuid().ToString('N'))
+ New-Item -ItemType Directory -Path $stage|Out-Null
+ try{
+  $cfg=Join-Path $Instance 'instance.cfg';$pack=Join-Path $Instance 'mmc-pack.json'
+  if(Test-Path -LiteralPath $pack){
+   $old=(Read-Text $pack)|ConvertFrom-Json
+   $mc=$old.components|Where-Object {$_.uid -eq 'net.minecraft'};$neo=$old.components|Where-Object {$_.uid -eq 'net.neoforged'}
+   if($mc.version -ne '1.21.1' -or $neo.version -ne $info.neo_version){throw 'Loader divergente. Atualize via Prism.'}
+  }elseif(Test-Path -LiteralPath $cfg){throw 'Instancia parcial: mmc-pack.json ausente.'}
+  $changes=@{}
+  if(-not(Test-Path -LiteralPath $pack)){
+   $file=Join-Path $stage 'mmc-pack.json'
+   Write-Text $file (@{formatVersion=1;components=@(@{uid='net.minecraft';version='1.21.1';important=$true},@{uid='net.neoforged';version=$info.neo_version})}|ConvertTo-Json -Depth 6)
+   $changes[$pack]=$file
+  }
+  $raw=Read-Text $cfg;if(-not $raw){$raw='name=MineFlux'+$NL+'InstanceType=OneSix'+$NL}
+  $settings=@{OverrideMemory='true';MinMemAlloc=256;MaxMemAlloc=$profile.heap}
+  if($javaPath){$settings.OverrideJavaLocation='true';$settings.AutomaticJava='false';$settings.JavaPath=$javaPath.Replace('\','/')}
+  elseif($raw -match '(?m)^JavaPath=.*[/\\]java-mesa[/\\]'){$settings.OverrideJavaLocation='false';$settings.JavaPath=''}
+  $file=Join-Path $stage 'instance.cfg';Write-Text $file (Set-Settings $raw $settings);$changes[$cfg]=$file
+  $opt=Join-Path $Game 'options.txt';$file=Join-Path $stage 'options.txt';Write-Text $file (Set-Settings (Read-Text $opt) $Modes[$profile.mode] ':');$changes[$opt]=$file
+  # MineFlux TOML settings remain controlled by the existing native Java screen.
+  $payload=@{mineflux=$jar}
+  foreach($id in $profile.mods){$payload[$id]=Get-Download $id $stage}
+  $modsDir=Join-Path $Game 'mods'
+  foreach($existing in Get-ChildItem -LiteralPath $modsDir -Filter '*.jar' -File -ErrorAction SilentlyContinue){
+   Assert-Safe $existing.FullName $Instance
+   $ids=@(Get-ModIds $existing.FullName)
+   $managed=@($ids|Where-Object {$_ -eq 'mineflux' -or $Projects.ContainsKey($_)})
+   if($managed.Count){
+    if($ids.Count -ne 1){throw 'JAR combinado nao alterado.'}
+    $id=$managed[0]
+    if(-not $payload.ContainsKey($id) -or (Split-Path $payload[$id] -Leaf) -ne $existing.Name){$changes[$existing.FullName]=$null}
+   }
+  }
+  foreach($id in $payload.Keys){
+   $dest=Join-Path $modsDir (Split-Path $payload[$id] -Leaf)
+   if(Test-Path -LiteralPath $dest){$ids=@(Get-ModIds $dest);if($ids.Count -ne 1 -or $ids[0] -ne $id){throw 'Colisao de JAR.'}}
+   $changes[$dest]=$payload[$id]
+  }
+  Assert-Closed
+  Invoke-Transaction $changes
+ }finally{Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue}
+}
+function Open-Prism([string]$exe,[bool]$play,[bool]$mesa){
+ New-Item -ItemType Directory -Path $Prism -Force|Out-Null
+ $args=@('--dir',('"{0}"' -f $Prism));if($play){$args+=@('--launch','MineFlux')}
+ $oldDriver=$env:GALLIUM_DRIVER;$oldSoftware=$env:LIBGL_ALWAYS_SOFTWARE
+ try{
+  if($mesa){$env:GALLIUM_DRIVER='llvmpipe';$env:LIBGL_ALWAYS_SOFTWARE='true'}
+  Start-Process -FilePath $exe -ArgumentList $args
+ }finally{$env:GALLIUM_DRIVER=$oldDriver;$env:LIBGL_ALWAYS_SOFTWARE=$oldSoftware}
+}
+function Import-World([string]$src){
+ Assert-Closed;$src=(Resolve-Path -LiteralPath $src).Path
+ if(-not(Test-Path -LiteralPath (Join-Path $src 'level.dat') -PathType Leaf)){throw 'Selecione a pasta do mundo com level.dat.'}
+ $dest=Join-Path (Join-Path $Game 'saves') (Split-Path $src -Leaf)
+ Assert-Safe $dest $Instance;Assert-Safe $src $src
+ if(Test-Path -LiteralPath $dest){throw 'Ja existe mundo com esse nome.'}
+ if($dest.StartsWith($src.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Origem contem o destino.'}
+ foreach($item in Get-ChildItem -LiteralPath $src -Recurse -Force){Assert-Safe $item.FullName $src}
+ New-Item -ItemType Directory -Path (Split-Path $dest -Parent) -Force|Out-Null
+ $stage=$dest+'.copy-'+[guid]::NewGuid().ToString('N')
+ try{Copy-Item -LiteralPath $src -Destination $stage -Recurse;[IO.Directory]::Move($stage,$dest)}catch{if(Test-Path -LiteralPath $stage){Remove-Item -LiteralPath $stage -Recurse -Force};throw}
+}
+if($Library){return}
+if(-not [Environment]::Is64BitProcess){throw 'Windows PowerShell x64 necessario.'}
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+[Windows.Forms.Application]::EnableVisualStyles()
+$form=New-Object Windows.Forms.Form
+$form.Text='MineFlux Launcher';$form.Width=820;$form.Height=640;$form.MinimumSize=New-Object Drawing.Size(750,580);$form.StartPosition='CenterScreen';$form.BackColor=[Drawing.Color]::FromArgb(16,24,39);$form.ForeColor=[Drawing.Color]::White
+$head=New-Object Windows.Forms.Label;$head.Text='MINEFLUX  /  LAUNCHER';$head.Font=New-Object Drawing.Font('Segoe UI',22,[Drawing.FontStyle]::Bold);$head.ForeColor=[Drawing.Color]::Turquoise;$head.SetBounds(18,15,760,44);$form.Controls.Add($head)
+$mode=New-Object Windows.Forms.ComboBox;$mode.DropDownStyle='DropDownList';$mode.Items.AddRange(@('AUTOMATICO','MINIMO','MEDIO','MAXIMO'));$mode.SelectedIndex=0;$mode.SetBounds(20,72,190,30);$form.Controls.Add($mode)
+$sodium=New-Object Windows.Forms.CheckBox;$sodium.Text='Confirmo GPU/driver compativeis com Sodium';$sodium.SetBounds(225,72,540,30);$form.Controls.Add($sodium)
+$log=New-Object Windows.Forms.TextBox;$log.Multiline=$true;$log.ReadOnly=$true;$log.ScrollBars='Vertical';$log.BackColor=[Drawing.Color]::FromArgb(10,18,32);$log.ForeColor=[Drawing.Color]::White;$log.Font=New-Object Drawing.Font('Consolas',10);$log.SetBounds(20,110,760,305);$log.Anchor='Top,Bottom,Left,Right';$form.Controls.Add($log)
+function Log($text){$log.AppendText([string]$text+$NL);$log.Refresh()}
+$state=@{mesaJava=$null;busy=$false}
+# Reuse the isolated Java selected by the previous successful setup.
+$cfgRaw=Read-Text (Join-Path $Instance 'instance.cfg')
+if($cfgRaw -match '(?m)^JavaPath=(.+)
+$buttons=New-Object System.Collections.ArrayList
+function Folder([string]$label){$dialog=New-Object Windows.Forms.FolderBrowserDialog;$dialog.Description=$label;if($dialog.ShowDialog() -eq 'OK'){$dialog.SelectedPath}}
+function Button($name,$x,$y,$width,[scriptblock]$action){
+ $b=New-Object Windows.Forms.Button;$b.Text=$name;$b.SetBounds($x,$y,$width,38);$b.Anchor='Bottom,Left';$b.ForeColor=[Drawing.Color]::Black;$b.BackColor=[Drawing.Color]::LightGray
+ $b.Tag=$action
+ $b.Add_Click({param($sender,$e)
+  if($state.busy){return};$state.busy=$true
+  foreach($item in $buttons){$item.Enabled=$false}
+  try{& $sender.Tag}catch{Log ("ERRO: "+$_.Exception.Message);[Windows.Forms.MessageBox]::Show($_.Exception.Message,'MineFlux')|Out-Null}
+  finally{$state.busy=$false;foreach($item in $buttons){$item.Enabled=$true}}
+ })
+ $form.Controls.Add($b);[void]$buttons.Add($b)
+}
+Button 'JOGAR / REPARAR' 20 430 240 {
+ $exe=Get-Prism;if(-not $exe){throw 'Instale o Prism primeiro.'}
+ Assert-Closed
+ $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
+ Log ($h|ConvertTo-Json -Depth 5)
+ $p=Select-Profile $h $mode.SelectedItem $sodium.Checked
+ Log ("Perfil "+$p.mode+" / "+$p.heap+" MiB / "+($p.mods -join ', '))
+ Log 'Compilando e preparando a instancia... acompanhe o console.'
+ $backup=Prepare-Instance $p $state.mesaJava
+ Log ("Backup: "+$backup);Log 'O Prism gerencia o login Microsoft e o jogo.'
+ Open-Prism $exe $true ([bool]$state.mesaJava)
+}
+Button 'Diagnostico' 270 430 160 {Log ((Get-Hardware)|ConvertTo-Json -Depth 5)}
+Button 'Instalar Prism' 440 430 160 {
+ if(Get-Prism){Log 'Prism ja instalado.';return}
+ if([Windows.Forms.MessageBox]::Show('Instalar Prism oficial via winget?','MineFlux','YesNo') -ne 'Yes'){return}
+ & winget.exe install --exact --id PrismLauncher.PrismLauncher
+ if($LASTEXITCODE -ne 0){throw 'Instalacao falhou.'}
+}
+Button 'Conta Microsoft' 610 430 170 {$exe=Get-Prism;if(-not $exe){throw 'Prism ausente.'};Open-Prism $exe $false $false}
+Button 'Mesa isolado' 20 480 240 {
+ if([Windows.Forms.MessageBox]::Show('Use DLLs x64 confiaveis da release original do Mesa. Sera feita uma copia do JDK, sem alterar Windows. Continuar?','MineFlux','YesNo') -ne 'Yes'){return}
+ Assert-Closed
+ $mesa=Folder 'Pasta x64 do Mesa3D (DLLs)';if(-not $mesa){return}
+ $jdk=Folder 'Raiz do JDK 21 x64';if(-not $jdk){return}
+ $m=New-MesaJava $jdk $mesa;$state.mesaJava=$m.java
+ Log ($m.hardware|ConvertTo-Json -Depth 5);Log ('Java Mesa para esta sessao: '+$m.java)
+}
+Button 'Voltar ao nativo' 270 480 160 {$state.mesaJava=$null;Log 'Renderizador nativo selecionado.'}
+Button 'Importar mundo' 440 480 160 {$src=Folder 'Mundo antigo (level.dat)';if($src){Import-World $src;Log 'Mundo copiado.'}}
+Button 'Restaurar backup' 610 480 170 {
+ Assert-Closed
+ $b=Folder 'Pasta de backup dentro de .mineflux-backups';if($b){Restore-Backup $b;Log 'Backup restaurado.'}
+}
+Button 'Pasta MineFlux' 20 530 240 {New-Item -ItemType Directory -Path $Data -Force|Out-Null;Start-Process explorer.exe ('"{0}"' -f $Data)}
+Log ('Dados: '+$Data)
+Log 'Java 21 x64, conta Microsoft licenciada. Python nao necessario.'
+Log 'Use M > Desemp. no jogo para as opcoes do MineFlux.'
+Log 'Mesa: selecione somente DLLs confiaveis; carregamento LWJGL precisa ser verificado.'
+[void]$form.ShowDialog()
+){
+ $previous=$Matches[1].Trim().Replace('/','\')
+ $mesaRoot=Join-Path $Data 'java-mesa'
+ if($previous.StartsWith($mesaRoot+'\',[StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $previous -PathType Leaf)){
+  Assert-Safe $previous $mesaRoot
+  $state.mesaJava=$previous
+ }
+}
 $buttons=New-Object System.Collections.ArrayList
 function Folder([string]$label){$dialog=New-Object Windows.Forms.FolderBrowserDialog;$dialog.Description=$label;if($dialog.ShowDialog() -eq 'OK'){$dialog.SelectedPath}}
 function Button($name,$x,$y,$width,[scriptblock]$action){
