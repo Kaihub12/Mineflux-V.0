@@ -1,3 +1,7 @@
+## Mesa automático — correção de responsividade (2026-12-14)
+
+Usuário relatou travamento da interface e falha no fluxo automático. PR #50 agora usa Start-Job para operações demoradas e Timer WinForms para receber resultados, logs e porcentagem, bloqueando ações concorrentes e fechamento durante operação. Download streaming com limites, SHA256 e arquivo persistente; extração imediata seletiva pelo tar ou 7-Zip instalado. Extração ocorre antes da descoberta do JDK, cache reaproveitado. GPU nativa preferida; fallback automático configurável, teste WGL obrigatório; Prism iniciado pelo processo principal. Se tar/7-Zip ou JDK ausentes, erro explícito e pacote preservado. Não altera drivers, saves ou autenticação. Testes de integridade e fallback simulados adicionados. Não houve execução Windows, download real ou teste F3 neste ambiente; CI/JAR pendentes.
+
 ## Mesa automático (candidato, 2026-12-14)
 
 Base `d0fb805` após PR #49. Download sob demanda no frontend PowerShell, versão selecionada 25.3.3 MSVC, API original pal1000/mesa-dist-win com digest SHA256 obrigatório e tamanho limitado. Windows tar extrai apenas duas entradas x64; cache local verifica hashes e teste WGL precede utilização. OpenGL nativo suficiente evita download; fallback exige consentimento, JDK21 e confirmação llvmpipe. Mesa manual preservado; Sodium excluído em software. Não altera sistema, saves nem autenticação. O digest e pacote ainda precisam ser verificados em execução real; tar Windows pode não suportar 7z. CI/JAR e F3 pendentes.
