@@ -1,3 +1,7 @@
+## 0.17.0 — Mesa3D sob demanda (candidato, 2026-12-14)
+
+- Integra fallback Mesa ao launcher sem Python: download versionado e verificado da release original, extração seletiva x64, cache, teste WGL e preparação de Java isolado. GPU nativa permanece preferida; confirmação do usuário antes do download; opção manual preservada. Não inclui binários no JAR. CI e teste real pendentes.
+
 ## 0.17.0 — Correção WGL e Java (2026-12-14)
 
 - Corrige captura de saída/código WGL, explicita P/Invoke Unicode, adiciona compilação C# à CI e testa Mesa original antes da cópia. Busca JDK21 x64 automaticamente e aceita pasta bin ou raiz. CI e teste real pendentes.
