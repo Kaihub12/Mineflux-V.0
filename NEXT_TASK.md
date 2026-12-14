@@ -1,3 +1,7 @@
+## Validação prioritária — Mesa automático (2026-12-14)
+
+Exigir CI completa e JAR antes do merge. Em Windows 10 x64 com JDK21, testar GPU nativa suficiente (sem download), fallback GDI Generic, consentimento, digest da release, extração 7z pelo tar do Windows, cache, rejeição de arquivo alterado, ausência de Sodium em llvmpipe e F3. Confirmar que não há alterações globais ou perda de saves. Manter alternativa manual se API, tar ou dependências falharem.
+
 ## Validação prioritária — WGL e Java (2026-12-14)
 
 Confirmar CI completa e JAR. Em Windows, executar Diagnostico e Mesa isolado com DLLs x64 originais, validar JDK21 detectado e contexto llvmpipe. Se falhar, registrar código e stderr; não ignorar requisitos. Validar F3 antes de declarar integração concluída.
