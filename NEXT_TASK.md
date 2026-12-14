@@ -1,3 +1,7 @@
+## Validação prioritária — overlays Mesa (2026-12-14)
+
+Confirmar CI completa e JAR. Reabrir launcher na máquina com erro bin/dxil.dll; verificar log de overlays ignorados, cópia do Java, teste WGL e renderer no F3. Outros links externos não devem ser liberados. Preservar JDK original, cache Mesa e saves. Não mesclar antes da validação.
+
 ## Validação prioritária — JDK com links (2026-12-14)
 
 Confirmar CI completa e JAR. Reabrir launcher na máquina que apresentou JDK contem links ou juncoes. Verificar cache Mesa reaproveitado, cópia do JDK, quantidade de links materializados, Java isolado e WGL; confirmar renderer no F3. Se houver link externo, registrar caminho e selecionar JDK íntegro. Não mesclar antes de CI/JAR.
