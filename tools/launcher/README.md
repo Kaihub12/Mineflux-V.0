@@ -1,5 +1,10 @@
 # MineFlux Launcher (experimental)
 
+## Mesa automático (candidato)
+
+Clique JOGAR / REPARAR: se a GPU nativa não confirmar OpenGL 3.2 Core, o launcher oferece Mesa automático. Também há botão Mesa automatico e opção Mesa manual. A versão escolhida é 25.3.3 MSVC x64 da [release original](https://github.com/pal1000/mesa-dist-win/releases/tag/25.3.3). O download exige SHA256 da API GitHub e tamanho correspondente; usa tar.exe do Windows para extrair duas DLLs x64 sem executar instaladores. Cache em `%LOCALAPPDATA%/MineFlux/mesa-cache`. Requer internet no primeiro download, JDK21 local e suporte 7z no tar. Se falhar, use opção manual com DLLs confiáveis. O Java isolado continua em `%LOCALAPPDATA%/MineFlux/java-mesa`. Verifique llvmpipe no F3, pois WGL isolado não garante o carregamento pelo LWJGL. Sem Python, sem mudança de driver global ou autenticação. CI e execução real pendentes.
+
+
 ## Nova entrada sem Python (candidato)
 
 Abra `MINEFLUX.cmd` (Windows PowerShell 5.1 x64, JDK 21). Esta entrada usa WinForms e C# para WGL, não Python. Instale Prism pelo botão e configure uma conta Microsoft licenciada; o mod é compilado localmente. A instalação e os saves permanecem no caminho Prism documentado abaixo. Aplique as opções específicas do MineFlux pelo menu M → Desemp. no jogo.
