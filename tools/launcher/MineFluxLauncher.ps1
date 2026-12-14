@@ -205,6 +205,45 @@ function Get-MesaAsset($release,[string]$version){
  if($a.browser_download_url -cne $url -or $a.digest -notmatch '^sha256:[a-fA-F0-9]{64}$' -or $a.size -le 0 -or $a.size -gt 1073741824){throw 'Metadados Mesa invalidos ou SHA256 ausente.'}
  $a
 }
+function Test-MesaArchive([string]$path,$asset){
+ if(-not(Test-Path -LiteralPath $path -PathType Leaf)){return $false}
+ return ((Get-Item -LiteralPath $path).Length -eq $asset.size -and (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $asset.digest.Substring(7))
+}
+function Expand-MesaArchive([string]$archive,[string]$extract){
+ $tar=Join-Path $env:SystemRoot 'System32\tar.exe'
+ $dllNames=@('opengl32.dll','libgallium_wgl.dll')
+ $ok=$false
+ if(Test-Path -LiteralPath $tar -PathType Leaf){
+  try{
+   $entries=@(& $tar -tf $archive 2>$null)
+   if($LASTEXITCODE -ne 0){throw 'tar nao leu 7z'}
+   $selected=@()
+   foreach($n in $dllNames){
+    $found=@($entries|Where-Object {$_ -cmatch ('^(?:\./)?x64/'+[regex]::Escape($n)+'$')})
+    if($found.Count -ne 1){throw ('Entrada x64 ausente: '+$n)}
+    $selected+=$found[0]
+   }
+   & $tar -xf $archive -C $extract @selected | Out-Host
+   if($LASTEXITCODE -ne 0){throw 'tar falhou na extracao'}
+   $ok=$true
+  }catch{Log ('Extrator Windows: '+$_.Exception.Message)}
+ }
+ if(-not $ok){
+  $paths=@("$env:ProgramFiles\7-Zip\7z.exe","$env:LOCALAPPDATA\Programs\7-Zip\7z.exe")
+  $cmd=Get-Command 7z.exe -ErrorAction SilentlyContinue
+  if($cmd){$paths+=$cmd.Source}
+  $seven=$paths|Where-Object {Test-Path -LiteralPath $_ -PathType Leaf}|Select-Object -First 1
+  if(-not $seven){throw 'O tar do Windows nao conseguiu extrair 7z e o 7-Zip nao esta instalado. Instale 7-Zip oficial e tente novamente; o download verificado foi preservado.'}
+  Log 'Usando 7-Zip instalado para extracao automatica.'
+  & $seven x $archive ('-o'+$extract) '-y' 'x64\opengl32.dll' 'x64\libgallium_wgl.dll' | Out-Host
+  if($LASTEXITCODE -ne 0){throw '7-Zip falhou; pacote verificado preservado.'}
+ }
+ foreach($n in $dllNames){
+  $p=Join-Path $extract ('x64\'+$n)
+  Assert-Safe $p $extract
+  if(-not(Test-Path -LiteralPath $p -PathType Leaf)){throw ('DLL nao extraida: '+$n)}
+ }
+}
 function Get-MesaPackage{
  $cache=Join-Path $Data ('mesa-cache\'+$MesaVersion)
  Assert-Safe $cache $Data
@@ -225,29 +264,29 @@ function Get-MesaPackage{
  $headers=@{'User-Agent'='MineFluxLauncher/2.1';Accept='application/vnd.github+json'}
  $release=Invoke-RestMethod -Uri ('https://api.github.com/repos/pal1000/mesa-dist-win/releases/tags/'+$MesaVersion) -Headers $headers -TimeoutSec 40 -MaximumRedirection 0
  $asset=Get-MesaAsset $release $MesaVersion
+ $archiveDir=Join-Path $Data 'mesa-archives'
+ Assert-Safe $archiveDir $Data
+ New-Item -ItemType Directory -Path $archiveDir -Force|Out-Null
+ $archive=Join-Path $archiveDir ($asset.name)
+ Assert-Safe $archive $archiveDir
  $stage=Join-Path $Data ('mesa-download-'+[guid]::NewGuid().ToString('N'))
  Assert-Safe $stage $Data
  New-Item -ItemType Directory -Path $stage -Force|Out-Null
  try{
-  $archive=Join-Path $stage 'mesa.7z'
-  Log ('Baixando Mesa3D '+$MesaVersion+' da release original ('+[math]::Round($asset.size/1MB)+' MB)...')
-  Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $archive -Headers @{'User-Agent'='MineFluxLauncher/2.1'} -TimeoutSec 600
-  if((Get-Item -LiteralPath $archive).Length -ne $asset.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ine $asset.digest.Substring(7)){throw 'Integridade do pacote Mesa invalida.'}
-  $tar=Join-Path $env:SystemRoot 'System32\tar.exe'
-  if(-not(Test-Path -LiteralPath $tar -PathType Leaf)){throw 'tar.exe do Windows indisponivel. Use Mesa manual.'}
-  $entries=@(& $tar -tf $archive)
-  if($LASTEXITCODE -ne 0){throw 'Windows tar nao consegue ler o pacote 7z. Use Mesa manual.'}
-  $selected=@()
-  foreach($n in $dllNames){
-   $matches=@($entries|Where-Object {$_ -cmatch ('^(?:\./)?x64/'+[regex]::Escape($n)+'$')})
-   if($matches.Count -ne 1){throw ('DLL x64 ausente ou ambigua: '+$n)}
-   $selected+=$matches[0]
-  }
-  # Only extract the two exact verified release entries; do not execute upstream scripts.
+  if(-not(Test-MesaArchive $archive $asset)){
+   $partial=Join-Path $stage 'mesa.7z'
+   Log ('Baixando Mesa3D '+$MesaVersion+' ('+[math]::Round($asset.size/1MB)+' MB)...')
+   # Avoid PowerShell 5.1 progress rendering overhead.
+   $ProgressPreference='SilentlyContinue'
+   Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $partial -Headers @{'User-Agent'='MineFluxLauncher/2.2'} -TimeoutSec 600
+   if(-not(Test-MesaArchive $partial $asset)){throw 'Integridade do pacote Mesa invalida.'}
+   if(Test-Path -LiteralPath $archive){Remove-Item -LiteralPath $archive -Force}
+   [IO.File]::Move($partial,$archive)
+  }else{Log 'Pacote Mesa ja baixado e verificado.'}
+  Log 'Extraindo automaticamente DLLs x64 do Mesa...'
   $extract=Join-Path $stage 'extract'
   New-Item -ItemType Directory -Path $extract|Out-Null
-  & $tar -xf $archive -C $extract @selected | Out-Host
-  if($LASTEXITCODE -ne 0){throw 'Extracao Mesa falhou.'}
+  Expand-MesaArchive $archive $extract
   $ready=Join-Path $stage 'ready'
   New-Item -ItemType Directory -Path $ready|Out-Null
   $hashes=@{}
@@ -258,8 +297,7 @@ function Get-MesaPackage{
    Copy-Item -LiteralPath $source -Destination (Join-Path $ready $n)
    $hashes[$n]=Get-HashOrNull (Join-Path $ready $n)
   }
-  $gl=Invoke-WglProbe $ready
-  if(-not(Test-GlCore $gl) -or $gl.renderer -notmatch 'llvmpipe'){throw 'Pacote Mesa nao confirmou llvmpipe OpenGL 3.2 Core.'}
+  Log 'Extracao concluida. DLLs verificadas e salvas no cache.'
   Write-Text (Join-Path $ready 'verified.json') (@{version=$MesaVersion;archiveDigest=$asset.digest;hashes=$hashes}|ConvertTo-Json -Depth 4)
   New-Item -ItemType Directory -Path (Split-Path $cache -Parent) -Force|Out-Null
   [IO.Directory]::Move($ready,$cache)
@@ -296,16 +334,19 @@ function New-MesaJava([string]$jdk,[string]$mesa){
  $jdk=Resolve-Java21 $jdk;$mesa=(Resolve-Path -LiteralPath $mesa).Path
  if(-not $jdk){throw 'JDK 21 x64 nao localizado. Selecione a pasta que contem bin\javac.exe e o arquivo release; a pasta bin tambem e aceita.'}
  foreach($f in @('opengl32.dll','libgallium_wgl.dll')){if(-not(Test-Path -LiteralPath (Join-Path $mesa $f) -PathType Leaf)){throw "DLL ausente: $f"}}
+ Log 'Testando OpenGL do Mesa...'
  $sourceProbe=Get-Hardware $mesa
  if(-not $sourceProbe.gl.core -or $sourceProbe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa original nao confirmou contexto Core llvmpipe.'}
  $dest=Join-Path $Data ('java-mesa\'+[guid]::NewGuid().ToString('N'))
  Assert-Safe $dest $Data
  foreach($item in Get-ChildItem -LiteralPath $jdk -Recurse -Force){if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'JDK contem links ou juncoes.'}}
  New-Item -ItemType Directory -Path (Split-Path $dest -Parent) -Force|Out-Null
+ Log 'Preparando copia isolada do Java 21...'
  Copy-Item -LiteralPath $jdk -Destination $dest -Recurse
  $bin=Join-Path $dest 'bin'
  foreach($name in @('opengl32.dll','libgallium_wgl.dll')){Copy-Item -LiteralPath (Join-Path $mesa $name) -Destination (Join-Path $bin $name) -Force}
  foreach($exe in @('java.exe','javaw.exe')){Write-Text (Join-Path $bin ($exe+'.local')) 'MineFlux isolated Mesa'}
+ Log 'Validando Java isolado com Mesa...'
  $probe=Get-Hardware $bin
  if(-not $probe.gl.core -or $probe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa isolado nao confirmou contexto Core llvmpipe.'}
  [pscustomobject]@{java=Join-Path $bin 'javaw.exe';hardware=$probe}
@@ -351,7 +392,7 @@ function Prepare-Instance($profile,[string]$javaPath=''){
   $opt=Join-Path $Game 'options.txt';$file=Join-Path $stage 'options.txt';Write-Text $file (Set-Settings (Read-Text $opt) $Modes[$profile.mode] ':');$changes[$opt]=$file
   # MineFlux TOML settings remain controlled by the existing native Java screen.
   $payload=@{mineflux=$jar}
-  foreach($id in $profile.mods){$payload[$id]=Get-Download $id $stage}
+  foreach($id in $profile.mods){Log ('Baixando/verificando '+$id+'...');$payload[$id]=Get-Download $id $stage}
   $modsDir=Join-Path $Game 'mods'
   foreach($existing in Get-ChildItem -LiteralPath $modsDir -Filter '*.jar' -File -ErrorAction SilentlyContinue){
    Assert-Safe $existing.FullName $Instance
