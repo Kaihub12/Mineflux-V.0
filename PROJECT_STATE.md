@@ -1,3 +1,7 @@
+## Correção JDK com links (2026-12-14)
+
+Base `708da96` após PR #50. Usuário confirmou extração e progresso até o teste OpenGL Mesa, mas a cópia do JDK bloqueou qualquer reparse point. Nova resolução física via GetFinalPathNameByHandleW, materialização de links internos sem copiar junções, rejeição de destino externo e ciclo, limites de profundidade, arquivos e bytes. Remove somente cópia parcial em caso de falha; preserva JDK original, Mesa e saves. Testes Windows com junções reais adicionados. CI e execução real pendentes.
+
 ## Correção LZMA no Windows 10 (2026-12-14)
 
 Usuário confirmou download Mesa 25.3.3 até 100%, mas tar.exe retornou LZMA codec is unsupported e não havia 7-Zip instalado. PR #50 passa a usar 7zr.exe portátil oficial 26.03, com SHA-256 publicado fixado no script, cache local em tools/7zip e verificação antes de executar. Extrai apenas as duas entradas DLL x64, valida presença e tamanho; preserva arquivo Mesa. Sem instalação global, privilégios ou Python. CI Windows inclui teste de extração LZMA com arquivos fictícios e rejeição de executável adulterado. Teste real e CI ainda não confirmados.
