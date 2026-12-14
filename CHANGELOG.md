@@ -1,3 +1,7 @@
+## 0.17.0 — Correção do launcher Windows (2026-12-14)
+
+- Corrigida corrupção do script PowerShell que impedia a abertura: removidas duplicações, restaurada verificação do manifesto por linha e mantidas seleção Mesa e entrada sem Python. CI Windows e teste real pendentes.
+
 ## 0.17.0 — Launcher Windows sem Python (candidato, 2026-12-14)
 
 - Atalhos do jogador passam a PowerShell/WinForms; diagnóstico WGL em C# isolado. Perfis, heap, downloads com verificação, build local, backups e importação de mundos; autenticação continua Prism.

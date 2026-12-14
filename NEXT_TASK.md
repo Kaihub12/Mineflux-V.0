@@ -1,3 +1,7 @@
+## Validação prioritária — correção do launcher Windows (2026-12-14)
+
+Conferir a CI Native launcher tests e build/JAR do commit corrigido antes de merge. Abrir MINEFLUX.cmd no Windows PowerShell 5.1, verificar interface, diagnóstico e seleção Mesa; testar com cópia de mundo e verificar F3. Nenhum resultado real presumido.
+
 ## Próxima validação — launcher sem Python (2026-12-14)
 
 Confirmar CI Windows PowerShell 5.1 e build/JAR. Validar em Windows 10 x64 com JDK 21 e conta licenciada: detecção OpenGL nativo, selecionar Mesa original, copiar Java, confirmar llvmpipe no WGL e no F3, verificar Sodium ausente em Mesa, Lithium/FerriteCore, backup e restauração, importação de uma cópia de mundo. Conferir que atalhos não iniciam Python. Testar no i5-2500. Portar depois o modo autenticado de teste da PR #44 e revisar scripts legados sem excluir ferramentas usadas pela CI.

@@ -1,3 +1,7 @@
+## Correção do launcher Windows (2026-12-14)
+
+Base `3454009` após PR #47. Erro de sintaxe reproduzido pelo usuário: substituições de texto interpretaram caracteres especiais de substituição e duplicaram partes do PowerShell. Reconstruído a partir do script íntegro `cb89492`, reaplicando alterações literalmente, validação do manifesto por linha, persistência da seleção Mesa e política de execução restrita ao subprocesso de diagnóstico. Um único ShowDialog principal. Sem alteração em mundos, autenticação ou mod. PowerShell indisponível no ambiente local; CI Windows e build/JAR pendentes.
+
 ## Launcher nativo Windows — candidato (2026-12-14)
 
 Base `fb1c97b`. Migração dos dois atalhos do jogador para PowerShell/WinForms, C# P/Invoke WGL em subprocesso, perfis/heap, downloads Modrinth com SHA512 e metadados, build JAR local, backups e importação por cópia. Mesa x64: usuário seleciona DLLs originais, copia JDK21 separado, usa `.local` e testa WGL llvmpipe antes de selecionar Java no Prism. Não distribui DLLs fornecidas nem altera sistema. WGL separado não prova seleção do renderer no Minecraft; confirmação F3 necessária. Configurações específicas MineFlux são aplicadas na tela Java M → Desemp.; TOML não editado pelo novo launcher. Python legado permanece em tools/CI, sem dependência do jogador. A PR #44 já está na main; o modo de teste permanece no frontend legado, sem migração ao launcher nativo. CI Windows e JAR, GUI, instalação e teste real pendentes. Não integrar sem verificação.
