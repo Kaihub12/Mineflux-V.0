@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## MineFlux Launcher — sem Python no jogador (candidato, 2026-12-14)
+
+`MINEFLUX.cmd` agora abre uma interface Windows PowerShell/WinForms. O mod permanece em Java; o jogador não precisa instalar Python. O Prism mantém a autenticação licenciada. O botão Mesa isolado testa DLLs x64 fornecidas pelo usuário e prepara uma cópia exclusiva do Java 21, sem modificar Windows/Java global. A seleção e o uso do Mesa são experimentais. [Manual](tools/launcher/README.md). Scripts Python antigos permanecem apenas como ferramentas legadas de desenvolvimento e testes, não são chamados pelos dois atalhos. O modo de teste da PR #44 já está na main, mas ainda precisa ser portado ao frontend nativo.
+
+
 ## MineFlux Launcher — teste NeoForge (2026-12-14)
 
 O botão **Testar mod (NeoForge)** executa o código-fonte em um cliente de desenvolvimento isolado, sem depender do Prism ou da lista de perfis do Launcher oficial. Usa DevLogin para autenticação Microsoft licenciada. Aplica os perfis, heap e mods de desempenho elegíveis antes do teste. Saves em `%LOCALAPPDATA%/MineFlux/dev-test/saves`; importe somente cópias. O botão JOGAR continua usando Prism. [Manual](tools/launcher/README.md). CI e teste real pendentes.

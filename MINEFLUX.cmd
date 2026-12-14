@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-py -3 tools\launcher\mineflux_launcher.py
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\launcher\MineFluxLauncher.ps1"
 if errorlevel 1 pause

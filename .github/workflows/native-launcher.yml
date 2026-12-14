@@ -1,0 +1,13 @@
+name: Native launcher tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  native-launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell 5.1 launcher regression tests
+        shell: powershell
+        run: ./tools/launcher/Test-Launcher.ps1
