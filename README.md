@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## MineFlux Launcher — candidato (2026-12-14)
+
+Abra `MINEFLUX.cmd` para usar a interface própria de instalação, diagnóstico, perfis, importação de mundos e jogo. O backend Prism oficial gerencia Minecraft/NeoForge e login Microsoft com licença Java, sem depender de `launcher_profiles.json`. Dados persistentes em `%LOCALAPPDATA%/MineFlux`, fora da pasta de código. [Manual](tools/launcher/README.md). Requer Python 3.11+ e JDK 21 para build local. Atualizar/reparar recompila a versão do código local, não baixa novos commits; distribuição de releases e Mesa isolado automático pendentes. CI e execução Windows pendentes.
+
+
 ## MineFlux Performance — candidato (2026-12-14)
 
 No menu inicial ou no menu **M → Desemp.**, escolha Mínimo, Médio, Máximo ou Automático. A tela usa o contexto OpenGL ativo, aplica opções vanilla e as seis chaves reais de efeitos cliente. Backup e restauração local em `mineflux-performance-backups/`. Reinicie para atualizar todos os recursos.
