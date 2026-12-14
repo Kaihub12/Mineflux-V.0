@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## MineFlux Launcher — sem Python no jogador (candidato, 2026-12-14)
+
+`MINEFLUX.cmd` agora abre uma interface Windows PowerShell/WinForms. O mod permanece em Java; o jogador não precisa instalar Python. O Prism mantém a autenticação licenciada. O botão Mesa isolado testa DLLs x64 fornecidas pelo usuário e prepara uma cópia exclusiva do Java 21, sem modificar Windows/Java global. A seleção e o uso do Mesa são experimentais. [Manual](tools/launcher/README.md). Scripts Python antigos permanecem apenas como ferramentas legadas de desenvolvimento e testes, não são chamados pelos dois atalhos. O modo de teste da PR #44 ainda precisa ser portado separadamente.
+
+
 ## MineFlux Launcher — candidato (2026-12-14)
 
 Abra `MINEFLUX.cmd` para usar a interface própria de instalação, diagnóstico, perfis, importação de mundos e jogo. O backend Prism oficial gerencia Minecraft/NeoForge e login Microsoft com licença Java, sem depender de `launcher_profiles.json`. Dados persistentes em `%LOCALAPPDATA%/MineFlux`, fora da pasta de código. [Manual](tools/launcher/README.md). Requer Python 3.11+ e JDK 21 para build local. Atualizar/reparar recompila a versão do código local, não baixa novos commits; distribuição de releases e Mesa isolado automático pendentes. CI e execução Windows pendentes.
