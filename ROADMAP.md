@@ -1,3 +1,8 @@
+## Correção de overlays Mesa antigos (2026-12-14)
+
+- Candidato: excluir overlays gráficos conhecidos do bin durante a cópia isolada, inclusive links quebrados.
+- Pendente: CI/JAR e teste real no Windows 10, confirmação LWJGL/F3.
+
 ## JDK isolado — links internos (2026-12-14)
 
 - Candidato: cópia física segura do JDK com links internos, bloqueio de links externos e ciclos.
