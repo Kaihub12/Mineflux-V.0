@@ -372,13 +372,14 @@ def gui():
             def run():
                 closed();emit("Restaurado: "+str(restore_latest(INSTANCE)))
             worker(run)
-    def import_world():
-        if not (INSTANCE/"instance.cfg").is_file():
+    def import_world(dev=False):
+        target=DEV_TEST if dev else INSTANCE
+        if not dev and not (INSTANCE/"instance.cfg").is_file():
             msg.showerror("MineFlux","Prepare a instalação primeiro.");return
         folder=filedialog.askdirectory(title="Escolha um mundo antigo (pasta contendo level.dat)",initialdir=str(PROJECT/"run"/"saves"))
-        if folder and msg.askyesno("Copiar mundo","Copiar o mundo para MineFlux? A origem não será alterada."):
+        if folder and msg.askyesno("Copiar mundo","Copiar o mundo para o ambiente "+("de teste" if dev else "Prism")+"? A origem não será alterada."):
             def run():
-                closed();emit("Mundo copiado: "+str(copy_world(folder,INSTANCE)))
+                closed();emit("Mundo copiado: "+str(copy_world(folder,target,dev=dev)))
             worker(run)
     def add(parent,label,command,**kw):
         b=ttk.Button(parent,text=label,command=command,**kw);b.pack(side="left",padx=3,fill="x",expand=True);buttons.append(b)
@@ -389,6 +390,7 @@ def gui():
     devrow=ttk.Frame(w);devrow.pack(fill="x",padx=24,pady=5)
     add(devrow,"Testar mod (NeoForge)",test_mod)
     add(devrow,"Restaurar teste",restore_dev)
+    add(devrow,"Importar save de teste",lambda:import_world(True))
     add(devrow,"Pasta do teste",lambda:(DEV_TEST.mkdir(parents=True,exist_ok=True),os.startfile(str(DEV_TEST))))
     footer=ttk.Frame(w);footer.pack(fill="x",padx=24,pady=(4,14))
     add(footer,"Pasta MineFlux",lambda:(DATA.mkdir(parents=True,exist_ok=True),os.startfile(str(DATA))))
