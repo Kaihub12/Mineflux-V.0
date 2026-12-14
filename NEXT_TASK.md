@@ -1,3 +1,7 @@
+## Próxima validação — MineFlux Performance (2026-12-14)
+
+Exigir CI completa e validação do JAR antes de merge. Testar menu inicial e M em resoluções pequenas; aplicar e restaurar os quatro perfis; verificar configuração persistida, reinício e integridade de saves. No Celeron 4 GB/HD, testar pré-inicialização com driver oficial, heap conservador e mods opcionais; registrar GPU/OpenGL reais, tempo de inicialização e uso de RAM, sem prometer FPS. Validar Mesa apenas em instalação isolada. Retomar as prioridades anteriores após a verificação.
+
 ## Nexus v29 · Núcleo vivo (2026-12-14)
 
 Testar no cliente NeoForge 1.21.1 em uma cópia do save. Entrar no HUB e observar dois ciclos da ponte sul e da base do reator. Conferir profundidade atrás dos pilares, recorte no vidro e iluminação noturna. Alternar `nexusMotion` e confirmar a pose fixa. Verificar a CI do commit e manter a integração manual.

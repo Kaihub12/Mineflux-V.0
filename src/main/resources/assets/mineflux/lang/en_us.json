@@ -690,5 +690,19 @@
   "gui.mineflux.arcana.kind.venda": "Sale",
   "gui.mineflux.arcana.kind.coleta": "Collection",
   "gui.mineflux.arcana.kind.corte": "Cutting",
-  "gui.mineflux.arcana.kind.suporte": "Support"
+  "gui.mineflux.arcana.kind.suporte": "Support",
+  "performance.mineflux.menu": "Performance",
+  "performance.mineflux.title": "MineFlux Performance",
+  "performance.mineflux.minimum": "MINIMUM",
+  "performance.mineflux.medium": "MEDIUM",
+  "performance.mineflux.maximum": "MAXIMUM",
+  "performance.mineflux.automatic": "AUTOMATIC",
+  "performance.mineflux.restore": "Restore backup",
+  "performance.mineflux.ready": "Select a profile to apply.",
+  "performance.mineflux.applied": "Applied. Restart to refresh all resources.",
+  "performance.mineflux.restored": "Restored. Restart to refresh all resources.",
+  "performance.mineflux.no_backup": "No local backup available.",
+  "performance.mineflux.error": "Failed: %s. Check the backup folder.",
+  "performance.mineflux.recommended": "Recommended profile: %s",
+  "performance.mineflux.prelaunch": "RAM and mods: use the pre-launch configurator."
 }

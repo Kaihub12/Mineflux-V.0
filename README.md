@@ -1,5 +1,12 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## MineFlux Performance — candidato (2026-12-14)
+
+No menu inicial ou no menu **M → Desemp.**, escolha Mínimo, Médio, Máximo ou Automático. A tela usa o contexto OpenGL ativo, aplica opções vanilla e as seis chaves reais de efeitos cliente. Backup e restauração local em `mineflux-performance-backups/`. Reinicie para atualizar todos os recursos.
+
+Antes de iniciar, execute `tools/performance/INICIAR.cmd` no Windows x64 (Python 3.11+). Seleciona o perfil NeoForge 1.21.1 do Launcher oficial, testa WGL, recomenda memória, instala mods elegíveis e edita somente chaves cliente existentes. [Manual](tools/performance/LEIA-ME.md). Mesa é manual, isolado e último recurso. Não altera mundos ou drivers. Não promete FPS. Candidato ainda requer CI e testes reais.
+
+
 ## Nexus v29 · Núcleo vivo (2026-12-14)
 
 ![Ciclo de seis segundos do núcleo](docs/nucleo_v29.gif)

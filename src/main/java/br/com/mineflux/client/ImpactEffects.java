@@ -37,6 +37,15 @@ public final class ImpactEffects {
     private static final ModConfigSpec.BooleanValue TWO_HAND_VIEW=B.define("twoHandView",true);
     static boolean twoHandView(){return TWO_HAND_VIEW.get();}
     public static final ModConfigSpec SPEC = B.build();
+    record PerformanceValues(int intensity, boolean motion, boolean numbers, boolean minimap, boolean twoHand, boolean camera) {}
+    static PerformanceValues performanceValues() {
+        return new PerformanceValues(INTENSITY.get(),NEXUS_MOTION.get(),NUMBERS.get(),MINIMAP.get(),TWO_HAND_VIEW.get(),CAMERA.get());
+    }
+    static void applyPerformance(PerformanceValues p) {
+        INTENSITY.set(p.intensity()); NEXUS_MOTION.set(p.motion()); NUMBERS.set(p.numbers());
+        MINIMAP.set(p.minimap()); TWO_HAND_VIEW.set(p.twoHand()); CAMERA.set(p.camera());
+        SPEC.save();
+    }
     private record Label(Display.TextDisplay entity, Vec3 start, long born) {}
     private record Fragment(Display.ItemDisplay entity, Vec3 start, Vec3 burst, long born,
                             int lifetime, float spin, float phase) {}

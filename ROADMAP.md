@@ -1,3 +1,8 @@
+## MineFlux Performance (2026-12-14)
+
+- Candidato: quatro perfis, menu inicial e M, configurações cliente reais, backup/restauração, ferramenta de pré-inicialização Windows com Java heap e mods.
+- Pendentes: CI e JAR, cliente e hardware fraco, conflito com Sodium/Lithium/FerriteCore, restauração real, teste de Mesa isolado; medir gargalos do Nexus antes de otimizar geometria ou servidor. Não prometer FPS.
+
 ## Nexus v29 · Núcleo vivo (2026-12-14)
 
 - [x] Sincronizar levitação, rotação, abertura das facetas, filamentos e descarga no anel.
