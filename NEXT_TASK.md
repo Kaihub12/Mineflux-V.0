@@ -1,3 +1,7 @@
+## Nexus v29 · Núcleo vivo (2026-12-14)
+
+Testar no cliente NeoForge 1.21.1 em uma cópia do save. Entrar no HUB e observar dois ciclos da ponte sul e da base do reator. Conferir profundidade atrás dos pilares, recorte no vidro e iluminação noturna. Alternar `nexusMotion` e confirmar a pose fixa. Verificar a CI do commit e manter a integração manual.
+
 ## Revisão de texturas industriais e arcanas (2026-12-14)
 
 Verificar a PR #40 no cliente. Usar a montagem de superfícies para comparar os fechos da fundição, a orientação das tubulações horizontais e o contraste entre os conduítes e a câmara. A amostra não simula a iluminação nem a orientação das faces em jogo. Manter integração manual.

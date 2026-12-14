@@ -1,3 +1,7 @@
+## Nexus v29 · Núcleo vivo (2026-12-14)
+
+Substituímos o cristal de 641 blocos por uma gema animada sem colisão. A migração dos layouts 27 e 28 limpa a forma antiga e atualiza o polo inferior. A estrutura de contenção permanece. O brilho da gema é visual e não ilumina os blocos ao redor como as antigas lanternas internas.
+
 ## Revisão de texturas industriais e arcanas (2026-12-14)
 
 Revisados 30 PNGs do Nexus, incluindo variantes. O cristal, as runas e a luminária compartilham um losango fendido. A oficina recebeu engrenagens com dentes chanfrados, tubos com abraçadeiras e carcaças com cantos recortados.

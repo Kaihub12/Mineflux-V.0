@@ -1,4 +1,6 @@
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.LivingCore;
+import java.nio.ByteBuffer;
 import br.com.mineflux.core.MineLayout;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
@@ -64,7 +66,16 @@ public final class NexusPreview {
             };
             points.add(marker(title,station.x(),station.y(),station.z()));
         }
+        var frames=new ArrayList<String>();
+        for(int t=0;t<LivingCore.PERIOD;t++){
+            var frame=ByteBuffer.allocate(2048*9);
+            LivingCore.draw(t,(x,y,z,c)->frame.putShort((short)Math.round(x*256))
+                    .putShort((short)Math.round(y*256)).putShort((short)Math.round(z*256))
+                    .put((byte)(c>>16)).put((byte)(c>>8)).put((byte)c));
+            frames.add(json(Base64.getEncoder().encodeToString(Arrays.copyOf(frame.array(),frame.position()))));
+        }
         String data="{\"version\":"+HubLayout.VERSION+",\"floor\":"+HubLayout.FLOOR+",\"half\":"+HubLayout.HALF+
+            ",\"coreFrames\":["+String.join(",",frames)+"]"+
             ",\"reactorHeight\":"+HubLayout.REACTOR_HEIGHT+
             ",\"minY\":"+minY+",\"maxY\":"+maxY+",\"count\":"+world.size()+
             ",\"commit\":"+json(System.getenv().getOrDefault("GITHUB_SHA","local"))+

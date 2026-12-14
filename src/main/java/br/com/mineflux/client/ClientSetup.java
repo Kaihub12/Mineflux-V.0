@@ -107,6 +107,7 @@ public final class ClientSetup {
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(MineFlux.id("hud"), Hud::render));
         NeoForge.EVENT_BUS.addListener(ImpactEffects::camera);
+        NeoForge.EVENT_BUS.addListener(CoreRenderer::render);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);

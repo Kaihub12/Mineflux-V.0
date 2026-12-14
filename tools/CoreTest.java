@@ -42,8 +42,19 @@ public class CoreTest {
     static void reactor() {
         int f = HubLayout.FLOOR;
         for (int h : new int[]{5, 6, 24, 25}) check(air(0, f+h, 0), "vão de suspensão "+h);
-        for (int h : new int[]{7, 23})
-            check(at(0, f+h, 0).equals("mineflux:flux_core_block"), "ponta do núcleo "+h);
+        check(at(0,f+4,0).equals("mineflux:flux_core_block"),"polo do núcleo");
+        var frames=new HashSet<Integer>();
+        for(int t=0;t<120;t++){
+            int[] count={0}, hash={1};
+            br.com.mineflux.core.LivingCore.draw(t,(x,y,z,c)->{
+                check(Math.hypot(x-.5,z-.5)<15.2 && y>=f+5 && y<f+28,"malha fora da câmara");
+                count[0]++;
+                hash[0]=31*hash[0]+Float.hashCode(y);
+            });
+            check(count[0]%4==0 && count[0]>=320 && count[0]<2000,"malha incompleta ou excessiva");
+            frames.add(hash[0]);
+        }
+        check(frames.size()>100,"levitação congelada");
         check(at(-104,f+20,16).equals("minecraft:ochre_froglight"),"coletor da fundição");
         check(at(12,f+12,88).equals("minecraft:light_blue_stained_glass"),"lanternim do mercado");
         check(java.util.stream.IntStream.rangeClosed(15,40).anyMatch(h -> !air(0,f+h,-108)),"crista atrás da ponte norte");
@@ -750,6 +761,10 @@ public class CoreTest {
                 check(Objects.equals(migration.get(key(0,f+21,20)), previous<15 ? "minecraft:air" : null),
                         "aro adicional das versões 11 a 14");
             }
+            if(previous==27 || previous==28){
+                check("minecraft:air".equals(migration.get(key(0,HubLayout.FLOOR+15,0))),"limpeza do cristal");
+                check(!migration.containsKey(key(5,HubLayout.FLOOR+7,0)),"limpeza fora da gema");
+            }
             if(previous==26) {
                 int f=HubLayout.FLOOR;
                 check("minecraft:air".equals(migration.get(key(0,f+22,2))),"tampa da v26");
@@ -766,7 +781,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==28,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==29,"versão do layout Nexus Reborn");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==36 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;

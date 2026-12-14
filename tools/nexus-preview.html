@@ -66,6 +66,7 @@ function rebuild(){
  // O vidro da câmara ocupa o fim do mesmo buffer. As faces opacas atrás dele continuam visíveis.
  let top=+cut.value,count=0,panes=0;
  function walk(emit){for(const [x,y,z,p] of blocks){
+ if(reactorDetail()&&Math.hypot(x,z)>21)continue;
  if(y>top||!visible(p,x,y,z))continue;
  const pane=reactorGlass(p,x,y,z);
  for(const [d,c,light] of faces){
@@ -142,13 +143,24 @@ function drawReactor2D(w,h){
  const r=reactorRadius,top=Math.min(D.floor+D.reactorHeight,+cut.value);
  const unit=Math.max(1,Math.floor(Math.min(w/(2*r+3),(h-80)/(D.reactorHeight+3))));
  const base=Math.floor((h+64+(D.reactorHeight+1)*unit)/2),left=Math.floor((w-unit)/2);
- gc.fillText("Vista frontal dos blocos gerados · sem WebGL",w/2,58);
+ gc.fillText("Câmara e núcleo · vista frontal sem WebGL",w/2,58);
  for(let z=-r;z<=r;z++)for(let x=-r;x<=r;x++)for(let y=D.floor;y<=top;y++){
   const p=vox[idx(x,y,z)];
   if(!visible(p,x,y,z))continue;
   const rgb=colors[p].map(v=>Math.round(v*255*(.8+.2*z/r)));
   gc.fillStyle="rgba("+rgb.join(",")+","+(reactorGlass(p,x,y,z) ? .34 : 1)+")";
   gc.fillRect(left+x*unit,base-(y-D.floor+1)*unit,unit,unit);
+ }
+ if(top<D.floor+15)return;
+ const mesh=coreGeometry(),faces=[];
+ for(let i=0;i<mesh.length;i+=18)faces.push(i);
+ const depth=i=>mesh[i+2]+mesh[i+8]+mesh[i+14];
+ faces.sort((a,b)=>depth(a)-depth(b));
+ for(const i of faces){
+  gc.fillStyle="rgb("+[3,4,5].map(k=>Math.round(mesh[i+k]*255)).join(",")+")";
+  gc.beginPath();
+  for(let j=i;j<i+18;j+=6)gc.lineTo(left+mesh[j]*unit,base-(mesh[j+1]-D.floor)*unit);
+  gc.fill();
  }
 }
 function drawLiving2D(){
@@ -202,6 +214,30 @@ function portalTransform(p,pt){
  return [p.x+(pt[0]-8)*8.2/16*p.side,p.y+(pt[1]-8)*12.2/16,p.z+(pt[2]-8)*3/16*p.side];
 }
 function modelColor(m,f){return colorOf(m.textures[f.texture.slice(1)]||"minecraft:stone");}
+const coreCache=[],coreBuffer=program?gl.createBuffer():null;
+function coreGeometry(){
+ const index=Math.floor(elapsed/50)%D.coreFrames.length;
+ if(!coreCache[index]){
+  const bytes=Uint8Array.from(atob(D.coreFrames[index]),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer),data=[];
+  for(let i=0;i<bytes.length;i+=36)for(const v of [0,1,2,0,2,3]){
+   const k=i+v*9;
+   data.push(view.getInt16(k)/256,view.getInt16(k+2)/256,view.getInt16(k+4)/256,
+    bytes[k+6]/255,bytes[k+7]/255,bytes[k+8]/255);
+  }
+  coreCache[index]=new Float32Array(data);
+ }
+ return coreCache[index];
+}
+function drawCore(){
+ const data=coreGeometry();
+ gl.bindBuffer(gl.ARRAY_BUFFER,coreBuffer);
+ gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+ for(const [name,off] of [["pos",0],["col",12]]){
+  const l=gl.getAttribLocation(program,name);
+  gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,off);
+ }
+ gl.drawArrays(gl.TRIANGLES,0,data.length/6);
+}
 function drawLiving3D(){
  if(!livingBuffer)return;let a=[];for(const t of D.tracks){const rgb=colorOf("minecraft:"+t[10]),size=t[9];for(let i=0;i<t[6];i++){
   const p=trackPose(t,i);if(p[1]>+cut.value)continue;
@@ -237,8 +273,8 @@ function reactorDetail(){return mode==="3d"&&centerX===.5&&centerZ===.5&&zoom>=1
 let previousMarkers=null;
 function draw(){
  const reactor=reactorDetail();
- if(reactor&&previousMarkers===null){previousMarkers=$("showMarkers").checked;$("showMarkers").checked=false;}
- if(!reactor&&previousMarkers!==null){$("showMarkers").checked=previousMarkers;previousMarkers=null;}
+ if(reactor&&previousMarkers===null){dirty=true;previousMarkers=$("showMarkers").checked;$("showMarkers").checked=false;}
+ if(!reactor&&previousMarkers!==null){dirty=true;$("showMarkers").checked=previousMarkers;previousMarkers=null;}
  if(mode==="assets"){drawAssets();$("labels").replaceChildren();return;}
  if(mode==="arcana"){$("labels").replaceChildren();return;}
  $("height").textContent=cut.value;
@@ -250,7 +286,7 @@ function draw(){
  for(const [name,val] of [["u",camU],["v",camV],["n",camN]])gl.uniform3fv(gl.getUniformLocation(program,name),val);
  // Em detalhe, a projeção ortográfica recorta os distritos que encobririam a praça.
  gl.uniform1f(gl.getUniformLocation(program,"depth"),reactor?40:400);
- gl.uniform2fv(gl.getUniformLocation(program,"scale"),scale);gl.uniform3fv(gl.getUniformLocation(program,"center"),[centerX,centerY,centerZ]);gl.drawArrays(gl.TRIANGLES,0,nverts);drawChamberGlass();
+ gl.uniform2fv(gl.getUniformLocation(program,"scale"),scale);gl.uniform3fv(gl.getUniformLocation(program,"center"),[centerX,centerY,centerZ]);gl.drawArrays(gl.TRIANGLES,0,nverts);drawChamberGlass();if(+cut.value>=D.floor+15)drawCore();
  if(!reactor){drawLiving3D();drawFx();}
  labels();
 }
@@ -276,7 +312,7 @@ canvas.addEventListener("wheel",e=>{e.preventDefault();if(mode==="walk")return;z
 setMode(mode);
 function tick(ts){
  if(lastTime!==null)moveWalk(Math.min(100,ts-lastTime));
- const animate=!paused&&mode!=="map"&&mode!=="arcana"&&!(mode==="living"&&livingChoice===0)&&!reactorDetail();
+ const animate=!paused&&mode!=="map"&&mode!=="arcana";
  if(lastTime!==null&&animate)elapsed+=Math.min(100,ts-lastTime);
  lastTime=ts;
  if(animate&&!document.hidden)redraw();
