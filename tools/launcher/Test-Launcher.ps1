@@ -37,4 +37,14 @@ try{
  if((Resolve-Java21 (Join-Path $tmp 'bin')) -ne $tmp){throw 'JDK bin normalization failed'}
  if((Resolve-Java21 (Join-Path $tmp 'bin\java.exe')) -ne $tmp){throw 'JDK executable normalization failed'}
 }finally{Remove-Item -LiteralPath $tmp -Recurse -Force}
-Write-Host 'Launcher parser, WGL compilation and pure tests passed.'
+$asset=[pscustomobject]@{name='mesa3d-25.3.3-release-msvc.7z';browser_download_url='https://github.com/pal1000/mesa-dist-win/releases/download/25.3.3/mesa3d-25.3.3-release-msvc.7z';digest=('sha256:'+('a'*64));size=100}
+$release=[pscustomobject]@{tag_name='25.3.3';draft=$false;prerelease=$false;assets=@($asset)}
+if((Get-MesaAsset $release '25.3.3').name -ne $asset.name){throw 'Mesa asset selection failed'}
+foreach($invalid in @('','sha256:bad')){
+ $asset.digest=$invalid;$rejected=$false
+ try{Get-MesaAsset $release '25.3.3'|Out-Null}catch{$rejected=$true}
+ if(-not $rejected){throw 'Invalid Mesa digest accepted'}
+}
+if(-not(Test-GlCore ([pscustomobject]@{version='4.5 Mesa';core=$true}))){throw 'Valid GL rejected'}
+if(Test-GlCore ([pscustomobject]@{version='1.1';core=$false})){throw 'Invalid GL accepted'}
+Write-Host 'Launcher parser, WGL compilation, Mesa metadata and pure tests passed.'
