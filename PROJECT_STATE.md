@@ -1,3 +1,7 @@
+## Mesa automático (candidato, 2026-12-14)
+
+Base `d0fb805` após PR #49. Download sob demanda no frontend PowerShell, versão selecionada 25.3.3 MSVC, API original pal1000/mesa-dist-win com digest SHA256 obrigatório e tamanho limitado. Windows tar extrai apenas duas entradas x64; cache local verifica hashes e teste WGL precede utilização. OpenGL nativo suficiente evita download; fallback exige consentimento, JDK21 e confirmação llvmpipe. Mesa manual preservado; Sodium excluído em software. Não altera sistema, saves nem autenticação. O digest e pacote ainda precisam ser verificados em execução real; tar Windows pode não suportar 7z. CI/JAR e F3 pendentes.
+
 ## Correção WGL e descoberta Java (2026-12-14)
 
 Base `5ce80ec` após PR #48. Usuário abriu a interface, mas encontrou erro WGL vazio e JDK inválido. Candidato troca Start-Process por ProcessStartInfo com leitura assíncrona dos dois fluxos, timeout e código de saída explícito. P/Invoke usa entrypoints Unicode exatos e carregamento isolado 0x1100, como na sondagem Mesa anterior. C# compilado em teste CI; não se presume êxito gráfico. Descoberta/normalização do JDK21 e teste Mesa antes de copiar. Preserva bloqueio em OpenGL insuficiente, autenticação, saves e entrada sem Python. CI e execução real pendentes.
