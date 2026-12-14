@@ -1,5 +1,14 @@
 # MineFlux Launcher (experimental)
 
+## Nova entrada sem Python (candidato)
+
+Abra `MINEFLUX.cmd` (Windows PowerShell 5.1 x64, JDK 21). Esta entrada usa WinForms e C# para WGL, não Python. Instale Prism pelo botão e configure uma conta Microsoft licenciada; o mod é compilado localmente. A instalação e os saves permanecem no caminho Prism documentado abaixo. Aplique as opções específicas do MineFlux pelo menu M → Desemp. no jogo.
+
+Para GPU incompatível, clique **Mesa isolado**, selecione a pasta x64 das DLLs da release original (`opengl32.dll`, `libgallium_wgl.dll`) e a raiz do JDK21 x64. O launcher cria uma cópia exclusiva do JDK em `%LOCALAPPDATA%/MineFlux/java-mesa`, copia somente as DLLs de desktop OpenGL, cria arquivos `.local` e executa uma sondagem WGL em processo separado. Se confirmar llvmpipe Core, seleciona essa cópia para JOGAR no Prism. Sodium fica desativado. Confirme pelo F3 que o cliente também usa llvmpipe; a sondagem não garante que LWJGL carregue as mesmas DLLs. **Voltar ao nativo** desativa a seleção Mesa no próximo preparo. Não exige administrador nem mexe no Windows ou no Java original. Não execute instaladores globais. As DLLs não são incluídas no repositório. [Documentação original Mesa](https://github.com/pal1000/mesa-dist-win/blob/master/readme.md).
+
+O restante deste documento descreve a versão legada Python, mantida temporariamente para testes de desenvolvimento, e não o novo caminho do jogador. A atualização por releases e modo de teste da PR #44 ainda não foram portados. CI e teste real Windows pendentes.
+
+
 Interface própria do MineFlux, Windows x64. Motor externo [Prism Launcher](https://prismlauncher.org/) oficial, sem modificar a autenticação. Não é um cliente pirata, não fornece contas nem distribui os binários da Mojang. Requer uma conta Microsoft com Minecraft Java. Python 3.11+ e JDK 21 local são necessários para o primeiro build. A distribuição por artefatos pré-compilados ainda não está integrada.
 
 ## Uso
