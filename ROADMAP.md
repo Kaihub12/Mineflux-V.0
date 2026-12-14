@@ -1,3 +1,8 @@
+## Launcher sem Python (2026-12-14)
+
+- Candidato: entrada PowerShell/WinForms, WGL nativo/C# e Mesa isolado, Prism, heap/perfis, instalação de mods, backups e cópia de mundos.
+- Pendentes: CI Windows, JAR, verificação Mesa no LWJGL/F3, migração do modo de teste autenticado da PR #44, retirada de código Python legado após equivalência, distribuição pré-compilada e atualização remota, empacotamento EXE.
+
 ## MineFlux Launcher (2026-12-14)
 
 - Candidato: interface própria, instância persistente, motor Prism com autenticação licenciada, perfis, mods elegíveis, heap, backup e importação segura de save.
