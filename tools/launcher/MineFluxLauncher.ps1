@@ -383,6 +383,86 @@ function Get-LaunchHardware([bool]$allowMesa,[string]$jdk=''){
  Log 'OpenGL nativo insuficiente; preparando Mesa automaticamente.'
  return (Enable-AutoMesa $jdk)
 }
+# Resolve filesystem aliases by handle. Copy only objects inside the physical JDK root.
+function Initialize-JdkPaths{
+ if('MineFluxJdkPaths' -as [type]){return}
+ Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+public static class MineFluxJdkPaths {
+ [DllImport("kernel32.dll", EntryPoint="CreateFileW", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)]
+ static extern SafeFileHandle Open(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
+ [DllImport("kernel32.dll", EntryPoint="GetFinalPathNameByHandleW", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)]
+ static extern uint Final(SafeFileHandle handle,StringBuilder path,uint size,uint flags);
+ public static string Resolve(string path) {
+  using(var h=Open(path,0,7,IntPtr.Zero,3,0x02000000,IntPtr.Zero)) {
+   if(h.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(),path);
+   var b=new StringBuilder(32768);
+   uint n=Final(h,b,(uint)b.Capacity,0);
+   if(n==0 || n>=b.Capacity) throw new Win32Exception(Marshal.GetLastWin32Error(),path);
+   string result=b.ToString();
+   if(result.StartsWith(@"\\?\UNC\",StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("UNC JDK not supported");
+   if(result.StartsWith(@"\\?\",StringComparison.Ordinal)) result=result.Substring(4);
+   if(result.Length<3 || result[1]!=':' || result[2]!='\\') throw new InvalidOperationException("Unexpected physical JDK path");
+   return result;
+  }
+ }
+}
+'@
+}
+function Resolve-JdkPhysical([string]$path){
+ Initialize-JdkPaths
+ [MineFluxJdkPaths]::Resolve($path)
+}
+function Copy-JdkTree([string]$source,[string]$destination){
+ $root=(Resolve-JdkPhysical $source).TrimEnd('\')
+ Assert-Safe $root $root
+ Assert-Safe $destination $Data
+ if(Test-Path -LiteralPath $destination){throw 'Destino Java ja existe.'}
+ if($destination.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Destino dentro do JDK original.'}
+ $ancestry=New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+ $limits=@{items=0;bytes=[long]0;links=0}
+ function Copy-JdkNode([string]$src,[string]$dst,[int]$depth){
+  if($depth -gt 64){throw 'Profundidade excessiva no JDK.'}
+  $limits.items++
+  if($limits.items -gt 50000){throw 'Quantidade excessiva de arquivos no JDK.'}
+  $item=Get-Item -LiteralPath $src -Force
+  $actual=$item.FullName
+  if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){
+   $actual=Resolve-JdkPhysical $item.FullName
+   if($actual -ine $root -and -not $actual.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){
+    throw ('Link externo ao JDK bloqueado: '+$src+' -> '+$actual)
+   }
+   Assert-Safe $actual $root
+   $item=Get-Item -LiteralPath $actual -Force
+   $limits.links++
+  }
+  if($item.PSIsContainer){
+   if(-not $ancestry.Add($actual)){throw ('Ciclo de diretorios no JDK: '+$src)}
+   try{
+    [IO.Directory]::CreateDirectory($dst)|Out-Null
+    foreach($child in Get-ChildItem -LiteralPath $actual -Force){
+     Copy-JdkNode $child.FullName (Join-Path $dst $child.Name) ($depth+1)
+    }
+   }finally{[void]$ancestry.Remove($actual)}
+  }else{
+   $limits.bytes+=[long]$item.Length
+   if($limits.bytes -gt 4GB){throw 'Copia do JDK excede limite de 4 GB.'}
+   [IO.File]::Copy($actual,$dst,$false)
+  }
+ }
+ try{
+  Copy-JdkNode $root $destination 0
+  if(-not(Resolve-Java21 $destination)){throw 'Copia nao contem JDK 21 x64 completo.'}
+  Log ('Java isolado copiado; '+$limits.links+' links internos convertidos em arquivos/pastas normais.')
+ }catch{
+  if(Test-Path -LiteralPath $destination){Remove-Item -LiteralPath $destination -Recurse -Force}
+  throw
+ }
+}
 function New-MesaJava([string]$jdk,[string]$mesa){
  $jdk=Resolve-Java21 $jdk;$mesa=(Resolve-Path -LiteralPath $mesa).Path
  if(-not $jdk){throw 'JDK 21 x64 nao localizado. Selecione a pasta que contem bin\javac.exe e o arquivo release; a pasta bin tambem e aceita.'}
@@ -392,10 +472,9 @@ function New-MesaJava([string]$jdk,[string]$mesa){
  if(-not $sourceProbe.gl.core -or $sourceProbe.gl.renderer -notmatch 'llvmpipe'){throw 'Mesa original nao confirmou contexto Core llvmpipe.'}
  $dest=Join-Path $Data ('java-mesa\'+[guid]::NewGuid().ToString('N'))
  Assert-Safe $dest $Data
- foreach($item in Get-ChildItem -LiteralPath $jdk -Recurse -Force){if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'JDK contem links ou juncoes.'}}
  New-Item -ItemType Directory -Path (Split-Path $dest -Parent) -Force|Out-Null
  Log 'Preparando copia isolada do Java 21...'
- Copy-Item -LiteralPath $jdk -Destination $dest -Recurse
+ Copy-JdkTree $jdk $dest
  $bin=Join-Path $dest 'bin'
  foreach($name in @('opengl32.dll','libgallium_wgl.dll')){Copy-Item -LiteralPath (Join-Path $mesa $name) -Destination (Join-Path $bin $name) -Force}
  foreach($exe in @('java.exe','javaw.exe')){Write-Text (Join-Path $bin ($exe+'.local')) 'MineFlux isolated Mesa'}
