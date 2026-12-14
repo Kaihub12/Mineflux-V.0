@@ -107,7 +107,20 @@ def plan(instance, jar, profile, mb, desired, download=perf.mod_download):
     cfg=instance/"instance.cfg"; pk=instance/"mmc-pack.json"
     neo=properties()["neo_version"]
     if instance.exists() and not (cfg.is_file() and pk.is_file()):
-        raise ValueError("Instância parcial ou desconhecida. Inspecione antes de continuar.")
+        # Re-creation after a complete rollback is allowed only for our own
+        # recorded installation; never adopt an arbitrary existing directory.
+        manifests=list((instance/".mineflux-backups").glob("*/manifest.json"))
+        owned=False
+        for mpath in manifests:
+            safe_path(mpath,instance)
+            try:
+                m=json.loads(mpath.read_text("utf-8"))
+                if m.get("root")==str(instance.resolve()) and m.get("state")=="restored" and any(
+                    r.get("path")==str(cfg.resolve()) and r.get("before") is None for r in m.get("files",[])):
+                    owned=True
+            except (ValueError,OSError): pass
+        if cfg.exists() or pk.exists() or not owned:
+            raise ValueError("Instância parcial ou desconhecida. Inspecione antes de continuar.")
     if pk.exists():
         old=json.loads(pk.read_text("utf-8"))
         components={c["uid"]:c["version"] for c in old["components"] if "version" in c}
@@ -167,7 +180,8 @@ def restore_latest(instance):
     raise ValueError("Nenhum backup aplicado disponível.")
 
 def copy_world(src, instance):
-    src=Path(src)
+    src=Path(src).resolve()
+    safe_path(src,src)
     if not (src/"level.dat").is_file(): raise ValueError("Selecione a pasta de um mundo com level.dat.")
     dest=instance/"minecraft"/"saves"/src.name
     safe_path(dest,instance)
