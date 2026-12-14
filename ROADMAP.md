@@ -1,3 +1,8 @@
+## Launcher — ambiente de teste (2026-12-14)
+
+- Candidato: cliente NeoForge autenticado independente do Prism, perfil/heap, mods opcionais, diretório de teste, restauração e importação de cópia de mundo.
+- Pendentes: CI, JAR, execução Windows/JDK21/DevLogin, teste conjunto dos mods e confirmação de saves; atualizar releases e Mesa isolado permanecem pendentes.
+
 ## MineFlux Launcher (2026-12-14)
 
 - Candidato: interface própria, instância persistente, motor Prism com autenticação licenciada, perfis, mods elegíveis, heap, backup e importação segura de save.
