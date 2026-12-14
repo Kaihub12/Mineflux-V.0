@@ -1,5 +1,20 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Extrator LZMA portátil (2026-12-14)
+
+Em Windows 10 sem codec LZMA, o launcher baixa automaticamente o 7zr.exe oficial 26.03 (~589 KB), valida SHA-256 fixado e extrai as duas DLLs x64. Não exige 7-Zip instalado nem administrador. Reutiliza o arquivo Mesa previamente verificado em mesa-archives; CI Windows e execução real pendentes.
+
+
+## Launcher responsivo e extração automática (2026-12-14)
+
+JOGAR / REPARAR usa GPU nativa quando possível; com Mesa automático ativo, baixa, verifica, extrai e prepara o Java isolado em sequência. A janela recebe logs e porcentagem do download de um processo de trabalho separado. Arquivo verificado permanece em mesa-archives para novas tentativas. O tar do Windows extrai automaticamente, com alternativa 7-Zip instalado. CI e execução real pendentes.
+
+
+## Mesa3D sob demanda — candidato (2026-12-14)
+
+O launcher sem Python agora oferece Mesa automatico e tenta a GPU nativa ao jogar. Se OpenGL 3.2 Core não for confirmado, oferece download do Mesa3D 25.3.3 MSVC x64 da release original, valida SHA-256 publicado, extrai apenas DLLs OpenGL e testa llvmpipe antes de preparar Java 21 isolado. Cache local reutilizável; opção manual preservada. Não embute DLLs no JAR, pois o contexto gráfico é necessário antes da inicialização do mod. CI Windows e uso real pendentes.
+
+
 ## Diagnóstico WGL e Java 21 — correção (2026-12-14)
 
 O launcher passa a capturar stdout, stderr e código de saída do teste WGL por ProcessStartInfo. O Mesa é testado antes e depois da cópia do JDK. Busca Java 21 x64 automaticamente e aceita a pasta bin ou a raiz. CI Windows e teste real pendentes.

@@ -37,4 +37,64 @@ try{
  if((Resolve-Java21 (Join-Path $tmp 'bin')) -ne $tmp){throw 'JDK bin normalization failed'}
  if((Resolve-Java21 (Join-Path $tmp 'bin\java.exe')) -ne $tmp){throw 'JDK executable normalization failed'}
 }finally{Remove-Item -LiteralPath $tmp -Recurse -Force}
-Write-Host 'Launcher parser, WGL compilation and pure tests passed.'
+$asset=[pscustomobject]@{name='mesa3d-25.3.3-release-msvc.7z';browser_download_url='https://github.com/pal1000/mesa-dist-win/releases/download/25.3.3/mesa3d-25.3.3-release-msvc.7z';digest=('sha256:'+('a'*64));size=100}
+$release=[pscustomobject]@{tag_name='25.3.3';draft=$false;prerelease=$false;assets=@($asset)}
+if((Get-MesaAsset $release '25.3.3').name -ne $asset.name){throw 'Mesa asset selection failed'}
+foreach($invalid in @('','sha256:bad')){
+ $asset.digest=$invalid;$rejected=$false
+ try{Get-MesaAsset $release '25.3.3'|Out-Null}catch{$rejected=$true}
+ if(-not $rejected){throw 'Invalid Mesa digest accepted'}
+}
+if(-not(Test-GlCore ([pscustomobject]@{version='4.5 Mesa';core=$true}))){throw 'Valid GL rejected'}
+if(Test-GlCore ([pscustomobject]@{version='1.1';core=$false})){throw 'Invalid GL accepted'}
+$tmp=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-archive-test-'+[guid]::NewGuid().ToString('N'))
+try{
+ New-Item -ItemType Directory -Path $tmp|Out-Null
+ $archive=Join-Path $tmp 'test.7z'
+ [IO.File]::WriteAllText($archive,'test archive')
+ $meta=[pscustomobject]@{size=(Get-Item $archive).Length;digest=('sha256:'+(Get-FileHash $archive -Algorithm SHA256).Hash)}
+ if(-not(Test-MesaArchive $archive $meta)){throw 'Valid archive rejected'}
+ [IO.File]::WriteAllText($archive,'modified archive')
+ if(Test-MesaArchive $archive $meta){throw 'Modified archive accepted'}
+}finally{Remove-Item -LiteralPath $tmp -Recurse -Force}
+# Verify automatic fallback decisions without invoking graphics hardware or downloads.
+$state=@{mesaJava=$null}
+$script:fakeGl=[pscustomobject]@{version='4.5';core=$true;renderer='GPU'}
+$script:fallbackCalls=0
+function Log($message){}
+function Get-Hardware([string]$MesaDir=''){[pscustomobject]@{gl=$script:fakeGl}}
+function Enable-AutoMesa([string]$jdk=''){$script:fallbackCalls++;[pscustomobject]@{gl=[pscustomobject]@{version='4.5';core=$true;renderer='llvmpipe'}}}
+if((Get-LaunchHardware $true).gl.renderer -ne 'GPU' -or $script:fallbackCalls -ne 0){throw 'Native GPU should not download Mesa'}
+$script:fakeGl=[pscustomobject]@{version='1.1';core=$false;renderer='GDI Generic'}
+if((Get-LaunchHardware $true).gl.renderer -ne 'llvmpipe' -or $script:fallbackCalls -ne 1){throw 'Automatic fallback failed'}
+$rejected=$false
+try{Get-LaunchHardware $false|Out-Null}catch{$rejected=$true}
+if(-not $rejected -or $script:fallbackCalls -ne 1){throw 'Disabled fallback was ignored'}
+# Exercise the actual pinned portable 7z decoder, using only harmless test fixtures.
+$oldData=$Data
+$tmp=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-portable-test-'+[guid]::NewGuid().ToString('N'))
+try{
+ $Data=$tmp
+ New-Item -ItemType Directory -Path $tmp|Out-Null
+ $fake=Join-Path $tmp 'fake.exe'
+ [IO.File]::WriteAllText($fake,'untrusted')
+ if(Test-PortableExtractor $fake){throw 'Untrusted portable executable accepted'}
+ $seven=Get-PortableExtractor
+ if(-not(Test-PortableExtractor $seven)){throw 'Portable extractor integrity failed'}
+ if((Get-PortableExtractor) -ne $seven){throw 'Portable extractor cache reuse failed'}
+ $fixture=Join-Path $tmp 'fixture'
+ New-Item -ItemType Directory -Path (Join-Path $fixture 'x64') -Force|Out-Null
+ [IO.File]::WriteAllText((Join-Path $fixture 'x64\opengl32.dll'),'test fixture one')
+ [IO.File]::WriteAllText((Join-Path $fixture 'x64\libgallium_wgl.dll'),'test fixture two')
+ [IO.File]::WriteAllText((Join-Path $fixture 'ignore.txt'),'not selected')
+ $archive=Join-Path $tmp 'test.7z'
+ Push-Location $fixture
+ try{& $seven a -t7z -m0=LZMA $archive 'x64' 'ignore.txt' | Out-Host;if($LASTEXITCODE -ne 0){throw 'Fixture archive creation failed'}}finally{Pop-Location}
+ $extract=Join-Path $tmp 'extract'
+ New-Item -ItemType Directory -Path $extract|Out-Null
+ Expand-MesaArchive $archive $extract
+ if((Read-Text (Join-Path $extract 'x64\opengl32.dll')) -ne 'test fixture one'){throw 'Extracted file differs'}
+ if((Read-Text (Join-Path $extract 'x64\libgallium_wgl.dll')) -ne 'test fixture two'){throw 'Extracted file differs'}
+ if(Test-Path (Join-Path $extract 'ignore.txt')){throw 'Unselected archive entry extracted'}
+}finally{$Data=$oldData;if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force}}
+Write-Host 'Launcher parser, WGL compilation, Mesa archive, portable LZMA extraction and fallback tests passed.'

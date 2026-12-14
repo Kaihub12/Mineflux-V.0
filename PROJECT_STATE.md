@@ -1,3 +1,15 @@
+## Correção LZMA no Windows 10 (2026-12-14)
+
+Usuário confirmou download Mesa 25.3.3 até 100%, mas tar.exe retornou LZMA codec is unsupported e não havia 7-Zip instalado. PR #50 passa a usar 7zr.exe portátil oficial 26.03, com SHA-256 publicado fixado no script, cache local em tools/7zip e verificação antes de executar. Extrai apenas as duas entradas DLL x64, valida presença e tamanho; preserva arquivo Mesa. Sem instalação global, privilégios ou Python. CI Windows inclui teste de extração LZMA com arquivos fictícios e rejeição de executável adulterado. Teste real e CI ainda não confirmados.
+
+## Mesa automático — correção de responsividade (2026-12-14)
+
+Usuário relatou travamento da interface e falha no fluxo automático. PR #50 agora usa Start-Job para operações demoradas e Timer WinForms para receber resultados, logs e porcentagem, bloqueando ações concorrentes e fechamento durante operação. Download streaming com limites, SHA256 e arquivo persistente; extração imediata seletiva pelo tar ou 7-Zip instalado. Extração ocorre antes da descoberta do JDK, cache reaproveitado. GPU nativa preferida; fallback automático configurável, teste WGL obrigatório; Prism iniciado pelo processo principal. Se tar/7-Zip ou JDK ausentes, erro explícito e pacote preservado. Não altera drivers, saves ou autenticação. Testes de integridade e fallback simulados adicionados. Não houve execução Windows, download real ou teste F3 neste ambiente; CI/JAR pendentes.
+
+## Mesa automático (candidato, 2026-12-14)
+
+Base `d0fb805` após PR #49. Download sob demanda no frontend PowerShell, versão selecionada 25.3.3 MSVC, API original pal1000/mesa-dist-win com digest SHA256 obrigatório e tamanho limitado. Windows tar extrai apenas duas entradas x64; cache local verifica hashes e teste WGL precede utilização. OpenGL nativo suficiente evita download; fallback exige consentimento, JDK21 e confirmação llvmpipe. Mesa manual preservado; Sodium excluído em software. Não altera sistema, saves nem autenticação. O digest e pacote ainda precisam ser verificados em execução real; tar Windows pode não suportar 7z. CI/JAR e F3 pendentes.
+
 ## Correção WGL e descoberta Java (2026-12-14)
 
 Base `5ce80ec` após PR #48. Usuário abriu a interface, mas encontrou erro WGL vazio e JDK inválido. Candidato troca Start-Process por ProcessStartInfo com leitura assíncrona dos dois fluxos, timeout e código de saída explícito. P/Invoke usa entrypoints Unicode exatos e carregamento isolado 0x1100, como na sondagem Mesa anterior. C# compilado em teste CI; não se presume êxito gráfico. Descoberta/normalização do JDK21 e teste Mesa antes de copiar. Preserva bloqueio em OpenGL insuficiente, autenticação, saves e entrada sem Python. CI e execução real pendentes.

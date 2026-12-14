@@ -1,3 +1,18 @@
+## Correção do extrator Mesa (2026-12-14)
+
+- Candidato: 7zr portátil oficial com SHA-256 fixado, download automático e extração seletiva sem tar do Windows.
+- Pendente: CI de extração LZMA, JAR e teste Mesa no Windows 10/F3.
+
+## Mesa automático — responsividade (2026-12-14)
+
+- Candidato: worker separado, progresso do download, cache de arquivo verificado, extração imediata, fallback 7-Zip instalado e preparação automática.
+- Pendente: CI/JAR, download/extracao reais, responsividade WinForms, F3 e testes em Windows 10.
+
+## Mesa automático (2026-12-14)
+
+- Candidato: download verificado sob demanda, cache, fallback nativo/Mesa, Java isolado, opção manual.
+- Pendente: CI/JAR, download/extracao real, teste OpenGL no i5-2500 e confirmação LWJGL/F3. Não prometer FPS.
+
 ## Correção WGL e Java (2026-12-14)
 
 - Candidato: mensagens completas de falha WGL, teste C# na CI e busca automática do JDK21.
