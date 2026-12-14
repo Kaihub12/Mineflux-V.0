@@ -1,3 +1,7 @@
+## Validação prioritária — WGL e Java (2026-12-14)
+
+Confirmar CI completa e JAR. Em Windows, executar Diagnostico e Mesa isolado com DLLs x64 originais, validar JDK21 detectado e contexto llvmpipe. Se falhar, registrar código e stderr; não ignorar requisitos. Validar F3 antes de declarar integração concluída.
+
 ## Validação prioritária — correção do launcher Windows (2026-12-14)
 
 Conferir a CI Native launcher tests e build/JAR do commit corrigido antes de merge. Abrir MINEFLUX.cmd no Windows PowerShell 5.1, verificar interface, diagnóstico e seleção Mesa; testar com cópia de mundo e verificar F3. Nenhum resultado real presumido.
