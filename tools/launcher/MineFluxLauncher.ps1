@@ -205,6 +205,37 @@ function Get-MesaAsset($release,[string]$version){
  if($a.browser_download_url -cne $url -or $a.digest -notmatch '^sha256:[a-fA-F0-9]{64}$' -or $a.size -le 0 -or $a.size -gt 1073741824){throw 'Metadados Mesa invalidos ou SHA256 ausente.'}
  $a
 }
+function Save-MesaDownload($asset,[string]$destination){
+ # Stream directly to disk; do not buffer the entire archive in memory.
+ $req=[Net.HttpWebRequest]::Create([uri]$asset.browser_download_url)
+ $req.UserAgent='MineFluxLauncher/2.2'
+ $req.Timeout=30000;$req.ReadWriteTimeout=30000
+ $req.AllowAutoRedirect=$true;$req.MaximumAutomaticRedirections=5
+ $response=$null;$stream=$null;$file=$null
+ try{
+  $response=$req.GetResponse()
+  if($response.ResponseUri.Scheme -ne 'https'){throw 'Redirecionamento Mesa inseguro.'}
+  if($response.ContentLength -ge 0 -and $response.ContentLength -ne $asset.size){throw 'Tamanho de download divergente.'}
+  $stream=$response.GetResponseStream()
+  $file=[IO.File]::Open($destination,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+  $buffer=New-Object byte[] 262144
+  [long]$total=0
+  $last=-5
+  $clock=[Diagnostics.Stopwatch]::StartNew()
+  while(($read=$stream.Read($buffer,0,$buffer.Length)) -gt 0){
+   $total+=$read
+   if($total -gt $asset.size -or $clock.Elapsed.TotalSeconds -gt 600){throw 'Limite do download Mesa excedido.'}
+   $file.Write($buffer,0,$read)
+   $pct=[int][math]::Floor(100*$total/$asset.size)
+   if($pct -ge ($last+5) -or $pct -eq 100){Log ('Mesa download: '+$pct+'% ('+[math]::Round($total/1MB,1)+' MB)');$last=$pct}
+  }
+  if($total -ne $asset.size){throw 'Download Mesa incompleto.'}
+ }finally{
+  if($file){$file.Dispose()}
+  if($stream){$stream.Dispose()}
+  if($response){$response.Dispose()}
+ }
+}
 function Test-MesaArchive([string]$path,$asset){
  if(-not(Test-Path -LiteralPath $path -PathType Leaf)){return $false}
  return ((Get-Item -LiteralPath $path).Length -eq $asset.size -and (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $asset.digest.Substring(7))
@@ -278,7 +309,7 @@ function Get-MesaPackage{
    Log ('Baixando Mesa3D '+$MesaVersion+' ('+[math]::Round($asset.size/1MB)+' MB)...')
    # Avoid PowerShell 5.1 progress rendering overhead.
    $ProgressPreference='SilentlyContinue'
-   Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $partial -Headers @{'User-Agent'='MineFluxLauncher/2.2'} -TimeoutSec 600
+   Save-MesaDownload $asset $partial
    if(-not(Test-MesaArchive $partial $asset)){throw 'Integridade do pacote Mesa invalida.'}
    if(Test-Path -LiteralPath $archive){Remove-Item -LiteralPath $archive -Force}
    [IO.File]::Move($partial,$archive)
