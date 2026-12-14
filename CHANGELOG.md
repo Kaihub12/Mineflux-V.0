@@ -1,3 +1,7 @@
+## 0.17.0 — Correção de overlays gráficos do JDK (candidato, 2026-12-14)
+
+- Ignora dxil.dll e demais overlays gráficos antigos conhecidos no bin ao preparar cópia isolada do Java, inclusive links quebrados. Mantém verificação de links e usa somente o novo Mesa verificado, sem modificar o JDK original. Teste de regressão adicionado; CI e execução real pendentes.
+
 ## 0.17.0 — JDK isolado com links internos (candidato, 2026-12-14)
 
 - Substitui rejeição indiscriminada de links por cópia segura de destinos internos do JDK. Resolve aliases do diretório raiz, impede links externos e ciclos, preserva JDK original e cache Mesa. Testes de junções Windows adicionados; validação real pendente.

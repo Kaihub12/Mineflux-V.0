@@ -1,5 +1,10 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Java isolado — limpeza de overlays Mesa (2026-12-14)
+
+A cópia do JDK ignora arquivos gráficos residuais de instalações Mesa anteriores diretamente em bin, inclusive dxil.dll com link quebrado. Instala somente o novo bundle OpenGL verificado na cópia, sem alterar o JDK original ou o cache. CI e execução real pendentes.
+
+
 ## Java isolado com links internos (2026-12-14)
 
 A preparação do Mesa aceita JDK 21 com junções e links internos: resolve o caminho físico e materializa os arquivos na cópia isolada, sem modificar a instalação original. Destinos externos e ciclos continuam bloqueados. Cache Mesa preservado. CI e teste real pendentes.

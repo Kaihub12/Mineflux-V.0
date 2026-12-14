@@ -113,9 +113,25 @@ try{
  New-Item -ItemType Junction -Path $link -Target $real|Out-Null
  $alias=Join-Path $tmp 'jdk-alias'
  New-Item -ItemType Junction -Path $alias -Target $jdk|Out-Null
+ # Simulate old Mesa deployment, including an unresolved link in bin.
+ $oldGraphics=Join-Path $tmp 'old-mesa'
+ New-Item -ItemType Directory -Path $oldGraphics|Out-Null
+ $dxil=Join-Path $jdk 'bin\dxil.dll'
+ New-Item -ItemType Junction -Path $dxil -Target $oldGraphics|Out-Null
+ [IO.Directory]::Delete($oldGraphics)
+ [IO.File]::WriteAllText((Join-Path $jdk 'bin\opengl32.dll'),'stale graphics file')
+ [IO.File]::WriteAllText((Join-Path $jdk 'bin\javaw.exe.local'),'stale marker')
+ if(-not(Test-JdkMesaOverlay $jdk $dxil)){throw 'Mesa overlay not recognized'}
+ if(Test-JdkMesaOverlay $jdk (Join-Path $jdk 'legal\dxil.dll')){throw 'Overlay exclusion must be limited to bin'}
  $copy=Join-Path $tmp 'copy'
  Copy-JdkTree $alias $copy
  if((Read-Text (Join-Path $copy 'legal\alias\notice.txt')) -ne 'license fixture'){throw 'Internal JDK junction not copied'}
+ foreach($n in @('dxil.dll','opengl32.dll','javaw.exe.local')){
+  if(Test-Path -LiteralPath (Join-Path $copy ('bin\'+$n))){throw ('Old Mesa overlay copied: '+$n)}
+ }
+ if((Read-Text (Join-Path $jdk 'bin\opengl32.dll')) -ne 'stale graphics file'){throw 'Original JDK modified'}
+ [IO.Directory]::Delete($dxil)
+ $dxil=$null
  if((Get-Item (Join-Path $copy 'legal\alias')).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Junction retained in copy'}
  $outside=Join-Path $tmp 'outside'
  New-Item -ItemType Directory -Path $outside|Out-Null
@@ -132,7 +148,7 @@ try{
  if(-not $rejected -or (Test-Path (Join-Path $tmp 'cycle-copy'))){throw 'JDK junction cycle not rejected safely'}
 }finally{
  $Data=$oldData
- foreach($j in @($cycle,$external,$alias,$link)){
+ foreach($j in @($dxil,$cycle,$external,$alias,$link)){
   if($j -and (Test-Path -LiteralPath $j)){[IO.Directory]::Delete($j)}
  }
  if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force}
