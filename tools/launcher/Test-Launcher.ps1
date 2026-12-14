@@ -27,4 +27,14 @@ try{
  $ids=@(Get-ModIds $jar)
  if($ids.Count -ne 1 -or $ids[0] -ne 'mineflux'){throw 'JAR id parser regression'}
 }finally{Remove-Item -LiteralPath $tmp -Recurse -Force}
-Write-Host 'Launcher parser and pure tests passed.'
+$compile=Invoke-WglProbe -CompileOnly
+if($compile -ne 'WGL C# compiled'){throw ('WGL compile result invalid: '+$compile)}
+$tmp=Join-Path ([IO.Path]::GetTempPath()) ('mineflux-jdk-test-'+[guid]::NewGuid().ToString('N'))
+try{
+ New-Item -ItemType Directory -Path (Join-Path $tmp 'bin') -Force|Out-Null
+ [IO.File]::WriteAllLines((Join-Path $tmp 'release'),[string[]]@('JAVA_VERSION="21.0.1"','OS_ARCH="amd64"'))
+ foreach($exe in @('java.exe','javaw.exe','javac.exe')){[IO.File]::WriteAllText((Join-Path $tmp ('bin\'+$exe)),'')}
+ if((Resolve-Java21 (Join-Path $tmp 'bin')) -ne $tmp){throw 'JDK bin normalization failed'}
+ if((Resolve-Java21 (Join-Path $tmp 'bin\java.exe')) -ne $tmp){throw 'JDK executable normalization failed'}
+}finally{Remove-Item -LiteralPath $tmp -Recurse -Force}
+Write-Host 'Launcher parser, WGL compilation and pure tests passed.'
