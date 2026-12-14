@@ -310,25 +310,32 @@ function Test-GlCore($gl){
  if(-not $m.Success){return $false}
  return ([version]($m.Groups[1].Value+'.'+$m.Groups[2].Value) -ge [version]'3.2')
 }
-function Enable-AutoMesa {
+function Enable-AutoMesa([string]$jdk=''){
  Assert-Closed
- $jdk=Find-Java21
- if(-not $jdk){$jdk=Folder 'Selecione o JDK 21 x64 (raiz ou bin)'}
- if(-not (Resolve-Java21 $jdk)){throw 'JDK 21 x64 necessario para preparar Mesa.'}
+ # Download and extract first, even if Java needs to be selected afterwards.
  $mesa=Get-MesaPackage
+ if(-not $jdk){$jdk=Find-Java21}
+ if(-not (Resolve-Java21 $jdk)){throw ('Mesa ja extraido em '+$mesa+'. JDK 21 x64 nao localizado. Instale o JDK ou selecione-o no launcher e tente novamente.')}
  $m=New-MesaJava $jdk $mesa
  $state.mesaJava=$m.java
  Log ('Mesa isolado selecionado: '+$m.java)
  return $m.hardware
 }
-function Get-LaunchHardware {
- # Prefer native GPU, unless a Mesa installation was explicitly selected.
- if($state.mesaJava){return (Get-Hardware (Split-Path $state.mesaJava -Parent))}
+function Get-LaunchHardware([bool]$allowMesa,[string]$jdk=''){
+ if($state.mesaJava){
+  try{
+   $existing=Get-Hardware (Split-Path $state.mesaJava -Parent)
+   if(Test-GlCore $existing.gl){return $existing}
+  }catch{Log ('Java Mesa anterior: '+$_.Exception.Message)}
+  $state.mesaJava=$null
+ }
+ Log 'Testando OpenGL nativo...'
  $native=$null
  try{$native=Get-Hardware}catch{Log ('Diagnostico nativo: '+$_.Exception.Message)}
  if($native -and (Test-GlCore $native.gl)){return $native}
- if([Windows.Forms.MessageBox]::Show('OpenGL nativo insuficiente ou nao confirmado. Baixar e testar Mesa3D isolado? Pode ser muito lento. Nenhum driver do Windows sera alterado.','MineFlux','YesNo') -ne 'Yes'){throw 'Mesa nao autorizado; jogo nao iniciado.'}
- return (Enable-AutoMesa)
+ if(-not $allowMesa){throw 'OpenGL nativo insuficiente. Ative Mesa automatico para tentar o fallback.'}
+ Log 'OpenGL nativo insuficiente; preparando Mesa automaticamente.'
+ return (Enable-AutoMesa $jdk)
 }
 function New-MesaJava([string]$jdk,[string]$mesa){
  $jdk=Resolve-Java21 $jdk;$mesa=(Resolve-Path -LiteralPath $mesa).Path
@@ -465,62 +472,135 @@ function Button($name,$x,$y,$width,[scriptblock]$action){
   if($state.busy){return};$state.busy=$true
   foreach($item in $buttons){$item.Enabled=$false}
   try{& $sender.Tag}catch{Log ("ERRO: "+$_.Exception.Message);[Windows.Forms.MessageBox]::Show($_.Exception.Message,'MineFlux')|Out-Null}
-  finally{$state.busy=$false;foreach($item in $buttons){$item.Enabled=$true}}
+  finally{if(-not $state.job){$state.busy=$false;foreach($item in $buttons){$item.Enabled=$true}}}
  })
  $form.Controls.Add($b);[void]$buttons.Add($b)
 }
-Button 'JOGAR / REPARAR' 20 430 240 {
- $exe=Get-Prism;if(-not $exe){throw 'Instale o Prism primeiro.'}
- Assert-Closed
- $h=Get-LaunchHardware
- Log ($h|ConvertTo-Json -Depth 5)
- $p=Select-Profile $h $mode.SelectedItem $sodium.Checked
- Log ("Perfil "+$p.mode+" / "+$p.heap+" MiB / "+($p.mods -join ', '))
- Log 'Compilando e preparando a instancia... acompanhe o console.'
- $backup=Prepare-Instance $p $state.mesaJava
- Log ("Backup: "+$backup);Log 'O Prism gerencia o login Microsoft e o jogo.'
- Open-Prism $exe $true ([bool]$state.mesaJava)
+# Worker jobs run outside the WinForms UI thread. Only the timer touches controls.
+$state.job=$null
+$state.jdk=''
+$state.allowMesa=$true
+$auto=New-Object Windows.Forms.CheckBox
+$auto.Text='Mesa automatico se necessario'
+$auto.Checked=$true
+$auto.SetBounds(440,530,340,38)
+$auto.Anchor='Bottom,Left'
+$form.Controls.Add($auto)
+function Start-LauncherWork([string]$task,[hashtable]$options){
+ if($state.job){return}
+ $options.mesaJava=$state.mesaJava
+ $options.jdk=$state.jdk
+ $options.allowMesa=$auto.Checked
+ $options.mode=[string]$mode.SelectedItem
+ $options.sodium=$sodium.Checked
+ $state.busy=$true
+ foreach($item in $buttons){$item.Enabled=$false}
+ $mode.Enabled=$false;$sodium.Enabled=$false;$auto.Enabled=$false
+ Log ('Iniciando: '+$task)
+ try{
+  $state.job=Start-Job -ArgumentList @((Join-Path $PSScriptRoot 'MineFluxLauncher.ps1'),$task,$options) -ScriptBlock {
+   param($launcher,$task,$opts)
+   $ErrorActionPreference='Stop'
+   $ProgressPreference='SilentlyContinue'
+   . $launcher -Library
+   $state=@{mesaJava=$opts.mesaJava}
+   function Log($message){Write-Information -MessageData ([string]$message) -InformationAction Continue}
+   try{
+    switch($task){
+     'Play' {
+      $exe=Get-Prism;if(-not $exe){throw 'Instale o Prism primeiro.'}
+      Assert-Closed
+      $h=Get-LaunchHardware $opts.allowMesa $opts.jdk
+      Log ($h|ConvertTo-Json -Depth 5)
+      $p=Select-Profile $h $opts.mode $opts.sodium
+      Log ("Perfil "+$p.mode+" / "+$p.heap+" MiB / "+($p.mods -join ', '))
+      Log 'Compilando e preparando a instancia...'
+      $backup=Prepare-Instance $p $state.mesaJava
+      Log ('Backup: '+$backup)
+      Log 'Abrindo Prism para login e jogo.'
+      Open-Prism $exe $true ([bool]$state.mesaJava)
+     }
+     'Mesa' {$h=Enable-AutoMesa $opts.jdk;Log ($h|ConvertTo-Json -Depth 5)}
+     'MesaManual' {
+      $m=New-MesaJava $opts.jdk $opts.mesa
+      $state.mesaJava=$m.java
+      Log ($m.hardware|ConvertTo-Json -Depth 5)
+     }
+     'Diagnostic' {
+      $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
+      Log ($h|ConvertTo-Json -Depth 5)
+      $jdk=Find-Java21;if($jdk){Log ('JDK 21: '+$jdk)}else{Log 'JDK 21 nao encontrado automaticamente.'}
+     }
+     'Import' {Import-World $opts.source;Log 'Mundo copiado.'}
+     'Restore' {Assert-Closed;Restore-Backup $opts.source;Log 'Backup restaurado.'}
+     'InstallPrism' {
+      if(Get-Prism){Log 'Prism ja instalado.'}
+      else{& winget.exe install --exact --id PrismLauncher.PrismLauncher --accept-package-agreements --accept-source-agreements | Out-Host;if($LASTEXITCODE -ne 0){throw 'Instalacao do Prism falhou.'}}
+     }
+     default {throw 'Tarefa desconhecida.'}
+    }
+    [pscustomobject]@{minefluxResult=$true;ok=$true;mesaJava=$state.mesaJava;error=''}
+   }catch{
+    [pscustomobject]@{minefluxResult=$true;ok=$false;mesaJava=$state.mesaJava;error=$_.Exception.Message}
+   }
+  }
+ }catch{
+  $state.busy=$false
+  foreach($item in $buttons){$item.Enabled=$true}
+  $mode.Enabled=$true;$sodium.Enabled=$true;$auto.Enabled=$true
+  throw
+ }
 }
-Button 'Diagnostico' 270 430 160 {
- $h=if($state.mesaJava){Get-Hardware (Split-Path $state.mesaJava -Parent)}else{Get-Hardware}
- Log ($h|ConvertTo-Json -Depth 5)
- $jdk=Find-Java21;if($jdk){Log ('JDK 21: '+$jdk)}else{Log 'JDK 21 nao encontrado automaticamente.'}
-}
+$timer=New-Object Windows.Forms.Timer
+$timer.Interval=300
+$timer.Add_Tick({
+ if(-not $state.job){return}
+ $job=$state.job
+ $items=@(Receive-Job -Job $job -ErrorAction Continue 2>&1 6>&1)
+ foreach($item in $items){
+  if($item.PSObject.Properties['minefluxResult']){
+   $state.mesaJava=$item.mesaJava
+   if($item.ok){Log 'Etapa concluida.'}else{Log ('ERRO: '+$item.error)}
+  }else{Log ([string]$item)}
+ }
+ if($job.State -in @('Completed','Failed','Stopped')){
+  if($job.State -ne 'Completed'){Log ('Worker: '+$job.State)}
+  Remove-Job -Job $job -Force
+  $state.job=$null;$state.busy=$false
+  foreach($item in $buttons){$item.Enabled=$true}
+  $mode.Enabled=$true;$sodium.Enabled=$true;$auto.Enabled=$true
+ }
+})
+$timer.Start()
+$form.Add_FormClosing({param($sender,$e)
+ if($state.job){$e.Cancel=$true;Log 'Operacao em andamento. Aguarde a etapa terminar para fechar com seguranca.'}
+ else{$timer.Stop()}
+})
+Button 'JOGAR / REPARAR' 20 430 240 {Start-LauncherWork 'Play' @{}}
+Button 'Diagnostico' 270 430 160 {Start-LauncherWork 'Diagnostic' @{}}
 Button 'Instalar Prism' 440 430 160 {
  if(Get-Prism){Log 'Prism ja instalado.';return}
- if([Windows.Forms.MessageBox]::Show('Instalar Prism oficial via winget?','MineFlux','YesNo') -ne 'Yes'){return}
- & winget.exe install --exact --id PrismLauncher.PrismLauncher
- if($LASTEXITCODE -ne 0){throw 'Instalacao falhou.'}
+ if([Windows.Forms.MessageBox]::Show('Instalar Prism oficial via winget?','MineFlux','YesNo') -eq 'Yes'){Start-LauncherWork 'InstallPrism' @{}}
 }
 Button 'Conta Microsoft' 610 430 170 {$exe=Get-Prism;if(-not $exe){throw 'Prism ausente.'};Open-Prism $exe $false $false}
-Button 'Mesa automatico' 20 480 240 {
- if([Windows.Forms.MessageBox]::Show('Baixar Mesa3D original e preparar Java isolado? Nenhum driver sera alterado.','MineFlux','YesNo') -ne 'Yes'){return}
- $h=Enable-AutoMesa
- Log ($h|ConvertTo-Json -Depth 5)
+Button 'Mesa automatico' 20 480 240 {Start-LauncherWork 'Mesa' @{}}
+Button 'Java 21' 270 480 160 {
+ $jdk=Folder 'Selecione JDK 21 x64 (raiz ou bin)'
+ if($jdk){$resolved=Resolve-Java21 $jdk;if(-not $resolved){throw 'JDK 21 x64 invalido.'};$state.jdk=$resolved;Log ('JDK selecionado: '+$resolved)}
 }
+Button 'Importar mundo' 440 480 160 {$src=Folder 'Mundo antigo (level.dat)';if($src){Start-LauncherWork 'Import' @{source=$src}}}
+Button 'Restaurar backup' 610 480 170 {$src=Folder 'Pasta de backup dentro de .mineflux-backups';if($src){Start-LauncherWork 'Restore' @{source=$src}}}
+Button 'Voltar ao nativo' 20 530 240 {$state.mesaJava=$null;$auto.Checked=$false;Log 'Renderizador nativo selecionado. Mesa automatico desativado.'}
 Button 'Mesa manual' 270 530 160 {
- if([Windows.Forms.MessageBox]::Show('Use DLLs x64 confiaveis da release original do Mesa. Sera feita uma copia do JDK, sem alterar Windows. Continuar?','MineFlux','YesNo') -ne 'Yes'){return}
- Assert-Closed
  $mesa=Folder 'Pasta x64 do Mesa3D (DLLs)';if(-not $mesa){return}
- $jdk=Find-Java21
- if($jdk){
-  Log ('JDK 21 encontrado: '+$jdk)
-  if([Windows.Forms.MessageBox]::Show(('Usar JDK encontrado? '+$jdk),'MineFlux','YesNo') -ne 'Yes'){$jdk=$null}
- }
- if(-not $jdk){$jdk=Folder 'JDK 21 x64: selecione a pasta que contem bin (ou a propria bin)'}
- if(-not $jdk){return}
- $m=New-MesaJava $jdk $mesa;$state.mesaJava=$m.java
- Log ($m.hardware|ConvertTo-Json -Depth 5);Log ('Java Mesa para esta sessao: '+$m.java)
+ if(-not $state.jdk){$state.jdk=Find-Java21}
+ if(-not $state.jdk){$state.jdk=Folder 'JDK 21 x64 (raiz ou bin)'}
+ if(-not $state.jdk){return}
+ Start-LauncherWork 'MesaManual' @{mesa=$mesa}
 }
-Button 'Voltar ao nativo' 270 480 160 {$state.mesaJava=$null;Log 'Renderizador nativo selecionado.'}
-Button 'Importar mundo' 440 480 160 {$src=Folder 'Mundo antigo (level.dat)';if($src){Import-World $src;Log 'Mundo copiado.'}}
-Button 'Restaurar backup' 610 480 170 {
- Assert-Closed
- $b=Folder 'Pasta de backup dentro de .mineflux-backups';if($b){Restore-Backup $b;Log 'Backup restaurado.'}
-}
-Button 'Pasta MineFlux' 20 530 240 {New-Item -ItemType Directory -Path $Data -Force|Out-Null;Start-Process explorer.exe ('"{0}"' -f $Data)}
 Log ('Dados: '+$Data)
 Log 'Java 21 x64, conta Microsoft licenciada. Python nao necessario.'
 Log 'Use M > Desemp. no jogo para as opcoes do MineFlux.'
-Log 'Mesa automatico: download verificado quando necessario; confirme llvmpipe no F3.'
+Log 'Mesa automatico ativo: baixar, extrair, preparar Java e testar em sequencia.'
+Log 'Use a caixa Mesa automatico para desativar o fallback. Confirme llvmpipe no F3.'
 [void]$form.ShowDialog()
