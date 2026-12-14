@@ -1,3 +1,7 @@
+## Próxima validação — teste NeoForge no launcher (2026-12-14)
+
+Confirmar CI completa, tarefa `runPerformanceTest` e JAR antes de integrar. Testar em Windows com JDK 21, conta Microsoft licenciada e GPU compatível: aplicar perfis, autenticar pelo console DevLogin, iniciar cliente, conferir carregamento dos mods e importar cópia de um mundo. Restaurar backup sem tocar saves. Verificar que runClient e Prism continuam intactos. Reproduzir bloqueio OpenGL 1.1; Mesa isolado ainda não automatizado. Não promover a execução de teste como distribuição do jogo.
+
 ## Próxima validação — MineFlux Launcher (2026-12-14)
 
 Verificar CI e JAR antes de integrar. Em Windows x64 com Python 3.11/JDK 21 e conta Microsoft licenciada, testar instalação Prism, primeiro login, resolução dos componentes, Java, download dos mods, jogo e importação de cópia de save, reparo e restauração. Confirmar que GDI Generic/OpenGL 1.1 não altera instalação e que GPU compatível inicia jogo. Não testar em save original. Depois preparar distribuição de JAR verificado por release e atualização remota sem sobrescrever saves, e procedimento Mesa isolado verificável. Não substituir driver nem autenticação.
