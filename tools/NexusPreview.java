@@ -65,6 +65,7 @@ public final class NexusPreview {
             points.add(marker(title,station.x(),station.y(),station.z()));
         }
         String data="{\"version\":"+HubLayout.VERSION+",\"floor\":"+HubLayout.FLOOR+",\"half\":"+HubLayout.HALF+
+            ",\"reactorHeight\":"+HubLayout.REACTOR_HEIGHT+
             ",\"minY\":"+minY+",\"maxY\":"+maxY+",\"count\":"+world.size()+
             ",\"commit\":"+json(System.getenv().getOrDefault("GITHUB_SHA","local"))+
             ",\"palette\":["+String.join(",",palette.stream().map(NexusPreview::json).toList())+

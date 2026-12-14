@@ -3,8 +3,7 @@ package br.com.mineflux.core;
 import java.util.Map;
 import static br.com.mineflux.core.NexusCandidate.*;
 
-/** Monumental skyline over the existing six districts. All additions stay above
- * circulation and outside the central reactor's 42-block height envelope. */
+/** Limpeza dos antigos ornamentos suspensos sobre os distritos e as pontes. */
 public final class NexusSkyline {
     static final int[][] SATELLITES={{-34,54},{34,54},{-42,-37},{42,-37},{0,-91}};
     static final String GOLDEN="waxed_cut_copper",BLACK="polished_blackstone_bricks";

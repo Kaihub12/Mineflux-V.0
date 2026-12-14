@@ -3,7 +3,6 @@ import br.com.mineflux.core.*;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -25,16 +24,9 @@ final class FluxAtmosphere {
                 double a=tick*.07+site.x()*.2;
                 mc.level.addParticle(dust(0xB6A1FF,.45f),site.x()+.5+Math.cos(a)*.22,site.y()+1.1,site.z()+.5+Math.sin(a)*.22,0,.018,0);
             }
-            if(mc.player.distanceToSqr(.5,85,.5)<38*38){
-                // Axial energy only, contained between the crystal and its mechanical contacts.
-                double phase=(tick%48)/48.0;
-                int count=ImpactEffects.intensity()>=2?3:1;
-                for(int i=0;i<count;i++){
-                    double t=(phase+i/(double)count)%1;
-                    mc.level.addParticle(dust(0x63DBED,.65f),.5,70+t*5,.5,0,.035,0);
-                    mc.level.addParticle(dust(0x63DBED,.65f),.5,91+t*3,.5,0,.035,0);
-                }
-            }
+            // Um pulso axial entre o cristal e o polo superior, contido no vão de dois blocos.
+            if(mc.player.distanceToSqr(.5,HubLayout.FLOOR+11,.5)<30*30 && tick%24==0)
+                mc.level.addParticle(dust(0x63DBED,.55f),.5,HubLayout.FLOOR+16.3,.5,0,.025,0);
             return;
         }
         if(mc.level.dimension()!=MineManager.MINES)return;

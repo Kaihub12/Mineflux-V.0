@@ -92,7 +92,7 @@ public final class ModContent {
                 .strength(4.0F, 12.0F).sound(SoundType.METAL).lightLevel(state -> light);
         if (name.equals("flux_core_glass")) props.noOcclusion();
         DeferredBlock<Block> block = name.equals("flux_core_glass")
-                ? BLOCKS.register(name, () -> new net.minecraft.world.level.block.GlassBlock(props))
+                ? BLOCKS.register(name, () -> new net.minecraft.world.level.block.TransparentBlock(props))
                 : BLOCKS.registerSimpleBlock(name, props);
         ITEMS.registerSimpleBlockItem(block);
         HUB_BLOCKS.add(block);

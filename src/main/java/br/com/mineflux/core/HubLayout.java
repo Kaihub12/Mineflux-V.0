@@ -2,9 +2,9 @@ package br.com.mineflux.core;
 
 import java.util.*;
 
-/** Layout V25 — Nexus Reborn. IDs de serviços e setores preservados. */
+/** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=25, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=42;
+    public static final int VERSION=26, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=22;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}

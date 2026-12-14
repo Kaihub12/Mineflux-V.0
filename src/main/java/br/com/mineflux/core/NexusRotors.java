@@ -8,7 +8,11 @@ public final class NexusRotors {
         new Rotor("forge_small",12,-77.5,79.5,-16.7,7f,90f,-5.2f));
     public static float angle(Rotor rotor,double tick){return (float)((tick*rotor.speed())%360);}
     public static void validate(){
-        if(ALL.size()!=2||ALL.stream().map(Rotor::model).distinct().count()!=2||ALL.stream().anyMatch(r->r.id().startsWith("reactor_")))throw new IllegalStateException("Rotores inválidos");
+        if(ALL.size()!=2||ALL.stream().map(Rotor::model).distinct().count()!=ALL.size())
+            throw new IllegalStateException("Rotores inválidos");
+        for(var r:ALL)
+            if(Math.hypot(r.x(), r.z()) - r.size()/2 <= FluxReactor.PLAZA_RADIUS)
+                throw new IllegalStateException("Rotor sobre a praça: "+r.id());
         for(var r:ALL)if(r.size()<=0||r.y()-r.size()/2<65||r.y()+r.size()/2>110||Math.abs(r.x())+r.size()/2>128||!Float.isFinite(angle(r,12345)))throw new IllegalStateException("Rotor fora dos limites "+r.id());
     }
     private NexusRotors(){}

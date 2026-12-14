@@ -1,3 +1,11 @@
+## 0.17.0 · Nexus v26 · Revisão da praça central (2026-12-13)
+
+- [x] Dar ao reator uma silhueta única, liberar a linha de visão do ponto de chegada e distinguir grafite, vidro, conduítes e cristal.
+- [x] Testar a continuidade dos quatro pilares, a suspensão do cristal, o limite de luzes e os corredores até as pontes. Manter órbitas e rotores fora da praça.
+- [x] Atualizar a prévia técnica e a migração de layouts antigos, inclusive a v25 da própria PR #37.
+- [x] Migrar mundos isolados das v24 e v25 para a v26 e confirmar a persistência após reabrir.
+- [ ] Conferir contraste, iluminação, transparência e desempenho no cliente 1.21.1. Validar uma cópia do save pessoal e o uso simultâneo do HUB antes da revisão de merge.
+
 ## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
 
 - O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.

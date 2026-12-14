@@ -1,5 +1,17 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
+## Reator do Fluxo · Nexus v26 (2026-12-13)
+
+A praça abre cinco caminhos planos a partir do reator. Do ponto de chegada dá para ver o cristal ciano inteiro entre os pilares, com as pontas violetas separadas dos dois polos. O anel horizontal se apoia nos quatro pilares de grafite.
+
+![Prévia técnica do Nexus v26 com cristal suspenso e anel único](docs/preview_nexus_v26.png)
+
+*Vista do gerador em WebGL, com cores e iluminação aproximadas.*
+
+O mod continua na versão 0.17.0. Ao entrar no HUB, o gerador atualiza os layouts anteriores uma vez. Guarde uma cópia do mundo antes de testar um candidato da PR #37.
+
+Para inspecionar o modelo, execute `bash tools/preview_nexus.sh` com JDK 21 e abra `build/nexus-preview/index.html`. Selecione **Arquitetura viva → Reator**. A opção **Ocultar vidro da câmara** preserva o cristal. A prévia aproxima as cores e a transparência. A iluminação final depende do cliente Minecraft.
+
 ## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
 
 - O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.

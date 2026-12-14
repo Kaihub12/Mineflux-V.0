@@ -1,3 +1,10 @@
+## 0.17.0 · Nexus v26 · Reator do Fluxo (2026-12-13)
+
+- A máquina passa de 42 para 22 blocos de altura. Quatro pilares com contrafortes sustentam um anel. A câmara tem vidro nos cantos e quatro faces abertas para o cristal suspenso de nove blocos.
+- A praça ganhou cinco faixas niveladas com as pontes. Saíram as bases de lanternas e as faíscas espalhadas no ponto de chegada. Os pulsos ficam nos vãos do núcleo. A oficina e o jardim conservam suas animações.
+- Corrigida a compilação do vidro com `TransparentBlock` no Minecraft 1.21.1. O ID foi mantido. A prévia inclui transparência, enquadramento do reator e vista frontal sem WebGL.
+- A migração automática distingue os reatores até a v24 e o da v25. A versão do mod, os serviços, a economia, as cartas, a progressão e o protocolo permanecem iguais.
+
 ## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
 
 - O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.

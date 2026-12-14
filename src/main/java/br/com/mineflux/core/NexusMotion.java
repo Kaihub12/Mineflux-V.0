@@ -18,7 +18,11 @@ public final class NexusMotion {
         };
     }
     public static void validate(){
-        int count=TRACKS.stream().mapToInt(Track::count).sum();if(count>100||TRACKS.stream().anyMatch(t->t.name().startsWith("reactor_")))throw new IllegalStateException("Orçamento de animações");
+        int count=TRACKS.stream().mapToInt(Track::count).sum();
+        if(count>100)throw new IllegalStateException("Orçamento de animações");
+        for(var t:TRACKS)
+            if(Math.hypot(t.x, t.z) - t.radius - t.size/2 <= FluxReactor.PLAZA_RADIUS)
+                throw new IllegalStateException("Trajetória sobre a praça: "+t.name);
         for(var t:TRACKS)for(int i=0;i<t.count;i++)for(int tick=0;tick<400;tick+=11){
             var p=pose(t,i,tick);
             if(!Double.isFinite(p.x)||!Double.isFinite(p.y)||!Double.isFinite(p.z)||Math.abs(p.x)>128||Math.abs(p.z)>128||p.y<72||p.y>110)throw new IllegalStateException("Trajetória inválida "+t.name);

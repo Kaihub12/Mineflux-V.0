@@ -45,16 +45,18 @@ public final class MigrationSmoke {
             var level=server.getLevel(HubManager.HUB);
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
+            int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
+            require(previous==24||previous==25,"versão de teste inválida");
             if("seed".equals(PHASE)){
                 require(data.version()==0&&data.generation()==0,"save não está vazio");
                 var baseline=read("migration-baseline.tsv");
                 require(baseline.size()>10000,"fixture incompleta");
                 HubManager.place(level,sink->{for(Cell c:baseline){var p=c.pos();sink.set(p.getX(),p.getY(),p.getZ(),c.state());}});
-                data.markBuilt(24);
+                data.markBuilt(previous);
                 level.setBlock(SENTINEL,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
                 checkCells(level,read("migration-before-check.tsv"));
             }else if("verify".equals(PHASE)){
-                require(data.version()==24&&data.generation()==1,"save v24 não persistiu");
+                require(data.version()==previous&&data.generation()==1,"save v"+previous+" não persistiu");
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
                 checkCells(level,read("migration-before-check.tsv"));
                 HubManager.ensureBuilt(server);

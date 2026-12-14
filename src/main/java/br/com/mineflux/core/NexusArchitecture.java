@@ -2,7 +2,7 @@ package br.com.mineflux.core;
 
 import static br.com.mineflux.core.NexusCandidate.*;
 
-/** Attached decorative architecture; no new services or floating islands. */
+/** Acabamentos dos distritos e das pontes. A praça e os pilares são gerados só por FluxReactor. */
 public final class NexusArchitecture {
     static void build(Sink s){
         portals(s);workshop(s);market(s);sanctuary(s);garden(s);bridges(s);

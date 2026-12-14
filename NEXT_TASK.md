@@ -1,3 +1,10 @@
+## PR #37 · Próxima verificação do Nexus v26 (2026-12-13)
+
+1. Conferir a CI e a identidade do JAR do último commit da PR. Manter o merge manual.
+2. No cliente Minecraft 1.21.1 com NeoForge 21.1.244, entrar em um mundo novo e em uma cópia do save anterior. Observar do ponto de chegada e das cinco pontes. Conferir as duas folgas do cristal, o vidro em ângulo, a faixa ciano e a leitura dos pilares com partículas mínimas e normais.
+3. Circular em volta da base, falar com o guia, usar os atalhos e atravessar as dez pontes. Reabrir a cópia e conferir se há blocos de aros antigos, pilares no lugar errado ou serviços duplicados.
+4. Comparar os tempos de quadro no centro e na chegada com as configurações habituais. Registrar capturas e repetir o percurso em multiplayer quando disponível. Manter os demais testes da 0.17.0 listados no histórico.
+
 ## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
 
 - O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.

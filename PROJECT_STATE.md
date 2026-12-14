@@ -1,3 +1,14 @@
+## PR #37 · Nexus v26 · 0.17.0 (2026-12-13)
+
+O centro usa um anel fixo acima do cristal, quatro apoios e janelas de contenção. O teto do HUB continua em piso +42. A máquina termina em +22 e o cristal ocupa +7 a +15. No raio de 21 blocos a partir do piso, a contagem de blocos que emitem luz caiu de 2.454 na v24 para 25 na v26. O vidro de contenção da v26 é translúcido e sem emissão.
+
+A [CI da v25](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/49181400232) falhou porque os mapeamentos usados pelo projeto não incluem `GlassBlock`. A v26 registra `mineflux:flux_core_glass` com `TransparentBlock`, a mesma classe usada pelo vidro vanilla.
+
+- A compilação local com JDK 21, os testes do núcleo e os validadores de recursos passaram. O modelo de circulação alcançou 17.254 posições, cinco saídas, dez pontes e oito portais. A prévia passou em Chromium com e sem WebGL.
+- A comparação geométrica das v11 a v25 com uma geração nova produziu os mesmos 294.202 blocos. As revisões da v25 usam o mesmo número de layout. A limpeza inclui as bases e lanternas da última revisão e respeita os espaços livres fora do desenho.
+- Dois servidores locais isolados passaram pelas três fases de gravação, migração e reabertura. O teste comparou 9.404 posições alteradas da v24 para a v26 e 13.907 da v25 para a v26. Em ambos, a geração permaneceu em 2 após reabrir e o bloco de controle externo foi preservado. A CI usa a v24 como origem padrão. Os avisos de configuração do mundo plano e de autenticação da Mojang ocorreram no servidor de teste offline.
+- A revisão no cliente real, a cópia do save pessoal e o multiplayer seguem pendentes. A PR continua aberta para revisão manual.
+
 ## 0.17.0 — Nexus v25: validação contra fragmentos residuais (2026-12-13)
 
 - O teste geométrico passa a percorrer a arquitetura do reator por adjacência de faces: todos os elementos devem estar ligados ao piso ou ao único cristal suspenso, sem componentes órfãos. O smoke verifica todas as coordenadas removidas do reator v24, não apenas amostras. Validação CI pendente; não substitui inspeção visual no cliente.
