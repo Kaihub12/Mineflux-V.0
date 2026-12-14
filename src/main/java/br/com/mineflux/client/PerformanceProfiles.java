@@ -37,11 +37,20 @@ final class PerformanceProfiles {
                 return value == null || value.isBlank() ? "Unknown" : value;
             } catch (RuntimeException e) { return "Unknown"; }
         }
+        boolean softwareRenderer() {
+            String renderer = gpu.toLowerCase(Locale.ROOT);
+            return renderer.contains("llvmpipe") || renderer.contains("softpipe")
+                    || renderer.contains("gdi generic") || renderer.contains("swiftshader")
+                    || renderer.contains("software rasterizer") || renderer.contains("microsoft basic");
+        }
+        boolean modernGl() {
+            try { return org.lwjgl.opengl.GL.getCapabilities().OpenGL45; }
+            catch (RuntimeException e) { return false; }
+        }
         Profile recommend() {
             String renderer = gpu.toLowerCase(Locale.ROOT);
             if (ramMiB < 6144 || threads <= 2 || cpu.toLowerCase(Locale.ROOT).contains("celeron")
-                    || renderer.contains("llvmpipe") || renderer.contains("softpipe")
-                    || renderer.contains("gdi generic") || renderer.equals("unknown")) return Profile.MINIMUM;
+                    || softwareRenderer() || !modernGl() || renderer.equals("unknown")) return Profile.MINIMUM;
             // GL version does not measure GPU throughput. Do not auto-select maximum.
             return Profile.MEDIUM;
         }
@@ -52,7 +61,8 @@ final class PerformanceProfiles {
                     boolean shadows, boolean ao, int intensity, boolean motion, boolean numbers,
                     boolean minimap, boolean twoHand, boolean camera) {
         static Settings forProfile(Profile profile, Hardware hw) {
-            if (profile == Profile.AUTOMATIC) profile = hw.recommend();
+            if (hw.softwareRenderer()) profile = Profile.MINIMUM;
+            else if (profile == Profile.AUTOMATIC) profile = hw.recommend();
             return switch (profile) {
                 case MINIMUM -> new Settings(4,5,30,.5,0,GraphicsStatus.FAST,CloudStatus.OFF,ParticleStatus.MINIMAL,
                         false,false,0,false,false,false,false,false);
