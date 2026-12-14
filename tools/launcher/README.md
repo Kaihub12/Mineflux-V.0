@@ -9,6 +9,13 @@ Para GPU incompatível, clique **Mesa isolado**, selecione a pasta x64 das DLLs 
 O restante deste documento descreve a versão legada Python, mantida temporariamente para testes de desenvolvimento, e não o novo caminho do jogador. A atualização por releases e modo de teste da PR #44 ainda não foram portados. CI e teste real Windows pendentes.
 
 
+## Modo de teste local do mod
+
+Na interface, **Testar mod (NeoForge)** usa a nova tarefa de desenvolvimento `runPerformanceTest`, com [DevLogin oficial do ModDevGradle](https://github.com/neoforged/ModDevGradle#using-authenticated-minecraft-accounts). Não precisa instalar o Prism para testar o código-fonte, mas é necessário JDK 21 e uma conta Microsoft licenciada. O console Gradle apresenta o fluxo de login oficial. O modo normal JOGAR continua usando Prism. A ferramenta não altera a autenticação.
+
+O ambiente de teste fica em `%LOCALAPPDATA%/MineFlux/dev-test`. A UI define o heap do cliente, instala os mods elegíveis na pasta `mods`, aplica configurações, cria backups e inicia o teste. Não copia o JAR do MineFlux, pois o Gradle carrega o código-fonte. Use **Importar save de teste** para copiar um mundo anterior sem substituir a origem, e **Restaurar teste** para reverter alterações dos arquivos de configuração e mods. O `runClient` existente não muda. Este modo não é uma distribuição do Minecraft. O OpenGL 1.1 continua incompatível; Mesa não está integrado automaticamente. CI e testes reais ainda pendentes.
+
+
 Interface própria do MineFlux, Windows x64. Motor externo [Prism Launcher](https://prismlauncher.org/) oficial, sem modificar a autenticação. Não é um cliente pirata, não fornece contas nem distribui os binários da Mojang. Requer uma conta Microsoft com Minecraft Java. Python 3.11+ e JDK 21 local são necessários para o primeiro build. A distribuição por artefatos pré-compilados ainda não está integrada.
 
 ## Uso

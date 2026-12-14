@@ -1,7 +1,11 @@
 ## 0.17.0 — Launcher Windows sem Python (candidato, 2026-12-14)
 
 - Atalhos do jogador passam a PowerShell/WinForms; diagnóstico WGL em C# isolado. Perfis, heap, downloads com verificação, build local, backups e importação de mundos; autenticação continua Prism.
-- Opção experimental Mesa: cópia exclusiva do JDK21, DLLs x64 locais confiáveis e teste llvmpipe, sem tocar drivers do Windows. Sem redistribuição de DLLs. Configurações do MineFlux via tela Java. Python legado não é acionado pelo jogador; modo de teste da PR #44 ainda separado. CI Windows e teste real pendentes.
+- Opção experimental Mesa: cópia exclusiva do JDK21, DLLs x64 locais confiáveis e teste llvmpipe, sem tocar drivers do Windows. Sem redistribuição de DLLs. Configurações do MineFlux via tela Java. Python legado não é acionado pelo jogador; modo de teste da PR #44 preservado no frontend legado. CI Windows e teste real pendentes.
+
+## 0.17.0 — Launcher: teste NeoForge (candidato, 2026-12-14)
+
+- Adiciona `runPerformanceTest` autenticado via DevLogin, com heap e pasta de teste independentes, sem alterar o `runClient` convencional nem o modo Prism. Interface permite testar o código-fonte com perfis e mods elegíveis, restaurar e importar cópias dos mundos. Console Gradle separado. Nenhuma alteração de autenticação ou mecânicas. CI e teste real pendentes.
 
 ## 0.17.0 — MineFlux Launcher (candidato, 2026-12-14)
 

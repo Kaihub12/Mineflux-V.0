@@ -10,6 +10,7 @@ DATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MineFlux"
 PRISM = DATA / "prism"
 INSTANCE = PRISM / "instances" / "MineFlux"
 GAME = INSTANCE / "minecraft"
+DEV_TEST = DATA / "dev-test"
 MC = "1.21.1"
 MODS = set(perf.PROJECTS)
 GITHUB = "https://github.com/Kaihub12/Mineflux-V.0"
@@ -163,7 +164,64 @@ def plan(instance, jar, profile, mb, desired, download=perf.mod_download):
     for p in changes: safe_path(p,instance)
     return changes
 
-def restore_latest(instance):
+def plan_dev_test(root,profile,desired,download=perf.mod_download):
+    """Prepare an isolated authenticated test client; never copy MineFlux's JAR over its source set."""
+    if profile not in perf.PROFILES or not desired<=MODS:
+        raise ValueError("Perfil ou mod de teste inválido.")
+    safe_path(root,root)
+    mods=safe_path(root/"mods",root)
+    opt=safe_path(root/"options.txt",root)
+    config=safe_path(root/"config"/"mineflux-client.toml",root)
+    changes={}
+    if opt.exists():
+        new,_=perf.edit_options(opt.read_bytes().decode("utf-8"),profile)
+    else:
+        new="".join(k+":"+str(v).lower()+"\n" for k,v in perf.PROFILES[profile].items())
+    changes[opt]=new.encode()
+    if config.exists():
+        new,_=perf.edit_mineflux_config(config.read_bytes().decode("utf-8"),profile)
+    else:
+        new="".join(k+" = "+str(v).lower()+"\n" for k,v in perf.MINEFLUX_PROFILES[profile].items())
+    changes[config]=new.encode()
+    payloads={}
+    for mid in sorted(desired):
+        name,data,_=download(mid)
+        if Path(name).name!=name or not name.endswith(".jar"):
+            raise ValueError("Nome de JAR inválido.")
+        payloads[mid]=(name,data)
+    for p in mods.glob("*.jar"):
+        safe_path(p,root)
+        ids=perf.mod_ids(p)
+        if "mineflux" in ids:
+            raise ValueError("Remova o JAR MineFlux da pasta de teste: o Gradle carrega o código-fonte diretamente.")
+        if ids & MODS:
+            if len(ids)!=1: raise ValueError("JAR combinado não alterado: "+p.name)
+            target=payloads.get(next(iter(ids)))
+            if target is None or target[0]!=p.name: changes[p]=None
+    for mid,(name,data) in payloads.items():
+        target=safe_path(mods/name,root)
+        if target.exists() and perf.mod_ids(target)!={mid}:
+            raise ValueError("Colisão de JAR: "+name)
+        changes[target]=data
+    return changes
+
+def dev_test_command(root,mb):
+    if not isinstance(mb,int) or not 1024<=mb<=8192:
+        raise ValueError("Heap de teste inválido.")
+    env=os.environ.copy()
+    env["MINEFLUX_DEV_TEST_DIR"]=str(root.resolve())
+    env["MINEFLUX_DEV_TEST_HEAP"]=str(mb)
+    # Keep the existing Gradle client configuration untouched.
+    return ["cmd.exe","/d","/c","gradlew.bat","--no-daemon","--max-workers=2","runPerformanceTest"],env
+
+def run_dev_test(root,mb):
+    args,env=dev_test_command(root,mb)
+    # Dedicated terminal keeps official DevLogin device codes and credentials
+    # out of the MineFlux UI log; no identity or auth parameters are passed.
+    proc=subprocess.Popen(args,cwd=PROJECT,env=env,creationflags=subprocess.CREATE_NEW_CONSOLE)
+    if proc.wait(): raise RuntimeError("Teste NeoForge falhou. Verifique o log local do cliente.")
+
+def restore_latest(instance,dev=False):
     backups=instance/".mineflux-backups"
     for b in sorted(backups.glob("*"),reverse=True):
         mp=b/"manifest.json"
@@ -172,18 +230,21 @@ def restore_latest(instance):
         if m.get("state")!="applied": continue
         for rec in m["files"]:
             p=safe_path(Path(rec["path"]),instance)
-            if p not in (instance/"instance.cfg",instance/"mmc-pack.json",instance/"minecraft"/"options.txt",instance/"minecraft"/"config"/"mineflux-client.toml") and not (p.parent==instance/"minecraft"/"mods" and p.suffix==".jar"):
+            game=instance if dev else instance/"minecraft"
+            allowed=(game/"options.txt",game/"config"/"mineflux-client.toml")
+            if not dev: allowed+=(instance/"instance.cfg",instance/"mmc-pack.json")
+            if p not in allowed and not (p.parent==game/"mods" and p.suffix==".jar"):
                 raise ValueError("Backup contém caminho não autorizado.")
             if rec["backup"] and not re.fullmatch(r"\d+\.bak",rec["backup"]): raise ValueError("Backup inválido.")
         perf.restore(b,instance)
         return b
     raise ValueError("Nenhum backup aplicado disponível.")
 
-def copy_world(src, instance):
+def copy_world(src, instance, dev=False):
     src=Path(src).resolve()
     safe_path(src,src)
     if not (src/"level.dat").is_file(): raise ValueError("Selecione a pasta de um mundo com level.dat.")
-    dest=instance/"minecraft"/"saves"/src.name
+    dest=(instance if dev else instance/"minecraft")/"saves"/src.name
     safe_path(dest,instance)
     if dest.exists(): raise ValueError("Já existe mundo com esse nome. Não será sobrescrito.")
     for x in src.rglob("*"):
@@ -205,7 +266,7 @@ def start_prism(exe,launch=True):
 def gui():
     import tkinter as tk
     from tkinter import ttk,messagebox as msg,filedialog
-    w=tk.Tk(); w.title("MineFlux Launcher"); w.geometry("820x590"); w.minsize(680,500)
+    w=tk.Tk(); w.title("MineFlux Launcher"); w.geometry("880x650"); w.minsize(680,580)
     w.configure(bg="#101827")
     style=ttk.Style(w); style.theme_use("clam")
     style.configure("TButton",padding=8)
@@ -276,6 +337,30 @@ def gui():
             emit("Abrindo Prism. No primeiro acesso, adicione sua conta Microsoft com Minecraft Java e conclua a configuração de Java.")
             start_prism(exe)
         worker(run)
+    def test_mod():
+        requested=mode.get(); confirmed=sodium.get()
+        if not msg.askyesno("Teste local do mod","Executar o cliente de desenvolvimento NeoForge em uma instância separada? Use uma conta Microsoft licenciada no DevLogin. Este modo é destinado a testes, não à distribuição do jogo."):
+            return
+        def run():
+            closed()
+            emit("Detectando hardware para o teste NeoForge...")
+            h=perf.detect(); emit(json.dumps(h,ensure_ascii=False,indent=2))
+            profile,mb,mods=choose(h,requested,confirmed)
+            emit(profile+" / "+str(mb)+" MiB / "+", ".join(sorted(mods)))
+            changes=plan_dev_test(DEV_TEST,profile,mods)
+            closed()
+            DEV_TEST.mkdir(parents=True,exist_ok=True)
+            backup=perf.transaction(DEV_TEST,changes)
+            emit("Backup de teste: "+str(backup))
+            emit("Abrindo console Gradle/DevLogin. Feche o cliente ao concluir o teste.")
+            run_dev_test(DEV_TEST,mb)
+            emit("Teste encerrado.")
+        worker(run)
+    def restore_dev():
+        if msg.askyesno("Restaurar teste","Restaurar o último backup do ambiente de teste sem tocar nos mundos?"):
+            def run():
+                closed();emit("Restaurado: "+str(restore_latest(DEV_TEST,dev=True)))
+            worker(run)
     def account():
         exe=find_prism()
         if not exe: msg.showerror("MineFlux","Instale o Prism primeiro.");return
@@ -287,13 +372,14 @@ def gui():
             def run():
                 closed();emit("Restaurado: "+str(restore_latest(INSTANCE)))
             worker(run)
-    def import_world():
-        if not (INSTANCE/"instance.cfg").is_file():
+    def import_world(dev=False):
+        target=DEV_TEST if dev else INSTANCE
+        if not dev and not (INSTANCE/"instance.cfg").is_file():
             msg.showerror("MineFlux","Prepare a instalação primeiro.");return
         folder=filedialog.askdirectory(title="Escolha um mundo antigo (pasta contendo level.dat)",initialdir=str(PROJECT/"run"/"saves"))
-        if folder and msg.askyesno("Copiar mundo","Copiar o mundo para MineFlux? A origem não será alterada."):
+        if folder and msg.askyesno("Copiar mundo","Copiar o mundo para o ambiente "+("de teste" if dev else "Prism")+"? A origem não será alterada."):
             def run():
-                closed();emit("Mundo copiado: "+str(copy_world(folder,INSTANCE)))
+                closed();emit("Mundo copiado: "+str(copy_world(folder,target,dev=dev)))
             worker(run)
     def add(parent,label,command,**kw):
         b=ttk.Button(parent,text=label,command=command,**kw);b.pack(side="left",padx=3,fill="x",expand=True);buttons.append(b)
@@ -301,11 +387,16 @@ def gui():
     add(action,"JOGAR",play,style="Play.TButton");add(action,"Atualizar / reparar",lambda:play(True));add(action,"Diagnóstico",diagnostic)
     more=ttk.Frame(w);more.pack(fill="x",padx=24,pady=5)
     add(more,"Instalar Prism",install_prism);add(more,"Conta Microsoft",account);add(more,"Importar mundo",import_world);add(more,"Restaurar",restore)
+    devrow=ttk.Frame(w);devrow.pack(fill="x",padx=24,pady=5)
+    add(devrow,"Testar mod (NeoForge)",test_mod)
+    add(devrow,"Restaurar teste",restore_dev)
+    add(devrow,"Importar save de teste",lambda:import_world(True))
+    add(devrow,"Pasta do teste",lambda:(DEV_TEST.mkdir(parents=True,exist_ok=True),os.startfile(str(DEV_TEST))))
     footer=ttk.Frame(w);footer.pack(fill="x",padx=24,pady=(4,14))
     add(footer,"Pasta MineFlux",lambda:(DATA.mkdir(parents=True,exist_ok=True),os.startfile(str(DATA))))
     add(footer,"Drivers / Mesa",lambda:webbrowser.open("https://github.com/pal1000/mesa-dist-win"))
     add(footer,"Projeto",lambda:webbrowser.open(GITHUB))
-    emit("Instância: "+str(INSTANCE));emit("Use uma conta Microsoft com licença Java. Nenhum token é solicitado ou armazenado por este aplicativo.")
+    emit("Instância: "+str(INSTANCE));emit("Teste isolado: "+str(DEV_TEST));emit("Use uma conta Microsoft com licença Java. Nenhum token é solicitado ou armazenado por este aplicativo.")
     def on_close():
         if busy: msg.showinfo("MineFlux","Aguarde a operação atual terminar antes de fechar.")
         else:w.destroy()

@@ -2,6 +2,10 @@
 
 Confirmar CI Windows PowerShell 5.1 e build/JAR. Validar em Windows 10 x64 com JDK 21 e conta licenciada: detecção OpenGL nativo, selecionar Mesa original, copiar Java, confirmar llvmpipe no WGL e no F3, verificar Sodium ausente em Mesa, Lithium/FerriteCore, backup e restauração, importação de uma cópia de mundo. Conferir que atalhos não iniciam Python. Testar no i5-2500. Portar depois o modo autenticado de teste da PR #44 e revisar scripts legados sem excluir ferramentas usadas pela CI.
 
+## Próxima validação — teste NeoForge no launcher (2026-12-14)
+
+Confirmar CI completa, tarefa `runPerformanceTest` e JAR antes de integrar. Testar em Windows com JDK 21, conta Microsoft licenciada e GPU compatível: aplicar perfis, autenticar pelo console DevLogin, iniciar cliente, conferir carregamento dos mods e importar cópia de um mundo. Restaurar backup sem tocar saves. Verificar que runClient e Prism continuam intactos. Reproduzir bloqueio OpenGL 1.1; Mesa isolado ainda não automatizado. Não promover a execução de teste como distribuição do jogo.
+
 ## Próxima validação — MineFlux Launcher (2026-12-14)
 
 Verificar CI e JAR antes de integrar. Em Windows x64 com Python 3.11/JDK 21 e conta Microsoft licenciada, testar instalação Prism, primeiro login, resolução dos componentes, Java, download dos mods, jogo e importação de cópia de save, reparo e restauração. Confirmar que GDI Generic/OpenGL 1.1 não altera instalação e que GPU compatível inicia jogo. Não testar em save original. Depois preparar distribuição de JAR verificado por release e atualização remota sem sobrescrever saves, e procedimento Mesa isolado verificável. Não substituir driver nem autenticação.

@@ -13,6 +13,18 @@ neoForge {
     version = project.neo_version
     runs {
         client { client() }
+        // Dedicated, authenticated development client. The existing runClient is unchanged.
+        performanceTest {
+            client()
+            devLogin = true
+            def testDir = providers.environmentVariable('MINEFLUX_DEV_TEST_DIR').orElse(layout.buildDirectory.dir('performance-test').map { it.asFile.absolutePath }).get()
+            def heapMiB = providers.environmentVariable('MINEFLUX_DEV_TEST_HEAP').orElse('2048').get()
+            if (!(heapMiB ==~ /[0-9]{4}/) || !(heapMiB.toInteger() in 1024..8192)) {
+                throw new GradleException('MINEFLUX_DEV_TEST_HEAP must be 1024..8192 MiB')
+            }
+            gameDirectory = project.file(testDir)
+            jvmArgument "-Xmx${heapMiB}M"
+        }
         server {
             server()
             programArgument '--nogui'
