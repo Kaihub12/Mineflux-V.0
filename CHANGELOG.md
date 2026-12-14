@@ -1,3 +1,8 @@
+## 0.17.0 — MineFlux Performance (candidato, 2026-12-14)
+
+- Tela cliente no menu inicial e M com quatro perfis, RAM física, threads, renderer/OpenGL e heap ativo. Mínimo reduz partículas, números flutuantes, animações Nexus, minimapa e empunhadura especial; mantém mecânicas e tutorial. Backup/restauração de valores locais; não toca saves nem configurações de servidor.
+- Configurador de pré-inicialização incorporado em `tools/performance/`, com WGL, heap, mods elegíveis, configuração cliente real quando presente e backups. Mesa manual e isolado; nenhum driver substituído. Máximo automático desativado por falta de benchmark confiável. CI e teste real pendentes; não integrar antes de validação.
+
 ## Nexus v29 · Núcleo vivo (2026-12-14)
 
 Substituímos o cristal de 641 blocos por uma gema animada sem colisão. A migração dos layouts 27 e 28 limpa a forma antiga e atualiza o polo inferior. A estrutura de contenção permanece. O brilho da gema é visual e não ilumina os blocos ao redor como as antigas lanternas internas.
