@@ -16,3 +16,9 @@ jobs:
         run: |
           python -m py_compile mineflux_configurador.py
           python -m unittest -v test_configurador.py
+
+      - name: Test MineFlux Launcher
+        working-directory: tools/launcher
+        run: |
+          python -m py_compile mineflux_launcher.py
+          python -m unittest -v test_launcher.py

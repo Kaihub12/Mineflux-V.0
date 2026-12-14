@@ -1,3 +1,7 @@
+## Próxima validação — MineFlux Launcher (2026-12-14)
+
+Verificar CI e JAR antes de integrar. Em Windows x64 com Python 3.11/JDK 21 e conta Microsoft licenciada, testar instalação Prism, primeiro login, resolução dos componentes, Java, download dos mods, jogo e importação de cópia de save, reparo e restauração. Confirmar que GDI Generic/OpenGL 1.1 não altera instalação e que GPU compatível inicia jogo. Não testar em save original. Depois preparar distribuição de JAR verificado por release e atualização remota sem sobrescrever saves, e procedimento Mesa isolado verificável. Não substituir driver nem autenticação.
+
 ## Próxima validação — MineFlux Performance (2026-12-14)
 
 Exigir CI completa e validação do JAR antes de merge. Testar menu inicial e M em resoluções pequenas; aplicar e restaurar os quatro perfis; verificar configuração persistida, reinício e integridade de saves. No Celeron 4 GB/HD, testar pré-inicialização com driver oficial, heap conservador e mods opcionais; registrar GPU/OpenGL reais, tempo de inicialização e uso de RAM, sem prometer FPS. Validar Mesa apenas em instalação isolada. Retomar as prioridades anteriores após a verificação.

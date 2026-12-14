@@ -1,3 +1,8 @@
+## MineFlux Launcher (2026-12-14)
+
+- Candidato: interface própria, instância persistente, motor Prism com autenticação licenciada, perfis, mods elegíveis, heap, backup e importação segura de save.
+- Pendentes: CI/JAR, testes Windows de instalação e execução, distribuição pré-compilada e atualização de releases validadas, empacotamento sem Python/JDK, detecção de Mesa isolado, teste no i5-2500 e Celeron.
+
 ## MineFlux Performance (2026-12-14)
 
 - Candidato: quatro perfis, menu inicial e M, configurações cliente reais, backup/restauração, ferramenta de pré-inicialização Windows com Java heap e mods.
