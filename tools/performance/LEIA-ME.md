@@ -11,7 +11,7 @@ Windows 10/11 x64, Python 3.11 ou superior de 64 bits, Minecraft Java 1.21.1 com
 ## Executar
 
 1. Instale Python x64 com Tkinter pelo projeto original: https://www.python.org/downloads/windows/ .
-2. Extraia todos os arquivos do ZIP em uma pasta sua. Execute INICIAR.cmd ou, no terminal dessa pasta, `py -3 mineflux_configurador.py`.
+2. Baixe o repositório e abra a pasta tools/performance. Execute INICIAR.cmd ou, no terminal dessa pasta, `py -3 mineflux_configurador.py`.
 3. Abra a instalação do MineFlux pelo Launcher oficial uma vez (para criar options.txt) e feche totalmente o jogo e o Launcher, inclusive na bandeja. Se a GPU não permitir abrir o jogo, não há options.txt para editar: primeiro resolva o driver.
 4. Clique Detectar hardware. Informe os dados faltantes; se não souber, não invente. O contexto WGL é testado em processo separado, e pode usar uma GPU diferente da escolhida pelo Java em PCs híbridos.
 5. Clique Escolher Launcher e selecione launcher_profiles.json (normalmente em `%APPDATA%\.minecraft`). Escolha a instalação NeoForge 21.1.x que contém o MineFlux. Se a sua instalação usa outro arquivo de perfis, selecione-o somente se a estrutura for equivalente. O programa verifica o modId mineflux nos JARs.
@@ -23,10 +23,10 @@ Windows 10/11 x64, Python 3.11 ou superior de 64 bits, Minecraft Java 1.21.1 com
 - OpenGL 3.2 Core: limiar técnico histórico do Minecraft. WGL não comprova que o Minecraft inicia; em teste inconclusivo, só continue sem Sodium após confirmar que o jogo abriu.
 - OpenGL 4.5 Core + GPU/driver oficialmente compatíveis: oferece Sodium. A confirmação humana é necessária pois a versão do OpenGL não prova suporte a um modelo ou driver específico. Não usa Sodium com renderização por software ou desconhecida.
 - Lithium e FerriteCore são propostos independentemente do Sodium, após confirmação de que o jogo pode abrir. Seleciona versões release de projetos originais no Modrinth com filtro Minecraft 1.21.1/NeoForge. Verifica tamanho, SHA-512 e modId; se houver dependência externa obrigatória declarada, interrompe. Não é um resolvedor completo de dependências nem verifica todas as faixas de NeoForge declaradas pelo JAR. Não altera outros mods. Incompatibilidades com o MineFlux não foram testadas.
-- Perfil automático usa RAM, núcleos, nome do processador, renderer OpenGL e capacidade Core; não usa benchmark. O tipo de disco é exibido, mas não muda o perfil diretamente. GPU discreta moderna reconhecida pode habilitar Máximo; demais ficam em Médio/Mínimo. Mesa força Mínimo. Perfis manuais são permitidos com GL nativo, mas a memória permanece limitada.
+- Perfil automático usa RAM, núcleos, nome do processador, renderer OpenGL e capacidade Core; não usa benchmark. O tipo de disco é exibido, mas não muda o perfil diretamente. Automático seleciona Médio ou Mínimo; Máximo exige escolha explícita. Mesa força Mínimo. Perfis manuais são permitidos com GL nativo, mas a memória permanece limitada.
 - 4 GB: 1536 MiB de heap, não garantia de inicialização. 8 GB: 3072 MiB; 16 GB: 4096/5120 MiB; 32 GB: 6144/8192 MiB. O restante não é memória exclusiva livre: JVM nativa, GPU e Windows também consomem RAM.
 - Só modifica opções de vídeo já presentes em options.txt; não cria nomes de opções ausentes. Não muda resolução, modo de tela, mundo ou sistema. Argumentos Java do perfil existente são preservados, exceto -Xmx e -Xms quando excede -Xmx. Se o launcher não tinha javaArgs, será criado somente -Xmx, deixando demais defaults a cargo da JVM/launcher.
-- Não edita a configuração MineFlux sem arquivos reais. Envie a pasta config (ou só os arquivos relativos a MineFlux), options.txt e, se houver configurações MineFlux nesses locais, defaultconfigs e saves/<mundo>/serverconfig. Informe versão do mod. Não envie arquivos com senhas, tokens, nem launcher_profiles.json. As opções serão avaliadas antes de serem adicionadas aos perfis.
+- Edita somente seis chaves cliente já existentes, confirmadas em ImpactEffects.java, preservando chaves não reconhecidas e configurações de servidor. Se o arquivo ainda não existe, use a tela interna após iniciar o jogo.
 
 ## Mesa llvmpipe — procedimento manual, isolado e experimental
 
