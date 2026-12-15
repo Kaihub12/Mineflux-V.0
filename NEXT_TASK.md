@@ -1,44 +1,52 @@
-## Validação prioritária — overlays Mesa (2026-12-14)
+## Próxima tarefa ativa — MineFlux sem launcher próprio (2026-12-14)
+
+Confirmar CI completa, validação do JAR e manutenção das execuções padrão cliente/servidor. Testar o menu Desemp. e restauração em uma cópia de mundo no cliente NeoForge. Retomar prioridades de jogabilidade, estabilidade e Nexus v29. As tarefas históricas de launcher, Java isolado e Mesa automático foram canceladas; não executá-las. Não apagar dados locais, instâncias ou mundos antigos. Não integrar antes de validar.
+
+## Histórico — launcher descontinuado e fase inicial de desempenho
+
+Os registros a seguir são históricos. Instruções de launcher e pré-configurador, links e tarefas associados foram descontinuados; o menu Java permanece. Não são instruções atuais nem tarefas pendentes.
+
+### Validação prioritária — overlays Mesa (2026-12-14)
 
 Confirmar CI completa e JAR. Reabrir launcher na máquina com erro bin/dxil.dll; verificar log de overlays ignorados, cópia do Java, teste WGL e renderer no F3. Outros links externos não devem ser liberados. Preservar JDK original, cache Mesa e saves. Não mesclar antes da validação.
 
-## Validação prioritária — JDK com links (2026-12-14)
+### Validação prioritária — JDK com links (2026-12-14)
 
 Confirmar CI completa e JAR. Reabrir launcher na máquina que apresentou JDK contem links ou juncoes. Verificar cache Mesa reaproveitado, cópia do JDK, quantidade de links materializados, Java isolado e WGL; confirmar renderer no F3. Se houver link externo, registrar caminho e selecionar JDK íntegro. Não mesclar antes de CI/JAR.
 
-## Validação prioritária — extrator LZMA (2026-12-14)
+### Validação prioritária — extrator LZMA (2026-12-14)
 
 Confirmar CI completa e JAR. Reabrir launcher no Windows 10 que apresentou erro de codec; verificar reutilização do pacote Mesa, download único do 7zr, extração seletiva, preparação do JDK e teste WGL, depois F3. Não mesclar antes de CI/JAR.
 
-## Validação prioritária — fluxo Mesa responsivo (2026-12-14)
+### Validação prioritária — fluxo Mesa responsivo (2026-12-14)
 
 Testar CI completa e JAR. No Windows 10, verificar que a janela responde durante download e extração, logs de porcentagem, reaproveitamento do arquivo após falha, tar e 7-Zip, ausência de JDK sem perda do cache, GPU nativa sem download e fallback automático. Confirmar llvmpipe no Minecraft e saves preservados. Não mesclar antes de CI/JAR.
 
-## Validação prioritária — Mesa automático (2026-12-14)
+### Validação prioritária — Mesa automático (2026-12-14)
 
 Exigir CI completa e JAR antes do merge. Em Windows 10 x64 com JDK21, testar GPU nativa suficiente (sem download), fallback GDI Generic, consentimento, digest da release, extração 7z pelo tar do Windows, cache, rejeição de arquivo alterado, ausência de Sodium em llvmpipe e F3. Confirmar que não há alterações globais ou perda de saves. Manter alternativa manual se API, tar ou dependências falharem.
 
-## Validação prioritária — WGL e Java (2026-12-14)
+### Validação prioritária — WGL e Java (2026-12-14)
 
 Confirmar CI completa e JAR. Em Windows, executar Diagnostico e Mesa isolado com DLLs x64 originais, validar JDK21 detectado e contexto llvmpipe. Se falhar, registrar código e stderr; não ignorar requisitos. Validar F3 antes de declarar integração concluída.
 
-## Validação prioritária — correção do launcher Windows (2026-12-14)
+### Validação prioritária — correção do launcher Windows (2026-12-14)
 
 Conferir a CI Native launcher tests e build/JAR do commit corrigido antes de merge. Abrir MINEFLUX.cmd no Windows PowerShell 5.1, verificar interface, diagnóstico e seleção Mesa; testar com cópia de mundo e verificar F3. Nenhum resultado real presumido.
 
-## Próxima validação — launcher sem Python (2026-12-14)
+### Próxima validação — launcher sem Python (2026-12-14)
 
 Confirmar CI Windows PowerShell 5.1 e build/JAR. Validar em Windows 10 x64 com JDK 21 e conta licenciada: detecção OpenGL nativo, selecionar Mesa original, copiar Java, confirmar llvmpipe no WGL e no F3, verificar Sodium ausente em Mesa, Lithium/FerriteCore, backup e restauração, importação de uma cópia de mundo. Conferir que atalhos não iniciam Python. Testar no i5-2500. Portar depois o modo autenticado de teste da PR #44 e revisar scripts legados sem excluir ferramentas usadas pela CI.
 
-## Próxima validação — teste NeoForge no launcher (2026-12-14)
+### Próxima validação — teste NeoForge no launcher (2026-12-14)
 
 Confirmar CI completa, tarefa `runPerformanceTest` e JAR antes de integrar. Testar em Windows com JDK 21, conta Microsoft licenciada e GPU compatível: aplicar perfis, autenticar pelo console DevLogin, iniciar cliente, conferir carregamento dos mods e importar cópia de um mundo. Restaurar backup sem tocar saves. Verificar que runClient e Prism continuam intactos. Reproduzir bloqueio OpenGL 1.1; Mesa isolado ainda não automatizado. Não promover a execução de teste como distribuição do jogo.
 
-## Próxima validação — MineFlux Launcher (2026-12-14)
+### Próxima validação — MineFlux Launcher (2026-12-14)
 
 Verificar CI e JAR antes de integrar. Em Windows x64 com Python 3.11/JDK 21 e conta Microsoft licenciada, testar instalação Prism, primeiro login, resolução dos componentes, Java, download dos mods, jogo e importação de cópia de save, reparo e restauração. Confirmar que GDI Generic/OpenGL 1.1 não altera instalação e que GPU compatível inicia jogo. Não testar em save original. Depois preparar distribuição de JAR verificado por release e atualização remota sem sobrescrever saves, e procedimento Mesa isolado verificável. Não substituir driver nem autenticação.
 
-## Próxima validação — MineFlux Performance (2026-12-14)
+### Próxima validação — MineFlux Performance (2026-12-14)
 
 Exigir CI completa e validação do JAR antes de merge. Testar menu inicial e M em resoluções pequenas; aplicar e restaurar os quatro perfis; verificar configuração persistida, reinício e integridade de saves. No Celeron 4 GB/HD, testar pré-inicialização com driver oficial, heap conservador e mods opcionais; registrar GPU/OpenGL reais, tempo de inicialização e uso de RAM, sem prometer FPS. Validar Mesa apenas em instalação isolada. Retomar as prioridades anteriores após a verificação.
 

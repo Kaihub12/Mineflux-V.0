@@ -1,54 +1,64 @@
-## Correção de overlays Mesa antigos (2026-12-14)
+## Descontinuação do launcher próprio (2026-12-14)
+
+- Remover launcher, pré-configurador e toda automação associada de Java/Mesa/Prism; não retomar esse projeto.
+- Manter perfis de desempenho no mod Java; voltar a priorizar estabilidade, jogabilidade, Nexus e recursos do MineFlux.
+- Pendente: CI/build/JAR e teste dos perfis no cliente NeoForge convencional. Mesa é externo e opcional.
+
+## Histórico — launcher descontinuado e fase inicial de desempenho
+
+Os registros a seguir são históricos. Instruções de launcher e pré-configurador, links e tarefas associados foram descontinuados; o menu Java permanece. Não são instruções atuais nem tarefas pendentes.
+
+### Correção de overlays Mesa antigos (2026-12-14)
 
 - Candidato: excluir overlays gráficos conhecidos do bin durante a cópia isolada, inclusive links quebrados.
 - Pendente: CI/JAR e teste real no Windows 10, confirmação LWJGL/F3.
 
-## JDK isolado — links internos (2026-12-14)
+### JDK isolado — links internos (2026-12-14)
 
 - Candidato: cópia física segura do JDK com links internos, bloqueio de links externos e ciclos.
 - Pendente: CI/JAR, preparação real do Java Mesa e confirmação LWJGL/F3.
 
-## Correção do extrator Mesa (2026-12-14)
+### Correção do extrator Mesa (2026-12-14)
 
 - Candidato: 7zr portátil oficial com SHA-256 fixado, download automático e extração seletiva sem tar do Windows.
 - Pendente: CI de extração LZMA, JAR e teste Mesa no Windows 10/F3.
 
-## Mesa automático — responsividade (2026-12-14)
+### Mesa automático — responsividade (2026-12-14)
 
 - Candidato: worker separado, progresso do download, cache de arquivo verificado, extração imediata, fallback 7-Zip instalado e preparação automática.
 - Pendente: CI/JAR, download/extracao reais, responsividade WinForms, F3 e testes em Windows 10.
 
-## Mesa automático (2026-12-14)
+### Mesa automático (2026-12-14)
 
 - Candidato: download verificado sob demanda, cache, fallback nativo/Mesa, Java isolado, opção manual.
 - Pendente: CI/JAR, download/extracao real, teste OpenGL no i5-2500 e confirmação LWJGL/F3. Não prometer FPS.
 
-## Correção WGL e Java (2026-12-14)
+### Correção WGL e Java (2026-12-14)
 
 - Candidato: mensagens completas de falha WGL, teste C# na CI e busca automática do JDK21.
 - Pendente: confirmar CI/JAR, diagnóstico real e renderer no Minecraft.
 
-## Correção do launcher Windows (2026-12-14)
+### Correção do launcher Windows (2026-12-14)
 
 - Corrigir ParserError e duplicação do script, manter recursos da PR #47 e exigir testes de sintaxe Windows antes de integração.
 - Pendente: CI, JAR, abertura real e teste Mesa no Minecraft.
 
-## Launcher sem Python (2026-12-14)
+### Launcher sem Python (2026-12-14)
 
 - Candidato: entrada PowerShell/WinForms, WGL nativo/C# e Mesa isolado, Prism, heap/perfis, instalação de mods, backups e cópia de mundos.
 - Pendentes: CI Windows, JAR, verificação Mesa no LWJGL/F3, migração do modo de teste autenticado da PR #44, retirada de código Python legado após equivalência, distribuição pré-compilada e atualização remota, empacotamento EXE.
 
-## Launcher — ambiente de teste (2026-12-14)
+### Launcher — ambiente de teste (2026-12-14)
 
 - Candidato: cliente NeoForge autenticado independente do Prism, perfil/heap, mods opcionais, diretório de teste, restauração e importação de cópia de mundo.
 - Pendentes: CI, JAR, execução Windows/JDK21/DevLogin, teste conjunto dos mods e confirmação de saves; atualizar releases e Mesa isolado permanecem pendentes.
 
-## MineFlux Launcher (2026-12-14)
+### MineFlux Launcher (2026-12-14)
 
 - Candidato: interface própria, instância persistente, motor Prism com autenticação licenciada, perfis, mods elegíveis, heap, backup e importação segura de save.
 - Pendentes: CI/JAR, testes Windows de instalação e execução, distribuição pré-compilada e atualização de releases validadas, empacotamento sem Python/JDK, detecção de Mesa isolado, teste no i5-2500 e Celeron.
 
-## MineFlux Performance (2026-12-14)
+### MineFlux Performance (2026-12-14)
 
 - Candidato: quatro perfis, menu inicial e M, configurações cliente reais, backup/restauração, ferramenta de pré-inicialização Windows com Java heap e mods.
 - Pendentes: CI e JAR, cliente e hardware fraco, conflito com Sodium/Lithium/FerriteCore, restauração real, teste de Mesa isolado; medir gargalos do Nexus antes de otimizar geometria ou servidor. Não prometer FPS.

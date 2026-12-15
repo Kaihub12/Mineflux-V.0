@@ -1,60 +1,68 @@
 # MineFlux 0.17.0 — Grand Overhaul
 
-## Java isolado — limpeza de overlays Mesa (2026-12-14)
+## MineFlux 0.17.0 — descontinuação do launcher próprio (2026-12-14)
+
+O MineFlux é distribuído como mod Java para Minecraft 1.21.1 e NeoForge 21.1, com Java 21. O launcher próprio e o configurador externo foram removidos. Instale o JAR compilado em uma instância NeoForge compatível de um launcher existente, ou use o ambiente de desenvolvimento padrão `gradlew.bat runClient` (Windows) / `./gradlew runClient` (Linux). O menu inicial e M → Desemp. permanecem disponíveis para os quatro perfis gráficos e backup/restauração local. Mesa3D, Java, autenticação e instalação de mods de terceiros são responsabilidade do ambiente externo; o MineFlux não baixa ou instala esses componentes. Não apague `%LOCALAPPDATA%/MineFlux`: pode conter mundos e backups de instâncias antigas. Importe cópias dos mundos no launcher escolhido. Build e validação do JAR pendentes neste candidato.
+
+## Histórico — launcher descontinuado e fase inicial de desempenho
+
+Os registros a seguir são históricos. Instruções de launcher e pré-configurador, links e tarefas associados foram descontinuados; o menu Java permanece. Não são instruções atuais nem tarefas pendentes.
+
+### Java isolado — limpeza de overlays Mesa (2026-12-14)
 
 A cópia do JDK ignora arquivos gráficos residuais de instalações Mesa anteriores diretamente em bin, inclusive dxil.dll com link quebrado. Instala somente o novo bundle OpenGL verificado na cópia, sem alterar o JDK original ou o cache. CI e execução real pendentes.
 
 
-## Java isolado com links internos (2026-12-14)
+### Java isolado com links internos (2026-12-14)
 
 A preparação do Mesa aceita JDK 21 com junções e links internos: resolve o caminho físico e materializa os arquivos na cópia isolada, sem modificar a instalação original. Destinos externos e ciclos continuam bloqueados. Cache Mesa preservado. CI e teste real pendentes.
 
 
-## Extrator LZMA portátil (2026-12-14)
+### Extrator LZMA portátil (2026-12-14)
 
 Em Windows 10 sem codec LZMA, o launcher baixa automaticamente o 7zr.exe oficial 26.03 (~589 KB), valida SHA-256 fixado e extrai as duas DLLs x64. Não exige 7-Zip instalado nem administrador. Reutiliza o arquivo Mesa previamente verificado em mesa-archives; CI Windows e execução real pendentes.
 
 
-## Launcher responsivo e extração automática (2026-12-14)
+### Launcher responsivo e extração automática (2026-12-14)
 
 JOGAR / REPARAR usa GPU nativa quando possível; com Mesa automático ativo, baixa, verifica, extrai e prepara o Java isolado em sequência. A janela recebe logs e porcentagem do download de um processo de trabalho separado. Arquivo verificado permanece em mesa-archives para novas tentativas. O tar do Windows extrai automaticamente, com alternativa 7-Zip instalado. CI e execução real pendentes.
 
 
-## Mesa3D sob demanda — candidato (2026-12-14)
+### Mesa3D sob demanda — candidato (2026-12-14)
 
 O launcher sem Python agora oferece Mesa automatico e tenta a GPU nativa ao jogar. Se OpenGL 3.2 Core não for confirmado, oferece download do Mesa3D 25.3.3 MSVC x64 da release original, valida SHA-256 publicado, extrai apenas DLLs OpenGL e testa llvmpipe antes de preparar Java 21 isolado. Cache local reutilizável; opção manual preservada. Não embute DLLs no JAR, pois o contexto gráfico é necessário antes da inicialização do mod. CI Windows e uso real pendentes.
 
 
-## Diagnóstico WGL e Java 21 — correção (2026-12-14)
+### Diagnóstico WGL e Java 21 — correção (2026-12-14)
 
 O launcher passa a capturar stdout, stderr e código de saída do teste WGL por ProcessStartInfo. O Mesa é testado antes e depois da cópia do JDK. Busca Java 21 x64 automaticamente e aceita a pasta bin ou a raiz. CI Windows e teste real pendentes.
 
 
-## Correção do launcher Windows (2026-12-14)
+### Correção do launcher Windows (2026-12-14)
 
 A versão anterior continha trechos duplicados e uma expressão de manifesto truncada, causando ParserError antes da abertura. O candidato restaura o script íntegro e mantém a validação de versão do JAR, a seleção do Mesa e a entrada sem Python. CI Windows obrigatória; teste real pendente.
 
 
-## MineFlux Launcher — sem Python no jogador (candidato, 2026-12-14)
+### MineFlux Launcher — sem Python no jogador (candidato, 2026-12-14)
 
-`MINEFLUX.cmd` agora abre uma interface Windows PowerShell/WinForms. O mod permanece em Java; o jogador não precisa instalar Python. O Prism mantém a autenticação licenciada. O botão Mesa isolado testa DLLs x64 fornecidas pelo usuário e prepara uma cópia exclusiva do Java 21, sem modificar Windows/Java global. A seleção e o uso do Mesa são experimentais. [Manual](tools/launcher/README.md). Scripts Python antigos permanecem apenas como ferramentas legadas de desenvolvimento e testes, não são chamados pelos dois atalhos. O modo de teste da PR #44 já está na main, mas ainda precisa ser portado ao frontend nativo.
-
-
-## MineFlux Launcher — teste NeoForge (2026-12-14)
-
-O botão **Testar mod (NeoForge)** executa o código-fonte em um cliente de desenvolvimento isolado, sem depender do Prism ou da lista de perfis do Launcher oficial. Usa DevLogin para autenticação Microsoft licenciada. Aplica os perfis, heap e mods de desempenho elegíveis antes do teste. Saves em `%LOCALAPPDATA%/MineFlux/dev-test/saves`; importe somente cópias. O botão JOGAR continua usando Prism. [Manual](tools/launcher/README.md). CI e teste real pendentes.
+`MINEFLUX.cmd` agora abre uma interface Windows PowerShell/WinForms. O mod permanece em Java; o jogador não precisa instalar Python. O Prism mantém a autenticação licenciada. O botão Mesa isolado testa DLLs x64 fornecidas pelo usuário e prepara uma cópia exclusiva do Java 21, sem modificar Windows/Java global. A seleção e o uso do Mesa são experimentais. (manual descontinuado). Scripts Python antigos permanecem apenas como ferramentas legadas de desenvolvimento e testes, não são chamados pelos dois atalhos. O modo de teste da PR #44 já está na main, mas ainda precisa ser portado ao frontend nativo.
 
 
-## MineFlux Launcher — candidato (2026-12-14)
+### MineFlux Launcher — teste NeoForge (2026-12-14)
 
-Abra `MINEFLUX.cmd` para usar a interface própria de instalação, diagnóstico, perfis, importação de mundos e jogo. O backend Prism oficial gerencia Minecraft/NeoForge e login Microsoft com licença Java, sem depender de `launcher_profiles.json`. Dados persistentes em `%LOCALAPPDATA%/MineFlux`, fora da pasta de código. [Manual](tools/launcher/README.md). Requer Python 3.11+ e JDK 21 para build local. Atualizar/reparar recompila a versão do código local, não baixa novos commits; distribuição de releases e Mesa isolado automático pendentes. CI e execução Windows pendentes.
+O botão **Testar mod (NeoForge)** executa o código-fonte em um cliente de desenvolvimento isolado, sem depender do Prism ou da lista de perfis do Launcher oficial. Usa DevLogin para autenticação Microsoft licenciada. Aplica os perfis, heap e mods de desempenho elegíveis antes do teste. Saves em `%LOCALAPPDATA%/MineFlux/dev-test/saves`; importe somente cópias. O botão JOGAR continua usando Prism. (manual descontinuado). CI e teste real pendentes.
 
 
-## MineFlux Performance — candidato (2026-12-14)
+### MineFlux Launcher — candidato (2026-12-14)
+
+Abra `MINEFLUX.cmd` para usar a interface própria de instalação, diagnóstico, perfis, importação de mundos e jogo. O backend Prism oficial gerencia Minecraft/NeoForge e login Microsoft com licença Java, sem depender de `launcher_profiles.json`. Dados persistentes em `%LOCALAPPDATA%/MineFlux`, fora da pasta de código. (manual descontinuado). Requer Python 3.11+ e JDK 21 para build local. Atualizar/reparar recompila a versão do código local, não baixa novos commits; distribuição de releases e Mesa isolado automático pendentes. CI e execução Windows pendentes.
+
+
+### MineFlux Performance — candidato (2026-12-14)
 
 No menu inicial ou no menu **M → Desemp.**, escolha Mínimo, Médio, Máximo ou Automático. A tela usa o contexto OpenGL ativo, aplica opções vanilla e as seis chaves reais de efeitos cliente. Backup e restauração local em `mineflux-performance-backups/`. Reinicie para atualizar todos os recursos.
 
-Antes de iniciar, execute `tools/performance/INICIAR.cmd` no Windows x64 (Python 3.11+). Seleciona o perfil NeoForge 1.21.1 do Launcher oficial, testa WGL, recomenda memória, instala mods elegíveis e edita somente chaves cliente existentes. [Manual](tools/performance/LEIA-ME.md). Mesa é manual, isolado e último recurso. Não altera mundos ou drivers. Não promete FPS. Candidato ainda requer CI e testes reais.
+Antes de iniciar, execute `tools/performance/INICIAR.cmd` no Windows x64 (Python 3.11+). Seleciona o perfil NeoForge 1.21.1 do Launcher oficial, testa WGL, recomenda memória, instala mods elegíveis e edita somente chaves cliente existentes. (manual descontinuado). Mesa é manual, isolado e último recurso. Não altera mundos ou drivers. Não promete FPS. Candidato ainda requer CI e testes reais.
 
 
 ## Nexus v29 · Núcleo vivo (2026-12-14)
