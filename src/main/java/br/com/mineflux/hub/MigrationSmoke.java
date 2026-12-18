@@ -108,8 +108,14 @@ public final class MigrationSmoke {
         var old=new br.com.mineflux.core.MiningRound("smoke",0,0,30_000,64,1,1,
                 Map.of("minecraft:coal",2),-1,0,false,"",0);
         var costs=java.util.Collections.nCopies(br.com.mineflux.core.MineLayout.Mine.values().length,0L);
-        for(int contract:new int[]{0,-1,7}){
-            long bonus=contract==7?24:0;
+        var started=br.com.mineflux.core.StrataSample.STARTED;
+        int complete=started;
+        for(int depth:new int[]{0,4,8}){
+            complete=br.com.mineflux.core.StrataSample.collect(complete,br.com.mineflux.core.MineLayout.FLOOR-depth,true,1,true);
+        }
+        require(br.com.mineflux.core.StrataSample.complete(complete),"fixture de estratos não concluiu as três faixas");
+        for(int contract:new int[]{br.com.mineflux.core.StrataSample.NONE,started,complete}){
+            long bonus=contract==complete?br.com.mineflux.core.FerroUnstableVein.BONUS:0;
             var completed=old.finish(19_000,prices,bonus);
             var sample=new br.com.mineflux.net.Network.MineState(completed,0,0,1,64,100,prices,
                     costs,"",0,0,0,true,contract);
@@ -120,7 +126,8 @@ public final class MigrationSmoke {
                 require(buffer.readableBytes()==0 && received.strataSample()==contract
                         && received.round().exitBonus()==bonus && received.round().payout()==completed.payout()
                         && received.round().resources().equals(completed.resources())
-                        && received.open(),"pacote de recibo não preservou coleta/veia/estratos");
+                        && received.open(),"pacote de recibo não preservou coleta/veia/estratos: esperado "+contract+"/"+bonus
+                                +", recebido "+received.strataSample()+"/"+received.round().exitBonus());
             }finally{buffer.release();}
         }
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_ROUND_WIRE_OK");

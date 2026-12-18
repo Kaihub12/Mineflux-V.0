@@ -8,6 +8,8 @@ A projeção saiu de 482.881 para 482.947 blocos não ar: 66 posições novas, 5
 
 Gate de integração: testes de núcleo e geometria, comparação exportada, build NeoForge, JAR e migrações diretas de v29 a v33. A percepção da navegação, a legibilidade da interface e a diversão do piloto ainda precisam de cliente real.
 
+A primeira CI detectou um erro na fixture de rede: ela usava os códigos antigos de adesão ao contrato. A fixture agora deriva os estados válidos da própria lógica de estratos e ainda exige round-trip do bônus, selo e coleta. As migrações devem ser repetidas no novo commit.
+
 ## 0.21.0 — Veios do Nexus (2026-12-18)
 
 Base visual: 0.20.0, PR #56. Local de trabalho: apenas geradores e ferramentas do repositório, sem leitura de saves pessoais. O Nexus usava seis plataformas com contorno circular e pontes repetidas; as oito minas tinham marcos próprios, mas quase a mesma seção atrás deles. Esta rodada verificou cada etapa na ordem: auditoria, arquitetura, geologia, seções das minas, acabamento e QA.
