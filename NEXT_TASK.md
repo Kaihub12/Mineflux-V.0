@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar o mapa 0.18.0 (2026-12-18)
+
+Abra uma cópia de um mundo do MineFlux em Minecraft 1.21.1/NeoForge com o JAR validado. Confirme primeiro: spawn → praça → oficina/mercado/arquivo/santuário → cada portal → poço/escadas/saída. Compare uma mina inicial e a mina Fluxo com o reator de referência. Verifique iluminação, nomes projetados, itens/âncoras, acessos e NPCs, também em modo de desempenho baixo. Confira saldo, cartas, receitas e ferramentas em save anterior, antes de usar o original. Não use comandos para o fluxo normal. Não retome o launcher cancelado.
+
 ## Próxima tarefa ativa — MineFlux sem launcher próprio (2026-12-14)
 
 Confirmar CI completa, validação do JAR e manutenção das execuções padrão cliente/servidor. Testar o menu Desemp. e restauração em uma cópia de mundo no cliente NeoForge. Retomar prioridades de jogabilidade, estabilidade e Nexus v29. As tarefas históricas de launcher, Java isolado e Mesa automático foram canceladas; não executá-las. Não apagar dados locais, instâncias ou mundos antigos. Não integrar antes de validar.

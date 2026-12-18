@@ -11,6 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Isolated dedicated-server integration check; never activated by normal gameplay. */
 public final class MigrationSmoke {
@@ -32,11 +37,41 @@ public final class MigrationSmoke {
     }
     private static String id(String state){int at=state.indexOf('[');return at<0?state:state.substring(0,at);}
     private static void require(boolean ok,String message){if(!ok)throw new IllegalStateException("MineFlux migration smoke: "+message);}
-    private static void checkCells(net.minecraft.server.level.ServerLevel level,List<Cell> cells){
+    private static void checkCells(net.minecraft.server.level.ServerLevel level,List<Cell> cells,List<Cell> kept){
+        Map<BlockPos,String> retained=new HashMap<>();
+        for(Cell c:kept)retained.put(c.pos(),c.state());
         for(Cell c:cells){
             String actual=BuiltInRegistries.BLOCK.getKey(level.getBlockState(c.pos()).getBlock()).toString();
-            require(actual.equals(id(c.state())),"estado "+c.pos()+": "+actual+" != "+c.state());
+            String expected=id(retained.getOrDefault(c.pos(),c.state()));
+            require(actual.equals(expected),"estado "+c.pos()+": "+actual+" != "+expected);
         }
+    }
+    // Sentinelas dentro da mudança (um baú e um bloco no espaço anteriormente livre)
+    // complementam o marcador externo. Usamos só o diretório efêmero autorizado acima.
+    static void seedProtected(net.minecraft.server.level.ServerLevel level,List<Cell> before)throws Exception{
+        BlockPos oldSolid=null,oldAir=null;
+        var kept=new HashMap<BlockPos,String>();
+        for(Cell c:before){
+            if(level.getBlockEntity(c.pos())!=null) {kept.put(c.pos(),c.state());continue;}
+            if(oldSolid==null && !id(c.state()).equals("minecraft:air"))oldSolid=c.pos();
+            if(oldAir==null && id(c.state()).equals("minecraft:air"))oldAir=c.pos();
+        }
+        require(oldSolid!=null&&oldAir!=null,"faltam posições dentro da reconstrução");
+        level.setBlock(oldSolid,Blocks.CHEST.defaultBlockState(),Block.UPDATE_CLIENTS);
+        var chest=(Container)level.getBlockEntity(oldSolid);
+        require(chest!=null,"baú de teste ausente");
+        chest.setItem(0,new ItemStack(Items.DIAMOND,7));
+        chest.setChanged();
+        level.setBlock(oldAir,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
+        kept.put(oldSolid,"minecraft:chest");kept.put(oldAir,"minecraft:diamond_block");
+        StringBuilder out=new StringBuilder();
+        kept.forEach((p,state)->out.append(p.getX()).append('\t').append(p.getY()).append('\t').append(p.getZ()).append('\t').append(state).append('\n'));
+        Files.writeString(Path.of("migration-kept.tsv"),out);
+        Files.writeString(Path.of("migration-chest.tsv"),oldSolid.getX()+"\t"+oldSolid.getY()+"\t"+oldSolid.getZ()+"\tminecraft:chest\n");
+    }
+    static void checkChest(net.minecraft.server.level.ServerLevel level)throws Exception{
+        var marker=read("migration-chest.tsv").getFirst().pos();
+        require(level.getBlockEntity(marker) instanceof Container c && c.getItem(0).is(Items.DIAMOND) && c.getItem(0).getCount()==7,"conteúdo do baú foi alterado");
     }
     private static void started(ServerStartedEvent event){
         var server=event.getServer();
@@ -46,7 +81,7 @@ public final class MigrationSmoke {
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
             int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
-            require(previous==24||previous==25||previous==26||previous==27||previous==28,"versão de teste inválida");
+            require(previous==29,"versão de teste inválida");
             if("seed".equals(PHASE)){
                 require(data.version()==0&&data.generation()==0,"save não está vazio");
                 var baseline=read("migration-baseline.tsv");
@@ -54,18 +89,22 @@ public final class MigrationSmoke {
                 HubManager.place(level,sink->{for(Cell c:baseline){var p=c.pos();sink.set(p.getX(),p.getY(),p.getZ(),c.state());}});
                 data.markBuilt(previous);
                 level.setBlock(SENTINEL,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
-                checkCells(level,read("migration-before-check.tsv"));
+                checkCells(level,read("migration-before-check.tsv"),List.of());
+                seedProtected(level,read("migration-before-check.tsv"));
+                checkChest(level);
             }else if("verify".equals(PHASE)){
                 require(data.version()==previous&&data.generation()==1,"save v"+previous+" não persistiu");
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
-                checkCells(level,read("migration-before-check.tsv"));
+                checkCells(level,read("migration-before-check.tsv"),read("migration-kept.tsv"));
                 HubManager.ensureBuilt(server);
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
-                checkCells(level,read("migration-after-check.tsv"));
+                checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
+                checkChest(level);
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"alteração fora da geometria");
             }else {
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"versão migrada não persistiu");
-                checkCells(level,read("migration-after-check.tsv"));
+                checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
+                checkChest(level);
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela não persistiu");
                 HubManager.ensureBuilt(server);
                 require(data.generation()==2,"reabertura reconstruiu mapa atual");

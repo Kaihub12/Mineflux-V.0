@@ -24,6 +24,13 @@ public final class NexusMaintenance {
     public static void migration(int previous,HubLayout.Sink sink){
         if(previous<0||previous>HubLayout.VERSION)throw new IllegalArgumentException("Layout incompatível: "+previous);
         if(previous==HubLayout.VERSION)return;
+        if(previous==29)throw new IllegalArgumentException("Migração v29 requer comparação com o estado atual do mundo.");
+        legacyCleanup(previous,sink);
+        HubLayout.build(sink);
+    }
+    /** Compatibilidade das versões 1–28. Não executar no Nexus v29 já salvo. */
+    public static void legacyCleanup(int previous,HubLayout.Sink sink){
+        if(previous<0 || previous>=29)throw new IllegalArgumentException("Versão legada inválida.");
         if(previous>0&&previous<11)HubLayout.clearLegacy(sink);
         if(previous==11)HubLayout.clearProvisionalDistricts(sink);
         if(previous==11||previous==12)HubLayout.clearProvisionalEvolution(sink);
@@ -51,7 +58,6 @@ public final class NexusMaintenance {
             if(previous>=19)NexusSkyline.clearV19(erase);
             TrainingArena.build(erase);
         }
-        HubLayout.build(sink);
     }
     public static int portalBudget(int intensity){return switch(Math.max(0,Math.min(3,intensity))){case 0->0;case 1->4;case 2->7;default->10;};}
     public static boolean visibleTrack(double distanceSquared,boolean active){return distanceSquared<=(active?72*72:56*56);}

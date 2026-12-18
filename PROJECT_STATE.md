@@ -1,3 +1,11 @@
+## 0.18.0 — Nexus Reforjado (2026-12-18)
+
+Base: `36432d8`. O objetivo desta entrega é refazer o mapa sem descaracterizar o estilo de blocos, substituir a progressão ou reverter ao launcher. O Nexus mantém sua implantação e os pontos de serviço; a arquitetura interna e as oito minas receberam novas formas e materiais. Os perfis e sistemas de jogo não foram alterados. As imagens de inspeção derivam da geometria exportada; não reproduzem iluminação, texturas completas, entidades ou movimento no Minecraft aberto.
+
+O exportador determinístico comparou 437.352 → 424.515 blocos no Nexus: 6.097 posições novas, 18.934 removidas e 10.676 com troca de material. Os oito gatilhos e as posições de serviço foram preservados. Nexus v30 usa um retrato verificável do v29 para aplicar apenas diferenças em células ainda compatíveis com o antigo; a v5 das minas é gerada por rodada. A política histórica de v1–28 permanece. O ensaio dedicado é sobre um save sintético preparado no servidor; não substitui o teste no save do usuário.
+
+Validação local: CoreTest, ArcanaSim, 57 checagens dos distritos, oito percursos de mina, prévias e validação dos recursos de origem passaram no Java 21. O modelo geométrico encontrou 17.429 posições caminháveis. A compilação Gradle local foi bloqueada na obtenção da distribuição; a compilação NeoForge, o JAR e o smoke de três inicializações do servidor exigem validação do commit no CI. Cliente Minecraft não executado.
+
 ## 0.17.0 — descontinuação do launcher (2026-12-14)
 
 Base `3fff562`. Por decisão do usuário após falhas sucessivas com Java e overlays Mesa, removidos launcher Windows, frontend Python, configurador externo, extrator, gerenciamento automático de Mesa/Java/Prism/mods, testes e workflows exclusivos dessas ferramentas e execução Gradle `performanceTest` criada para o launcher. Preservados `runClient`, servidor, migrationServer, build/JAR, testes do mod, ferramentas de desenvolvimento não relacionadas e todo código Java de desempenho (PerformanceProfiles, PerformanceScreen, ImpactEffects e integração do menu), recursos, mapas, progressão e saves. Nenhuma alteração em dados locais ou drivers. Mesa pode ser usado separadamente pelo jogador, sem integração automática. CI e validação real pendentes. Não integrar antes de build/JAR aprovados.

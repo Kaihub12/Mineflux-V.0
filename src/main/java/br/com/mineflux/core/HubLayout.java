@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=29, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
+    public static final int VERSION=30, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}

@@ -17,7 +17,9 @@ public final class EvolutionSanctuary {
         if(y<F+1||y>F+3)return null;
         for(var a:ALTARS)if(x==a.x&&z==a.z)return a;return null;
     }
-    static void build(Sink s){
+    static void build(Sink s){NexusDistricts.garden(s);}
+    // Geometria histórica: usada somente pelo cálculo da migração.
+    static void buildV29(Sink s){
         // Open concentric plaza and inlaid radial routes at the existing walking elevation.
         disc(s,X,F,Z,21,TILE);ring(s,X,F,Z,19,GOLD);ring(s,X,F,Z,13,LIGHT);
         for(var a:ALTARS){

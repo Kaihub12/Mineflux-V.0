@@ -2,7 +2,9 @@ package br.com.mineflux.core;
 import static br.com.mineflux.core.NexusCandidate.*;
 /** Open market with separate vendor counters and a central exchange pavilion. */
 public final class FluxMarket {
-    static void build(Sink s){
+    static void build(Sink s){NexusDistricts.market(s);}
+    // Geometria histórica: usada somente pelo cálculo da migração.
+    static void buildV29(Sink s){
         int z=93;
         ring(s,0,F,z,19,GOLD);ring(s,0,F,z,15,GLASS);
         for(int side:new int[]{-1,1})for(int row=0;row<3;row++){

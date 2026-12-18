@@ -1,3 +1,9 @@
+## Nexus Reforjado — 0.18.0 (2026-12-18)
+
+- Primeira atualização da nova rodada: reconstrução de praça, distritos, portais e oito minas no estilo industrial arcano, preservando a planta funcional, poço e progressão.
+- Gates desta entrega: topologia, testes de geometria e rotas, CI completa, JAR final e migração de save isolado. Inspeção visual e prova de jogo no cliente ficam separadas.
+- Depois do aceite: polir legibilidade em distâncias de renderização modestas, aplicar feedback de navegação e avaliar próxima evolução do loop minerar → investir → desbloquear, sem ampliar o mapa por si só.
+
 ## Descontinuação do launcher próprio (2026-12-14)
 
 - Remover launcher, pré-configurador e toda automação associada de Java/Mesa/Prism; não retomar esse projeto.

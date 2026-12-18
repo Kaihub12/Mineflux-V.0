@@ -4,7 +4,7 @@ package br.com.mineflux.core;
 public final class LivingCore {
     public static final int PERIOD=120;
     private static final double TAU=2*Math.PI;
-    private static final int ICE=0xe1ffff, CYAN=0x48f8ff, INDIGO=0x734ede;
+    private static final int SILVER=0xd1d5e9, QUARTZ=0xa798cc, INDIGO=0x5f4d8b;
     public interface Vertex { void put(float x,float y,float z,int rgb); }
     private record Point(double x,double y,double z) {
         void send(Vertex out,int color) {
@@ -31,71 +31,38 @@ public final class LivingCore {
     }
 
     public static void draw(double tick,Vertex out) {
-        double t=(tick%PERIOD)/PERIOD, cycle=TAU*t;
-        double charge=peak(t,.36,.19), beat=peak(t,.48,.08)+.4*peak(t,.64,.055);
-        double y=15.5-.76*Math.cos(cycle)+.22*beat;
-        // Uma volta de simetria por ciclo. Os dois polos se abrem no pulso.
-        double angle=cycle/4+.09*Math.sin(cycle);
-        for(int i=0;i<8;i++){
-            double a=angle+i*TAU/8;
-            double light=.5+.5*Math.cos(2*a+cycle);
-            double size=4.18+.33*charge+.5*beat;
-            for(int sign:new int[]{-1,1}){
-                double h=y+sign*(.35+.82*beat);
-                double tip=y+sign*(8.25+.35*beat);
-                double ridge=y+sign*(3.6+.4*charge);
-                int base=mix(0x043263,0x0099bc,light);
-                int mid=mix(base,CYAN,.22+.45*charge);
-                double s=TAU/8;
-                Point p=polar(size,h,a+.04), q=polar(size,h,a+s-.04);
-                Point l=polar(size*.69,ridge,a+.06), r=polar(size*.69,ridge,a+s-.06);
-                Point end=polar(.14,tip,a+s*.5);
-                quad(out,p,q,r,l,base,mid);
-                quad(out,l,r,end,end,mid,mix(INDIGO,ICE,charge*.7));
-                quad(out,p,polar(size,h,a+.07),polar(size*.69,ridge,a+.09),l,CYAN,ICE);
-                quad(out,l,polar(size*.69,ridge,a+.1),end,end,ICE,INDIGO);
-                // Lâmina interna em contrarrotação, visível nas fendas.
-                double inner= i*s-angle;
-                quad(out,polar(2.7+beat,y,inner),polar(2.7+beat,y,inner+s),
-                        new Point(0,y+sign*7,0),new Point(0,y+sign*7,0),ICE,CYAN);
+        double t=(tick%PERIOD)/PERIOD,cycle=TAU*t;
+        double charge=peak(t,.47,.16);
+        double y=15.6-.40*Math.cos(cycle)+.08*Math.sin(2*cycle), angle=cycle/8+.05*Math.sin(cycle);
+        double radius=2.6+.14*charge, side=TAU/8;
+        // Um único mineral bipiramidal. A cintura escura deixa as duas metades legíveis
+        // contra o céu, com pequenos chanfros luminosos em vez de órbitas decorativas.
+        for (int i=0;i<8;i++) {
+            double a=angle+i*side,b=a+side;
+            double light=.52+.44*Math.cos(a-.7);
+            int shadow=mix(0x302c40,INDIGO,light);
+            int facet=mix(0x574b73,QUARTZ,light);
+            int edge=mix(facet,SILVER,.30+.23*charge);
+            for (int sign:new int[]{-1,1}) {
+                double ht=y+sign*4.8;
+                Point heelA=polar(radius*.91,y,a),heelB=polar(radius*.91,y,b);
+                Point p=polar(radius,y+sign*.32,a),q=polar(radius,y+sign*.32,b);
+                Point l=polar(radius*.76,y+sign*1.9,a),r=polar(radius*.76,y+sign*1.9,b);
+                Point n=polar(radius*.30,y+sign*3.85,a),m=polar(radius*.30,y+sign*3.85,b);
+                Point tip=new Point(0,ht,0);
+                quad(out,heelA,heelB,q,p,shadow,facet);
+                quad(out,p,q,r,l,facet,edge);
+                quad(out,l,r,m,n,edge,facet);
+                quad(out,n,m,tip,tip,facet,SILVER);
+                // Filete desta face. Não recobre toda a cintura nem gira fora do mineral.
+                quad(out,polar(radius*1.008,y+sign*.32,a+.06),polar(radius*1.008,y+sign*.32,a+.10),
+                    polar(radius*.767,y+sign*1.9,a+.10),polar(radius*.767,y+sign*1.9,a+.06),shadow,edge);
             }
         }
-        // Filamentos contínuos ligam o polo inferior à gema.
-        for(int i=0;i<3;i++){
-            double a=cycle+i*TAU/3;
-            Point prev=polar(.15,5.11,a);
-            for(int j=1;j<=12;j++){
-                double f=j/12.;
-                Point p=polar(.15+Math.sin(f*Math.PI)*(.6+charge),5.11+(y-13.25-.35*beat)*f,a+f*3);
-                beam(out,prev,p,.055+.05*charge,i==0?INDIGO:CYAN);
-                prev=p;
-            }
-        }
-        // Descarga axial e quatro ramais sob o único anel de contenção.
-        double discharge=peak(t,.59,.12);
-        if(discharge>.015){
-            Point pole=new Point(0,24.75,0);
-            beam(out,new Point(0,y+8,0),pole,.22*discharge,ICE);
-            for(int arm=0;arm<4;arm++){
-                double a=arm*TAU/4;
-                Point prev=pole;
-                for(int j=1;j<=16;j++){
-                    double f=j/16.;
-                    Point next=polar(13*f,24.75-.72*Math.sin(f*Math.PI),a);
-                    double wave=peak(t,.49+.19*f,.066);
-                    beam(out,prev,next,.025+.19*wave,mix(0x2576ac,ICE,wave));
-                    prev=next;
-                }
-            }
-        }
-        for(int i=0;i<96;i++){
-            double a=i*TAU/96;
-            double wave=peak(t,.68+(i%24)/96.,.07);
-            if(wave<.04)continue;
-            double b=a+TAU/96;
-            quad(out,polar(15.12,26.5-wave*.4,a),polar(15.12,26.5-wave*.4,b),
-                    polar(15.12,26.5+wave*.4,b),polar(15.12,26.5+wave*.4,a),CYAN,ICE);
-        }
+        // Acoplamento axial único; o vão entre o polo e a pedra continua aberto.
+        double pulse=peak(t,.55,.13);
+        if (pulse>.04) beam(out,new Point(0,5.10,0),new Point(0,y-4.88,0),
+                .035+.055*pulse,mix(INDIGO,QUARTZ,pulse));
     }
     private static void beam(Vertex out,Point a,Point b,double w,int color){
         for(int i=0;i<3;i++){

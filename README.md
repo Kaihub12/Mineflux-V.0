@@ -1,4 +1,10 @@
-# MineFlux 0.17.0 — Grand Overhaul
+# MineFlux 0.18.0 — Nexus Reforjado
+
+Recriação do mapa do MineFlux no estilo industrial arcano, com o Nexus e as oito câmaras redesenhados. O reator tem quatro torres, um aro e um núcleo suspenso menor; oficina, mercado, arquivo, santuário de evolução e galeria dos portais voltaram a ter silhuetas distintas. O poço de mineração, os acessos, os requisitos e as regras de progressão foram preservados.
+
+Em Nexus v29 existente, a migração v30 aplica só a diferença onde o estado antigo ainda é encontrado, sem resetar mundo ou apagar dados de baús. Câmaras já existentes são refeitas à medida que novas rodadas são abertas.
+
+Distribuição: mod Java para Minecraft 1.21.1, NeoForge 21.1 e Java 21; não há launcher próprio. Antes de atualizar um mundo existente, faça uma cópia do save. O mapa é gerado pelo mod: não há save avulso a substituir. Teste em cliente e aceitação visual ainda pendentes.
 
 ## MineFlux 0.17.0 — descontinuação do launcher próprio (2026-12-14)
 

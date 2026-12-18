@@ -5,32 +5,7 @@ import static br.com.mineflux.core.NexusCandidate.*;
 /** Acabamentos dos distritos e das pontes. A praça e os pilares são gerados só por FluxReactor. */
 public final class NexusArchitecture {
     static void build(Sink s){
-        portals(s);market(s);sanctuary(s);garden(s);bridges(s);quarry(s);
-    }
-    private static void portals(Sink s){
-        for(var mine:MineLayout.Mine.values()){
-            int i=mine.ordinal(),x=MineLayout.portalCenter(mine)[0],z=MineLayout.portalPlaneZ(mine),side=i<4?-1:1;
-            String trim=DimensionalGallery.TRIM[i],frame=DimensionalGallery.FRAME[i];
-            // Uma galeria contínua de arcos. Cada mina mantém sua cor e o vão original.
-            for(int a=-6;a<=6;a++){
-                int top=22-Math.abs(a)/2;
-                box(s,x+a,F+17,z+side,x+a,F+top,z+side*2,DARK);
-                s.set(x+a,F+top,z,"raw_gold_block");
-                if(Math.abs(a)==5)box(s,x+a,F+8,z+side,x+a,F+18,z+side,frame);
-                for(int h=17;h<=21;h++){
-                    int glyph=Math.abs(a)+Math.abs(h-19);
-                    if(glyph<=2)s.set(x+a,F+h,z,glyph==2 ? trim : glyph==0 ? DimensionalGallery.LAMP[i] : "black_concrete");
-                }
-            }
-            for(int a:new int[]{-5,5}){
-            // Base below the walking surface, attached to frame and ground.
-                box(s,x+a-1,F-1,z,x+a+1,F-1,z+side*3,frame);
-                for(int h=3;h<=9;h++)s.set(x+a,F+h,z+side*3,h%3==0?DimensionalGallery.LAMP[i]:frame);
-                s.set(x+a,F+10,z+side*3,trim);
-            }
-            // Distinct band placement in each of the eight existing arches, safely above the opening.
-            for(int a=-3;a<=3;a++)s.set(x+a,F+14,z+side,(Math.floorMod(a+i,3)==0)?DimensionalGallery.LAMP[i]:trim);
-        }
+        bridges(s);quarry(s);
     }
     private static void market(Sink s){
         for(int side:new int[]{-1,1})for(int row=0;row<3;row++){
