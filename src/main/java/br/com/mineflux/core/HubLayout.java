@@ -46,9 +46,16 @@ public final class HubLayout {
     public static void build(Sink s){
         buildGeometry((x,y,z,b)->s.set(x,y,z,NexusMaterials.at(x,y,z,b)));
     }
+    // Os geradores puros misturam nomes vanilla curtos e IDs próprios completos.
+    // O prefixo deve ser aplicado uma única vez, inclusive antes da paleta.
+    private static String blockState(String state){
+        int property=state.indexOf('[');
+        int separator=state.indexOf(':');
+        return separator>=0 && (property<0 || separator<property) ? state : "minecraft:"+state;
+    }
     private static void buildGeometry(Sink s){
-        NexusCandidate.build((x,y,z,b)->s.set(x,y,z,"minecraft:"+b));
-        NexusArchitecture.build((x,y,z,b)->s.set(x,y,z,"minecraft:"+b));
+        NexusCandidate.build((x,y,z,b)->s.set(x,y,z,blockState(b)));
+        NexusArchitecture.build((x,y,z,b)->s.set(x,y,z,blockState(b)));
         for(int dx=-2;dx<=2;dx++)for(int dy=0;dy<=2;dy++)
             s.set(CARD_WALL_X+dx,CARD_WALL_Y+dy,CARD_WALL_Z,dy==0?"minecraft:crying_obsidian":"minecraft:purpur_block");
         for(int dx=-2;dx<=2;dx++)s.set(CARD_WALL_X+dx,CARD_WALL_Y-1,CARD_WALL_Z-1,"minecraft:sea_lantern");
@@ -71,7 +78,7 @@ public final class HubLayout {
     }
     public static int validate(){
         Map<NexusCandidate.P,String> world=new HashMap<>();
-        buildGeometry((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.substring("minecraft:".length()));});
+        buildGeometry((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.startsWith("minecraft:")?b.substring("minecraft:".length()):b);});
         if(world.keySet().stream().anyMatch(p->Math.abs(p.x())>HALF||Math.abs(p.z())>HALF||p.y()<0||p.y()>=256))throw new IllegalStateException("Bloco fora do Nexus");
         int count=NexusConnections.validate(world);
         DimensionalGallery.validate(world);NexusArrival.validate(world);

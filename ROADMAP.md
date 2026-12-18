@@ -4,6 +4,8 @@
 - Critério: comparar no mesmo ponto de vista e dimensão de projeção; validar todos os acessos, oito trajetos de mina, integridade dos snapshots, compilação/JAR e migrações independentes no servidor.
 - Próximo: aceite visual no cliente NeoForge com uma cópia do mundo e distância de renderização modesta. Ajustar a leitura da fenda no spawn e contraluz das minas com evidência, sem alterar poço ou progressão.
 
+- Antes do merge: repetir os dois ensaios NeoForge após corrigir o prefixo duplicado dos blocos próprios.
+
 ## Nexus Reforjado — 0.18.0 (2026-12-18)
 
 - Primeira atualização da nova rodada: reconstrução de praça, distritos, portais e oito minas no estilo industrial arcano, preservando a planta funcional, poço e progressão.

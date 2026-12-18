@@ -177,6 +177,14 @@ public class CoreTest {
         }
     }
 
+    static void blockIds(Collection<String> states,String region) {
+        for(String state:new HashSet<>(states)){
+            int properties=state.indexOf('[');
+            String id=properties<0?state:state.substring(0,properties);
+            check(id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"),"ID de bloco inválido em "+region+": "+state);
+        }
+    }
+
     static void mines() {
         double last = 0;
         for (var mine : MineLayout.Mine.values()) {
@@ -253,6 +261,7 @@ public class CoreTest {
             last = value;
             check(mine.unlockedBy(0) == (mine.unlockCost == 0), "bloqueio inicial");
             check(mine.unlockedBy(1 << mine.ordinal()), "desbloqueio");
+            blockIds(m.values(),"mina "+mine);
             MINE_DUMP.add(m);
         }
     }
@@ -779,6 +788,9 @@ public class CoreTest {
         check(Economy.saturatedAdd(Long.MAX_VALUE, 5) == Long.MAX_VALUE, "overflow");
 
         HubLayout.build((x, y, z, b) -> W.put(key(x, y, z), b));
+        blockIds(W.values(),"Nexus");
+        check(W.containsValue("mineflux:flux_reinforced_frame") &&
+                W.containsValue("mineflux:flux_hazard_panel"),"materiais próprios da Fenda");
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();

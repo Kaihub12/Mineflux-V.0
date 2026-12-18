@@ -6,6 +6,8 @@ As câmaras passaram de 29 × 29 para 41 × 41 blocos de largura cenográfica, c
 
 Instale o JAR validado em uma instância Minecraft 1.21.1 / NeoForge 21.1 / Java 21 existente. Antes de testar, faça uma cópia do seu save. A migração v29/v30→v31 compara a geometria anterior com os blocos do mundo e não substitui entidades de bloco. Inspeção visual com Minecraft aberto é uma verificação separada.
 
+Os blocos próprios da Fenda mantêm seu identificador completo tanto no preview quanto no mundo gerado.
+
 ## MineFlux 0.18.0 — Nexus Reforjado
 
 Recriação do mapa do MineFlux no estilo industrial arcano, com o Nexus e as oito câmaras redesenhados. O reator tem quatro torres, um aro e um núcleo suspenso menor; oficina, mercado, arquivo, santuário de evolução e galeria dos portais voltaram a ter silhuetas distintas. O poço de mineração, os acessos, os requisitos e as regras de progressão foram preservados.

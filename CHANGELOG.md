@@ -6,6 +6,8 @@
 - Todas as minas ganham palcos de 41 × 41 e 37 blocos de altura: máquina de escavação, geodo, forja, geleira rompida, silos de contenção, ruínas abissais, observatório e fenda original. Mantém o poço de 17 × 17, dois acessos de escada, saídas e minérios.
 - Atualiza Nexus v31 e minas v6. Compara snapshots distintos v29/v30 na migração direta, guarda a rota histórica para instalações anteriores e não muda inventário, saldo ou progressão.
 
+- Corrige prefixo duplicado nos blocos próprios da Fenda, detectado na primeira migração da CI. Valida identificadores emitidos pelo Nexus e pelas minas.
+
 ## 0.18.0 — Nexus Reforjado (2026-12-18)
 
 - Reconstrói a praça do reator com quatro torres estruturais, um aro de contenção, núcleo suspenso mais compacto e balizas âmbar.

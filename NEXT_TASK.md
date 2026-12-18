@@ -2,6 +2,8 @@
 
 Use uma cópia de um mundo v0.18.0 com Minecraft 1.21.1/NeoForge e o JAR da 0.19.0 validado. Veja a Fenda do spawn e de baixo das pinças, passe pelo mercado, oficina, arquivo, arboreto e galeria, e compare Ferro, Cristal e Cósmica com a prévia de escala. Teste as duas escadas, a saída e retorno a partir dos oito portais, com uma distância de renderização normal e baixa. Olhe de perto as zonas de contraste e confirme inventário/progresso. Preserve o original até validar. Não há launcher a instalar, nem comando de jogo obrigatório.
 
+Na candidata corrigida, confira que estrutura e painéis de risco da Fenda aparecem depois da atualização do mundo. Aguarde a CI dos dois saves antes de usar o JAR.
+
 ## Próxima tarefa ativa — aceitar o mapa 0.18.0 (2026-12-18)
 
 Abra uma cópia de um mundo do MineFlux em Minecraft 1.21.1/NeoForge com o JAR validado. Confirme primeiro: spawn → praça → oficina/mercado/arquivo/santuário → cada portal → poço/escadas/saída. Compare uma mina inicial e a mina Fluxo com o reator de referência. Verifique iluminação, nomes projetados, itens/âncoras, acessos e NPCs, também em modo de desempenho baixo. Confira saldo, cartas, receitas e ferramentas em save anterior, antes de usar o original. Não use comandos para o fluxo normal. Não retome o launcher cancelado.
