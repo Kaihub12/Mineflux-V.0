@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar a 0.20.0 no cliente (2026-12-18)
+
+Em uma cópia do mundo, entre pelo spawn e faça a volta pela ponte sul e pelos dois pontos de observação. Observe o pulso com os perfis mínimo e completo; confira ida/volta e a identificação dos oito portais. Entre nas minas com som Ambiente normal e baixo; use as duas escadas e saída sem mudar a rota original. Não use o mundo principal antes de validar. O mod continua sem launcher próprio.
+
 ## Próxima tarefa ativa — aceitar a 0.19.0 no cliente (2026-12-18)
 
 Use uma cópia de um mundo v0.18.0 com Minecraft 1.21.1/NeoForge e o JAR da 0.19.0 validado. Veja a Fenda do spawn e de baixo das pinças, passe pelo mercado, oficina, arquivo, arboreto e galeria, e compare Ferro, Cristal e Cósmica com a prévia de escala. Teste as duas escadas, a saída e retorno a partir dos oito portais, com uma distância de renderização normal e baixa. Olhe de perto as zonas de contraste e confirme inventário/progresso. Preserve o original até validar. Não há launcher a instalar, nem comando de jogo obrigatório.

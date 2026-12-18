@@ -6,10 +6,12 @@ if [[ ! -s build/nexus-comparison/before.html || ! -s build/nexus-comparison/aft
   bash tools/preview_nexus.sh
   bash tools/compare_overhaul.sh
 fi
-if [[ ! -s build/nexus-comparison/before-v29.html ]]; then
-  bash tools/compare_overhaul.sh --legacy-fixture
-fi
 for revision in 29 30; do
+  if [[ ! -s "build/nexus-comparison/before-v$revision.html" ]]; then
+    bash tools/compare_overhaul.sh "$revision"
+  fi
+done
+for revision in 29 30 31; do
   DIR="build/migration-smoke-v$revision"
   # Never delete or reuse an existing save.
   if [[ -e "$DIR/world" || -e "$DIR/mineflux-migration-test.guard" ]]; then
@@ -35,5 +37,8 @@ EOF
     MINEFLUX_MIGRATION_BASE="$revision" MINEFLUX_MIGRATION_SMOKE="$phase" timeout 360 bash ./gradlew --no-daemon runMigrationServer 2>&1 | tee "$DIR/$phase.log"
     test -s "$DIR/migration-$phase.ok"
     grep -F "MINEFLUX_MIGRATION_OK $phase" "$DIR/$phase.log"
+    if [[ "$revision" == 31 && "$phase" == verify ]]; then
+      grep -F "MINEFLUX_MINE_STATES_OK " "$DIR/$phase.log"
+    fi
   done
 done

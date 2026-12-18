@@ -1,12 +1,30 @@
 package br.com.mineflux.core;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import static br.com.mineflux.core.NexusCandidate.*;
 
-/** Terminal de oito plataformas; máquinas estruturais distintas acima de uma soleira compatível. */
+/** Oito plataformas com aproximação contínua, leitura por forma e máquinas estruturais distintas. */
 public final class DimensionalGallery {
     private static final String COLUMN="polished_deepslate", GIRDER="polished_blackstone_bricks",
-            AMBER="ochre_froglight", BRASS="waxed_cut_copper", BASALT="smooth_basalt";
+            AMBER="ochre_froglight", BRASS="waxed_cut_copper", BASALT="smooth_basalt",
+            STENCIL="calcite", RETURN="polished_andesite", INBOUND="yellow_terracotta", RAIL="smooth_stone";
+    // Ordem do Mine, mesma figura em pedra no piso e acima do display. Não depende da cor emissiva.
+    private enum Mark {
+        CRANE("..#####", "..#...#", "###...#", "#.#....", "###...."),
+        GEODE("...#...", "..###..", ".#.#.#.", "..#.#..", "...#..."),
+        FURNACE("..#....", "..#.#..", ".##.##.", ".#####.", "..###.."),
+        FLURRY("#..#..#", ".#.#.#.", "..###..", ".#.#.#.", "#..#..#"),
+        SHIELD("...#...", "..#.#..", ".#.###.", "#.....#", "#######"),
+        ABYSS("###.###", "..#.#..", ".#...#.", "###.###", "#.....#"),
+        ORBIT("..##...", ".#...#.", "#..#..#", ".#...#.", "...##.."),
+        CONTACTS("#.....#", "##...##", ".#.#.#.", "..#.#..", "..#.#..");
+
+        final java.util.List<String> rows;
+        Mark(String... shape){rows=java.util.List.of(shape);}
+        boolean at(int u,int row){return rows.get(row).charAt(u+3)=='#';}
+    }
     private static final int[] PEAKS={44,48,43,42,50,45,47,56};
 
     /** d positivo é o fundo técnico da plataforma, longe dos gatilhos. */
@@ -23,6 +41,7 @@ public final class DimensionalGallery {
     }
 
     static void build(Sink s){
+        concourse(s);
         for(var mine:MineLayout.Mine.values()){
             var t=MineTheme.of(mine);
             int[] c=MineLayout.portalCenter(mine);
@@ -51,15 +70,77 @@ public final class DimensionalGallery {
                 b.set(u,4,0,b.color);
                 b.set(u,8,0,b.lamp);
             }
-            for(int d=-10;d<=-2;d++)for(int u:new int[]{-2,2})
-                b.set(u,0,d,d==-8||d==-3?b.lamp:TILE);
-            for(int u=-2;u<=2;u++)b.set(u,0,-5-Math.abs(u),u==0?AMBER:COLUMN);
-        }
-        for(int x=63;x<=111;x++)for(int z=-3;z<=3;z++){
-            int phase=Math.floorMod(x-66,12),w=Math.abs(z);
-            s.set(x,F,z,phase==w && w<=2?(w==0?AMBER:COLUMN):w==3?BRASS:w==2?GIRDER:TILE);
+            wayfinding(b,mine);
         }
     }
+
+    /** Liga a ponte leste (somente tabuleiro existente) ao saguão. Ida âmbar; retorno em pedra clara. */
+    private static void concourse(Sink s){
+        for(int x=31;x<=111;x++)for(int z=-3;z<=3;z++){
+            if(x<62&&!NexusConnections.deck(x,z))continue;
+            int a=Math.abs(z);
+            int mark=Math.floorMod(x-37,12);
+            boolean arrow=z<0?(a==2?mark<=4:mark==3)
+                    :z>0&&(a==2?mark<=4:mark==1);
+            String b=arrow?(z<0?(a==2?AMBER:INBOUND):RETURN)
+                    :a==3?GIRDER:a==2?BASALT:x%4==0?COLUMN:TILE;
+            s.set(x,F,z,b);
+        }
+        // Boca da estação no fim do vão: três baias vazadas, com travessas mais baixas que as máquinas.
+        for(int x:new int[]{61,64,66}){
+            for(int side:new int[]{-1,1}){
+                int z=4*side;
+                box(s,x,F+1,z,x+1,F+2,z,GIRDER);
+                box(s,x,F+3,z,x,F+9,z,BASALT);
+                line(s,x,F+6,z,x,F+9,2*side,GIRDER,0);
+                s.set(x,F+4,3*side,AMBER);
+            }
+            box(s,x,F+9,-4,x+1,F+10,4,GIRDER);
+            for(int z=-1;z<=1;z++)s.set(x,F+9,z,z==0?INBOUND:RETURN);
+        }
+        for(int z:new int[]{-4,4}){
+            box(s,61,F+10,z,67,F+10,z,BASALT);
+            box(s,61,F+11,z,67,F+11,z,GIRDER);
+        }
+    }
+
+    private static void wayfinding(Bay b,MineLayout.Mine mine){
+        Mark m=Mark.values()[mine.ordinal()];
+        MineTheme t=MineTheme.of(mine);
+        // Bifurcação: os dois trilhos saem da faixa longitudinal e terminam na soleira do gatilho.
+        for(int d=-10;d<=0;d++)for(int u=-3;u<=3;u++){
+            int a=Math.abs(u);
+            String mat=a==3?GIRDER:a==2?BASALT:d==-2?COLUMN:TILE;
+            if(a==3&&(d==-9||d==-2))mat=b.lamp;
+            if(a==2&&(d==-9||d==-2||d==0))mat=b.color;
+            if(d==-1&&a<=2)mat=RETURN;
+            b.set(u,0,d,mat);
+        }
+        // O mosaico no piso é fosco; as quatro balizas ficam nas bordas para não apagar a figura.
+        for(int r=0;r<5;r++)for(int u=-3;u<=3;u++)
+            b.set(u,0,-4-r,m.at(u,r)?STENCIL:BASALT);
+        for(int d=-10;d<=-1;d++)for(int u:new int[]{-4,4})
+            b.set(u,0,d,d==-9||d==-2?b.color:RAIL);
+        // A bandeira tem o mesmo perfil do mosaico, fora dos 12 blocos reservados ao display.
+        b.fill(-4,14,0,4,18,0,GIRDER);
+        b.fill(-4,14,-1,4,18,-1,GIRDER);
+        for(int r=0;r<5;r++)for(int u=-3;u<=3;u++)
+            if(m.at(u,r))b.set(u,18-r,-1,STENCIL);
+        for(int u:new int[]{-4,4}){
+            b.set(u,18,-1,b.lamp);
+            b.set(u,14,-1,b.color);
+        }
+        // Arremates trazem a matéria da própria câmara: pé lítico, veio vertical e refrator.
+        for(int u:new int[]{-5,5}){
+            b.fill(u,1,-1,u,3,0,shortState(t.column));
+            b.fill(u,5,-1,u,7,0,shortState(t.wall));
+            b.set(u,8,-1,shortState(t.glass)); // o emissor atrás dele permanece no plano original.
+            b.fill(u,9,-1,u,11,0,BASALT);
+            b.set(u,12,-1,b.color);
+        }
+    }
+
+    private static String shortState(String state){return state.substring("minecraft:".length());}
 
     private static void crane(Bay b){
         // Pórtico de escavação: pernas duplas, treliça aberta, carrinho e carga no vão posterior.
@@ -209,6 +290,22 @@ public final class DimensionalGallery {
     }
 
     static void validate(Map<P,String> world){
+        // Duas setas da mesma escala mostram sentidos opostos, sem exigir que se enxergue âmbar.
+        for(int a:new int[]{1,3}){
+            if(!INBOUND.equals(world.get(new P(40,F,-a)))||!RETURN.equals(world.get(new P(38,F,a)))
+                || INBOUND.equals(world.get(new P(38,F,-a)))||RETURN.equals(world.get(new P(40,F,a))))
+                throw new IllegalStateException("Asas dos sinais de direção ausentes na ponte leste.");
+        }
+        if(!AMBER.equals(world.get(new P(41,F,-2)))||!RETURN.equals(world.get(new P(37,F,2))))
+            throw new IllegalStateException("Sinal de ida ou retorno ausente na ponte leste.");
+        int xCheck=0;
+        for(int x=31;x<=111;x++){
+            P p=new P(x,F+1,0);
+            if(!NexusConnections.stand(world,p))
+                throw new IllegalStateException("Dependência do eixo da galeria: "+p);
+            xCheck++;
+        }
+        Set<String> marks=new HashSet<>();
         for(var mine:MineLayout.Mine.values()){
             int x=MineLayout.portalCenter(mine)[0],z=MineLayout.portalPlaneZ(mine),side=Integer.signum(z);
             int top=0;
@@ -216,10 +313,23 @@ public final class DimensionalGallery {
                 if(world.containsKey(new P(x+u,F+h,z+side*d)))top=Math.max(top,h);
             if(top!=PEAKS[mine.ordinal()])
                 throw new IllegalStateException("Perfil vertical do terminal "+mine+": "+top);
-            for(int u=-4;u<=4;u++)for(int h=1;h<=12;h++)
-                if(world.containsKey(new P(x+u,F+h,z)))
+            for(int u=-4;u<=4;u++)for(int h=1;h<=12;h++)for(int d=-1;d<=0;d++)
+                if(world.containsKey(new P(x+u,F+h,z+side*d)))
                     throw new IllegalStateException("Projeção encoberta "+mine);
+            for(int d=-Math.abs(z);d<=-2;d++)for(int u=-2;u<=2;u++)
+                if(!NexusConnections.stand(world,new P(x+u,F+1,z+side*d)))
+                    throw new IllegalStateException("Aproximação do terminal "+mine+": "+u+","+d);
+            var mark=new StringBuilder();
+            for(int r=0;r<5;r++)for(int u=-3;u<=3;u++){
+                boolean floor=STENCIL.equals(world.get(new P(x+u,F,z+side*(-4-r))));
+                boolean panel=STENCIL.equals(world.get(new P(x+u,F+18-r,z-side)));
+                if(panel!=floor)throw new IllegalStateException("Sinal contradiz o piso: "+mine);
+                mark.append(panel?'#':'.');
+            }
+            if(mark.indexOf("#")<0||!marks.add(mark.toString()))
+                throw new IllegalStateException("Sinal ausente ou duplicado: "+mine);
         }
+        System.out.println("Terminal: "+xCheck+" posições do eixo, oito aproximações de cinco blocos e oito símbolos sem depender de cor.");
     }
     private DimensionalGallery(){}
 }

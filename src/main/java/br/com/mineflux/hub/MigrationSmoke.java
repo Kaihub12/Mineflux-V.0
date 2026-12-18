@@ -73,6 +73,19 @@ public final class MigrationSmoke {
         var marker=read("migration-chest.tsv").getFirst().pos();
         require(level.getBlockEntity(marker) instanceof Container c && c.getItem(0).is(Items.DIAMOND) && c.getItem(0).getCount()==7,"conteúdo do baú foi alterado");
     }
+    /** Valida IDs e propriedades das oito salas no registro vivo, sem escrever na dimensão. */
+    private static void checkMineStates(){
+        var seen=new java.util.HashSet<String>();
+        for(var mine:br.com.mineflux.core.MineLayout.Mine.values()){
+            HubLayout.Sink validate=(x,y,z,state)->{
+                if(seen.add(state)) HubManager.parse(state);
+            };
+            br.com.mineflux.core.MineLayout.buildRoom(mine,validate);
+            br.com.mineflux.core.MineLayout.fillPit(mine,42L,validate);
+        }
+        require(seen.size()>=40,"paleta da mina não exercitada");
+        System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MINE_STATES_OK "+seen.size());
+    }
     private static void started(ServerStartedEvent event){
         var server=event.getServer();
         try {
@@ -81,7 +94,9 @@ public final class MigrationSmoke {
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
             int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
-            require(previous==29||previous==30,"versão de teste inválida");
+            require(previous>=29&&previous<=31,"versão de teste inválida");
+            require(Integer.toString(previous).equals(System.getenv("MINEFLUX_MIGRATION_BASE")),
+                    "fixture não corresponde ao diretório de teste");
             if("seed".equals(PHASE)){
                 require(data.version()==0&&data.generation()==0,"save não está vazio");
                 var baseline=read("migration-baseline.tsv");
@@ -97,6 +112,7 @@ public final class MigrationSmoke {
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
                 checkCells(level,read("migration-before-check.tsv"),read("migration-kept.tsv"));
                 HubManager.ensureBuilt(server);
+                if(previous==31)checkMineStates();
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
                 checkChest(level);

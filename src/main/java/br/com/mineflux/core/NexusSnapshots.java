@@ -12,14 +12,17 @@ public final class NexusSnapshots {
     private static final String AIR="minecraft:air";
     private static final String SHA29="9e6adaf66580ac24588734c3ab0383916ce28337e63e243e2275a86788784807";
     private static final String SHA30="9eed5dd475a3af1a38a43efbeb5539f4a1beca7a7a64f18ecfbf603bf00dfb25";
+    private static final String SHA31="b1eb5849683cebdacf3dcf1301dfa620d84a28559832947def989da5000fc999";
     @FunctionalInterface public interface Delta { void change(int x,int y,int z,String before,String after); }
     private record Grid(List<String> states,byte[] data) {}
     private static final class V29 { static final Grid GRID=load(29,SHA29); }
     private static final class V30 { static final Grid GRID=load(30,SHA30); }
+    private static final class V31 { static final Grid GRID=load(31,SHA31); }
     private static Grid snapshot(int version){
         return switch(version){
             case 29 -> V29.GRID;
             case 30 -> V30.GRID;
+            case 31 -> V31.GRID;
             default -> throw new IllegalArgumentException("Versão sem retrato do Nexus: "+version);
         };
     }
