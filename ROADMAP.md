@@ -4,6 +4,8 @@
 - Gate: rota e pontos antigos preservados, identificadores de bloco válidos, perfis visuais preservados, build/JAR e migrações diretas de v29/v30/v31.
 - Próximo: testar em primeira pessoa, ouvir com volume Ambiente normal e baixo, conferir distância de renderização reduzida e ajustar à luz do jogo sem inflar a geometria.
 
+- Revalidar a candidata com o som compatível da mina Abissal.
+
 ## A Fenda — MineFlux 0.19.0 (2026-12-18)
 
 - Prioridade pedida: salto de escala nítido no próprio mapa, não apenas detalhes. Marcos altos e contrastes localizados em vez de partículas e ornamentos em excesso.

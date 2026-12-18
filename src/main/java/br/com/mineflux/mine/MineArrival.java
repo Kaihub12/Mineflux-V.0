@@ -19,7 +19,7 @@ final class MineArrival {
             case MAGMA -> new Cue(SoundEvents.FIRECHARGE_USE,.38F,.69F);
             case GLACIAL -> new Cue(SoundEvents.GLASS_HIT,.54F,.82F);
             case RADIOACTIVE -> new Cue(SoundEvents.RESPAWN_ANCHOR_CHARGE,.30F,1.12F);
-            case ABYSSAL -> new Cue(SoundEvents.SCULK_SENSOR_CLICKING,.35F,.76F);
+            case ABYSSAL -> new Cue(SoundEvents.NOTE_BLOCK_BASS.value(),.35F,.76F);
             case COSMIC -> new Cue(SoundEvents.BEACON_POWER_SELECT,.34F,1.31F);
             case FLUX -> new Cue(SoundEvents.PORTAL_TRAVEL,.24F,.66F);
         };

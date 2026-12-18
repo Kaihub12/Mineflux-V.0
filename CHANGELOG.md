@@ -7,6 +7,8 @@
 - Substitui os dois sons genéricos e a rajada genérica da entrada por uma assinatura por mina, no canal Ambiente, e pela identificação da mina.
 - Atualiza Nexus v32/minas v7. Mantém migrações diretas de v29, v30 e v31, com três inicializações isoladas por origem. A CI verifica IDs/propriedades do conjunto de blocos das oito câmaras no NeoForge sem escrever nas minas.
 
+- Reutiliza o grave de bloco musical na Abissal, compatível com o mapeamento 1.21.1.
+
 ## 0.19.0 — A Fenda (2026-12-18)
 
 - Troca o reator simétrico por duas pinças estruturais assimétricas e uma fenda violeta inclinada de 19 blocos, sem reaproveitar a leitura de um anel suspenso. Os cinco acessos permanecem.
