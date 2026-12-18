@@ -22,7 +22,7 @@ public final class MiningConfig {
             TIMES.put(mine, BUILDER.defineInRange("roundSeconds", 180, 5, 3600));
             RESETS.put(mine, BUILDER.defineInRange("resetSeconds", mine.resetSeconds, 10, 7200));
             UNLOCKS.put(mine, BUILDER.defineInRange("unlockCost", mine.unlockCost, 0L, 1_000_000_000L));
-            MULTIPLIERS.put(mine, BUILDER.defineInRange("multiplier", 1.0 + mine.ordinal() * 0.25, 0.01, 100.0));
+            MULTIPLIERS.put(mine, BUILDER.defineInRange("multiplier", Economy.defaultMineMultiplier(mine), 0.01, 100.0));
             BUILDER.pop();
         }
         BUILDER.push("prices");

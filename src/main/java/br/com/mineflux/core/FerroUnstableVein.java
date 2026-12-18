@@ -7,7 +7,7 @@ import java.util.Set;
 public final class FerroUnstableVein {
     public static final int ORE_BLOCKS = 2;
     public static final long BONUS = 24;
-    private static final int MIN_PULSE_SECONDS = 8;
+    private static final int MIN_PULSE_TICKS = 160;
     private static final long MIN_ROUND_MS = 12_000;
 
     public enum Phase { AVAILABLE, STABILIZING, STABILIZED, LOST, CLOSED }
@@ -32,16 +32,22 @@ public final class FerroUnstableVein {
     }
 
     public boolean offered(MiningRound round, long now, MineDynamics.State state) {
-        return phase == Phase.AVAILABLE && current(round, now) && round.endsAt() - now >= MIN_ROUND_MS
-                && round.capacity() - round.used() >= ORE_BLOCKS && state.zone() >= 0 && state.zone() < 4
-                && (state.phase() == MineDynamics.Phase.WARNING
-                    || state.phase() == MineDynamics.Phase.ACTIVE && state.secondsRemaining() >= MIN_PULSE_SECONDS);
+        if (phase != Phase.AVAILABLE || !current(round, now)
+                || round.capacity() - round.used() < ORE_BLOCKS || state.zone() < 0 || state.zone() >= 4) return false;
+        long left = round.endsAt() - now;
+        // Antes do pulso, o jogador ainda não pode estabilizar. Não gaste no aguardo
+        // a reserva mínima para trabalhar e voltar à saída em rodadas abreviadas.
+        return switch (state.phase()) {
+            case WARNING -> left >= MIN_ROUND_MS + state.ticksRemaining() * 50L;
+            case ACTIVE -> left >= MIN_ROUND_MS && state.ticksRemaining() >= MIN_PULSE_TICKS;
+            default -> false;
+        };
     }
 
     public boolean accept(MiningRound round, long now, long gameTick, MineDynamics.State state) {
         if (!offered(round, now, state)) return false;
         zone = state.zone();
-        pulseEnd = gameTick + state.secondsRemaining() * 20L
+        pulseEnd = gameTick + state.ticksRemaining()
                 + (state.phase() == MineDynamics.Phase.WARNING ? MineDynamics.ACTIVE_TICKS : 0);
         phase = Phase.STABILIZING;
         return true;

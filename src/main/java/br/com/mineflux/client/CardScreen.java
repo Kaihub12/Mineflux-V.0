@@ -312,10 +312,15 @@ public final class CardScreen extends Screen {
         else g.drawCenteredString(font,Component.translatable("gui.mineflux.build.hint"),
                 width/2,top+277,0xFF91A7B6);
     }
-    private List<Component> tooltip(FluxCard c){var a=view.album();return List.of(ArcanaText.name(c).copy().append(" · ").append(ArcanaText.rarity(c.rarity)),
+    private List<Component> tooltip(FluxCard c){
+        var a=view.album();
+        var details=new ArrayList<Component>(List.of(ArcanaText.name(c).copy().append(" · ").append(ArcanaText.rarity(c.rarity)),
             ArcanaText.t("level",a.level(c),kindLabel(c.kind.ordinal())),
             ArcanaText.t("copies",a.owned(c)-a.equipped(c),a.equipped(c)),
             ArcanaText.t("factor",fmt(c.factor(a.level(c)))),ArcanaText.ability(c),ArcanaText.description(c,a.level(c)),
-            ArcanaText.t("acquisition"),ArcanaText.shadow(c).copy().withColor(0xE879F9));}
+            ArcanaText.t("acquisition"),ArcanaText.shadow(c).copy().withColor(0xE879F9)));
+        if(c.kind==FluxCard.Kind.VENDA)details.add(ArcanaText.t("sale_curve",fmt(CardAlbum.SALE_FULL_PRODUCT)));
+        return List.copyOf(details);
+    }
     @Override public boolean isPauseScreen(){return false;}
 }

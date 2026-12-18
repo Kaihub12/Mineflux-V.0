@@ -33,6 +33,18 @@ public final class MiningPattern {
         return result;
     }
 
+    /** Passiva de ferramenta: corta dois vizinhos no caso de um módulo sem área anterior. */
+    public static List<Point> toolArea(Point center, Axis normal, Axis across, int radius, boolean wideOnly,
+                                       Predicate<Point> allowed) {
+        if (radius <= 0) return List.of();
+        // Uma área obtida por outro efeito mantém o plano completo, inclusive quando o raio foi ampliado.
+        if (!wideOnly || radius > 1) return area(center, normal, radius, allowed);
+        if (across == Axis.Y || across == normal) throw new IllegalArgumentException("Faixa lateral fora do plano");
+        var sides = across == Axis.X ? List.of(center.offset(-1,0,0),center.offset(1,0,0))
+                : List.of(center.offset(0,0,-1),center.offset(0,0,1));
+        return sides.stream().filter(allowed).toList();
+    }
+
     public static List<Point> chain(Point center, int limit, Predicate<Point> allowed) {
         List<Point> result = new ArrayList<>();
         var queue = new ArrayDeque<Point>();

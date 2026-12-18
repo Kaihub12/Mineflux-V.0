@@ -37,13 +37,13 @@ public final class MineLayout {
         RADIOACTIVE(55000, 540, "minecraft:polished_blackstone", "minecraft:lime_concrete", "minecraft:ochre_froglight",
                 new String[] {"deepslate_redstone_ore", "deepslate_emerald_ore", "deepslate_gold_ore", "deepslate_diamond_ore", "glowstone"},
                 new int[] {30, 24, 20, 16, 10}),
-        ABYSSAL(250000, 600, "minecraft:deepslate_tiles", "minecraft:crying_obsidian", "minecraft:sea_lantern",
+        ABYSSAL(225000, 600, "minecraft:deepslate_tiles", "minecraft:crying_obsidian", "minecraft:sea_lantern",
                 new String[] {"deepslate", "deepslate_lapis_ore", "deepslate_diamond_ore", "deepslate_emerald_ore", "amethyst_block"},
                 new int[] {0, 8, 30, 50, 12}),
-        COSMIC(1250000, 660, "minecraft:purpur_block", "minecraft:amethyst_block", "minecraft:end_rod",
+        COSMIC(1000000, 660, "minecraft:purpur_block", "minecraft:amethyst_block", "minecraft:end_rod",
                 new String[] {"purpur_block", "nether_quartz_ore", "diamond_ore", "emerald_ore", "amethyst_block"},
                 new int[] {0, 40, 25, 30, 5}),
-        FLUX(7500000, 720, "minecraft:oxidized_copper", "minecraft:cyan_concrete", "minecraft:sea_lantern",
+        FLUX(5500000, 720, "minecraft:oxidized_copper", "minecraft:cyan_concrete", "minecraft:sea_lantern",
                 new String[] {"copper_ore", "deepslate_gold_ore", "deepslate_diamond_ore", "deepslate_emerald_ore", "ancient_debris"},
                 new int[] {25, 24, 21, 18, 12});
 

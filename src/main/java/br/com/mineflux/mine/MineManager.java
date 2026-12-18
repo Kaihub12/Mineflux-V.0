@@ -226,8 +226,12 @@ public final class MineManager {
             if (inMines(player)) finish(player, true);
             return;
         }
-        if (chamber == null || !inMines(player) || !chamber.contains(player) || now >= round.endsAt()) {
+        if (chamber == null || !inMines(player) || !chamber.contains(player)) {
             finish(player, true);
+            return;
+        }
+        if (now >= round.endsAt()) {
+            finish(player,true,FerroUnstableVein.End.OTHER,true);
             return;
         }
         advanceCosmic(player, chamber, now);
@@ -364,22 +368,35 @@ public final class MineManager {
         BlockPos pos = player.blockPosition();
         if (!inMines(player) || chamber == null || !chamber.contains(player)
                 || !MineLayout.onExit(chamber.mine(), pos.getX() - chamber.offset(), pos.getY(), pos.getZ())) return;
-        finish(player, true, player.isAlive() && !player.isCreative() && !player.isSpectator()
-                ? FerroUnstableVein.End.PHYSICAL_EXIT : FerroUnstableVein.End.OTHER);
+        boolean valid=player.isAlive() && !player.isCreative() && !player.isSpectator();
+        finish(player,true,valid?FerroUnstableVein.End.PHYSICAL_EXIT:FerroUnstableVein.End.OTHER,valid);
+    }
+
+    /** Ação explícita do jogador na interface, distinta de resgate, morte e logout. */
+    public static void finishRequested(ServerPlayer player) {
+        finish(player,true,FerroUnstableVein.End.OTHER,true);
     }
 
     public static void finish(ServerPlayer player, boolean returnToHub) {
-        finish(player, returnToHub, FerroUnstableVein.End.OTHER);
+        finish(player,returnToHub,FerroUnstableVein.End.OTHER,false);
     }
 
-    private static void finish(ServerPlayer player, boolean returnToHub, FerroUnstableVein.End end) {
+    private static void finish(ServerPlayer player,boolean returnToHub,FerroUnstableVein.End end,boolean normalCompletion) {
         long now = System.currentTimeMillis();
         Chamber chamber = chamber(player);
         settleShadow(player,chamber,now);
         Profile profile = Profile.of(player);
         long bonus = chamber == null || chamber.vein() == null ? 0 : chamber.vein().finish(profile.round(), now, end);
         MiningRound round = profile.round().finish(now, MiningConfig.prices(), bonus);
-        if (round != profile.round()) Profile.save(player, profile.withRound(round));
+        if (round != profile.round()) {
+            if(normalCompletion && chamber!=null && chamber.mine()==Mine.MAGMA && inMines(player)
+                    && chamber.contains(player) && player.isAlive() && !player.isCreative() && !player.isSpectator()){
+                long xp=br.com.mineflux.core.Balance.magmaSettlementTransition(profile.round(),round);
+                profile=ProgressionService.awardExperience(profile,player,xp);
+            }
+            // Recibo passa a não-ativo no mesmo save em que o XP entra; venda/reabertura não repetem.
+            Profile.save(player,profile.withRound(round));
+        }
         chambers(player.server).remove(player.getUUID());
         player.getPersistentData().remove("mineflux_frenzy");
         clearLoans(player);

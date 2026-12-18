@@ -5,7 +5,7 @@ import java.util.*;
 public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, List<String> deck,
                         int slots, int packs, long revision, List<String> pending, FluxBuilds builds, List<String> shadows) {
     public static final int PACK_COST=225, MAX_SLOTS=12, MAX_LEVEL=5;
-    public static final double SALE_CAP=24, CAPACITY_CAP=3;
+    public static final double SALE_CAP=24, SALE_FULL_PRODUCT=18, CAPACITY_CAP=3;
     public static final CardAlbum EMPTY=new CardAlbum(Map.of(),Map.of(),List.of(),3,1,0,List.of(),FluxBuilds.EMPTY);
     public enum Action { BUY, PACK, OPEN, EQUIP, REMOVE, EVOLVE, SLOT, CHOOSE }
     public record Change(CardAlbum album,long cost,List<String> revealed) {}
@@ -88,7 +88,11 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
     public double sale() {
         double total=1;
         for(var c:FluxCard.values()) if(c.kind==FluxCard.Kind.VENDA) total=Economy.totalMultiplier(total,factor(c));
-        return Math.min(SALE_CAP,total);
+        // Até 18×, o produto é exato. Depois, cada carta ainda contribui,
+        // mas nenhum deck chega cedo demais a um teto idêntico.
+        if(total<=SALE_FULL_PRODUCT)return total;
+        double margin=SALE_CAP-SALE_FULL_PRODUCT, excess=total-SALE_FULL_PRODUCT;
+        return SALE_CAP-margin*margin/(excess+margin);
     }
     public long cost(Action action,FluxCard c) {
         return switch(action) {

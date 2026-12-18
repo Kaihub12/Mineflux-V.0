@@ -7,6 +7,7 @@ import java.util.function.DoubleSupplier;
 public final class ArcanaAspect {
     public static final double SHADOW_CHANCE=.03;
     public static final long DURATION=30_000;
+    public static final double WHEEL_BONUS_CAP=.45;
     public final FluxCard card;
     private long started;
     private boolean purified,settled;
@@ -89,9 +90,9 @@ public final class ArcanaAspect {
     }
     /** Ciclos favoráveis em Luz: alterna velocidade e coleta sem perder saldo. */
     public static double wheelSpeed(CardAlbum deck,long elapsed) {
-        return (Math.max(0,elapsed)/30_000)%2==0?1+deck.boundedBonus(FluxCard.FORTUNE,.25):1;
+        return (Math.max(0,elapsed)/30_000)%2==0?1+deck.boundedBonus(FluxCard.FORTUNE,WHEEL_BONUS_CAP):1;
     }
     public static double wheelYield(CardAlbum deck,long elapsed) {
-        return (Math.max(0,elapsed)/30_000)%2==1?1+deck.boundedBonus(FluxCard.FORTUNE,.25):1;
+        return (Math.max(0,elapsed)/30_000)%2==1?1+deck.boundedBonus(FluxCard.FORTUNE,WHEEL_BONUS_CAP):1;
     }
 }

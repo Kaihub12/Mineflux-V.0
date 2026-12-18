@@ -1,3 +1,9 @@
+## Ritmo do Nexus — 0.23.0 (2026-12-18)
+
+- Validar a cadência da primeira sessão, a comparação de builds com o mesmo número de espaços e a escolha de extração do Ferro num cliente real.
+- Com dados do teste, confirmar se Fluxo vale ser desbloqueado sem transformar a Cósmica numa etapa morta. Reavaliar com configuração de servidor padrão e com os overrides do teste.
+- Não expandir o mapa, implantar ranking ou mudar a economia inteira antes de medir as rodadas. Não retomar o launcher descontinuado.
+
 ## Rotas de Ferro — 0.22.0 (2026-12-18)
 
 - Aceitar a primeira sessão: Ferro, venda, decisão entre mochila e desbloqueio de Cristal com custos e nível sincronizados.

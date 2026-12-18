@@ -5,6 +5,8 @@ public final class MineDynamics {
     public static final int CYCLE_TICKS = 1200;
     public static final int WARNING_TICKS = 80;
     public static final int ACTIVE_TICKS = 240;
+    // Abre a decisão cedo sem adiantar ou prolongar os 12 segundos de efeito.
+    private static final int IRON_NOTICE_TICKS = 160;
 
     public enum Phase {
         NONE, WAITING, WARNING, ACTIVE;
@@ -14,8 +16,13 @@ public final class MineDynamics {
         }
     }
 
-    public record State(int zone, Phase phase, int secondsRemaining) {
+    public record State(int zone, Phase phase, int secondsRemaining, int ticksRemaining) {
         public static final State NONE = new State(-1, Phase.NONE, 0);
+
+        // Construção em segundos inteiros para os casos que não vêm do relógio da câmara.
+        public State(int zone, Phase phase, int secondsRemaining) {
+            this(zone, phase, secondsRemaining, secondsRemaining * 20);
+        }
 
         public int signalKey() {
             return zone < 0 ? -1 : zone * Phase.values().length + phase.ordinal();
@@ -36,8 +43,8 @@ public final class MineDynamics {
         long elapsed = Math.max(0, gameTime - startedAt);
         long cycle = elapsed / CYCLE_TICKS;
         int cycleTick = (int) (elapsed % CYCLE_TICKS);
-        int warningAt = MineTheme.of(mine).warningAt;
-        int activeAt = warningAt + WARNING_TICKS;
+        int activeAt = MineTheme.of(mine).warningAt + WARNING_TICKS;
+        int warningAt = Math.max(0, activeAt - (mine == MineLayout.Mine.IRON ? IRON_NOTICE_TICKS : WARNING_TICKS));
         int activeEnd = activeAt + ACTIVE_TICKS;
         long zoneCycle = cycle;
         Phase phase;
@@ -59,7 +66,7 @@ public final class MineDynamics {
         }
 
         int zone = (int) Math.floorMod((long) seed + zoneCycle, 4);
-        return new State(zone, phase, (remaining + 19) / 20);
+        return new State(zone, phase, (remaining + 19) / 20, remaining);
     }
 
     public double breakSpeedMultiplier(int localX, int localZ, long gameTime) {

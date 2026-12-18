@@ -547,7 +547,15 @@ public class CoreTest {
             check(aspect.active(30999)&&!aspect.active(31000),"prazo da Sombra");
         }
         var wheel=new CardAlbum(Map.of(),Map.of(),List.of("fortune"),3,0,0);
-        check(br.com.mineflux.core.ArcanaAspect.wheelSpeed(wheel,0)>1 && br.com.mineflux.core.ArcanaAspect.wheelYield(wheel,30000)>1,"ciclos da Roda");
+        check(br.com.mineflux.core.ArcanaAspect.wheelSpeed(wheel,0)==1.25
+                && br.com.mineflux.core.ArcanaAspect.wheelYield(wheel,30000)==1.25,"ciclos da Roda");
+        var evolvedWheel = new CardAlbum(Map.of(),Map.of("fortune",5),List.of("fortune"),3,0,0);
+        var duplicateWheel = new CardAlbum(Map.of(),Map.of(),List.of("fortune","fortune"),3,0,0);
+        check(br.com.mineflux.core.ArcanaAspect.wheelSpeed(evolvedWheel,0)==1.40
+                && br.com.mineflux.core.ArcanaAspect.wheelYield(duplicateWheel,30_000)==1.45
+                && br.com.mineflux.core.ArcanaAspect.wheelSpeed(duplicateWheel,30_000)==1
+                && br.com.mineflux.core.ArcanaAspect.wheelYield(duplicateWheel,0)==1,
+                "evolução/duplicatas da Roda contam sem misturar fases");
         var queue=CardAlbum.EMPTY.reveal(FluxCard.FOOL,0).reveal(FluxCard.TIME,0);
         check(queue.consumeShadow().nextShadow()==FluxCard.TIME,"fila preserva próximas sombras");
         check(FluxCard.TIME.rarity==6 && Arrays.stream(FluxCard.values()).filter(c->c.rarity==6).count()==1,"Enforcado é a única Cósmica");
@@ -581,7 +589,15 @@ public class CoreTest {
         var legacy=new CardAlbum(Map.of("duplication",2,"triplication",1),Map.of(),List.of("duplication","duplication","triplication"),3,0,0);
         check(legacy.sale()==12&&legacy.owned(FluxCard.DUPLICATION)==2,"save legado e 12x");
         var maxSale=new CardAlbum(Map.of(),Map.of("infinite",5),Collections.nCopies(12,"infinite"),12,0,0);
-        check(maxSale.sale()==CardAlbum.SALE_CAP,"teto de venda");
+        var oldCap = new CardAlbum(Map.of(),Map.of(),List.of("overload","triplication","duplication"),3,0,0);
+        check(oldCap.sale()==21 && legacy.sale()<oldCap.sale() && oldCap.sale()<maxSale.sale()
+                && maxSale.sale()<CardAlbum.SALE_CAP && maxSale.sale()>23.99,"ganhos decrescentes acima de 18×");
+        var worseRaw = new CardAlbum(Map.of(),Map.of(),List.of("infinite","triplication"),3,0,0);
+        check(worseRaw.sale()==18 && worseRaw.sale()<oldCap.sale(),"18× ainda é produto exato");
+        var oldReceipt = new MiningRound("antes",0,0,20000,20,1,1,Map.of(),-1,0,false,"",0,24)
+                .collect(Map.of("minecraft:raw_iron",10),1000).finish(2000,Economy.PRICES);
+        check(oldReceipt.sell("antes").payout()==1440 && oldReceipt.cardMultiplier()==24,
+                "curva nova não rebaixa rodada antiga congelada");
         var pendingShadow=new br.com.mineflux.core.ArcanaAspect(FluxCard.FOOL);
         pendingShadow.begin(1000);
         check(!pendingShadow.settle(2000)&&pendingShadow.settle(31000)&&!pendingShadow.settle(32000),"sombra não some com saída antecipada");

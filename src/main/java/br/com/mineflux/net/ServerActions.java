@@ -29,7 +29,7 @@ public final class ServerActions {
         if (action == SHOW_ROUND) {
             MineManager.show(player, true);
         } else if (MineManager.inMines(player)) {
-            if (action == FINISH || action == HubLayout.Sector.PLAZA.ordinal()) MineManager.finish(player, true);
+            if (action == FINISH || action == HubLayout.Sector.PLAZA.ordinal()) MineManager.finishRequested(player);
         } else if (action >= 0 && action < sectors.length) {
             HubManager.travel(player, HubManager.inHub(player) ? sectors[action] : HubLayout.Sector.PLAZA);
         } else if (action == LEAVE) {

@@ -3,7 +3,7 @@ set -e
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java
+javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java tools/ToolBalanceTest.java tools/MineDynamicsTimingTest.java tools/ProgressionPaceTest.java
 mkdir -p "$OUT/mineflux/maps"
 cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33}.b64 "$OUT/mineflux/maps/"
 java -cp "$OUT" CoreTest "$@"
@@ -14,3 +14,6 @@ java -cp "$OUT" br.com.mineflux.core.NexusOreRouteTest
 java -cp "$OUT" FirstExpeditionTest
 java -cp "$OUT" RamalInterrompidoTest
 java -cp "$OUT" StrataSampleTest
+java -cp "$OUT" ToolBalanceTest
+java -cp "$OUT" MineDynamicsTimingTest
+java -cp "$OUT" ProgressionPaceTest
