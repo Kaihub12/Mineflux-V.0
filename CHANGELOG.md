@@ -1,3 +1,12 @@
+## 0.22.0 — Rotas de Ferro (2026-12-18)
+
+- Separa o próximo passo após a venda de Ferro em ações de mochila e portal de Cristal, usando saldo, custos e nível já sincronizados.
+- Introduz a decisão opcional da Veia Instável na Ferro: extração física para o bônus, sem retirar o minério da coleta padrão.
+- Introduz a Amostra Estratificada, uma visita a três faixas do poço com reconhecimento no recibo e sem prêmio monetário.
+- Acrescenta marcas físicas nas cabeceiras entre Terminal, Mercado e Oficina e liga Oficina e Ferro com o Ramal Interrompido.
+- Presets novos guardam módulos; presets antigos permanecem legíveis e não modificam módulos ao aplicar.
+- Mantém migração diferencial do Nexus, agora v34, e testes isolados de v29 a v33. Não inclui alteração de launcher ou de saves pessoais.
+
 ## 0.21.0 — Veios do Nexus (2026-12-18)
 
 - Integra as seis áreas do Nexus à rocha com fundações distintas, cortes, contrafortes e cabeceiras para as dez pontes.

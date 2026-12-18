@@ -1,4 +1,12 @@
-# MineFlux 0.21.0 — Veios do Nexus
+# MineFlux 0.22.0 — Rotas de Ferro
+
+A primeira sessão passa a separar a melhoria de mochila do desbloqueio de Cristal. Ferro recebe dois desafios opcionais, e o Nexus ganha sinais físicos na rota do minério e uma ligação visual entre Oficina e Ferro. Presets novos guardam também os módulos da ferramenta.
+
+Na Ferro, o aviso da Veia explica como aceitar: agache e use a ferramenta no piso. Estabilize dois blocos de minério na zona indicada e use a saída física antes do fim da rodada. A Amostra é uma entrada separada no menu do Operador; o selo é só de reconhecimento.
+
+Minecraft 1.21.1, NeoForge 21.1, Java 21. Teste primeiro numa cópia do mundo. Use uma instância existente: o MineFlux não inclui launcher.
+
+## MineFlux 0.21.0 — Veios do Nexus
 
 O Nexus passa a parecer uma estação escavada numa formação rochosa: seis fundações próprias, apoios de ponte integrados à rocha, cortes sob o piso e estratos que continuam entre os distritos. Ferro, Cristal, Magma, Glacial, Radioativa, Abissal, Cósmica e Fluxo usam seções arquitetônicas diferentes, não variantes de um mesmo salão. O percurso e o volume de mineração permanecem.
 

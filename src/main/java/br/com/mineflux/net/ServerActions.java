@@ -19,6 +19,7 @@ public final class ServerActions {
     public static final int TOOL_POWER = 106;
     public static final int CARD_POWER = 107;
     public static final int FRENZY = 108;
+    public static final int ENTER_IRON_SAMPLE = 109;
     public static final int ENTER_MINE = 200;
     public static final int UNLOCK_MINE = 300;
 
@@ -52,6 +53,12 @@ public final class ServerActions {
         var round = Profile.of(player).round();
         if (round.active()) return;
         switch (request.action()) {
+            case ENTER_IRON_SAMPLE -> {
+                if (near(player, HubLayout.Role.OPERATOR)
+                        && br.com.mineflux.core.StrataSample.permitsOptIn(round, request.roundId())) {
+                    MineManager.enter(player, Mine.IRON, true);
+                }
+            }
             case SELL -> MineManager.sell(player, request.roundId());
             case UPGRADE -> MineManager.upgrade(player, request.tier());
             case REPLAY -> {

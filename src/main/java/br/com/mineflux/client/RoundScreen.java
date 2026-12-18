@@ -4,6 +4,7 @@ import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MiningConfig;
 import br.com.mineflux.net.Network;
@@ -20,7 +21,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class RoundScreen extends Screen {
     private static final int W = 304;
     private static final int H = 242;
+    private static final int GUIDANCE_HEIGHT = 56;
     private int left, top;
+    private int actionOffset;
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
 
@@ -36,12 +39,13 @@ final class RoundScreen extends Screen {
 
     @Override
     protected void init() {
-        uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/H)));
-        left=(width-sx(W))/2;top=(height-sx(H))/2;
         var state = ClientHandlers.mining;
+        boolean hub = minecraft.level != null && minecraft.level.dimension().equals(HubManager.HUB);
+        actionOffset=state!=null && TutorialGuide.postSaleIron(state.round(),hub)?GUIDANCE_HEIGHT:0;
+        uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/(H+actionOffset))));
+        left=(width-sx(W))/2;top=(height-sx(H+actionOffset))/2;
         if(state==null){addButton(10,210,284,Component.translatable("gui.done"),this::onClose,true);return;}
         var round = state.round();
-        boolean hub = minecraft.level != null && minecraft.level.dimension().equals(HubManager.HUB);
         if (round.active()) {
             addButton(10, 162, 284, text("finish"), () -> send(ServerActions.FINISH), true);
         } else if (hub) {
@@ -50,7 +54,7 @@ final class RoundScreen extends Screen {
             addButton(156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
                     text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
-            addButton(10, 186, 138, text("replay"), () -> transact(ServerActions.REPLAY),
+            addButton(10, 186, 138, text(actionOffset>0?"next.replay_iron":"replay"), () -> transact(ServerActions.REPLAY),
                     round.exists() && !round.pending());
             addButton(156, 186, 138, text("portals"), () -> {
                 send(HubLayout.Sector.PORTALS.ordinal());
@@ -69,7 +73,7 @@ final class RoundScreen extends Screen {
     }
 
     private void addButton(int x, int y, int w, Component name, Runnable action, boolean enabled) {
-        var button = new FluxButton(left+sx(x),top+sx(y),sx(w),Math.max(1,sx(20)), name, b -> action.run());
+        var button = new FluxButton(left+sx(x),top+sx(y+actionOffset),sx(w),Math.max(1,sx(20)), name, b -> action.run());
         button.active = enabled;
         addRenderableWidget(button);
     }
@@ -91,7 +95,7 @@ final class RoundScreen extends Screen {
         var state=ClientHandlers.mining;
         int accent=state==null?0xFF55E8E4:br.com.mineflux.core.MineTheme.of(Mine.byId(state.round().mine())).color;
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
-        FluxUi.frame(g,left,top,W,H,accent);
+        FluxUi.frame(g,left,top,W,H+actionOffset,accent);
         g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
         g.pose().popPose();
     }
@@ -118,8 +122,13 @@ final class RoundScreen extends Screen {
                 g.drawString(font, status, left + W - font.width(status) - 10, top + 28, statusColor);
                 g.drawString(font, text("profit", Economy.abbreviated(round.payout())), left + 10, top + 39, 0xFFFACC15);
                 long base = round.baseValue(state.prices());
-                if (base > 0) {
-                    Component breakdown = text("breakdown", Economy.abbreviated(base), multiplier(round.totalMultiplier()), Economy.abbreviated(round.payout()));
+                long extra = round.exitBonus();
+                // Recibos antigos não ganham um bônus fantasma se a cotação mudou desde a coleta.
+                if (extra > 0 || base > 0 && Economy.payout(base, round.totalMultiplier()) == round.payout()) {
+                    Component breakdown = extra > 0
+                            ? text("breakdown_extra", Economy.abbreviated(round.payout() - extra), Economy.abbreviated(extra))
+                            : text("breakdown", Economy.abbreviated(base), multiplier(round.totalMultiplier()),
+                                    Economy.abbreviated(Economy.payout(base, round.totalMultiplier())));
                     g.drawString(font, breakdown, left + W - font.width(breakdown) - 10, top + 39, 0xFF94A3B8);
                 }
             } else {
@@ -130,6 +139,18 @@ final class RoundScreen extends Screen {
                     multiplier(round.progressionMultiplier()), multiplier(round.synergyMultiplier())),
                     left + 10, top + 50, W - 20, 0xFFE2E8F0);
             Component total = text("total_multiplier", multiplier(round.totalMultiplier()));
+            int sample = state.strataSample();
+            if (br.com.mineflux.core.StrataSample.active(sample)) {
+                boolean sealed = !round.active() && br.com.mineflux.core.StrataSample.complete(sample);
+                int bands = br.com.mineflux.core.StrataSample.count(sample);
+                Component mark = Component.translatable(
+                        sealed ? "contract.mineflux.strata.seal" : round.active()
+                                ? "contract.mineflux.strata.progress" : "contract.mineflux.strata.incomplete", bands);
+                if (font.width(mark) > W - 25 - font.width(total)) {
+                    mark = Component.translatable("contract.mineflux.strata.progress", bands);
+                }
+                g.drawString(font, mark, left + 10, top + 71, sealed ? 0xFF5EEAD4 : 0xFFB6CBD8);
+            }
             g.drawString(font, total, left + W - font.width(total) - 10, top + 71, 0xFFA78BFA);
         } else {
             line(g, 33, text("empty"));
@@ -160,8 +181,32 @@ final class RoundScreen extends Screen {
             }
             i++;
         }
+        if(actionOffset>0) renderNextStep(g,state);
         g.pose().popPose();
         if(hovered!=null)g.renderTooltip(font,hovered,physicalX,physicalY);
+    }
+
+    private void renderNextStep(GuiGraphics g,Network.MineState state) {
+        g.fill(left+9,top+162,left+W-9,top+213,0xFF151F31);
+        g.fill(left+9,top+162,left+11,top+213,0xFF55E8E4);
+        long missing=TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
+        Component bag=state.tier()>=MiningConfig.MAX_TIER?text("next.bag_max"):
+                missing>0?text("next.bag_short",missing):text("next.bag_optional");
+        // A grade de minérios termina em y=157. Até duas linhas lógicas aqui
+        // e uma por requisito, sem cobrir botões mesmo em escala pequena.
+        g.drawWordWrap(font,bag,left+17,top+167,W-34,0xFFE2E8F0);
+
+        var crystal=TutorialGuide.crystalGoal(ClientHandlers.level,ClientHandlers.unlocked,ClientHandlers.coins,
+                state.unlockCosts().get(Mine.CRYSTAL.ordinal()));
+        Component level=crystal.missingLevels()>0?text("next.crystal_level_short",crystal.requiredLevel(),crystal.missingLevels())
+                :text("next.crystal_level_met",crystal.requiredLevel());
+        Component cost=crystal.readyToEnter()?text("next.crystal_open")
+                :crystal.purchasedOrFree()?text("next.crystal_cost_met")
+                :crystal.readyToUnlock()?text("next.crystal_ready")
+                :crystal.missingCoins()>0?text("next.crystal_cost_short",crystal.missingCoins())
+                :text("next.crystal_coins_met");
+        g.drawString(font,level,left+17,top+188,0xFFC4B5FD);
+        g.drawString(font,cost,left+17,top+200,0xFFE2E8F0);
     }
 
     private void line(GuiGraphics g, int y, Component content) {

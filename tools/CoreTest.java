@@ -389,6 +389,73 @@ public class CoreTest {
                 "saída antecipada preserva recursos");
     }
 
+    static void ferroVein() {
+        var prices = Economy.PRICES;
+        var round = new MiningRound("ferro-veia", 0, 0, 30_000, 10, 2, 3,
+                Map.of("minecraft:raw_iron", 2), -1, 0, false, "", 0);
+        var warning = new MineDynamics.State(0, MineDynamics.Phase.WARNING, 4);
+        var pulse = new MineDynamics.State(0, MineDynamics.Phase.ACTIVE, 12);
+        var waiting = new MineDynamics.State(0, MineDynamics.Phase.WAITING, 20);
+        var anotherZone = new MineDynamics.State(1, MineDynamics.Phase.ACTIVE, 12);
+        var vein = new br.com.mineflux.core.FerroUnstableVein(round.id());
+        var exit = br.com.mineflux.core.FerroUnstableVein.End.PHYSICAL_EXIT;
+        var neutral = br.com.mineflux.core.FerroUnstableVein.End.OTHER;
+        check(!vein.offered(round, 0, waiting) && !vein.offered(round, 18_001, warning)
+                && !vein.offered(round, 0, new MineDynamics.State(0, MineDynamics.Phase.ACTIVE, 7)),
+                "veia não surge fora da janela ou sem tempo");
+        var full = round.collect(Map.of("minecraft:raw_iron", 100), 10);
+        check(!vein.offered(full, 0, warning), "veia não é ofertada com mochila cheia");
+        var crystal = new MiningRound("ferro-veia", 1, 0, 30_000, 10, 1, 1, Map.of(), -1, 0, false, "", 0);
+        check(!vein.offered(crystal, 0, warning), "desafio exclusivo do Ferro");
+        check(vein.accept(round, 1_000, 240, warning) && !vein.accept(round, 1_001, 241, warning),
+                "opt-in aceito apenas uma vez");
+        check(!vein.ore(round, round.id(), 3_000, 300, warning, -5, -5, 1L, true, 1)
+                && !vein.ore(round, "obsoleto", 4_000, 320, pulse, -5, -5, 1L, true, 1)
+                && !vein.ore(round, round.id(), 4_000, 320, anotherZone, -5, -5, 1L, true, 1)
+                && !vein.ore(round, round.id(), 4_000, 320, pulse, 5, -5, 1L, true, 1)
+                && !vein.ore(round, round.id(), 4_000, 320, pulse, -5, -5, 1L, false, 1)
+                && !vein.ore(round, round.id(), 4_000, 320, pulse, -5, -5, 1L, true, 0),
+                "veia recusa aviso, evento velho, outra zona, coleta derivada ou sem espaço");
+        check(vein.ore(round, round.id(), 4_000, 320, pulse, -5, -5, 1L, true, 20)
+                && vein.progress() == 1
+                && !vein.ore(round, round.id(), 4_100, 322, pulse, -5, -5, 1L, true, 20),
+                "cada bloco manual vale um e a mesma posição não repete");
+        check(vein.ore(round, round.id(), 4_200, 324, pulse, -5, -6, 2L, true, 1), "dois blocos estabilizam");
+        long reward = vein.finish(round, 29_999, exit);
+        check(reward == 24 && vein.finish(round, 29_999, exit) == 0, "extra fixo pago uma vez pela saída");
+        var ordinary = round.finish(29_999, prices);
+        var paid = round.finish(29_999, prices, reward);
+        check(paid.payout() == ordinary.payout() + 24 && paid.exitBonus() == 24
+                && paid.resources().equals(round.resources()) && paid.finish(29_999, prices, reward) == paid,
+                "extra não vira minério e não usa multiplicadores nem repete");
+        check(round.finish(round.endsAt(), prices, reward).payout() == ordinary.payout(), "prazo protege também o recibo");
+        var changed = Map.of("minecraft:raw_iron", 1L);
+        check(ordinary.baseValue(changed) < ordinary.baseValue(prices) && ordinary.exitBonus() == 0
+                && paid.exitBonus() == 24 && paid.sell(round.id()).exitBonus() == 24,
+                "recibos legados ou vendidos não inferem adicional de uma cotação nova");
+        var saturated = round.finish(29_999, Map.of("minecraft:raw_iron", Long.MAX_VALUE), 24);
+        check(saturated.payout() == Long.MAX_VALUE && saturated.exitBonus() == 0,
+                "só a parte efetivamente creditada aparece no recibo");
+        check(round.finish(29_999, prices, 999).exitBonus() == 24
+                && crystal.finish(29_999, prices, 24).exitBonus() == 0,
+                "recibo protege o teto e a mina permitida mesmo sem o serviço");
+
+        for(var kind:new br.com.mineflux.core.FerroUnstableVein.End[]{neutral, exit}) {
+            var v=new br.com.mineflux.core.FerroUnstableVein(round.id());
+            check(v.accept(round, 1_000, 320, pulse), "reinício isolado do caso");
+            check(v.ore(round, round.id(), 2_000, 321, pulse, -4, -4, 3L, true, 1)
+                    && v.ore(round, round.id(), 2_000, 322, pulse, -4, -5, 4L, true, 1), "trava preparada");
+            long at = kind == exit ? round.endsAt() : round.endsAt()-1;
+            check(v.finish(round, at, kind)==0 && v.finish(round, round.endsAt()-1, exit)==0,
+                    "menu, morte, desconexão ou atraso não creditam, nem em segunda tentativa");
+        }
+        var expired = new br.com.mineflux.core.FerroUnstableVein(round.id());
+        check(expired.accept(round, 1_000, 320, pulse) && expired.expire(560)
+                && !expired.accept(round, 3_000, 600, pulse) && expired.finish(round, 5_000, exit)==0,
+                "pulso expirado não rearma e não paga");
+        System.out.println("Veia instável: opção, zona, prazo, saída e recibo idempotente validados.");
+    }
+
     static void equipment() {
         Set<String> ids = new HashSet<>();
         for (Gear gear : Gear.values()) {
@@ -690,6 +757,60 @@ public class CoreTest {
                 "rejeita preset cujo deck excede as cópias possuídas");
         var tooManySlots=builds.apply(0,ownedGear,edited,0,builds.revision());
         check(tooManySlots==null,"rejeita preset incompatível com o limite de espaços liberados");
+
+        Gear same=Gear.CRYSTAL, other=Gear.INDUSTRIAL;
+        var arsenal=equippedModule.unlock(ToolModule.VALUE_CORE).unlock(ToolModule.WIDE_HEAD)
+                .unlock(ToolModule.CAPACITOR_SOCKET).install(other,ToolModule.VALUE_CORE)
+                .install(same,ToolModule.WIDE_HEAD).install(same,ToolModule.CAPACITOR_SOCKET);
+        var fast=ownedGear.withArsenal(arsenal).select(same);
+        var valuable=fast.withArsenal(arsenal.install(same,ToolModule.VALUE_CORE));
+        var empty=valuable.withArsenal(valuable.arsenal().remove(same,ToolModule.Slot.HEAD)
+                .remove(same,ToolModule.Slot.CORE).remove(same,ToolModule.Slot.SOCKET));
+        var presets=FluxBuilds.EMPTY.save(0,fast,current,0).save(1,valuable,edited,1).save(2,empty,current,2);
+        check(presets.revision()==3&&presets.at(2).modules().isPresent()
+                &&presets.at(2).modules().get().validated().empty(),"preset novo sem módulos é explícito");
+        check(presets.save(0,fast,current,3)==presets,"salvar configuração idêntica não altera revisão");
+        var updated = presets.save(0,valuable,current,3);
+        check(updated.revision()==4&&updated.at(0).deck().equals(presets.at(0).deck()),
+                "mudar só o núcleo salva e exige revisão nova");
+        check(updated.apply(0,empty,edited,3,3)==null,"pedido anterior à troca de módulo do preset é obsoleto");
+
+        var useFast=presets.apply(0,empty,edited.withBuilds(presets),3,3);
+        check(useFast!=null&&useFast.gear().arsenal().equipped(same).equals(fast.arsenal().equipped(same))
+                &&useFast.album().deck().equals(current.deck()),"restaura cabeça, núcleo, soquete e deck juntos");
+        var useValue=presets.apply(1,useFast.gear(),useFast.album(),3,3);
+        check(useValue!=null&&useValue.gear().active()==same
+                &&useValue.gear().arsenal().module(same,ToolModule.Slot.CORE)==ToolModule.VALUE_CORE
+                &&useValue.album().deck().isEmpty(),"troca núcleo da mesma ferramenta, sem somar núcleos");
+        var useEmpty=presets.apply(2,useValue.gear(),useValue.album(),3,3);
+        check(useEmpty!=null&&useEmpty.gear().arsenal().equipped(same).empty()
+                &&useEmpty.gear().arsenal().equipped(other).equals(arsenal.equipped(other))
+                &&useEmpty.gear().arsenal().blueprints().equals(arsenal.blueprints()),
+                "preset sem módulos limpa apenas os encaixes da ferramenta salva");
+
+        var oldPreset=new FluxBuilds(List.of(new FluxBuilds.FluxBuild(true,same.id,current.deck())),5);
+        var legacyApplied=oldPreset.apply(0,valuable,edited,3,5);
+        check(legacyApplied!=null&&legacyApplied.gear().arsenal()==valuable.arsenal()
+                &&legacyApplied.album().deck().equals(current.deck()),"presets legados não alteram módulos");
+        var fallback=FluxBuilds.EMPTY.save(0,valuable.deselect(),current,0).apply(0,valuable,edited,3,1);
+        check(fallback!=null&&fallback.gear().active()==null&&fallback.gear().arsenal()==valuable.arsenal(),
+                "ferramenta de serviço não apaga módulos de outras ferramentas");
+
+        var withoutHead=valuable.withArsenal(new Arsenal(java.util.Set.of(ToolModule.VALUE_CORE.id,
+                ToolModule.CAPACITOR_SOCKET.id),valuable.arsenal().installed()));
+        check(presets.apply(0,withoutHead,edited,3,3)==null
+                &&withoutHead.arsenal().module(same,ToolModule.Slot.CORE)==ToolModule.VALUE_CORE,
+                "snapshot de módulo não possuído é negado por inteiro");
+        for(var bad : List.of(new FluxBuilds.ModuleSnapshot(ToolModule.VALUE_CORE.id,"",""),
+                new FluxBuilds.ModuleSnapshot("", "nao_existe",""),FluxBuilds.ModuleSnapshot.INVALID)){
+            var editedPreset=new FluxBuilds(List.of(new FluxBuilds.FluxBuild(true,same.id,current.deck(),Optional.of(bad))),6);
+            check(editedPreset.apply(0,valuable,edited,3,6)==null,
+                    "ID inválido ou encaixe errado não é interpretado como remoção");
+        }
+        var serviceWithModule=new FluxBuilds(List.of(new FluxBuilds.FluxBuild(true,"",current.deck(),
+                presets.at(0).modules())),6);
+        check(serviceWithModule.apply(0,valuable,edited,3,6)==null,
+                "preset sem ferramenta não instala módulos na ferramenta anterior");
     }
 
     static void progression() {
@@ -915,8 +1036,8 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==33&&MineLayout.VERSION==8,"versões de layout 0.21");
-        for(int version:new int[]{29,30,31,32}) {
+        check(HubLayout.VERSION==34&&MineLayout.VERSION==9,"versões de layout 0.22");
+        for(int version:new int[]{29,30,31,32,33}) {
             boolean requiresCompare=false;
             try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}
             catch(IllegalArgumentException expected){requiresCompare=true;}
@@ -980,6 +1101,7 @@ public class CoreTest {
         mines();
         dynamicMines();
         rounds();
+        ferroVein();
         equipment();
         arsenal();
         cards();

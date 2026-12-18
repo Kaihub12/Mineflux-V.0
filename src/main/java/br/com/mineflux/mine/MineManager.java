@@ -10,6 +10,7 @@ import br.com.mineflux.core.ActivePowers.Slot;
 import br.com.mineflux.net.ComboState;
 import br.com.mineflux.net.PowerState;
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.MineralResistance;
 import br.com.mineflux.core.MineDynamics;
@@ -55,13 +56,13 @@ public final class MineManager {
     private static final int FIRST_PRIVATE_X = 1024;
 
     record Chamber(Mine mine, int x, long resetAt, int cycle, MiningAttributes attributes, MineralResistance resistance,
-                   MiningCombo combo, ActivePowers powers, MineDynamics dynamics, int lastDynamicSignal) {
+                   MiningCombo combo, ActivePowers powers, MineDynamics dynamics, int lastDynamicSignal, FerroUnstableVein vein) {
         Gear gear() { return attributes.gear(); }
         int gearLevel() { return attributes.gearLevel(); }
         CardAlbum deck() { return attributes.deck(); }
         int offset() { return x - mine.originX(); }
         Chamber withLastDynamicSignal(int signal) {
-            return new Chamber(mine, x, resetAt, cycle, attributes, resistance, combo, powers, dynamics, signal);
+            return new Chamber(mine, x, resetAt, cycle, attributes, resistance, combo, powers, dynamics, signal, vein);
         }
 
         boolean contains(ServerPlayer player) {
@@ -89,6 +90,10 @@ public final class MineManager {
     }
 
     public static void enter(ServerPlayer player, Mine mine) {
+        enter(player, mine, false);
+    }
+
+    public static void enter(ServerPlayer player, Mine mine, boolean strataSample) {
         if (!HubManager.inHub(player) || player.isCreative() || player.isSpectator()) return;
         Profile profile = Profile.of(player);
         if (profile.round().active()) return;
@@ -125,7 +130,8 @@ public final class MineManager {
         String id = UUID.randomUUID().toString();
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
                 0, attributes, new MineralResistance(), new MiningCombo(attributes.comboWindow(MiningConfig.comboWindow())),
-                new ActivePowers(attributes,shadow), new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1);
+                new ActivePowers(attributes,shadow), new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1,
+                mine == Mine.IRON ? new FerroUnstableVein(id) : null);
         HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
         fill(level, chamber, id);
         long now = System.currentTimeMillis();
@@ -133,6 +139,7 @@ public final class MineManager {
                 capacity(profile,effectiveDeck), MiningConfig.mineMultiplier(mine), MiningConfig.equipmentMultiplier(profile.tier()));
         chamber.powers().aspect.begin(now);
         Profile.save(player, profile.withRound(round));
+        StrataSampleService.start(player, round, strataSample);
         FrenzyService.begin(player,id);
         active.put(player.getUUID(), chamber);
         player.stopRiding();
@@ -238,7 +245,7 @@ public final class MineManager {
             Chamber reset = new Chamber(chamber.mine(), chamber.x(),
                     level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1,
                     chamber.attributes(), new MineralResistance(), chamber.combo(), chamber.powers(),
-                    chamber.dynamics(), chamber.lastDynamicSignal());
+                    chamber.dynamics(), chamber.lastDynamicSignal(), chamber.vein());
             fill(level, reset, round.id());
             chambers(player.server).put(player.getUUID(), reset);
             chamber = reset;
@@ -279,13 +286,19 @@ public final class MineManager {
 
     private static Chamber updateDynamics(ServerPlayer player, Chamber chamber, long gameTime) {
         var state = chamber.dynamics().state(gameTime);
+        var vein = chamber.vein();
+        if (vein != null && vein.expire(gameTime)) hint(player, "vein_lost");
         if (state.signalKey() != chamber.lastDynamicSignal()) {
             chamber = chamber.withLastDynamicSignal(state.signalKey());
             if (state.phase() == MineDynamics.Phase.WARNING || state.phase() == MineDynamics.Phase.ACTIVE) {
                 var zone = Component.translatable(MineDynamics.zoneNameKey(state.zone()));
                 String mine = br.com.mineflux.core.MineTheme.of(chamber.mine()).key;
                 String phase = state.phase() == MineDynamics.Phase.WARNING ? "warning" : "active";
-                hint(player, "dynamic." + mine + "." + phase, zone, state.secondsRemaining());
+                if (vein != null && vein.offered(Profile.of(player).round(), System.currentTimeMillis(), state)) {
+                    hint(player, "vein_offer", zone, Economy.abbreviated(FerroUnstableVein.BONUS));
+                } else {
+                    hint(player, "dynamic." + mine + "." + phase, zone, state.secondsRemaining());
+                }
                 player.playNotifySound(state.phase() == MineDynamics.Phase.WARNING
                                 ? SoundEvents.NOTE_BLOCK_HAT.value() : SoundEvents.PLAYER_LEVELUP,
                         SoundSource.BLOCKS, 0.55F, chamber.mine() == Mine.MAGMA ? 0.75F : 1.45F);
@@ -313,10 +326,59 @@ public final class MineManager {
         return chamber;
     }
 
+    static boolean acceptVein(ServerPlayer player, BlockPos target) {
+        Chamber chamber = chamber(player);
+        if (!player.isAlive() || player.isCreative() || player.isSpectator() || !player.isShiftKeyDown()
+                || !inMines(player) || chamber == null || chamber.vein() == null || !chamber.contains(player)) return false;
+        int ring = Math.max(Math.abs(target.getX() - chamber.x()), Math.abs(target.getZ()));
+        if (target.getY() != MineLayout.FLOOR || ring <= MineLayout.PIT || ring >= MineLayout.ROOM
+                || player.distanceToSqr(target.getX()+.5,target.getY()+.5,target.getZ()+.5)>36
+                || !validLoan(player, player.getMainHandItem())) return false;
+        long gameTick = player.serverLevel().getGameTime();
+        if (!chamber.vein().accept(Profile.of(player).round(), System.currentTimeMillis(),
+                gameTick, chamber.dynamics().state(gameTick))) return false;
+        hint(player, "vein_started", FerroUnstableVein.ORE_BLOCKS,
+                Component.translatable(MineDynamics.zoneNameKey(chamber.vein().zone())));
+        return true;
+    }
+
+    static void recordVeinOre(ServerPlayer player, String roundId, BlockPos position, boolean manualOre, int accepted) {
+        Chamber chamber = chamber(player);
+        if (chamber == null || chamber.vein() == null || !manualOre) return;
+        long gameTick = player.serverLevel().getGameTime();
+        var vein = chamber.vein();
+        if (vein.ore(Profile.of(player).round(), roundId, System.currentTimeMillis(), gameTick,
+                chamber.dynamics().state(gameTick), position.getX() - chamber.x(), position.getZ(),
+                position.asLong(), manualOre, accepted)) {
+            if (vein.phase() == FerroUnstableVein.Phase.STABILIZED) {
+                hint(player, "vein_stable", Economy.abbreviated(FerroUnstableVein.BONUS));
+            } else {
+                hint(player, "vein_progress", vein.progress(), FerroUnstableVein.ORE_BLOCKS);
+            }
+        }
+    }
+
+    /** Nunca chamado pelo menu: o servidor confirma o ponto físico no instante do fechamento. */
+    static void finishExit(ServerPlayer player) {
+        Chamber chamber = chamber(player);
+        BlockPos pos = player.blockPosition();
+        if (!inMines(player) || chamber == null || !chamber.contains(player)
+                || !MineLayout.onExit(chamber.mine(), pos.getX() - chamber.offset(), pos.getY(), pos.getZ())) return;
+        finish(player, true, player.isAlive() && !player.isCreative() && !player.isSpectator()
+                ? FerroUnstableVein.End.PHYSICAL_EXIT : FerroUnstableVein.End.OTHER);
+    }
+
     public static void finish(ServerPlayer player, boolean returnToHub) {
-        settleShadow(player,chamber(player),System.currentTimeMillis());
+        finish(player, returnToHub, FerroUnstableVein.End.OTHER);
+    }
+
+    private static void finish(ServerPlayer player, boolean returnToHub, FerroUnstableVein.End end) {
+        long now = System.currentTimeMillis();
+        Chamber chamber = chamber(player);
+        settleShadow(player,chamber,now);
         Profile profile = Profile.of(player);
-        MiningRound round = profile.round().finish(System.currentTimeMillis(), MiningConfig.prices());
+        long bonus = chamber == null || chamber.vein() == null ? 0 : chamber.vein().finish(profile.round(), now, end);
+        MiningRound round = profile.round().finish(now, MiningConfig.prices(), bonus);
         if (round != profile.round()) Profile.save(player, profile.withRound(round));
         chambers(player.server).remove(player.getUUID());
         player.getPersistentData().remove("mineflux_frenzy");
@@ -324,6 +386,7 @@ public final class MineManager {
         if (returnToHub) {
             HubManager.travel(player, HubLayout.Sector.PORTALS);
             show(player, round.exists());
+            if (round.exitBonus() > 0 && bonus > 0) hint(player, "vein_reward", Economy.abbreviated(round.exitBonus()));
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.8F);
         }
     }
@@ -529,7 +592,8 @@ public final class MineManager {
                         : chamber.powers().cosmic.freezeRemaining(System.currentTimeMillis()))), reset, profile.tier(),
                 round.exists()?round.capacity():capacity(profile), MiningConfig.upgradeCost(profile.tier()),
                 MiningConfig.prices(), java.util.Arrays.stream(Mine.values()).map(MiningConfig::unlockCost).toList(),
-                deckBonus, dynamic.phase().ordinal(), dynamic.zone(), dynamic.secondsRemaining(), open));
+                deckBonus, dynamic.phase().ordinal(), dynamic.zone(), dynamic.secondsRemaining(), open,
+                StrataSampleService.status(player, round)));
     }
 
     static void hint(ServerPlayer player, String key, Object... args) {

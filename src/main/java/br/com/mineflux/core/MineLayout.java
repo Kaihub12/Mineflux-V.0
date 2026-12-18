@@ -8,7 +8,7 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 8;
+    public static final int VERSION = 9;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
@@ -161,6 +161,7 @@ public final class MineLayout {
         // Seção e marco acima da área de jogo, depois da rocha de fundo.
         MineSections.build(mine,s);
         MineFinishing.build(mine,s);
+        RamalInterrompido.mine(mine,s);
         // Nenhuma máquina, ruína ou adereço pode abrir a borda da circulação.
         MineTheme theme=MineTheme.of(mine);
         for(int dx=-ROOM;dx<=ROOM;dx++) for(int z=-ROOM;z<=ROOM;z++){

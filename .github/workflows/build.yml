@@ -58,7 +58,7 @@ jobs:
           path: ${{ steps.release.outputs.jar }}
           if-no-files-found: error
 
-      - name: Testar migrações diretas v29–v32 em saves isolados (três inicializações cada)
+      - name: Testar migrações diretas v29–v33 em saves isolados (três inicializações cada)
         timeout-minutes: 80
         run: bash tools/test_migration_server.sh
       - uses: actions/upload-artifact@v4

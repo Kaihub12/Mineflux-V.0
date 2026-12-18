@@ -56,6 +56,15 @@ public final class MigrationSmoke {
             if(oldSolid==null && !id(c.state()).equals("minecraft:air"))oldSolid=c.pos();
             if(oldAir==null && id(c.state()).equals("minecraft:air"))oldAir=c.pos();
         }
+        // Uma migração apenas aditiva ainda precisa provar proteção de baú e bloco.
+        if(oldSolid==null && oldAir!=null){
+            for(Cell c:before){
+                if(!c.pos().equals(oldAir)&&!kept.containsKey(c.pos())){
+                    oldSolid=c.pos();
+                    break;
+                }
+            }
+        }
         require(oldSolid!=null&&oldAir!=null,"faltam posições dentro da reconstrução");
         level.setBlock(oldSolid,Blocks.CHEST.defaultBlockState(),Block.UPDATE_CLIENTS);
         var chest=(Container)level.getBlockEntity(oldSolid);
@@ -93,6 +102,29 @@ public final class MigrationSmoke {
         require(seen.size()>=40,"paleta da mina não exercitada");
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MINE_STATES_OK "+seen.size());
     }
+    /** Exercita o pacote real do recibo com os dois novos campos na mesma mensagem. */
+    private static void checkRoundWire(){
+        var prices=br.com.mineflux.core.Economy.PRICES;
+        var old=new br.com.mineflux.core.MiningRound("smoke",0,0,30_000,64,1,1,
+                Map.of("minecraft:coal",2),-1,0,false,"",0);
+        var costs=java.util.Collections.nCopies(br.com.mineflux.core.MineLayout.Mine.values().length,0L);
+        for(int contract:new int[]{0,-1,7}){
+            long bonus=contract==7?24:0;
+            var completed=old.finish(19_000,prices,bonus);
+            var sample=new br.com.mineflux.net.Network.MineState(completed,0,0,1,64,100,prices,
+                    costs,"",0,0,0,true,contract);
+            var buffer=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            try{
+                br.com.mineflux.net.Network.MineState.CODEC.encode(buffer,sample);
+                var received=br.com.mineflux.net.Network.MineState.CODEC.decode(buffer);
+                require(buffer.readableBytes()==0 && received.strataSample()==contract
+                        && received.round().exitBonus()==bonus && received.round().payout()==completed.payout()
+                        && received.round().resources().equals(completed.resources())
+                        && received.open(),"pacote de recibo não preservou coleta/veia/estratos");
+            }finally{buffer.release();}
+        }
+        System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_ROUND_WIRE_OK");
+    }
     private static void started(ServerStartedEvent event){
         var server=event.getServer();
         try {
@@ -101,7 +133,7 @@ public final class MigrationSmoke {
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
             int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
-            require(previous>=29&&previous<=32,"versão de teste inválida");
+            require(previous>=29&&previous<=33,"versão de teste inválida");
             require(Integer.toString(previous).equals(System.getenv("MINEFLUX_MIGRATION_BASE")),
                     "fixture não corresponde ao diretório de teste");
             if("seed".equals(PHASE)){
@@ -119,7 +151,7 @@ public final class MigrationSmoke {
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
                 checkCells(level,read("migration-before-check.tsv"),read("migration-kept.tsv"));
                 HubManager.ensureBuilt(server);
-                if(previous==32)checkMineStates();
+                if(previous==33){checkMineStates();checkRoundWire();}
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
                 checkChest(level);

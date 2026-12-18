@@ -181,7 +181,9 @@ public final class Hud {
         if(mc.screen==null && ImpactEffects.tutorial()){
             var lesson=TUTORIAL.visible();
             if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE){
-                var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),ClientSetup.menuKey(),ClientSetup.roundKey());
+                long missing=state==null?0:br.com.mineflux.core.TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
+                var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),
+                        ClientSetup.menuKey(),ClientSetup.roundKey(),missing);
                 int ww=Math.min(204,g.guiWidth()/2-8);
                 if(ww>=80){
                     var wrapped=font.split(tip,ww-14);
@@ -238,7 +240,8 @@ public final class Hud {
         boolean inHub=mc.level!=null&&mc.level.dimension()==HubManager.HUB;
         var step=mc.player==null||(!inMine&&!inHub)||state==null||!ImpactEffects.tutorial()
             ?br.com.mineflux.core.TutorialGuide.Step.COMPLETE
-            :br.com.mineflux.core.TutorialGuide.step(state.round(),inMine,ClientHandlers.level,state.tier());
+            :br.com.mineflux.core.TutorialGuide.step(state.round(),inMine,ClientHandlers.level,state.tier(),
+                    ClientHandlers.coins,state.upgradeCost());
         TUTORIAL.tick(step,mc.screen==null&&!mc.options.hideGui&&!mc.getDebugOverlay().showDebugScreen());
     }
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){

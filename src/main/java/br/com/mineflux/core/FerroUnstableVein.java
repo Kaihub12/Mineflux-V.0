@@ -1,0 +1,75 @@
+package br.com.mineflux.core;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** Desafio opcional no Ferro, isolado ao tempo de vida de uma câmara de rodada. */
+public final class FerroUnstableVein {
+    public static final int ORE_BLOCKS = 2;
+    public static final long BONUS = 24;
+    private static final int MIN_PULSE_SECONDS = 8;
+    private static final long MIN_ROUND_MS = 12_000;
+
+    public enum Phase { AVAILABLE, STABILIZING, STABILIZED, LOST, CLOSED }
+    public enum End { PHYSICAL_EXIT, OTHER }
+    private final String roundId;
+    private final Set<Long> marked = new HashSet<>();
+    private Phase phase = Phase.AVAILABLE;
+    private int zone = -1;
+    private long pulseEnd;
+
+    public FerroUnstableVein(String roundId) {
+        this.roundId = roundId;
+    }
+
+    public Phase phase() { return phase; }
+    public int zone() { return zone; }
+    public int progress() { return marked.size(); }
+
+    private boolean current(MiningRound round, long now) {
+        return round.active() && round.mine() == MineLayout.Mine.IRON.ordinal()
+                && roundId.equals(round.id()) && now < round.endsAt();
+    }
+
+    public boolean offered(MiningRound round, long now, MineDynamics.State state) {
+        return phase == Phase.AVAILABLE && current(round, now) && round.endsAt() - now >= MIN_ROUND_MS
+                && round.capacity() - round.used() >= ORE_BLOCKS && state.zone() >= 0 && state.zone() < 4
+                && (state.phase() == MineDynamics.Phase.WARNING
+                    || state.phase() == MineDynamics.Phase.ACTIVE && state.secondsRemaining() >= MIN_PULSE_SECONDS);
+    }
+
+    public boolean accept(MiningRound round, long now, long gameTick, MineDynamics.State state) {
+        if (!offered(round, now, state)) return false;
+        zone = state.zone();
+        pulseEnd = gameTick + state.secondsRemaining() * 20L
+                + (state.phase() == MineDynamics.Phase.WARNING ? MineDynamics.ACTIVE_TICKS : 0);
+        phase = Phase.STABILIZING;
+        return true;
+    }
+
+    public boolean expire(long gameTick) {
+        if (phase != Phase.STABILIZING || gameTick < pulseEnd) return false;
+        phase = Phase.LOST;
+        return true;
+    }
+
+    /** Chamado apenas após a coleta da rodada. Um bloco não conta duas vezes após regeneração. */
+    public boolean ore(MiningRound round, String eventRoundId, long now, long gameTick,
+                       MineDynamics.State state, int localX, int localZ, long position,
+                       boolean manualOre, int accepted) {
+        if (gameTick >= pulseEnd || phase != Phase.STABILIZING || !current(round, now)
+                || !roundId.equals(eventRoundId) || !manualOre || accepted <= 0
+                || state.phase() != MineDynamics.Phase.ACTIVE || state.zone() != zone
+                || MineDynamics.zoneAt(localX, localZ) != zone || !marked.add(position)) return false;
+        if (marked.size() == ORE_BLOCKS) phase = Phase.STABILIZED;
+        return true;
+    }
+
+    /** Consome no máximo uma vez. Até uma saída fora do prazo fecha a tentativa sem crédito. */
+    public long finish(MiningRound round, long now, End end) {
+        if (!roundId.equals(round.id())) return 0;
+        boolean earned = phase == Phase.STABILIZED && current(round, now) && end == End.PHYSICAL_EXIT;
+        phase = Phase.CLOSED;
+        return earned ? BONUS : 0;
+    }
+}

@@ -35,8 +35,22 @@ public record Arsenal(Set<String> blueprints, Map<String, ModuleSet> installed) 
 
     public ToolModule module(Gear gear, ToolModule.Slot slot) {
         if (gear == null || slot == null) return null;
-        ModuleSet set = installed.get(gear.id);
-        return set == null ? null : ToolModule.byId(set.id(slot));
+        return ToolModule.byId(equipped(gear).id(slot));
+    }
+
+    /** Configuração atual daquela ferramenta, não a coleção de esquemas. */
+    public ModuleSet equipped(Gear gear) {
+        return gear == null ? ModuleSet.EMPTY : installed.getOrDefault(gear.id, ModuleSet.EMPTY);
+    }
+
+    /** Substituição atômica de três encaixes; null rejeita sem editar esquemas ou outras ferramentas. */
+    Arsenal restore(Gear gear, ModuleSet requested) {
+        if (requested == null || !requested.equals(requested.filter(blueprints))) return null;
+        if (gear == null) return requested.empty() ? this : null;
+        if (requested.equals(equipped(gear))) return this;
+        Map<String, ModuleSet> next = new HashMap<>(installed);
+        if (requested.empty()) next.remove(gear.id); else next.put(gear.id, requested);
+        return new Arsenal(blueprints, next);
     }
 
     public Arsenal unlock(ToolModule module) {

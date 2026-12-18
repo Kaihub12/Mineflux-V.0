@@ -87,10 +87,15 @@ public final class Network {
     /** Mochila, recibo e configuração econômica do servidor. */
     public record MineState(MiningRound round, int secondsLeft, int resetLeft, int tier, int capacity,
                             long upgradeCost, Map<String, Long> prices, List<Long> unlockCosts, String deckBonus,
-                            int dynamicPhase, int dynamicZone, int dynamicSeconds, boolean open) implements CustomPacketPayload {
+                            int dynamicPhase, int dynamicZone, int dynamicSeconds, boolean open,
+                            int strataSample) implements CustomPacketPayload {
         public static final Type<MineState> TYPE = new Type<>(MineFlux.id("mine_state"));
         public static final StreamCodec<FriendlyByteBuf, MineState> CODEC =
                 StreamCodec.of((buf, state) -> state.write(buf), MineState::read);
+
+        public MineState {
+            if (!br.com.mineflux.core.StrataSample.active(strataSample)) strataSample = 0;
+        }
 
         private void write(FriendlyByteBuf buf) {
             buf.writeUtf(round.id(), 36);
@@ -100,6 +105,7 @@ public final class Network {
             buf.writeDouble(round.equipmentMultiplier());
             buf.writeVarInt(round.duration());
             buf.writeVarLong(round.payout());
+            buf.writeVarLong(round.exitBonus());
             buf.writeBoolean(round.sold());
             buf.writeUtf(round.toolId(), 32);
             buf.writeVarInt(round.toolLevel());
@@ -122,6 +128,7 @@ public final class Network {
             buf.writeVarInt(dynamicZone);
             buf.writeVarInt(dynamicSeconds);
             buf.writeBoolean(open);
+            buf.writeVarInt(strataSample);
         }
 
         private static MineState read(FriendlyByteBuf buf) {
@@ -131,6 +138,7 @@ public final class Network {
             double mineMultiplier = buf.readDouble(), equipmentMultiplier = buf.readDouble();
             int duration = buf.readVarInt();
             long payout = buf.readVarLong();
+            long exitBonus = buf.readVarLong();
             boolean sold = buf.readBoolean();
             String toolId = buf.readUtf(32);
             int toolLevel = buf.readVarInt();
@@ -147,10 +155,10 @@ public final class Network {
             for (Mine ignored : Mine.values()) costs.add(buf.readVarLong());
             MiningRound round = new MiningRound(id, mine, 0, 0, roundCapacity, mineMultiplier,
                     equipmentMultiplier, resources, duration, payout, sold, toolId, toolLevel, cards,
-                    progression,synergy,activeSynergy);
+                    progression,synergy,activeSynergy,exitBonus);
             return new MineState(round, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                     buf.readVarInt(), buf.readVarLong(), prices, costs, buf.readUtf(64),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt());
         }
 
         @Override
@@ -281,7 +289,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("23");
+        PayloadRegistrar registrar = event.registrar("24");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);

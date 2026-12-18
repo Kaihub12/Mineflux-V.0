@@ -9,6 +9,7 @@ import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -72,6 +73,21 @@ public class MenuScreen extends Screen {
                 button.active = levelReady && (open || ClientHandlers.coins >= cost);
                 addRenderableWidget(button);
             }
+            var state = ClientHandlers.mining;
+            boolean ready = state != null && !state.round().active() && !state.round().pending()
+                    && ClientHandlers.level >= ProgressionCatalog.requiredLevelMine(MineLayout.Mine.IRON.ordinal())
+                    && (state.unlockCosts().get(MineLayout.Mine.IRON.ordinal()) == 0
+                        || MineLayout.Mine.IRON.unlockedBy(ClientHandlers.unlocked));
+            var sample = new FluxButton(left + sx(218), top + sx(H - 26), sx(210), Math.max(12, sx(18)),
+                    Component.translatable("contract.mineflux.strata.enter"), b -> {
+                        if (state == null) return;
+                        PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.ENTER_IRON_SAMPLE,
+                                state.round().id(), 0));
+                        onClose();
+                    });
+            sample.active = ready;
+            sample.setTooltip(Tooltip.create(Component.translatable("contract.mineflux.strata.details")));
+            addRenderableWidget(sample);
         }
         if (role == HubLayout.Role.GUIDE) {
             addRenderableWidget(new FluxButton(left + sx(8), top + sx(H - 26), sx(68), Math.max(12,sx(18)),
@@ -144,7 +160,11 @@ public class MenuScreen extends Screen {
         g.pose().scale(uiScale, uiScale, 1.0f);
         g.drawCenteredString(font, title, left + W / 2, top + 7, 0xFF22D3EE);
         switch (role) {
-            case OPERATOR -> renderMines(g);
+            case OPERATOR -> {
+                renderMines(g);
+                g.drawString(font, Component.translatable("contract.mineflux.strata.preview"), left + 20,
+                        top + 212, 0xFFB6EADB);
+            }
             case CURATOR -> g.drawWordWrap(font,
                     Component.translatable("menu.mineflux.info." + role.name().toLowerCase(Locale.ROOT)),
                     left + 16, top + 40, W - 32, 0xFFCBD5E1);
