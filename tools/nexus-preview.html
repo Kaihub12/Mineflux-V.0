@@ -35,7 +35,7 @@ const concreteAndLight={
  "minecraft:sea_lantern":[.86,.98,.96]
 };
 const colors=D.palette.map(s=>concreteAndLight[s]||colorOf(s)), cut=$("cut");
-const reactorRadius=16;
+const reactorRadius=21;
 const glass=D.palette.map(s=>["minecraft:purple_stained_glass","minecraft:light_blue_stained_glass","minecraft:cyan_stained_glass","mineflux:flux_core_glass"].includes(s));
 function reactorGlass(p,x,y,z){return glass[p]&&y>D.floor&&Math.abs(x)<=reactorRadius&&Math.abs(z)<=reactorRadius;}
 const chamberGlass=D.palette.indexOf("mineflux:flux_core_glass");

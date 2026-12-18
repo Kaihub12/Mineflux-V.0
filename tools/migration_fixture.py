@@ -1,13 +1,15 @@
 """Export old geometry and every changed cell from the two generator previews."""
-import json, struct, base64
+import json, struct, base64, sys
 from pathlib import Path
 root=Path("build/nexus-comparison")
-out=Path("build/migration-smoke-server")
+revision=int(sys.argv[1])
+assert revision in (29, 30)
+out=Path(f"build/migration-smoke-v{revision}")
 def read(name):
     data=json.JSONDecoder().raw_decode((root/name).read_text(encoding="utf-8").split("const D=",1)[1])[0]
     return data,{(x,y,z):data["palette"][p] for x,y,z,p in struct.iter_unpack(">hhhH",base64.b64decode(data["voxels"]))}
-before,old=read("before.html");after,new=read("after.html")
-assert before["version"]==29 and after["version"]==30
+before,old=read("before-v29.html" if revision==29 else "before.html");after,new=read("after.html")
+assert before["version"]==revision and after["version"]==31
 (out/"migration-baseline-version.txt").write_text(str(before["version"]), encoding="utf-8")
 def write(name,items):
     with (out/name).open("w",encoding="utf-8") as f:

@@ -1,3 +1,11 @@
+## 0.19.0 — A Fenda (2026-12-18)
+
+Base: `9c448ab`. Lucca avaliou a 0.18.0 como conservadora. Nesta entrega, o alvo não é trocar a paleta: são formas e diferenças de altura reconhecíveis. A praça mantém a implantação, mas as pinças e o mineral inclinado substituem o anel; os portais e os quatro distritos alcançam o horizonte do salão; a caixa visual das minas ganha mais 6 blocos de cada lado e mais 14 de altura. A borda com vidro conserva a circulação jogável original.
+
+Os layouts v29 e v30 são identificados antes de qualquer comparação, com snapshots verificados no build e migração direta isolada por versão de origem. A área cenográfica maior das minas é reescrita só no slot de arena quando uma rodada começa. Sem mudança em mundos externos, APIs de jogo, launcher ou progressão.
+
+O Nexus passou de 424.515 a 459.094 blocos não ar, com máximo de Y100 → Y124. São 46.095 posições alteradas entre adições, remoções e trocas de material; acima de 31 blocos do piso há 22.467 novas posições não ar. A topologia confirma 17.364 posições acessíveis, seis NPCs, dez pontes e oito portais. CoreTest, ArcanaSim, 87 checagens de distrito, oito rotas das minas, preview comparativo e validação dos recursos de origem passaram no Java 21. Os planos v29/v30 foram comparados integralmente com a diferença exportada; persistência e JAR dependem da CI NeoForge. Cliente não executado.
+
 ## 0.18.0 — Nexus Reforjado (2026-12-18)
 
 Base: `36432d8`. O objetivo desta entrega é refazer o mapa sem descaracterizar o estilo de blocos, substituir a progressão ou reverter ao launcher. O Nexus mantém sua implantação e os pontos de serviço; a arquitetura interna e as oito minas receberam novas formas e materiais. Os perfis e sistemas de jogo não foram alterados. As imagens de inspeção derivam da geometria exportada; não reproduzem iluminação, texturas completas, entidades ou movimento no Minecraft aberto.

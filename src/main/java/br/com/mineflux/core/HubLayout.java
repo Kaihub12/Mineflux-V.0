@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=30, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
+    public static final int VERSION=31, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
@@ -74,6 +74,7 @@ public final class HubLayout {
         buildGeometry((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.substring("minecraft:".length()));});
         if(world.keySet().stream().anyMatch(p->Math.abs(p.x())>HALF||Math.abs(p.z())>HALF||p.y()<0||p.y()>=256))throw new IllegalStateException("Bloco fora do Nexus");
         int count=NexusConnections.validate(world);
+        DimensionalGallery.validate(world);NexusArrival.validate(world);
         FluxReactor.validate(world);ArcanaSanctuary.validate(world);NexusAtmosphere.validate(world);NexusMotion.validate();NexusRotors.validate();NexusSkyline.validate(world);
         for(var display:gearDisplays()){
             if(!world.containsKey(new NexusCandidate.P(display.x()-1,display.y(),display.z()))||

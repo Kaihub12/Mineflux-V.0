@@ -9,6 +9,10 @@ base { archivesName = 'mineflux' }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// Um diretório efêmero por versão de origem, sem reusar nenhum save.
+def migrationRevision = providers.environmentVariable('MINEFLUX_MIGRATION_BASE').orElse('30').get()
+if (!(migrationRevision in ['29', '30'])) throw new GradleException("Versão de origem inválida para o smoke.")
+
 neoForge {
     version = project.neo_version
     runs {
@@ -19,7 +23,7 @@ neoForge {
         }
         migrationServer {
             server()
-            gameDirectory = project.file('build/migration-smoke-server')
+            gameDirectory = project.file("build/migration-smoke-v${migrationRevision}")
             programArgument '--nogui'
             systemProperty 'mineflux.migrationSmoke', 'true'
             jvmArgument '-Xmx3G'

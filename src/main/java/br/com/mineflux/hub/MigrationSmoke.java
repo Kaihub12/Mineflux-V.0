@@ -81,7 +81,7 @@ public final class MigrationSmoke {
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
             int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
-            require(previous==29,"versão de teste inválida");
+            require(previous==29||previous==30,"versão de teste inválida");
             if("seed".equals(PHASE)){
                 require(data.version()==0&&data.generation()==0,"save não está vazio");
                 var baseline=read("migration-baseline.tsv");

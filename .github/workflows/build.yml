@@ -58,14 +58,14 @@ jobs:
           path: ${{ steps.release.outputs.jar }}
           if-no-files-found: error
 
-      - name: Testar migração em save real isolado (três inicializações)
-        timeout-minutes: 20
+      - name: Testar migração direta v29 e v30 em saves isolados (três inicializações cada)
+        timeout-minutes: 40
         run: bash tools/test_migration_server.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: migration-smoke-logs
           path: |
-            build/migration-smoke-server/*.log
-            build/migration-smoke-server/*.ok
+            build/migration-smoke-v*/*.log
+            build/migration-smoke-v*/*.ok
           if-no-files-found: warn
