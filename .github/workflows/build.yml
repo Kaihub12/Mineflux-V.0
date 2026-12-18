@@ -27,6 +27,8 @@ jobs:
       - name: Pré-validar modelos e texturas
         run: python3 tools/validate_render_assets.py --source
       - run: bash tools/test.sh
+      - name: Verificar cenários de equilíbrio contra a versão anterior
+        run: bash tools/compare_balance.sh bbb694b1deee749b4fa3e9a96f8d87b2b508d870 64
       - run: bash tools/preview_nexus.sh
       - run: python3 -c 'from pathlib import Path; s=Path("tools/nexus-preview.html").read_text(); Path("/tmp/nexus-preview.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
       - run: node --check /tmp/nexus-preview.js

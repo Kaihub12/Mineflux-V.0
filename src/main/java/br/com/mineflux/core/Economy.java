@@ -26,6 +26,11 @@ public final class Economy {
         PRICES.put("minecraft:ancient_debris", 650L);
     }
 
+    /** Padrão da especificação do servidor; overrides continuam sendo lidos da configuração. */
+    public static double defaultMineMultiplier(MineLayout.Mine mine) {
+        return mine == MineLayout.Mine.FLUX ? 3.0 : 1.0 + mine.ordinal() * 0.25;
+    }
+
     /** Multiplicadores acumulam por produto: 2 x 2 x 3 = 12. */
     public static double totalMultiplier(double... multipliers) {
         double total = 1.0;

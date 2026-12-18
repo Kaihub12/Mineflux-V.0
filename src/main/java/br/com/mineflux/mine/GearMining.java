@@ -48,8 +48,12 @@ final class GearMining {
             if(synergy==ProgressionCatalog.Synergy.ERUPTION) radius=Math.min(3,radius+1);
             if(synergy==ProgressionCatalog.Synergy.ABYSSAL_COLLAPSE) chain=Math.min(32,chain+synergy.extraChain);
             var points=new LinkedHashSet<Point>();
-            if(radius>0) points.addAll(MiningPattern.area(center,normal(player.getLookAngle()),radius,
-                    p -> eligible(player,chamber,position(p),null)));
+            if(radius>0) {
+                Vec3 look=player.getLookAngle();
+                Axis plane=normal(look);
+                points.addAll(MiningPattern.toolArea(center,plane,across(look,plane),radius,chamber.attributes().wideOnly(),
+                        p -> eligible(player,chamber,position(p),null)));
+            }
             if(chain>0 && id.endsWith("_ore")) points.addAll(MiningPattern.chain(center,chain,
                     p -> eligible(player,chamber,position(p),state)));
             int attraction=(int)Math.min(8,deck.factor(FluxCard.SINGULARITY)-1);
@@ -186,6 +190,14 @@ final class GearMining {
         double x = Math.abs(look.x), y = Math.abs(look.y), z = Math.abs(look.z);
         if (y >= x && y >= z) return Axis.Y;
         return x >= z ? Axis.X : Axis.Z;
+    }
+
+    private static Axis across(Vec3 look, Axis normal) {
+        return switch (normal) {
+            case X -> Axis.Z;
+            case Z -> Axis.X;
+            case Y -> Math.abs(look.x) >= Math.abs(look.z) ? Axis.Z : Axis.X;
+        };
     }
 
     private static Point point(BlockPos p) { return new Point(p.getX(), p.getY(), p.getZ()); }

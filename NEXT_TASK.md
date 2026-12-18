@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar o Ritmo do Nexus (2026-12-18)
+
+No cliente, compare duas rodadas da Ferro com o mesmo equipamento e uma visita a cada mina final. Registre FC/min efetivo (incluindo retorno/venda), tempo até Cristal, quanto da mochila enche e por que escolheu a rota. Alterne a Cabeça de Varredura e a Lente com dois presets da mesma broca, e confira aviso e saída da Veia e o selo da Amostra. Antes de aceitar uma migração de jogador, faça cópia do save e confirme saldo, nível, portal já aberto, decks e recibo antigo.
+
 ## Próxima tarefa ativa — aceitar Rotas de Ferro no cliente (2026-12-18)
 
 Use um mundo novo para testar a primeira sessão e só depois uma cópia de um mundo anterior. Venda uma rodada de Ferro, confira a diferença entre preço de mochila e condições de Cristal, e repita com saldo insuficiente e suficiente. Teste separadamente a Veia Instável e a Amostra Estratificada; a rodada padrão continua disponível. Compare uma extração com tempo sobrando e outra perto do limite. Guarde dois presets da mesma ferramenta com módulos diferentes e confira a aplicação junto ao Curador.

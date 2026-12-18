@@ -1,4 +1,8 @@
-# MineFlux 0.22.0 — Rotas de Ferro
+# MineFlux 0.23.0 — Ritmo do Nexus
+
+Ajustes de ritmo e escolhas em Ferro e nas minas finais, sem refazer o mapa ou a progressão salva. Veja [como foi comparado o equilíbrio](docs/EQUILIBRIO.md). Minecraft 1.21.1, NeoForge 21.1, Java 21. Use o launcher de sempre e teste primeiro numa cópia do mundo.
+
+## MineFlux 0.22.0 — Rotas de Ferro
 
 A primeira sessão passa a separar a melhoria de mochila do desbloqueio de Cristal. Ferro recebe dois desafios opcionais, e o Nexus ganha sinais físicos na rota do minério e uma ligação visual entre Oficina e Ferro. Presets novos guardam também os módulos da ferramenta.
 

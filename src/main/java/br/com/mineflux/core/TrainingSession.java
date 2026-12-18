@@ -66,7 +66,8 @@ public final class TrainingSession {
     public int mine(int i){
         if(blocked()||!eligible(i))return 0;
         var set=new LinkedHashSet<Integer>();set.add(i);var center=point(i);
-        if(attributes.area()>0)MiningPattern.area(center,MiningPattern.Axis.Z,attributes.area(),p->eligible(index(p))).forEach(p->set.add(index(p)));
+        if(attributes.area()>0)MiningPattern.toolArea(center,MiningPattern.Axis.Z,MiningPattern.Axis.X,attributes.area(),
+                attributes.wideOnly(),p->eligible(index(p))).forEach(p->set.add(index(p)));
         if(attributes.chain()>0)MiningPattern.chain(center,attributes.chain(),p->eligible(index(p))&&ore(index(p))==ore(i)).forEach(p->set.add(index(p)));
         return remove(set);
     }

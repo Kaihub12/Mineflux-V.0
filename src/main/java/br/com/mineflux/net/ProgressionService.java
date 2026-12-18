@@ -1,5 +1,6 @@
 package br.com.mineflux.net;
 
+import br.com.mineflux.core.Balance;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
@@ -85,8 +86,14 @@ public final class ProgressionService {
     }
     public static Profile awardMining(Profile profile,ServerPlayer player,int acceptedUnits,int mineId,br.com.mineflux.core.CardAlbum deck,double aspect) {
         if(acceptedUnits<=0) return profile;
-        long xp=Economy.saturatedMultiply(acceptedUnits,br.com.mineflux.core.Balance.xpPerUnit(mineId));
-        xp=Economy.payout(xp,(1+deck.boundedBonus(br.com.mineflux.core.FluxCard.HIEROPHANT,.50))*aspect);
+        long xp=Balance.miningExperience(acceptedUnits,mineId,
+                (1+deck.boundedBonus(br.com.mineflux.core.FluxCard.HIEROPHANT,.50))*aspect);
+        return awardExperience(profile,player,xp);
+    }
+
+    /** Calcula o perfil atualizado; o chamador persiste junto da operação que deu origem ao XP. */
+    public static Profile awardExperience(Profile profile,ServerPlayer player,long xp) {
+        if(xp<=0)return profile;
         ProgressionData.Gain gain=profile.progression().gainExperience(xp);
         long coins=Economy.saturatedAdd(profile.coins(),gain.rewardCoins());
         Profile next=profile.withCoins(coins).withProgression(gain.state());

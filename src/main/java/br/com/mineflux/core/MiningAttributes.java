@@ -44,12 +44,16 @@ public record MiningAttributes(Gear gear, int gearLevel, ProgressionData progres
     public double fortuneBonus() { return Math.max(0, bonus(Effect.FORTUNE)); }
     public double luck() { return Math.min(1, Math.max(0, bonus(Effect.RARE)) + arsenal.rareBonus(gear)); }
 
-    public int area() {
+    private int areaWithoutModule() {
         int base = gear == Gear.VOLCANIC ? gear.stats(gearLevel).radius() : 0;
-        int radius = (int)Math.min(3, Math.ceil((base + 1) * deck.factor(FluxCard.FRACTURE)
+        return (int)Math.min(3, Math.ceil((base + 1) * deck.factor(FluxCard.FRACTURE)
                 * (1 + progression.skillBonus(Effect.AREA))) - 1);
-        return Math.min(3, radius + arsenal.areaBonus(gear));
     }
+
+    public int area() { return Math.min(3, areaWithoutModule() + arsenal.areaBonus(gear)); }
+
+    /** Uma cabeça de varredura sozinha adiciona largura, não uma segunda dimensão ao corte. */
+    public boolean wideOnly() { return arsenal.areaBonus(gear) > 0 && areaWithoutModule() == 0; }
 
     public int chain() {
         int base = gear == Gear.ABYSSAL ? gear.stats(gearLevel).chainLimit() : 0;

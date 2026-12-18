@@ -1,3 +1,12 @@
+## 0.23.0 — Ritmo do Nexus (2026-12-18)
+
+- Melhora o ganho de XP por unidade sem mexer nos limiares nem no XP salvo. Na Magma, o extra de conclusão é proporcional ao tempo válido e não pode ser repetido fechando cedo.
+- Ajusta valores padrão de acesso a Abissal, Cósmica e Fluxo; o Fluxo passa de 2,75× para 3× no fator padrão. Não sobrescreve valores de servidor já salvos.
+- Suaviza o limite das combinações extremas de venda sem remover a multiplicação até 18×. A Roda da Fortuna volta a ganhar efeito com evolução e duplicatas, limitada a 45% na janela aplicável.
+- Faz a Cabeça de Varredura sozinha cortar em linha; uma área preexistente continua quadrada. Inclui a mesma regra no núcleo do treino.
+- Antecipa o alerta na Ferro; mantém duração e cadência do pulso, e usa ticks reais no prazo para aceitar a Veia.
+- Acrescenta bateria comparativa com as mesmas sementes, incluindo checagem da geometria do Nexus e das oito salas/poços.
+
 ## 0.22.0 — Rotas de Ferro (2026-12-18)
 
 - Separa o próximo passo após a venda de Ferro em ações de mochila e portal de Cristal, usando saldo, custos e nível já sincronizados.

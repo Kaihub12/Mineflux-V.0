@@ -1,3 +1,9 @@
+## 0.23.0 — Ritmo do Nexus (2026-12-18)
+
+Base: árvore da 0.22.0. Seis frentes: economia tardia, XP, Arcanos, ferramentas, duração do aviso na Ferro e matriz comparativa. Mantidos os IDs, níveis antigos, portais já abertos, saldos, coleções, presets, mapa Nexus v34 e layout de mina v9. Não foi lido um save pessoal.
+
+Os novos custos e multiplicador descritos em [ECONOMY_DESIGN](ECONOMY_DESIGN.md) são padrões; configurações já gravadas continuam obedecidas. Os ajustes de XP e ferramentas são regras de jogabilidade novas; recibos antigos não são recalculados. [Hipóteses de teste e aceite](docs/EQUILIBRIO.md). Cliente e tempos reais de partida não foram medidos.
+
 ## 0.22.0 — Rotas de Ferro (2026-12-18)
 
 Base: 0.21.0, commit `7c1081c`. Implementação em seis frentes após a pesquisa de referências: orientação pós-venda, Veia Instável na Ferro, leitura das cabeceiras do Nexus, módulos nos presets, Ramal Interrompido e Amostra Estratificada.
