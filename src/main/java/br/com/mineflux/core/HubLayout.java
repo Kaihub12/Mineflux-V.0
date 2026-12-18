@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=32, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
+    public static final int VERSION=33, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     public static final int CARD_WALL_X=-55, CARD_WALL_Y=FLOOR+2, CARD_WALL_Z=-79;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
@@ -56,6 +56,7 @@ public final class HubLayout {
     private static void buildGeometry(Sink s){
         NexusCandidate.build((x,y,z,b)->s.set(x,y,z,blockState(b)));
         NexusArchitecture.build((x,y,z,b)->s.set(x,y,z,blockState(b)));
+        NexusFinishing.build((x,y,z,b)->s.set(x,y,z,blockState(b)));
         for(int dx=-2;dx<=2;dx++)for(int dy=0;dy<=2;dy++)
             s.set(CARD_WALL_X+dx,CARD_WALL_Y+dy,CARD_WALL_Z,dy==0?"minecraft:crying_obsidian":"minecraft:purpur_block");
         for(int dx=-2;dx<=2;dx++)s.set(CARD_WALL_X+dx,CARD_WALL_Y-1,CARD_WALL_Z-1,"minecraft:sea_lantern");
@@ -80,7 +81,7 @@ public final class HubLayout {
         Map<NexusCandidate.P,String> world=new HashMap<>();
         buildGeometry((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.startsWith("minecraft:")?b.substring("minecraft:".length()):b);});
         if(world.keySet().stream().anyMatch(p->Math.abs(p.x())>HALF||Math.abs(p.z())>HALF||p.y()<0||p.y()>=256))throw new IllegalStateException("Bloco fora do Nexus");
-        int count=NexusConnections.validate(world);
+        int count=NexusConnections.validate(world);NexusFoundations.validate(world);
         DimensionalGallery.validate(world);NexusArrival.validate(world);
         FluxReactor.validate(world);ArcanaSanctuary.validate(world);NexusAtmosphere.validate(world);NexusMotion.validate();NexusRotors.validate();NexusSkyline.validate(world);
         for(var display:gearDisplays()){

@@ -915,8 +915,8 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==32&&MineLayout.VERSION==7,"versões de layout 0.20");
-        for(int version:new int[]{29,30,31}) {
+        check(HubLayout.VERSION==33&&MineLayout.VERSION==8,"versões de layout 0.21");
+        for(int version:new int[]{29,30,31,32}) {
             boolean requiresCompare=false;
             try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}
             catch(IllegalArgumentException expected){requiresCompare=true;}

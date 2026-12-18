@@ -1,3 +1,10 @@
+## Veios do Nexus — 0.21.0 (2026-12-18)
+
+- Primeira etapa: substituir a aparência de plataformas isoladas por uma estação integrada a estratos e cortes.
+- Oito seções próprias, respeitando poços e limites. Acabamento estático sem novos objetos interativos ou loops de decoração.
+- Gate completo: acessibilidade, IDs no registro NeoForge, JAR, migrações conservadoras de todas as origens com snapshot e limite de geração.
+- Depois: inspeção no cliente com cópia de mundo, luz sem shaders e renderização reduzida. Não reescrever gameplay para corrigir uma leitura visual.
+
 ## Travessia — MineFlux 0.20.0 (2026-12-18)
 
 - Prioridade: experiência de entrada no ponto de vista do jogador, com visibilidade da Fenda, caminho legível para portais, enquadramento de oito minas e áudio pontual.
