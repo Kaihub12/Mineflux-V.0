@@ -35,6 +35,7 @@ public final class ClientHandlers {
         skillPoints = Math.max(0,points);
         if (Minecraft.getInstance().screen instanceof MenuScreen menu) menu.refresh();
         if (Minecraft.getInstance().screen instanceof MarketServiceScreen service) service.refresh();
+        if (Minecraft.getInstance().screen instanceof RoundScreen receipt) receipt.refresh();
     }
 
     public static void mineState(Network.MineState next) {

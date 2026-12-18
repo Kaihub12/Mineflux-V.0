@@ -17,8 +17,8 @@ def read(name):
 
 before,old=read("before.html")
 after,new=read("after.html")
-assert before["version"]==32 and after["version"]==33,"Comparação exige v32 publicada e v33 candidata."
-assert before["commit"]=="212f663cd4cd22451efde41c57f28b50c68ce857","O antes não é a publicação de referência."
+assert before["version"]==33 and after["version"]==34,"Comparação exige v33 publicada e v34 candidata."
+assert before["commit"]=="7c1081cd693e7a46a8f30a519fc4c98187ef0360","O antes não é a publicação de referência."
 floor=after["floor"]
 assert before["floor"]==floor
 
@@ -84,8 +84,8 @@ def orthogonal(world,plane):
             +''.join(shapes)+'</svg>')
 
 sections="".join(
-    f'<h3>{title}</h3><section><figure>{orthogonal(old,axis)}<figcaption>v32</figcaption></figure>'
-    f'<figure>{orthogonal(new,axis)}<figcaption>v33</figcaption></figure></section>'
+    f'<h3>{title}</h3><section><figure>{orthogonal(old,axis)}<figcaption>v33</figcaption></figure>'
+    f'<figure>{orthogonal(new,axis)}<figcaption>v34</figcaption></figure></section>'
     for axis,title in (("floor",f"Planta no piso (Y={floor})"),("x0","Corte longitudinal (X=0)"),("z0","Corte transversal (Z=0)"))
 )
 
@@ -100,11 +100,11 @@ rows=[
 stats=f"{len(added):,} posições novas; {len(removed):,} removidas; {len(replaced):,} com material ou estado alterado."
 table="".join("<tr>"+"".join(f"<td>{html.escape(str(c))}</td>" for c in row)+"</tr>" for row in rows)
 (root/"index.html").write_text(f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MineFlux — comparação técnica</title><style>body{{font:15px system-ui;background:#101827;color:#e0eaf4;margin:20px}}a{{color:#80e8ef}}table{{border-collapse:collapse}}td,th{{padding:8px 19px;border-bottom:1px solid #40516a;text-align:left}}section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}}iframe{{width:100%;height:70vh;border:1px solid #40516a}}figure{{margin:0 0 10px}}</style>
-<h1>Nexus v32 → v33</h1><p>Geometria exportada pelo gerador e recursos reais. Não são capturas do Minecraft; cores e iluminação aproximadas. Os números descrevem os blocos, não medem a experiência no cliente.</p>
-<p>{stats}</p><table><thead><tr><th>Métrica</th><th>Publicado (v32)</th><th>Candidato (v33)</th></tr></thead><tbody>{table}</tbody></table>
+<h1>Nexus v33 → v34</h1><p>Geometria exportada pelo gerador e recursos reais. Não são capturas do Minecraft; cores e iluminação aproximadas. Os números descrevem os blocos, não medem a experiência no cliente.</p>
+<p>{stats}</p><table><thead><tr><th>Métrica</th><th>Publicado (v33)</th><th>Candidato (v34)</th></tr></thead><tbody>{table}</tbody></table>
 <h2>O que mudou por altura</h2><table><thead><tr><th>Faixa relativa ao piso</th><th>Novos</th><th>Removidos</th><th>Material ou estado alterado</th></tr></thead><tbody>{geometry_table}</tbody></table>
 <h2>Planta e cortes do gerador</h2><p>Escala e limites iguais nos dois lados. Cinza: rocha e blocos comuns; azul: materiais MineFlux; lilás: vidro e cristais; dourado: luzes.</p>{sections}
 <h2>Compare no mesmo ponto</h2><ol><li>No spawn (0,65,23), fixe o olhar no reator e veja se sua forma se distingue antes de entrar na praça.</li><li>Na entrada de cada setor, compare o caminho, seu marco e o contraste com os setores vizinhos.</li><li>Na galeria, confira a leitura e o ponto de interação dos oito portais. No cliente, repita com a mesma distância de renderização dos dois lados.</li></ol>
-<section><div><h2>Antes · <a href="before.html">abrir</a></h2><iframe title="Nexus v32" src="before.html" loading="lazy"></iframe></div><div><h2>Depois · <a href="after.html">abrir</a></h2><iframe title="Nexus v33" src="after.html" loading="lazy"></iframe></div></section></html>''',encoding="utf-8")
+<section><div><h2>Antes · <a href="before.html">abrir</a></h2><iframe title="Nexus v33" src="before.html" loading="lazy"></iframe></div><div><h2>Depois · <a href="after.html">abrir</a></h2><iframe title="Nexus v34" src="after.html" loading="lazy"></iframe></div></section></html>''',encoding="utf-8")
 print(stats)
 print("Diferenças por faixa acima/abaixo do piso (adições, remoções e trocas):",geometry_rows)

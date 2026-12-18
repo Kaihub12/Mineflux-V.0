@@ -1,3 +1,10 @@
+## Rotas de Ferro — 0.22.0 (2026-12-18)
+
+- Aceitar a primeira sessão: Ferro, venda, decisão entre mochila e desbloqueio de Cristal com custos e nível sincronizados.
+- Testar na mesma mina uma rodada padrão e os dois desafios opcionais. A decisão de extrair o bônus precisa depender de tempo e capacidade, sem fazer a rodada normal perder valor.
+- Comparar a leitura Mercado–Oficina e Terminal–Mercado, e o Ramal Interrompido em primeira pessoa. Não ampliar o Nexus antes deste teste.
+- Ficam fora do piloto: mais minas, novas moedas, chefes, matchmaking, mudanças amplas de balanceamento e launcher.
+
 ## Veios do Nexus — 0.21.0 (2026-12-18)
 
 - Primeira etapa: substituir a aparência de plataformas isoladas por uma estação integrada a estratos e cortes.

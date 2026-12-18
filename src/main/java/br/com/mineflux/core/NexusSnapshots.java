@@ -14,18 +14,21 @@ public final class NexusSnapshots {
     private static final String SHA30="9eed5dd475a3af1a38a43efbeb5539f4a1beca7a7a64f18ecfbf603bf00dfb25";
     private static final String SHA31="b1eb5849683cebdacf3dcf1301dfa620d84a28559832947def989da5000fc999";
     private static final String SHA32="d8b3ff4ae0f1693812cb165e606e3c433f7829a6f073588e2c269e8222a294e8";
+    private static final String SHA33="b8ccfb153bab8548bba7bb7512246d380bb0c443cf274a392e141fe49eba6bea";
     @FunctionalInterface public interface Delta { void change(int x,int y,int z,String before,String after); }
     private record Grid(List<String> states,byte[] data) {}
     private static final class V29 { static final Grid GRID=load(29,SHA29); }
     private static final class V30 { static final Grid GRID=load(30,SHA30); }
     private static final class V31 { static final Grid GRID=load(31,SHA31); }
     private static final class V32 { static final Grid GRID=load(32,SHA32); }
+    private static final class V33 { static final Grid GRID=load(33,SHA33); }
     private static Grid snapshot(int version){
         return switch(version){
             case 29 -> V29.GRID;
             case 30 -> V30.GRID;
             case 31 -> V31.GRID;
             case 32 -> V32.GRID;
+            case 33 -> V33.GRID;
             default -> throw new IllegalArgumentException("Versão sem retrato do Nexus: "+version);
         };
     }

@@ -10,8 +10,8 @@ base { archivesName = 'mineflux' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // Um diretório efêmero por versão de origem, sem reusar nenhum save.
-def migrationRevision = providers.environmentVariable('MINEFLUX_MIGRATION_BASE').orElse('32').get()
-if (!(migrationRevision in ['29', '30', '31', '32'])) throw new GradleException("Versão de origem inválida para o smoke.")
+def migrationRevision = providers.environmentVariable('MINEFLUX_MIGRATION_BASE').orElse('33').get()
+if (!(migrationRevision in ['29', '30', '31', '32', '33'])) throw new GradleException("Versão de origem inválida para o smoke.")
 
 neoForge {
     version = project.neo_version
@@ -50,3 +50,12 @@ tasks.named('jar') {
     inputs.property 'buildCommit', buildCommit
     manifest { attributes('Implementation-Version': project.version.toString(), 'MineFlux-Commit': buildCommit.get()) }
 }
+
+// Exercita os codecs reais de persistência com DFU, sem abrir o Minecraft.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+tasks.register('testFluxBuildCodec', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.player.FluxBuildCodecTest'
+}
+tasks.named('check') { dependsOn tasks.named('testFluxBuildCodec') }

@@ -48,13 +48,14 @@ public record Profile(long coins, boolean visited, int previousMode,
         return Map.copyOf(valid);
     }
 
-    private record RoundAdvancement(double progressionMultiplier, double synergyMultiplier, String activeSynergy) {
-        static final RoundAdvancement EMPTY = new RoundAdvancement(1,1,"");
+    private record RoundAdvancement(double progressionMultiplier, double synergyMultiplier, String activeSynergy, long exitBonus) {
+        static final RoundAdvancement EMPTY = new RoundAdvancement(1,1,"",0);
     }
     private static final Codec<RoundAdvancement> ROUND_ADVANCEMENT_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.DOUBLE.optionalFieldOf("progressionMultiplier",1.0).forGetter(RoundAdvancement::progressionMultiplier),
             Codec.DOUBLE.optionalFieldOf("synergyMultiplier",1.0).forGetter(RoundAdvancement::synergyMultiplier),
-            Codec.STRING.optionalFieldOf("activeSynergy","").forGetter(RoundAdvancement::activeSynergy)
+            Codec.STRING.optionalFieldOf("activeSynergy","").forGetter(RoundAdvancement::activeSynergy),
+            Codec.LONG.optionalFieldOf("exitBonus",0L).forGetter(RoundAdvancement::exitBonus)
     ).apply(i, RoundAdvancement::new));
     private static final Codec<MiningRound> ROUND_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("id").forGetter(MiningRound::id),
@@ -73,7 +74,7 @@ public record Profile(long coins, boolean visited, int previousMode,
             Codec.intRange(0, Gear.MAX_LEVEL).optionalFieldOf("toolLevel", 0).forGetter(MiningRound::toolLevel),
             Codec.DOUBLE.optionalFieldOf("cardMultiplier",1.0).forGetter(MiningRound::cardMultiplier),
             ROUND_ADVANCEMENT_CODEC.optionalFieldOf("advancement",RoundAdvancement.EMPTY)
-                    .forGetter(round -> new RoundAdvancement(round.progressionMultiplier(),round.synergyMultiplier(),round.activeSynergy()))
+                    .forGetter(round -> new RoundAdvancement(round.progressionMultiplier(),round.synergyMultiplier(),round.activeSynergy(),round.exitBonus()))
     ).apply(i, Profile::decodeRound));
 
     private static MiningRound decodeRound(String id, int mine, long startedAt, long endsAt, int capacity,
@@ -81,7 +82,7 @@ public record Profile(long coins, boolean visited, int previousMode,
             long payout, boolean sold, String toolId, int toolLevel, double cardMultiplier, RoundAdvancement advancement) {
         return new MiningRound(id,mine,startedAt,endsAt,capacity,mineMultiplier,equipmentMultiplier,resources,
                 duration,payout,sold,toolId,toolLevel,cardMultiplier,advancement.progressionMultiplier(),
-                advancement.synergyMultiplier(),advancement.activeSynergy());
+                advancement.synergyMultiplier(),advancement.activeSynergy(),advancement.exitBonus());
     }
 
     private static final Codec<Arsenal.ModuleSet> MODULE_SET_CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -101,17 +102,7 @@ public record Profile(long coins, boolean visited, int previousMode,
                     .optionalFieldOf("levels", Map.of()).forGetter(GearLoadout::levels),
             ARSENAL_CODEC.optionalFieldOf("arsenal", Arsenal.EMPTY).forGetter(GearLoadout::arsenal)
     ).apply(i, GearLoadout::new));
-    private static final Codec<br.com.mineflux.core.FluxBuilds.FluxBuild> FLUX_BUILD_CODEC =
-            RecordCodecBuilder.create(i -> i.group(
-                    Codec.BOOL.optionalFieldOf("saved", false).forGetter(br.com.mineflux.core.FluxBuilds.FluxBuild::saved),
-                    Codec.STRING.optionalFieldOf("gear", "").forGetter(br.com.mineflux.core.FluxBuilds.FluxBuild::gearId),
-                    Codec.STRING.listOf(0, CardAlbum.MAX_SLOTS).optionalFieldOf("deck", List.of())
-                            .forGetter(br.com.mineflux.core.FluxBuilds.FluxBuild::deck)
-            ).apply(i,br.com.mineflux.core.FluxBuilds.FluxBuild::new));
-    public static final Codec<br.com.mineflux.core.FluxBuilds> BUILDS_CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.list(FLUX_BUILD_CODEC).optionalFieldOf("slots",List.of()).forGetter(br.com.mineflux.core.FluxBuilds::slots),
-            Codec.LONG.optionalFieldOf("revision",0L).forGetter(br.com.mineflux.core.FluxBuilds::revision)
-    ).apply(i,br.com.mineflux.core.FluxBuilds::new));
+    public static final Codec<br.com.mineflux.core.FluxBuilds> BUILDS_CODEC = FluxBuildPresetCodec.BUILDS;
 
     public static final Codec<CardAlbum> CARDS = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(Codec.STRING,Codec.intRange(0,100000)).fieldOf("copies").forGetter(CardAlbum::copies),

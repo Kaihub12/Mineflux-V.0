@@ -1,3 +1,15 @@
+## 0.22.0 — Rotas de Ferro (2026-12-18)
+
+Base: 0.21.0, commit `7c1081c`. Implementação em seis frentes após a pesquisa de referências: orientação pós-venda, Veia Instável na Ferro, leitura das cabeceiras do Nexus, módulos nos presets, Ramal Interrompido e Amostra Estratificada.
+
+O snapshot v33 é do gerador publicado, não de um save pessoal. A migração v34 só troca locais alterados que ainda correspondam ao estado anterior e poupa entidades de bloco, como baús. Rotas, poços, escadas, saldo e desbloqueios antigos não são substituídos.
+
+A projeção saiu de 482.881 para 482.947 blocos não ar: 66 posições novas, 53 trocas, nenhuma remoção. O modelo geométrico mantém 17.139 posições caminháveis. O perfil e o pacote guardam o bônus efetivamente creditado, e o protocolo cliente/servidor foi atualizado para 24.
+
+Gate de integração: testes de núcleo e geometria, comparação exportada, build NeoForge, JAR e migrações diretas de v29 a v33. A percepção da navegação, a legibilidade da interface e a diversão do piloto ainda precisam de cliente real.
+
+A primeira CI detectou um erro na fixture de rede: ela usava os códigos antigos de adesão ao contrato. A fixture agora deriva os estados válidos da própria lógica de estratos e ainda exige round-trip do bônus, selo e coleta. As migrações devem ser repetidas no novo commit.
+
 ## 0.21.0 — Veios do Nexus (2026-12-18)
 
 Base visual: 0.20.0, PR #56. Local de trabalho: apenas geradores e ferramentas do repositório, sem leitura de saves pessoais. O Nexus usava seis plataformas com contorno circular e pontes repetidas; as oito minas tinham marcos próprios, mas quase a mesma seção atrás deles. Esta rodada verificou cada etapa na ordem: auditoria, arquitetura, geologia, seções das minas, acabamento e QA.

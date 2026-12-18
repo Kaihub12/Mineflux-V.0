@@ -77,7 +77,7 @@ public final class MineEvents {
         } else if (MineManager.inMines(player)) {
             MineManager.Chamber chamber = MineManager.chamber(player);
             if (chamber != null && MineLayout.onExit(chamber.mine(), pos.getX() - chamber.offset(), pos.getY(), pos.getZ())) {
-                MineManager.finish(player, true);
+                MineManager.finishExit(player);
             } else if (player.tickCount % 100 == 0) {
                 player.getFoodData().setFoodLevel(20);
             }
@@ -233,12 +233,19 @@ public final class MineEvents {
             boolean rare = br.com.mineflux.core.CollectionVisuals.rarity(resource).ordinal()
                     >= br.com.mineflux.core.CollectionVisuals.Rarity.RARE.ordinal();
             var origin = GearMining.derived(player) ? MiningResultEvent.Origin.DERIVED : MiningResultEvent.Origin.MANUAL;
+            StrataSampleService.collect(player, before.id(), event.getPos(), accepted,
+                    origin == MiningResultEvent.Origin.MANUAL,
+                    BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString());
             NOTIFYING.add(player.getUUID());
             try {
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
                         new MiningResultEvent(player, before.id(), event.getPos(), accepted, origin, resource, rare));
             } finally {
                 NOTIFYING.remove(player.getUUID());
+            }
+            if (origin == MiningResultEvent.Origin.MANUAL && MineManager.validLoan(player, event.getTool())) {
+                String mined = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString();
+                MineManager.recordVeinOre(player, before.id(), event.getPos(), mined.endsWith("_ore"), accepted);
             }
             if (origin == MiningResultEvent.Origin.MANUAL && gear != null) {
                 long minedValue = 0;
@@ -292,7 +299,12 @@ public final class MineEvents {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getLevel().dimension().equals(MineManager.MINES)) event.setCanceled(true);
+        if (!event.getLevel().dimension().equals(MineManager.MINES)) return;
+        if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && event.getEntity() instanceof ServerPlayer player && MineManager.acceptVein(player, event.getPos())) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        }
+        event.setCanceled(true);
     }
 
     private static void onUseItem(PlayerInteractEvent.RightClickItem event) {

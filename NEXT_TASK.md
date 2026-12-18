@@ -1,3 +1,9 @@
+## Próxima tarefa ativa — aceitar Rotas de Ferro no cliente (2026-12-18)
+
+Use um mundo novo para testar a primeira sessão e só depois uma cópia de um mundo anterior. Venda uma rodada de Ferro, confira a diferença entre preço de mochila e condições de Cristal, e repita com saldo insuficiente e suficiente. Teste separadamente a Veia Instável e a Amostra Estratificada; a rodada padrão continua disponível. Compare uma extração com tempo sobrando e outra perto do limite. Guarde dois presets da mesma ferramenta com módulos diferentes e confira a aplicação junto ao Curador.
+
+Percorra Terminal, Mercado e Oficina com shaders desligados e renderização de 4 e 8 chunks. Confira se os sinais se leem antes da bifurcação. Procure a peça da Oficina na chegada de Ferro sem passar pelo poço. Reporte o que reconheceu sem olhar o guia. Não use o save original para esse teste.
+
 ## Próxima tarefa ativa — aceitar Veios do Nexus no cliente (2026-12-18)
 
 Numa cópia do mundo, percorra as seis estações do Nexus a partir da praça. Olhe as cabeceiras e os cortes abaixo dos pisos. Entre nas oito minas para comparar as seções, depois confira saídas, escadas e visibilidade com shaders desligados. Faça isso com JAR validado e sem alterar seu mundo original. Registre trechos escuros ou enganosos antes de acrescentar mais luz.

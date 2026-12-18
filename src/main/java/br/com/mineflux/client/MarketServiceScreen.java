@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.NexusStations.Kind;
 import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.mine.MiningConfig;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
@@ -28,10 +29,14 @@ final class MarketServiceScreen extends Screen {
         left=(width-sx(W))/2;top=(height-sx(H))/2;
         var s=ClientHandlers.mining;if(s==null){button(160,Component.translatable("gui.done"),this::onClose,true);return;}
         var r=s.round();
-        if(service==Kind.SELL)button(112,RoundScreen.text("sell"),()->send(ServerActions.SELL),r.pending()&&!r.active());
+        if(service==Kind.SELL)button(112,RoundScreen.text(r.sold()?"sold":"sell"),()->send(ServerActions.SELL),r.pending()&&!r.active());
         if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
             ()->send(ServerActions.UPGRADE),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
-        if(service==Kind.RECEIPT||service==Kind.SELL)button(136,Component.translatable("station.mineflux.full_receipt"),()->minecraft.setScreen(new RoundScreen()),r.exists());
+        if(service==Kind.RECEIPT||service==Kind.SELL) {
+            Component label=TutorialGuide.postSaleIron(r,true)?RoundScreen.text("next.open_receipt")
+                    :Component.translatable("station.mineflux.full_receipt");
+            button(136,label,()->minecraft.setScreen(new RoundScreen()),r.exists());
+        }
         button(160,Component.translatable("gui.done"),this::onClose,true);
     }
     private void send(int action){

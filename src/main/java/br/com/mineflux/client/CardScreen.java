@@ -287,6 +287,25 @@ public final class CardScreen extends Screen {
             String deckNames=build.deck().stream().map(FluxCard::byId).filter(Objects::nonNull)
                     .map(card->card.title).reduce((a,b)->a+", "+b).orElse(Component.translatable("gui.mineflux.build.no_cards").getString());
             g.drawWordWrap(font,Component.literal(deckNames),left+16,top+160,W-32,0xFFD8E5EC);
+            var modules=build.modules().isEmpty()?null:build.modules().get().validated();
+            if(build.modules().isEmpty()){
+                g.drawString(font,Component.translatable("gui.mineflux.build.modules.legacy"),left+16,top+200,0xFFB8C7D2);
+            }else if(modules==null){
+                g.drawString(font,Component.translatable("gui.mineflux.build.modules.invalid"),left+16,top+200,0xFFFFC46B);
+            }else if(gear!=null){
+                int y=200;
+                for(var slot:ToolModule.Slot.values()){
+                    ToolModule module=ToolModule.byId(modules.id(slot));
+                    Component name=Component.translatable(module==null?"gui.mineflux.build.modules.none":module.nameKey());
+                    String key=switch(slot){
+                        case HEAD -> "gui.mineflux.build.modules.head";
+                        case CORE -> "gui.mineflux.build.modules.core";
+                        case SOCKET -> "gui.mineflux.build.modules.socket";
+                    };
+                    g.drawString(font,Component.translatable(key,name),left+16,top+y,0xFFB8C7D2);
+                    y+=17;
+                }
+            }
         }
         if(!view.editable()||!view.canShop())g.drawCenteredString(font,Component.translatable("gui.mineflux.build.locked"),
                 width/2,top+277,0xFFFFC46B);

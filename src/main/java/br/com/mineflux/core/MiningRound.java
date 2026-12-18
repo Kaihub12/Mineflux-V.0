@@ -8,7 +8,15 @@ public record MiningRound(String id, int mine, long startedAt, long endsAt, int 
                           double mineMultiplier, double equipmentMultiplier,
                           Map<String, Integer> resources, int duration, long payout, boolean sold,
                           String toolId, int toolLevel, double cardMultiplier,
-                          double progressionMultiplier, double synergyMultiplier, String activeSynergy) {
+                          double progressionMultiplier, double synergyMultiplier, String activeSynergy,
+                          long exitBonus) {
+    public MiningRound(String id,int mine,long startedAt,long endsAt,int capacity,double mineMultiplier,
+                       double equipmentMultiplier,Map<String,Integer> resources,int duration,long payout,
+                       boolean sold,String toolId,int toolLevel,double cardMultiplier,double progressionMultiplier,
+                       double synergyMultiplier,String activeSynergy) {
+        this(id,mine,startedAt,endsAt,capacity,mineMultiplier,equipmentMultiplier,resources,duration,payout,sold,
+                toolId,toolLevel,cardMultiplier,progressionMultiplier,synergyMultiplier,activeSynergy,0);
+    }
     public MiningRound(String id,int mine,long startedAt,long endsAt,int capacity,double mineMultiplier,
                        double equipmentMultiplier,Map<String,Integer> resources,int duration,long payout,
                        boolean sold,String toolId,int toolLevel) {
@@ -26,6 +34,8 @@ public record MiningRound(String id, int mine, long startedAt, long endsAt, int 
 
     public MiningRound {
         resources = Map.copyOf(resources);
+        exitBonus = duration < 0 || mine != MineLayout.Mine.IRON.ordinal() ? 0
+                : Math.clamp(exitBonus, 0, Math.clamp(payout, 0, FerroUnstableVein.BONUS));
     }
 
     public boolean exists() { return !id.isEmpty(); }
@@ -79,19 +89,26 @@ public record MiningRound(String id, int mine, long startedAt, long endsAt, int 
     }
 
     public MiningRound finish(long now, Map<String, Long> prices) {
+        return finish(now, prices, 0);
+    }
+
+    public MiningRound finish(long now, Map<String, Long> prices, long fixedBonus) {
         if (!active()) return this;
-        long base = baseValue(prices);
+        long base = Economy.payout(baseValue(prices), totalMultiplier());
+        long offered = now < endsAt && mine == MineLayout.Mine.IRON.ordinal()
+                ? Math.clamp(fixedBonus, 0, FerroUnstableVein.BONUS) : 0;
+        long paid = Economy.saturatedAdd(base, offered);
         int elapsed = (int) (Math.max(0, Math.min(now, endsAt) - startedAt) / 1000);
         return new MiningRound(id, mine, startedAt, endsAt, capacity, mineMultiplier,
                 equipmentMultiplier, resources, elapsed,
-                Economy.payout(base, totalMultiplier()), false, toolId, toolLevel, cardMultiplier,
-                progressionMultiplier, synergyMultiplier, activeSynergy);
+                paid, false, toolId, toolLevel, cardMultiplier,
+                progressionMultiplier, synergyMultiplier, activeSynergy, paid - base);
     }
 
     public MiningRound sell(String expectedId) {
         if (!pending() || !id.equals(expectedId)) return this;
         return new MiningRound(id, mine, startedAt, endsAt, capacity, mineMultiplier,
                 equipmentMultiplier, resources, duration, payout, true, toolId, toolLevel, cardMultiplier,
-                progressionMultiplier, synergyMultiplier, activeSynergy);
+                progressionMultiplier, synergyMultiplier, activeSynergy, exitBonus);
     }
 }
