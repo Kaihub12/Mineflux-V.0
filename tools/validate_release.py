@@ -1,6 +1,7 @@
 """Confere identidade e integridade do único JAR distribuível."""
 from pathlib import Path
 import os
+import base64, gzip, hashlib
 import re
 import zipfile
 import tomllib
@@ -16,6 +17,9 @@ with zipfile.ZipFile(jars[0]) as jar:
     import json
     from validate_block_textures import NAMES, EXTRA
     names=set(jar.namelist())
+    assert "br/com/mineflux/core/HubUpgrade30.class" in names, "Migração ausente no JAR"
+    mask=gzip.decompress(base64.b64decode(jar.read("mineflux/maps/nexus-v29.b64")))
+    assert hashlib.sha256(mask).hexdigest()=="9e6adaf66580ac24588734c3ab0383916ce28337e63e243e2275a86788784807","Máscara da v29 corrompida"
     for name in NAMES[5:]:
         for folder in ('blockstates','models/block','models/item'):
             assert f'assets/mineflux/{folder}/{name}.json' in names,name

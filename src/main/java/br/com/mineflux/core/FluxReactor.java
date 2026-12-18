@@ -11,9 +11,11 @@ import static br.com.mineflux.core.NexusCandidate.*;
 public final class FluxReactor {
     static final int PLAZA_RADIUS = 28;
     private static final String GRAPHITE = "gray_concrete", RECESS = "black_concrete";
-    private static final String PLATE = "polished_blackstone", BEAM = "cut_copper";
-    private static final String SHELL = "polished_blackstone_bricks";
-    private static final String SOCKET = "waxed_cut_copper", CONDUIT = "waxed_oxidized_cut_copper";
+    private static final String PLATE = "polished_blackstone", RIB = "polished_basalt";
+    private static final String SHELL = "polished_blackstone_bricks", BRASS = "gilded_blackstone";
+    // Convenção do gerador: NexusMaterials converte este marcador em flux_conduit no mundo.
+    private static final String CONDUIT = "waxed_oxidized_cut_copper";
+    private static final String AMBER = "ochre_froglight";
     private static final String GLASS = "light_gray_stained_glass";
 
     static void build(Sink s) {
@@ -24,77 +26,89 @@ public final class FluxReactor {
 
     }
 
+    /** Placas octogonais de fundação, bancadas baixas e soleiras das cinco pontes. */
     private static void plaza(Sink s) {
-        // O piso termina antes dos guarda-corpos. Os cinco caminhos seguem o eixo de cada ponte.
-        for (int x = -PLAZA_RADIUS; x <= PLAZA_RADIUS; x++) for (int z = -PLAZA_RADIUS; z <= PLAZA_RADIUS; z++) {
-            double r = Math.hypot(x, z);
-            if (r > PLAZA_RADIUS) continue;
-            String floor = r < 13 ? PLATE : r < 14 ? STONE : GRAPHITE;
-            if (r >= 14) for (var route : NexusConnections.SEGMENTS) {
-                if (!route.a().equals(NexusConnections.ISLANDS[0]) || route.t(x, z) < 0) continue;
-                double w = Math.abs(route.w(x, z));
-                if (w > 3.5) continue;
-                floor = w > 2.5 ? STONE : TILE;
-                if (w < .6 && r >= 25) floor = r < 26 ? LIGHT : CONDUIT;
-                break;
+        for (int x=-PLAZA_RADIUS; x<=PLAZA_RADIUS; x++) for (int z=-PLAZA_RADIUS; z<=PLAZA_RADIUS; z++) {
+            int r2=x*x+z*z;
+            if (r2>PLAZA_RADIUS*PLAZA_RADIUS) continue;
+            int ax=Math.abs(x), az=Math.abs(z);
+            String floor=PLATE;
+            if (r2>=14*14) {
+                // Fora das pistas: placas de oficina com juntas, sem tapete emissivo.
+                boolean seam=(ax==az || ax>=8 && (az==15 || az==22) || az>=8 && (ax==15 || ax==22));
+                floor=seam ? SHELL : ((ax/7 + az/7) & 1)==0 ? STONE : GRAPHITE;
+                for (var route:NexusConnections.SEGMENTS) {
+                    if (!route.a().equals(NexusConnections.ISLANDS[0]) || route.t(x,z)<0) continue;
+                    double w=Math.abs(route.w(x,z));
+                    if (w>3.5) continue;
+                    int station=(int)Math.round(route.t(x,z));
+                    floor=w<1.5 ? TILE : STONE;
+                    if (w>=2.45) floor=station==16 || station==27 ? AMBER : BRASS;
+                    break;
+                }
             }
-            // Selo de entrada e trilhos de latão embutidos no piso.
-            if (z>=14 && Math.abs(x)+Math.abs(z-20)==6) floor=BRASS;
-            if (z>=17 && z<=22 && (x==20-z || z==18 && Math.abs(x)<=2)) floor="gold_block";
-            s.set(x, F, z, floor);
+            if (z>=17 && z<=22 && ax==z-17) floor=z==17 ? AMBER : BRASS;
+            s.set(x,F,z,floor);
         }
-        disc(s, 0, F + 1, 0, 10, GRAPHITE);
-        disc(s, 0, F + 2, 0, 8, SHELL);
+        // Lajes em escada, abas chanfradas e quatro costelas transmitem a carga aos pilares.
+        for (int x=-11;x<=11;x++) for (int z=-11;z<=11;z++) {
+            int ax=Math.abs(x),az=Math.abs(z),span=Math.max(ax,az),diag=ax+az;
+            if (span<=11 && diag<=16) s.set(x,F+1,z,span==11 || diag==16 ? STONE : GRAPHITE);
+            if (span<=9 && diag<=14) s.set(x,F+2,z,span==9 || diag==14 ? SHELL : PLATE);
+        }
     }
 
     private static void chamber(Sink s) {
-        // Polo inferior e quatro janelas. O eixo central fica aberto até o céu.
-        disc(s,0,F+3,0,8,RECESS);
-        disc(s,0,F+4,0,4,PLATE);
-        disc(s,0,F+4,0,2,SOCKET);
-        s.set(0,F+4,0,PURPLE);
-        for (int sx : new int[]{-1,1}) for (int sz : new int[]{-1,1}) {
-            box(s,6*sx,F+4,6*sz,6*sx,F+25,6*sz,BEAM);
-            box(s,5*sx,F+4,6*sz,5*sx,F+24,7*sz,GLASS);
-            box(s,6*sx,F+4,5*sz,7*sx,F+24,5*sz,GLASS);
+        for (int x=-7;x<=7;x++) for (int z=-7;z<=7;z++) {
+            int ax=Math.abs(x),az=Math.abs(z);
+            if (ax+az<=9) s.set(x,F+3,z,ax==az ? RIB : RECESS);
+            if (Math.max(ax,az)<=3 && ax+az<=4) s.set(x,F+4,z,ax+az==4 ? BRASS : PLATE);
         }
+        s.set(0,F+4,0,PURPLE);
     }
 
-    private static final String BRASS = "raw_gold_block";
-
-    private static void pylon(Sink s, int sx, int sz) {
-        // Ombros escalonados e quatro pontas voltadas para o eixo de contenção.
-        for (int h=1; h<=36; h++) {
-            int d = h<15 ? 8 : h<28 ? 7 : 7-(h-27)/3;
-            int w = h<=4 ? 3 : h<=28 ? 2 : 1;
-            boolean joint = h==4 || h==24 || h==29 || h==35;
-            for (int i=-w;i<=w;i++) for (int j=-w;j<=w;j++) {
-                if (Math.abs(i)+Math.abs(j)>w+1 || Math.hypot(d+i,d+j)>13.3) continue;
-                String m = joint ? SHELL : i==w || j==w ? BEAM : GRAPHITE;
-                if (joint && (i==w && j==0 || j==w && i==0)) m=BRASS;
+    private static void pylon(Sink s,int sx,int sz) {
+        // Quatro torres de compressão, pés largos, seção ranhurada, cabeça em balanço.
+        for (int h=1;h<=36;h++) {
+            int d=h<=7 ? 8 : h<=21 ? 9 : h<=29 ? 8 : 8-(h-29)/3;
+            int w=h<=5 ? 3 : h<=29 ? 2 : 1;
+            boolean flange=h==5 || h==21 || h==25 || h==29 || h==33;
+            for(int i=-w;i<=w;i++) for(int j=-w;j<=w;j++) {
+                if (Math.abs(i)==w && Math.abs(j)==w || (d+i)*(d+i)+(d+j)*(d+j)>13*13) continue;
+                String m=flange ? SHELL : i==0 || j==0 ? RIB : GRAPHITE;
+                if (flange && (i==-w && j==0 || j==-w && i==0)) m=BRASS;
                 s.set(sx*(d+i),F+h,sz*(d+j),m);
             }
-            if (h>=6 && h<=23) {
-                // Losango rúnico em baixo-relevo nas duas faces externas.
-                for (int i=-1;i<=1;i++) {
-                    int dy=Math.abs(h-18);
-                    String rune = dy+2*Math.abs(i)==3 || dy==0 && Math.abs(i)==1 ? CONDUIT : RECESS;
-                    s.set(sx*(d+i),F+h,sz*(d+w),rune);
-                    s.set(sx*(d+w),F+h,sz*(d+i),rune);
-                }
+        }
+        // O tirante diagonal liga os capitéis à carcaça. A luz fica nas juntas.
+        for (int d=7;d<=10;d++) s.set(sx*d,F+25,sz*d,SHELL);
+        s.set(sx*6,F+36,sz*6,AMBER);
+        // Visores rebaixados no canto interno; o visitante enxerga o cristal de frente.
+        for(int h=5;h<=17;h++) {
+            boolean trim=h==5 || h==17;
+            for(int d=6;d<=8;d++){
+                String m=trim ? SHELL : d==8 ? RIB : GLASS;
+                s.set(sx*5,F+h,sz*d,m);
+                s.set(sx*d,F+h,sz*5,m);
             }
-            if (h==36) s.set(sx*d,F+h,sz*d,"pearlescent_froglight");
+            // A longarina mantém a janela soldada ao pé da torre.
+            s.set(sx*6,F+h,sz*8,RIB);
+            s.set(sx*8,F+h,sz*6,RIB);
         }
     }
 
     private static void containmentRing(Sink s) {
+        // Um aro horizontal octogonal, chanfrado. As quatro tomadas são as únicas descargas.
         for (int x=-14;x<=14;x++) for (int z=-14;z<=14;z++) {
-            double r=Math.hypot(x,z);
-            if (r<11 || r>14.5) continue;
-            boolean clamp = x==0 || z==0;
-            s.set(x,F+25,z,clamp ? BRASS : SHELL);
-            s.set(x,F+26,z,clamp ? CONDUIT : "cyan_concrete");
-            s.set(x,F+27,z,clamp ? BRASS : PLATE);
+            int ax=Math.abs(x),az=Math.abs(z),flat=Math.max(ax,az),diag=ax+az;
+            boolean outside=flat>14 || diag>20, opening=flat<12 && diag<17;
+            if(outside || opening)continue;
+            boolean lip=flat==14 || diag==20, inner=flat==11 || diag==16;
+            s.set(x,F+26,z,ax+az==13 && (ax==0 || az==0) ? CONDUIT : lip ? RIB : SHELL);
+            if (!lip && !inner) {
+                s.set(x,F+25,z,PLATE);
+                s.set(x,F+27,z,ax==az ? BRASS : STONE);
+            }
         }
     }
 

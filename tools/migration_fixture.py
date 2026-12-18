@@ -7,7 +7,7 @@ def read(name):
     data=json.JSONDecoder().raw_decode((root/name).read_text(encoding="utf-8").split("const D=",1)[1])[0]
     return data,{(x,y,z):data["palette"][p] for x,y,z,p in struct.iter_unpack(">hhhH",base64.b64decode(data["voxels"]))}
 before,old=read("before.html");after,new=read("after.html")
-assert before["version"] in (24,25,26,27,28) and after["version"]==29
+assert before["version"]==29 and after["version"]==30
 (out/"migration-baseline-version.txt").write_text(str(before["version"]), encoding="utf-8")
 def write(name,items):
     with (out/name).open("w",encoding="utf-8") as f:
@@ -18,7 +18,7 @@ write("migration-baseline.tsv",old.items())
 removed = old.keys() - new.keys()
 added = new.keys() - old.keys()
 replaced = {p for p in old.keys() & new.keys() if old[p] != new[p]}
-assert removed and replaced and (not added if before["version"]==28 else added), "Transições inesperadas do núcleo"
+assert removed and replaced and added, "A reconstrução precisa criar, substituir e remover blocos."
 points = sorted(removed | added | replaced)
 write("migration-before-check.tsv", [(p,old.get(p,"minecraft:air")) for p in points])
 write("migration-after-check.tsv", [(p,new.get(p,"minecraft:air")) for p in points])

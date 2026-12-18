@@ -1,3 +1,13 @@
+## 0.18.0 — Nexus Reforjado (2026-12-18)
+
+- Reconstrói a praça do reator com quatro torres estruturais, um aro de contenção, núcleo suspenso mais compacto e balizas âmbar.
+- Recria a oficina em linha de montagem, o mercado como cais de carga, o arquivo arcano e o santuário de evolução. Mantém NPCs, vitrines, segredos e interações.
+- Redesenha os oito portais com molduras distintas, identificação e marcações de retorno sem alterar seus gatilhos.
+- Substitui a arquitetura das oito minas por pátio de escavação, catedral geódica, fundição, estação congelada, laboratório, escavação de arcos, observatório e reator original. Conserva as duas escadas, o poço de 17 × 17, a saída, os minérios, os tempos e o desbloqueio.
+- Corrige o identificador do minério de quartzo na mina Cósmica para o bloco vanilla, sem mudar a distribuição.
+- O Nexus passa do layout 29 para o 30 e as minas do 4 para o 5. A atualização do Nexus v29 compara blocos por posição e não sobrescreve entidades de bloco nem construções reconhecidas como diferentes.
+- Mantém jogador, inventário, economia e progressão separados do layout e preserva o fluxo de geração das câmaras por rodada.
+
 ## 0.17.0 — Descontinuação do MineFlux Launcher (2026-12-14)
 
 - Removidos launcher próprio, configurador externo de pré-inicialização, automação Mesa/Java/Prism/mods e workflows/testes exclusivos; removida tarefa `performanceTest` do launcher. O mod Java, menu Desemp., cliente e servidor NeoForge, migração de saves e CI principal permanecem. Nenhum mundo ou arquivo local foi apagado. Histórico mantido. CI/JAR e teste real pendentes.

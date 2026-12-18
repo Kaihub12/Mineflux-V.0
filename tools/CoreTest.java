@@ -15,6 +15,7 @@ import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.HubUpgrade30;
 import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.NexusMotion;
 import br.com.mineflux.core.NexusRotors;
@@ -120,6 +121,41 @@ public class CoreTest {
         }
     }
 
+    /** Checa um jogador de dois blocos, sem saltar, voar nem pisar no minério regenerável. */
+    static void groundRoute(MineLayout.Mine mine, Map<String,String> room) {
+        record Cell(int x,int z) {}
+        String air="minecraft:air";
+        int ox=mine.originX(),f=MineLayout.FLOOR,pit=MineLayout.PIT,wall=MineLayout.ROOM;
+        var spawn=mine.spawn();
+        var open=new ArrayDeque<Cell>();
+        var seen=new HashSet<Cell>();
+        int[][] dirs={{1,0},{-1,0},{0,1},{0,-1}};
+        open.add(new Cell(spawn.x(),spawn.z()));
+        while(!open.isEmpty()) {
+            var a=open.remove();
+            int edge=Math.max(Math.abs(a.x()-ox),Math.abs(a.z()));
+            if(edge<=pit || edge>=wall || seen.contains(a)) continue;
+            if(air.equals(room.getOrDefault(key(a.x(),f,a.z()),air)) ||
+                    !air.equals(room.get(key(a.x(),f+1,a.z()))) ||
+                    !air.equals(room.get(key(a.x(),f+2,a.z())))) continue;
+            seen.add(a);
+            for(var d:dirs) open.add(new Cell(a.x()+d[0],a.z()+d[1]));
+        }
+        for(int dx=-1;dx<=1;dx++)
+            check(seen.contains(new Cell(ox+dx,wall-2)) && MineLayout.onExit(mine,ox+dx,f+1,wall-2),
+                    "não há rota plana até a saída "+dx+" em "+mine);
+        for(int side:new int[]{-1,1}) {
+            int z=side*pit, landing=z+side;
+            check(seen.contains(new Cell(ox,landing)), "patamar da escada inacessível "+side+" em "+mine);
+            check(air.equals(room.get(key(ox,f+1,z))) && air.equals(room.get(key(ox,f+2,z))),
+                    "topo da escada obstruído "+side+" em "+mine);
+            String expected="minecraft:ladder[facing="+(side<0?"south":"north")+"]";
+            for(int y=f-MineLayout.DEPTH+1;y<=f;y++)
+                check(expected.equals(room.get(key(ox,y,z))) && !air.equals(room.getOrDefault(key(ox,y,landing),air)),
+                        "degrau ou encosto inválido, lado "+side+", Y="+y+" em "+mine);
+        }
+    }
+
     static void mines() {
         double last = 0;
         for (var mine : MineLayout.Mine.values()) {
@@ -133,6 +169,10 @@ public class CoreTest {
             });
             check(pit.size() == 17 * 17 * 12 - 2 * 12, "poço incompleto: " + pit.size());
             m.putAll(pit);
+            groundRoute(mine,m);
+            if(mine==MineLayout.Mine.COSMIC)
+                check(pit.containsValue("minecraft:nether_quartz_ore") && !pit.containsValue("minecraft:quartz_ore"),
+                        "a Cósmica precisa gerar o minério de quartzo válido do Nether");
             int ox = mine.originX();
             var theme=br.com.mineflux.core.MineTheme.of(mine);
             check(m.get(key(ox+14,MineLayout.FLOOR+4,3)).equals(theme.light),"iluminação temática "+mine);
@@ -153,10 +193,6 @@ public class CoreTest {
                     && m.get(key(sp.x(), sp.y(), sp.z())).equals("minecraft:air"), "spawn " + mine);
             check(!MineLayout.onExit(mine, sp.x(), sp.y(), sp.z()), "spawn na saída");
             check(m.get(key(ox, MineLayout.FLOOR + 1, MineLayout.ROOM - 2)).equals("minecraft:air"), "saída obstruída");
-            for (int y = MineLayout.FLOOR - MineLayout.DEPTH + 1; y <= MineLayout.FLOOR; y++) {
-                check(m.get(key(ox, y, -8)).startsWith("minecraft:ladder") && m.containsKey(key(ox, y, -9)), "escada norte");
-                check(m.get(key(ox, y, 8)).startsWith("minecraft:ladder") && m.containsKey(key(ox, y, 9)), "escada sul");
-            }
             // nada escapa da câmara: caminhar pelo ar a partir do spawn fica dentro dos limites
             Set<String> seen = new HashSet<>();
             Deque<int[]> q = new ArrayDeque<>();
@@ -179,7 +215,7 @@ public class CoreTest {
                 if (!ore.endsWith("_ore")) continue;
                 String drop = switch (ore.replace("_ore", "")) {
                     case "iron" -> "raw_iron"; case "gold" -> "raw_gold"; case "copper" -> "raw_copper";
-                    case "lapis" -> "lapis_lazuli"; default -> ore.replace("_ore", "");
+                    case "lapis" -> "lapis_lazuli"; case "nether_quartz" -> "quartz"; default -> ore.replace("_ore", "");
                 };
                 Long price = Economy.PRICES.get("minecraft:" + drop);
                 check(price != null, "minério sem preço: " + b);
@@ -749,7 +785,7 @@ public class CoreTest {
         check(NexusMaintenance.portalBudget(0)==0&&NexusMaintenance.portalBudget(3)==10,"orçamento portal");
         check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
         var migration=new HashMap<String,String>();
-        for(int previous=0;previous<HubLayout.VERSION;previous++){
+        for(int previous=0;previous<29;previous++){
             migration.clear();NexusMaintenance.migration(previous,(x,y,z,state)->migration.put(key(x,y,z),state));
             if(previous>=11 && previous<=24) {
                 int f=HubLayout.FLOOR;
@@ -781,7 +817,18 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==29,"versão do layout Nexus Reborn");
+        check(HubLayout.VERSION==30 && MineLayout.VERSION==5,"versões da reconstrução");
+        boolean requiresCompare=false;
+        try{NexusMaintenance.migration(29,(x,y,z,b)->{throw new AssertionError("v29 sem leitura do mundo");});}
+        catch(IllegalArgumentException expected){requiresCompare=true;}
+        check(requiresCompare,"v29 exige migração conservadora");
+        int[] unchanged={0};
+        HubUpgrade30.changes(HubUpgrade30::baseline,(x,y,z,b,a)->unchanged[0]++);
+        check(unchanged[0]==0,"mesmo layout sem escritas");
+        var examples=new HashMap<String,String>();
+        HubUpgrade30.changes(s->{HubUpgrade30.baseline(s);s.set(124,120,124,"minecraft:diamond_block");},
+                (x,y,z,b,a)->examples.put(key(x,y,z),b+"|"+a));
+        check(examples.size()==1&&"minecraft:air|minecraft:diamond_block".equals(examples.get(key(124,120,124))),"novo bloco sem expandir migração");
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==36 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
@@ -796,9 +843,24 @@ public class CoreTest {
             check(HubLayout.Sector.at(sec.pos.x(),sec.pos.z())==sec,"detecção de setor "+sec);
             check(MineLayout.hubPortal(sec.pos.x(),sec.pos.y(),sec.pos.z())==null,"setor sobre portal");
         }
+        Set<List<Integer>> silhuetas=new HashSet<>();
         for(var mine:MineLayout.Mine.values()){
             int[] c=MineLayout.portalCenter(mine);
-            for(int dx=-2;dx<=2;dx++)check(MineLayout.hubPortal(c[0]+dx,HubLayout.FLOOR+1,c[1])==mine,"gatilho portal "+mine);
+            int plano=MineLayout.portalPlaneZ(mine), lado=Integer.signum(plano), f=HubLayout.FLOOR;
+            for(int dx=-2;dx<=2;dx++){
+                check(MineLayout.hubPortal(c[0]+dx,f+1,c[1])==mine,"gatilho portal "+mine);
+                check(!air(c[0]+dx,f,c[1]) && air(c[0]+dx,f+1,c[1]) && air(c[0]+dx,f+2,c[1]),"soleira transitável "+mine);
+            }
+            for(int dx=-3;dx<=3;dx++)for(int h=1;h<=10;h++)
+                check(air(c[0]+dx,f+h,plano),"projeção obstruída "+mine);
+            check(at(c[0]-5,f+4,plano).equals(br.com.mineflux.core.NexusMaterials.at(c[0]-5,f+4,plano,br.com.mineflux.core.MineTheme.of(mine).trim)),"placa da mina encoberta "+mine);
+            List<Integer> contorno=new ArrayList<>();
+            for(int dx=-5;dx<=5;dx++){
+                int topo=0;
+                for(int h=13;h<=23;h++)for(int d=0;d<=2;d++)if(!air(c[0]+dx,f+h,plano+lado*d))topo=h;
+                contorno.add(topo);
+            }
+            check(silhuetas.add(contorno),"contorno de portal repetido: "+mine+" "+contorno);
         }
         reactor();
         var workshop=HubLayout.Sector.WORKSHOP.pos;

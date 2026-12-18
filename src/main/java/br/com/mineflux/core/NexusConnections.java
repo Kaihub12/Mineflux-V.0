@@ -60,7 +60,13 @@ public final class NexusConnections {
                 if(!e.deck(x,z))continue;
                 double w=Math.abs(e.w(x,z)),t=e.t(x,z);
                 s.set(x,F-1,z,DARK);s.set(x,F-2,z,TILE);
-                s.set(x,F,z,w<.70?((int)t%4==0?LIGHT:"cyan_stained_glass"):w>3.5?districtTrim(e.b):w>2.4&&((int)t)%5==0?LIGHT:TILE);
+                // Nas radiais, as setas discretas convergem para o Nexus; nos ramais de carga, para o mercado.
+                boolean inbound=e.a==ISLANDS[0] || e.a==ISLANDS[1];
+                int tie=Math.floorMod((int)Math.round(t),16);
+                boolean arrow=inbound && w<=2.35 && Math.abs(tie-w)<.58;
+                String paving=arrow?(w<.7?"ochre_froglight":STONE):w>3.5?districtTrim(e.b):
+                        w>2.4 && tie==8?"ochre_froglight":TILE;
+                s.set(x,F,z,paving);
                 // Continuous side truss rises to deck at island ends, dips in the center.
                 if(w>=3.4){double u=(t-e.start())/(e.end()-e.start());int depth=(int)Math.round(3+10*Math.sin(Math.PI*u));s.set(x,F-depth,z,DARK);s.set(x,F-depth-1,z,((int)t)%5==0?LIGHT:districtTrim(e.b));if(((int)t)%9<=1)for(int y=F-depth;y<F-2;y++)s.set(x,y,z,DARK);}
             }

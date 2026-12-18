@@ -8,7 +8,7 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
@@ -37,7 +37,7 @@ public final class MineLayout {
                 new String[] {"deepslate", "deepslate_lapis_ore", "deepslate_diamond_ore", "deepslate_emerald_ore", "amethyst_block"},
                 new int[] {0, 8, 30, 50, 12}),
         COSMIC(1250000, 660, "minecraft:purpur_block", "minecraft:amethyst_block", "minecraft:end_rod",
-                new String[] {"purpur_block", "quartz_ore", "diamond_ore", "emerald_ore", "amethyst_block"},
+                new String[] {"purpur_block", "nether_quartz_ore", "diamond_ore", "emerald_ore", "amethyst_block"},
                 new int[] {0, 40, 25, 30, 5}),
         FLUX(7500000, 720, "minecraft:oxidized_copper", "minecraft:cyan_concrete", "minecraft:sea_lantern",
                 new String[] {"copper_ore", "deepslate_gold_ore", "deepslate_diamond_ore", "deepslate_emerald_ore", "ancient_debris"},
@@ -154,11 +154,10 @@ public final class MineLayout {
             s.set(ox, y, -PIT, "minecraft:ladder[facing=south]");
             s.set(ox, y, PIT, "minecraft:ladder[facing=north]");
         }
-        supports(mine, s);
-        themedInstallations(mine, s);
-        architecture(mine, s);
-        MineScenery.build(mine,s);
-        MineCathedral.build(mine,s);
+        // A estrutura do poço e as duas escadas já foram colocadas; os
+        // geradores temáticos redesenham somente a câmara e sua circulação.
+        if (!MineRebuildEarly.build(mine,s) && !MineRebuildLate.build(mine,s))
+            throw new IllegalStateException("Mina sem arquitetura: " + mine);
         exit(mine, s);
     }
 

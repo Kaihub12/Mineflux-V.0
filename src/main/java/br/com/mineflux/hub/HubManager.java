@@ -54,7 +54,22 @@ public final class HubManager {
     }
 
     private static void build(ServerLevel level, int previous) {
-        place(level, sink -> NexusMaintenance.migration(previous,sink));
+        if(level.dimension()!=HUB)throw new IllegalStateException("A migração do Nexus só pode escrever no HUB.");
+        if(previous==0){place(level,HubLayout::build);return;}
+        if(previous<29){
+            // Conserva a política histórica até v29; só então aplica o delta da reconstrução.
+            place(level,sink->{NexusMaintenance.legacyCleanup(previous,sink);br.com.mineflux.core.HubUpgrade30.baseline(sink);});
+        }
+        Map<String,BlockState> oldStates=new HashMap<>();
+        place(level,sink->br.com.mineflux.core.HubUpgrade30.changes(HubLayout::build,(x,y,z,oldText,newText)->{
+            var pos=new BlockPos(x,y,z);
+            if(level.getBlockEntity(pos)!=null)return; // baús, sinais, conteúdo e dados adicionados nunca são destruídos
+            var current=level.getBlockState(pos);
+            var old=oldStates.computeIfAbsent(oldText,HubManager::parse);
+            if(current.getBlock()!=old.getBlock())return;
+            if(current.equals(old)||current.equals(Block.updateFromNeighbourShapes(old,level,pos)))
+                sink.set(x,y,z,newText);
+        }));
     }
 
     /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */
@@ -151,6 +166,8 @@ public final class HubManager {
                 style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
                 style.put("item",stack.save(level.registryAccess()));d.load(style);
                 d.addTag("mineflux_nexus_portal_display");d.setInvulnerable(true);
+                d.setCustomName(net.minecraft.network.chat.Component.translatable("mine.mineflux."+br.com.mineflux.core.MineTheme.of(mine).key));
+                d.setCustomNameVisible(true);
                 d.setPos(a.x()+.5,HubLayout.FLOOR+7.1,a.z()+.5);
                 if(MineLayout.portalCenter(mine)[1]>0)d.setYRot(180f);return d;
             }

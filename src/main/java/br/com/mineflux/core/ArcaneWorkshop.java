@@ -4,7 +4,9 @@ import static br.com.mineflux.core.NexusCandidate.*;
 public final class ArcaneWorkshop {
     private static final String IRON="polished_blackstone_bricks", BRASS="yellow_terracotta";
 
-    static void build(Sink s){
+    static void build(Sink s){NexusDistricts.workshop(s);}
+    // Geometria histórica: usada somente pelo cálculo da migração.
+    static void buildV29(Sink s){
         // Nave longitudinal com a entrada no eixo leste-oeste da ponte.
         box(s,-105,F+1,-16,-72,F+1,13,TILE);
         for(int x=-104;x<=-64;x++){
