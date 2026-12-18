@@ -25,6 +25,7 @@ import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.MiningFrenzy;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionData;
+import br.com.mineflux.core.RiftPulse;
 import java.io.PrintWriter;
 import java.util.*;
 
@@ -55,7 +56,7 @@ public class CoreTest {
                 count[0]++;
                 hash[0]=31*hash[0]+Float.hashCode(y);
                 extents[0]=Math.min(extents[0],y);extents[1]=Math.max(extents[1],y);
-                if ((c>>16&255)>170 && (c&255)>231) pulses[0]++;
+                if ((c>>16&255)>190 && (c>>8&255)>140) pulses[0]++;
                 boolean unobstructed=true;
                 for(int step=1;step<=64;step++){
                     double u=step/64.;
@@ -66,13 +67,14 @@ public class CoreTest {
                 }
                 if(unobstructed) visible[0]++;
             });
-            check(count[0]%4==0 && count[0]>=480 && count[0]<900,"malha incompleta ou excessiva");
+            check(count[0]==728,"o pulso não deve adicionar vértices");
             check(extents[1]-extents[0]>=18.9,"fenda pequena demais para ler do spawn");
             check(pulses[0]>=20 && pulses[0]<=90,"o pulso deve destacar só a fissura");
             check(visible[0]*10>=count[0]*9,"alguma pinça oculta a fenda vista do spawn");
             frames.add(hash[0]);
         }
         check(frames.size()>100,"levitação congelada");
+        riftPulse();
         check(at(-104,f+20,16).equals("minecraft:ochre_froglight"),"coletor da fundição");
         check(at(12,f+12,88).equals("minecraft:light_blue_stained_glass"),"lanternim do mercado");
         check(java.util.stream.IntStream.rangeClosed(15,40).anyMatch(h -> !air(0,f+h,-108)),"crista atrás da ponte norte");
@@ -109,6 +111,55 @@ public class CoreTest {
             }
         }
         check(lights < 160, "excesso de blocos luminosos no reator e piso");
+    }
+
+    static void riftPulse() {
+        double far=34*34;
+        var spawn=HubLayout.SPAWN;
+        double radius=spawn.x()*spawn.x()+spawn.z()*spawn.z();
+        double floor=spawn.y()-HubLayout.FLOOR;
+        check(RiftPulse.influence(radius,floor,3,true)==1,"o ponto de chegada deve perceber o efeito");
+        check(RiftPulse.influence(radius,floor,1,true)==.44,"perfil médio reduz o pulso");
+        check(RiftPulse.influence(radius,floor,0,true)==0 && RiftPulse.influence(radius,floor,3,false)==0,
+                "intensidade zero ou movimento desligado não produzem pulso");
+        check(RiftPulse.influence(far,floor,3,true)==0 && RiftPulse.influence(radius,22,3,true)==0,
+                "o pulso não vaza para longe nem para andares acima");
+        for(int r=25;r<=34;r++)
+            check(RiftPulse.influence(r*r,floor,3,true)<RiftPulse.influence((r-1)*(r-1),floor,3,true),
+                    "atenuação contínua de alcance");
+
+        check(RiftPulse.sample(35,.18)>RiftPulse.sample(35,.84)
+                && RiftPulse.sample(58,.84)>RiftPulse.sample(58,.18),"crista deve subir pela fissura");
+        for(int i=0;i<=10;i++){
+            double h=i/10.;
+            check(RiftPulse.sample(0,h)==0 && RiftPulse.sample(120,h)==0 && RiftPulse.sample(103,h)==0,
+                    "repouso sem salto entre ciclos");
+            for (int t=0;t<RiftPulse.PERIOD;t++){
+                double a=RiftPulse.sample(t,h),b=RiftPulse.sample(t+1,h);
+                check(a>=0 && a<=1 && Math.abs(b-a)<.20,"envoltória do pulso fora dos limites suaves");
+            }
+        }
+
+        var arrival=new RiftPulse.Arrival();
+        arrival.update(10,far,floor,3,true);
+        check(arrival.phase(20,0)==0,"longe não arma a cena");
+        arrival.update(100,radius,floor,3,true);
+        check(arrival.phase(142,.25)==42.25 && arrival.phase(220,0)==0,"onda local cíclica após a chegada");
+        arrival.update(143,29*29,floor,3,true);
+        check(arrival.phase(144,0)==44,"atravessar faixa suave não reinicia");
+        arrival.update(150,far,floor,3,true);
+        arrival.update(160,radius,floor,3,true);
+        check(arrival.phase(165,0)==5,"pode repetir ao voltar");
+        arrival.update(166,radius,floor,3,false);
+        check(arrival.phase(167,0)==0,"desligar movimento limpa o pulso anterior");
+
+        // A fase do pulso não modifica a malha estática nos modos sem efeitos.
+        List<Integer> rest=new ArrayList<>(), disabled=new ArrayList<>(), active=new ArrayList<>();
+        br.com.mineflux.core.LivingCore.draw(30,0,0,(x,y,z,c)->rest.add(Objects.hash(x,y,z,c)));
+        br.com.mineflux.core.LivingCore.draw(30,45,0,(x,y,z,c)->disabled.add(Objects.hash(x,y,z,c)));
+        br.com.mineflux.core.LivingCore.draw(30,45,1,(x,y,z,c)->active.add(Objects.hash(x,y,z,c)));
+        check(rest.equals(disabled) && !rest.equals(active) && rest.size()==active.size(),
+                "mudança de fase apenas com força positiva e sem ampliar custo de vértices");
     }
 
     static void training(){
@@ -788,6 +839,12 @@ public class CoreTest {
         check(Economy.saturatedAdd(Long.MAX_VALUE, 5) == Long.MAX_VALUE, "overflow");
 
         HubLayout.build((x, y, z, b) -> W.put(key(x, y, z), b));
+        // Regressão real do servidor em 0.19: não prefixar minecraft: em ID já qualificado.
+        for(String state:new HashSet<>(W.values())){
+            String block=state.split("\\[",2)[0];
+            check(block.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"),"ID de bloco não qualificado ou duplicado: "+state);
+        }
+
         blockIds(W.values(),"Nexus");
         check(W.containsValue("mineflux:flux_reinforced_frame") &&
                 W.containsValue("mineflux:flux_hazard_panel"),"materiais próprios da Fenda");
@@ -858,8 +915,8 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==31,"versão da reconstrução do Nexus");
-        for(int version:new int[]{29,30}) {
+        check(HubLayout.VERSION==32&&MineLayout.VERSION==7,"versões de layout 0.20");
+        for(int version:new int[]{29,30,31}) {
             boolean requiresCompare=false;
             try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}
             catch(IllegalArgumentException expected){requiresCompare=true;}

@@ -155,11 +155,8 @@ public final class MineManager {
         player.getInventory().add(ServicePickaxe.bind(tool, id));
         show(player, false);
         PowerState.send(player, id, chamber.powers());
-        player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.3F);
-        player.playNotifySound(SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.25F, 1.25F);
-        HubLayout.Point entryPos = chamber.mine().spawn();
-        level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.PORTAL, false,
-                entryPos.x() + chamber.offset() + 0.5, entryPos.y() + 1.0, entryPos.z() + 0.5, 24, 0.4, 0.7, 0.4, 0.08);
+        // A assinatura é individual, sem tocar novamente ao regenerar o poço.
+        MineArrival.play(player, chamber.mine());
     }
 
     private static boolean occupied(Map<UUID, Chamber> active, int x) {

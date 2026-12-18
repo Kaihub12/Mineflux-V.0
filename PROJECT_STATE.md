@@ -1,3 +1,13 @@
+## 0.20.0 — Travessia (2026-12-18)
+
+Base: `47646c9`. O pedido foi avançar além da 0.19.0. Nesta etapa, a prioridade é o enquadramento e o feedback ao chegar, não a altura. Há duas vistas laterais na chegada do Nexus, orientação no terminal, pulso restrito à proximidade e cenografia de entrada nas oito minas. A identificação e o som são pontuais, sem repetição em cada regeneração do poço. A planta de jogo, permissões, equipamento, progressão e saves do jogador não foram alterados.
+
+Migrações isoladas mantêm três snapshots publicados, conforme origem. A geometria comparativa é uma projeção dos blocos reais e não comprova iluminação, áudio ou desempenho no cliente. NeoForge em CI valida os estados emitidos pelas oito minas na migração v31.
+
+A suíte CoreTest, as simulações ArcanaSim, as 87 verificações dos distritos, as rotas e os identificadores dos blocos passaram no Java 21 local. Também foram comparados o enquadramento de chegada e os deltas dos snapshots. Gradle completo indisponível localmente por falha no download da distribuição; execução NeoForge e verificação do JAR dependem do CI. Não houve execução no cliente.
+
+A primeira CI da 0.20.0 detectou um nome de som que não existe no mapeamento do Minecraft 1.21.1. A Abissal agora reutiliza o grave de bloco musical já empregado pelo mod. A revisão corrigida deve repetir compilação, JAR e migrações.
+
 ## 0.19.0 — A Fenda (2026-12-18)
 
 Base: `9c448ab`. Lucca avaliou a 0.18.0 como conservadora. Nesta entrega, o alvo não é trocar a paleta: são formas e diferenças de altura reconhecíveis. A praça mantém a implantação, mas as pinças e o mineral inclinado substituem o anel; os portais e os quatro distritos alcançam o horizonte do salão; a caixa visual das minas ganha mais 6 blocos de cada lado e mais 14 de altura. A borda com vidro conserva a circulação jogável original.

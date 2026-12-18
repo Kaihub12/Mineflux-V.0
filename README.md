@@ -1,4 +1,12 @@
-# MineFlux 0.19.0 — A Fenda
+# MineFlux 0.20.0 — Travessia
+
+Uma atualização para o ponto de vista do jogador. O acesso pela ponte sul agora enquadra a Fenda, com dois pontos laterais de observação. A Fenda ganha um pulso localizado que respeita o modo visual. A ponte leste usa sinais de piso e símbolos próprios para guiar aos oito portais; cada mina ganhou um primeiro enquadramento e uma assinatura sonora ao chegar.
+
+O poço 17 × 17, as duas escadas, saídas, consumo e progressão são os mesmos. Instale o JAR validado na instância Minecraft 1.21.1 / NeoForge 21.1 / Java 21 existente, sem launcher próprio. Teste primeiro uma cópia do mundo.
+
+A assinatura da mina Abissal usa um som grave já disponível no Minecraft 1.21.1.
+
+## MineFlux 0.19.0 — A Fenda
 
 A atualização dá escala de monumento aos marcos do Nexus e às oito minas, sem mudar a progressão. No centro, duas pinças industriais enquadram uma fenda violeta inclinada. O terminal ganhou oito silhuetas altas, a Oficina um pórtico de montagem, o Mercado um guindaste, o Arquivo uma ampulheta de vitral e a Evolução uma copa acima do terreno.
 

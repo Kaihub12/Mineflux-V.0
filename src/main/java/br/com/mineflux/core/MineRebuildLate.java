@@ -7,7 +7,7 @@ final class MineRebuildLate {
             OBSIDIAN="minecraft:obsidian", CRYING="minecraft:crying_obsidian", AMETHYST="minecraft:amethyst_block",
             GILT="minecraft:gilded_blackstone", ANCIENT="minecraft:chiseled_deepslate",
             STEEL="mineflux:steel_casing", BEAM="mineflux:flux_reinforced_frame", PIPE="mineflux:flux_pipe",
-            PLATE="mineflux:flux_steel_tiles", HAZARD="mineflux:hazard_stripe", LENS="minecraft:tinted_glass",
+            PLATE="mineflux:flux_steel_tiles", HAZARD="mineflux:hazard_stripe",
             RAIL="minecraft:iron_bars", CHAIN="minecraft:chain", FRAME="mineflux:flux_reactor_shell",
             CONDUIT="mineflux:flux_conduit", PALE="minecraft:light_gray_stained_glass";
 
@@ -20,6 +20,7 @@ final class MineRebuildLate {
             case FLUX -> {p.cladding(TILE,DARK); rupture(p);}
             default -> {return false;}
         }
+        MineLateArrival.build(mine,sink);
         p.routeMarkers();
         return true;
     }
@@ -158,9 +159,9 @@ final class MineRebuildLate {
         p.set(0,9,0,p.light);p.set(0,17,0,p.light);
     }
 
-    /** O tubo tem 31 blocos ponta a ponta. Costelas interrompidas mostram o céu atrás da cúpula. */
+    /** Costelas interrompidas mostram o céu por trás da cúpula; a objetiva está no eixo de chegada. */
     private static void observatory(Room p) {
-        String barrel="minecraft:polished_blackstone_bricks", ring="minecraft:polished_basalt[axis=x]",
+        String barrel="minecraft:polished_blackstone_bricks",
             glass="minecraft:purple_stained_glass", pale="minecraft:white_stained_glass";
         for(int[] dir:new int[][]{{0,1},{1,1},{1,0},{1,-1},{0,-1},{-1,-1},{-1,0},{-1,1}}) {
             int dx=dir[0],dz=dir[1],limit=dx!=0&&dz!=0?13:18;
@@ -186,23 +187,8 @@ final class MineRebuildLate {
         }
         p.box(-17,1,-7,-13,8,0,BASALT);
         p.box(-16,9,-6,-12,14,-1,BEAM);
-        p.box(-13,13,-6,-4,15,-1,STEEL);
-        // Eixo ascendente do tubo, ombros, flanges e lente apontada para a fenda no setor leste.
-        for(int x=-15;x<=15;x++) {
-            int h=20+Math.floorDiv(x,2);
-            int r=x>=10?5:x>=-5?4:3;
-            boolean collar=x==-15||x==-9||x==0||x==9||x>=13;
-            for(int dy=-r;dy<=r;dy++)for(int dz=-r;dz<=r;dz++) {
-                int d=dy*dy+dz*dz;
-                if(d>r*r+1)continue;
-                if(x==15) p.set(x,h+dy,-3+dz,d>=17?ring:d>=5?glass:d>1?LENS:p.light);
-                else if(d>=(r-1)*(r-1)) p.set(x,h+dy,-3+dz,collar?ring:barrel);
-            }
-        }
-        p.box(-5,15,1,0,17,2,BEAM);
-        p.box(-5,15,-8,0,17,-7,BEAM);
-        p.box(-6,18,-3,-1,19,2,STEEL);
-        p.box(0,18,0,0,20,0,CHAIN);
+        p.box(-16,14,-14,-14,15,-5,STEEL);
+        p.box(-16,13,-5,-12,15,-1,STEEL);
     }
 
     /** O Nexus é uma cópia contida: aqui as garras da matriz sustentam o que restou do anel. */

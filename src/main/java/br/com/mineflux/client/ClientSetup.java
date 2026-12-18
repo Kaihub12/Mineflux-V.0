@@ -125,6 +125,7 @@ public final class ClientSetup {
         ImpactEffects.tick();
         CardWall.tick(mc);
         NexusLiving.tick(mc);
+        CoreRenderer.tick(mc);
         FluxAtmosphere.tick(mc);
         Hud.tickTutorial(mc);
         if (mc.player == null) return;

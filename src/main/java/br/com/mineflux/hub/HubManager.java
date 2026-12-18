@@ -105,7 +105,7 @@ public final class HubManager {
         if(level.dimension()==HUB)com.mojang.logging.LogUtils.getLogger().info("MineFlux HUB: {} chunks, {} escritas, {} blocos inalterados, {} ms",chunks.size(),writes,skipped,(System.nanoTime()-started)/1_000_000);
     }
 
-    private static BlockState parse(String text) {
+    static BlockState parse(String text) {
         try {
             return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), text, false).blockState();
         } catch (CommandSyntaxException e) {

@@ -48,8 +48,39 @@ final class MineRebuildEarly {
             put(14,4,3,light);
         }
 
+        // O jogador chega em z=10, de frente para -z. A placa em V abre para as
+        // duas galerias laterais, não para o poço. É tinta no piso, sem degraus.
+        void arrivalDeck(String stripe,String edging,String lamp) {
+            for(int side:new int[]{-1,1}) {
+                for(int a=1;a<=13;a++){
+                    int x=side*a;
+                    int z=a<5?10:9;
+                    put(x,0,z,a==6||a==11?lamp:stripe);
+                    put(x,0,z+1,edging);
+                }
+                // Balizas nos cantos, não sobre o gatilho de saída em z=12.
+                for(int z:new int[]{5,0,-5,-10}) put(side*11,0,z,lamp);
+            }
+        }
+
         void excavator() {
             galleryFloor("polished_andesite","deepslate_tiles","polished_basalt","shroomlight");
+            arrivalDeck("yellow_terracotta","polished_deepslate","shroomlight");
+            // 1º plano: garras do ponto de inspeção, afastadas dos olhos e da cabeça.
+            for(int side:new int[]{-1,1}) {
+                int x=side*5;
+                box(x-1,4,6,x+1,7,7,"polished_deepslate");
+                box(x,6,6,x,15,6,"iron_block");
+                put(x-side,4,7,"shroomlight");
+                put(x-side,5,7,"yellow_concrete");
+                box(Math.min(side*5,side*14),13,6,Math.max(side*5,side*14),13,7,"polished_deepslate");
+            }
+            // 2º plano: os berços de carga dirigem a vista para o braço, sem bloquear o poço.
+            for(int z:new int[]{1,-4,-9}) {
+                box(-13,4,z-1,-11,5,z+1,"polished_deepslate");
+                box(-13,6,z,-11,6,z,"iron_block");
+                put(-11,5,z+1,"shroomlight");
+            }
             // A máquina fica no recuo noroeste. As duas esteiras deixam o chassi vazado.
             for(int axle:new int[]{-18,-15}) {
                 box(axle-1,2,-17,axle+1,4,-5,"deepslate_tiles");
@@ -70,6 +101,10 @@ final class MineRebuildEarly {
             }
             box(-17,13,-9,-14,16,-6,"polished_deepslate");
             box(-16,14,-6,-15,15,-6,"light_blue_stained_glass");
+            // O indicador azul no plano baixo deixa ler a cabine sem olhar para cima.
+            box(-16,9,-7,-12,10,-7,"light_blue_stained_glass");
+            box(-16,9,-8,-12,10,-8,"sea_lantern");
+            put(-14,8,-7,"iron_block");
             box(-14,14,-8,-14,15,-7,"light_blue_stained_glass");
             box(-18,17,-10,-14,17,-5,"yellow_terracotta");
             put(-14,14,-6,"shroomlight");
@@ -78,27 +113,30 @@ final class MineRebuildEarly {
             for(int offset:new int[]{-1,1}) {
                 beam(-14,12,-14+offset,-7,30,-9+offset,1,"yellow_terracotta");
                 beam(-7,30,-9+offset,2,29,-5+offset,1,"yellow_terracotta");
-                beam(2,29,-5+offset,5,18,-4+offset,1,"polished_deepslate");
+                beam(2,29,-5+offset,5,16,-9+offset,1,"polished_deepslate");
                 beam(-13,11,-16+offset,-6,24,-12+offset,0,"iron_block");
                 beam(-13,11,-16+offset,-10,17,-14+offset,1,"polished_basalt");
                 beam(-7,29,-9+offset,-1,25,-7+offset,0,"iron_block");
             }
-            for(var joint:new int[][]{{-14,13,-14},{-7,30,-9},{2,29,-5},{5,18,-4}}) {
+            for(var joint:new int[][]{{-14,13,-14},{-7,30,-9},{2,29,-5},{5,16,-9}}) {
                 box(joint[0]-1,joint[1]-1,joint[2]-3,joint[0]+1,joint[1]+1,joint[2]+3,"polished_deepslate");
                 box(joint[0],joint[1],joint[2]-3,joint[0],joint[1],joint[2]+3,"iron_block");
             }
             put(-7,32,-9,"shroomlight");
             // Pá aberta para a galeria. Dentes independentes mostram o vazio por dentro.
-            box(2,15,-7,8,17,-6,"polished_deepslate");
-            box(2,13,-6,8,15,-5,"polished_deepslate");
-            box(2,12,-5,8,12,-2,"smooth_stone");
-            for(int x:new int[]{2,8}) box(x,13,-5,x,16,-2,"yellow_terracotta");
-            for(int x=2;x<=8;x+=2) {
-                put(x,12,-1,"iron_block");
-                put(x,11,0,"iron_block");
-                put(x,12,0,"iron_block");
+            box(2,13,-11,8,15,-10,"polished_deepslate");
+            box(2,11,-10,8,13,-9,"polished_deepslate");
+            box(2,10,-9,8,10,-6,"smooth_stone");
+            for(int x:new int[]{2,8}) {
+                box(x,11,-9,x,14,-6,"yellow_terracotta");
+                put(x,11,-6,"shroomlight");
             }
-            put(5,15,-3,"shroomlight");
+            for(int x=2;x<=8;x+=2) {
+                put(x,10,-5,"iron_block");
+                put(x,9,-4,"iron_block");
+                put(x,10,-4,"iron_block");
+            }
+            put(5,12,-7,"shroomlight");
 
             // Rochas em patamares e carregamento a leste, menores que a máquina.
             for(int x=-18;x<=18;x++) for(int h=3;h<=34;h++) {
@@ -115,6 +153,20 @@ final class MineRebuildEarly {
 
         void geode() {
             galleryFloor("smooth_basalt","polished_deepslate","calcite","sea_lantern");
+            arrivalDeck("amethyst_block","smooth_basalt","sea_lantern");
+            // Dentes de calcita em primeiro plano, com a navalha roxa voltada à câmera.
+            for(int side:new int[]{-1,1}) {
+                for(int h=4;h<=13;h++){
+                    int x=side*(4+(h-4)/4);
+                    box(x-1,h,6,x+1,h,7,"calcite");
+                    put(x,h,7,h%4==0?"sea_lantern":"amethyst_block");
+                }
+                beam(side*6,13,6,side*15,24,6,0,"smooth_basalt");
+                // Facetas de transição em segundo plano mantêm livre o eixo óptico.
+                beam(side*12,4,2,side*9,11,-5,1,"smooth_basalt");
+                beam(side*11,5,2,side*8,11,-5,0,"amethyst_block");
+                put(side*10,8,-2,"sea_lantern");
+            }
             // Costelas de 37 blocos no vão: piso junto às paredes, corredor central sempre livre.
             for(int z:new int[]{-13,0,13}) for(int side:new int[]{-1,1}) {
                 box(side*18,2,z-1,side*18,18,z+1,"smooth_basalt");
@@ -139,11 +191,14 @@ final class MineRebuildEarly {
                 if(depth>=49&&depth<58&&h%3==0) put(x,h,z+1,"calcite");
             }
             // Prisma facetado: afunila no ápice inferior, e balizas surgem nas arestas.
-            shard(0,9,0,7,24,0);
+            shard(0,8,-6,7,26,0);
             shard(-12,12,-12,4,22,2);
             shard(12,14,-13,4,20,-2);
-            put(0,9,0,"sea_lantern");
-            put(0,17,0,"sea_lantern");
+            put(0,8,-6,"sea_lantern");
+            for (int h=10;h<=19;h+=3) {
+                int r=Math.min(7,Math.min((h-8)/2,1+(34-h)/3));
+                put(0,h,-6+r,"sea_lantern");
+            }
             for(int side:new int[]{-1,1}) for(int z:new int[]{-15,-7,6,13}) {
                 int h=7+Math.floorMod(z+side,5);
                 box(side*17,3,z,side*17,h,z,"amethyst_block");
@@ -169,15 +224,33 @@ final class MineRebuildEarly {
 
         void furnace() {
             galleryFloor("nether_bricks","polished_blackstone","red_nether_bricks","shroomlight");
+            arrivalDeck("red_nether_bricks","polished_blackstone","shroomlight");
+            // Dutos no limiar: metal escuro, com uma junta laranja para cada lado.
+            for(int side:new int[]{-1,1}) {
+                int x=side*5;
+                box(x-1,4,6,x+1,6,8,"polished_blackstone");
+                box(x,6,7,x,14,7,"gilded_blackstone");
+                put(x-side,5,8,"orange_stained_glass");
+                put(x-side,5,7,"shroomlight");
+                box(Math.min(x,side*13),13,6,Math.max(x,side*13),14,7,"polished_blackstone_bricks");
+                // Os respiradouros baixos seguem para a boca, não para o caminho do jogador.
+                for(int z:new int[]{2,-4,-10}){
+                    box(side*12,4,z-1,side*12,6,z+1,"gilded_blackstone");
+                    put(side*12,5,z+1,"orange_stained_glass");
+                    put(side*12,5,z,"shroomlight");
+                }
+            }
             // A boca é um vão recuado em vez de textura na parede. Todo o material quente é sólido.
             for(int h=3;h<=31;h++) {
                 int w=h<=20?13:13-(h-20)/2;
                 for(int x=-w;x<=w;x++) {
                     int recess=Math.min(w-Math.abs(x),Math.min(h-3,31-h));
                     if(recess>=4) {
-                        put(x,h,-18,(Math.abs(x)<6-(h-6)/6 ||
-                            Math.floorMod(x*x+3*h,13)<4)?"shroomlight":"red_nether_bricks");
-                        put(x,h,-17,(h<10||Math.abs(x)<4)?"orange_stained_glass":"red_stained_glass");
+                        int flow=x-Math.floorDiv(h-11,3);
+                        boolean bright=Math.abs(flow)<=1 || Math.abs(flow+6)<=1 && h<20 ||
+                                Math.abs(flow-5)<=1 && h<15;
+                        put(x,h,-18,bright?"shroomlight":"red_nether_bricks");
+                        put(x,h,-17,bright?"orange_stained_glass":"red_stained_glass");
                         if(Math.abs(x)==7&&h<19) put(x,h,-16,"polished_blackstone_bricks");
                     } else {
                         box(x,h,-18,x,h,-13+(recess/2),recess<=1?"polished_blackstone":
@@ -212,6 +285,25 @@ final class MineRebuildEarly {
 
         void glacier() {
             galleryFloor("smooth_quartz","polished_andesite","smooth_stone","sea_lantern");
+            arrivalDeck("blue_ice","smooth_quartz","sea_lantern");
+            // Piso continua áspero nos corredores; as duas faixas azuis são de vidro,
+            // sem o deslizamento de um bloco de gelo onde o jogador entra.
+            for(int side:new int[]{-1,1}) {
+                for(int a=1;a<=13;a++) if(a!=6&&a!=11)
+                    put(side*a,0,a<5?10:9,"light_blue_stained_glass");
+                int x=side*5;
+                box(x-1,4,6,x+1,7,7,"smooth_quartz");
+                put(x-side,4,7,"light_blue_stained_glass");
+                put(x-side,4,6,"sea_lantern");
+                box(x,6,7,x,14,7,"packed_ice");
+                box(Math.min(x,side*13),13,6,Math.max(x,side*13),14,7,"polished_deepslate");
+            }
+            // Segundo plano: uma lasca da fratura à direita e suportes baixos à esquerda.
+            beam(13,4,1,8,10,-7,1,"packed_ice");
+            beam(12,5,0,7,10,-7,0,"blue_ice");
+            put(8,11,-7,"sea_lantern");
+            box(-13,4,-3,-11,6,-3,"polished_deepslate");
+            put(-11,5,-2,"sea_lantern");
             // Parede quebrada em diagonais: o rasgo irregular recua e mostra estratos azuis.
             for(int x=-19;x<=19;x++) for(int h=3;h<=36;h++) {
                 int seam=10-h/2+Math.floorMod(h,9)/2;
@@ -224,24 +316,24 @@ final class MineRebuildEarly {
                         (x+2*h+k)%11==0?"blue_ice":h>31||Math.floorMod(h+x/3,8)==0?"snow_block":"packed_ice");
                 if(d==flare) put(x,h,z+1,h%4==0?"light_blue_stained_glass":"blue_ice");
             }
-            // A estação humana atravessa a fratura: casco, vigas e cabine aquecida em contraste.
+            // A estação cruza a fratura abaixo da linha do teto: a janela inteira entra no visor.
             for(int x:new int[]{-16,-8,0}) {
-                box(x-1,3,-13,x+1,9,-12,"polished_deepslate");
-                beam(x,6,-13,x,12,-9,0,"iron_block");
-                beam(x,6,-13,x+3,10,-13,0,"polished_andesite");
+                box(x-1,3,-13,x+1,6,-12,"polished_deepslate");
+                beam(x,4,-13,x,9,-9,0,"iron_block");
+                beam(x,4,-13,x+3,7,-13,0,"polished_andesite");
             }
-            box(-18,10,-14,4,11,-9,"polished_deepslate");
-            box(-17,12,-14,3,18,-10,"smooth_quartz");
-            box(-18,19,-15,4,19,-9,"polished_deepslate");
-            box(-16,20,-13,2,20,-10,"smooth_quartz");
-            box(-17,12,-9,3,12,-9,"orange_terracotta");
-            box(-17,17,-9,3,17,-9,"orange_terracotta");
+            box(-18,7,-14,4,8,-9,"polished_deepslate");
+            box(-17,9,-14,3,15,-10,"smooth_quartz");
+            box(-18,16,-15,4,16,-9,"polished_deepslate");
+            box(-16,17,-13,2,17,-10,"smooth_quartz");
+            box(-17,9,-9,3,9,-9,"orange_terracotta");
+            box(-17,14,-9,3,14,-9,"orange_terracotta");
             for(int x=-16;x<=2;x++) {
-                box(x,13,-9,x,16,-9,x%5==0?"polished_deepslate":"yellow_stained_glass");
-                if(x%5!=0) box(x,14,-10,x,15,-10,"shroomlight");
+                box(x,10,-9,x,13,-9,x%5==0?"polished_deepslate":"yellow_stained_glass");
+                if(x%5!=0) box(x,11,-10,x,12,-10,"shroomlight");
             }
             // Antena acima da estação; três sondas com refletores dos lados da geleira.
-            box(-14,20,-11,-14,30,-11,"polished_deepslate");
+            box(-14,17,-11,-14,30,-11,"polished_deepslate");
             box(-18,27,-11,-10,27,-11,"iron_block");
             put(-14,31,-11,"sea_lantern");
             for(int z:new int[]{-9,2,12}) {
