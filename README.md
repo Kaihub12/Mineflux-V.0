@@ -1,4 +1,10 @@
-# MineFlux 0.20.0 — Travessia
+# MineFlux 0.21.0 — Veios do Nexus
+
+O Nexus passa a parecer uma estação escavada numa formação rochosa: seis fundações próprias, apoios de ponte integrados à rocha, cortes sob o piso e estratos que continuam entre os distritos. Ferro, Cristal, Magma, Glacial, Radioativa, Abissal, Cósmica e Fluxo usam seções arquitetônicas diferentes, não variantes de um mesmo salão. O percurso e o volume de mineração permanecem.
+
+Consulte o [diagnóstico e guia técnico](docs/VEIOS_DO_NEXUS.md) para mapa, limites e validações. Minecraft 1.21.1, NeoForge 21.1, Java 21. Use a instância existente e teste numa cópia do mundo. Não há launcher próprio nem comandos necessários para o fluxo normal.
+
+## MineFlux 0.20.0 — Travessia
 
 Uma atualização para o ponto de vista do jogador. O acesso pela ponte sul agora enquadra a Fenda, com dois pontos laterais de observação. A Fenda ganha um pulso localizado que respeita o modo visual. A ponte leste usa sinais de piso e símbolos próprios para guiar aos oito portais; cada mina ganhou um primeiro enquadramento e uma assinatura sonora ao chegar.
 

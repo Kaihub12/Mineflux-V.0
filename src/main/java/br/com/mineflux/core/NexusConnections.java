@@ -81,16 +81,21 @@ public final class NexusConnections {
         }
     }
     static void paths(NexusCandidate.Sink s){
-        // Inlaid ring promenades and axial walkways; buildings may overwrite their own floor later.
-        for(var a:ISLANDS)for(int x=a.x-a.r+3;x<=a.x+a.r-3;x++)for(int z=a.z-a.r+3;z<=a.z+a.r-3;z++){
-            double r=Math.hypot(x-a.x,z-a.z);
-            if(r>a.r-3)continue;
-            if(Math.abs(r-(a.r-7))<=2||Math.abs(x-a.x)<=2||Math.abs(z-a.z)<=2){
-                s.set(x,F,z,Math.abs(r-(a.r-7))<.55||x==a.x||z==a.z?COPPER:TILE);
-                if((x==a.x||z==a.z)&&Math.floorMod(x+z,8)==0)s.set(x,F,z,LIGHT);
+        // Juntas retas seguem muros e ligações. O piso circular continua como limite lógico, não como desenho.
+        for(int i=0;i<ISLANDS.length;i++){
+            var a=ISLANDS[i];
+            for(int u=-a.r+3;u<=a.r-3;u++)for(int v=-a.r+3;v<=a.r-3;v++){
+                if(Math.hypot(u,v)>a.r-3)continue;
+                int k=(i%2==0?u:v),j=(i%2==0?v:u);
+                boolean edge=k==-a.r+7 || k==a.r-9 || j==-a.r+8;
+                boolean axis=Math.abs(u)<=2 || Math.abs(v)<=2;
+                if(!edge&&!axis)continue;
+                boolean lamp=axis&&(u==0||v==0)&&Math.floorMod(u+v+i,10)==0;
+                s.set(a.x+u,F,a.z+v,lamp?"ochre_froglight":edge?"polished_blackstone_bricks":TILE);
             }
         }
     }
+
     static void build(NexusCandidate.Sink s){for(var a:ISLANDS)island(s,a);paths(s);bridges(s);}
     static boolean occupied(Map<NexusCandidate.P,String> w,int x,int y,int z){return w.containsKey(new NexusCandidate.P(x,y,z));}
     static boolean stand(Map<NexusCandidate.P,String> w,NexusCandidate.P p){return occupied(w,p.x(),p.y()-1,p.z())&&!occupied(w,p.x(),p.y(),p.z())&&!occupied(w,p.x(),p.y()+1,p.z());}

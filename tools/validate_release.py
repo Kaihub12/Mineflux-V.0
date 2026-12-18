@@ -22,6 +22,7 @@ with zipfile.ZipFile(jars[0]) as jar:
         29: "9e6adaf66580ac24588734c3ab0383916ce28337e63e243e2275a86788784807",
         30: "9eed5dd475a3af1a38a43efbeb5539f4a1beca7a7a64f18ecfbf603bf00dfb25",
         31: "b1eb5849683cebdacf3dcf1301dfa620d84a28559832947def989da5000fc999",
+        32: "d8b3ff4ae0f1693812cb165e606e3c433f7829a6f073588e2c269e8222a294e8",
     }.items():
         mask=gzip.decompress(base64.b64decode(jar.read(f"mineflux/maps/nexus-v{revision}.b64")))
         assert hashlib.sha256(mask).hexdigest()==expected,f"Máscara da v{revision} corrompida"

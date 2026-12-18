@@ -77,11 +77,18 @@ public final class MigrationSmoke {
     private static void checkMineStates(){
         var seen=new java.util.HashSet<String>();
         for(var mine:br.com.mineflux.core.MineLayout.Mine.values()){
+            var roomStates=new java.util.TreeSet<String>();
+            int[] writes={0};
             HubLayout.Sink validate=(x,y,z,state)->{
+                writes[0]++;
+                roomStates.add(state);
                 if(seen.add(state)) HubManager.parse(state);
             };
             br.com.mineflux.core.MineLayout.buildRoom(mine,validate);
             br.com.mineflux.core.MineLayout.fillPit(mine,42L,validate);
+            require(writes[0]>10000&&roomStates.size()>=25,"fixture de mina incompleta: "+mine);
+            System.getLogger("MineFlux").log(System.Logger.Level.INFO,
+                    "MINEFLUX_MINE_ROOM_OK "+mine+" "+writes[0]+" escritas; "+String.join(", ",roomStates));
         }
         require(seen.size()>=40,"paleta da mina não exercitada");
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MINE_STATES_OK "+seen.size());
@@ -94,7 +101,7 @@ public final class MigrationSmoke {
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
             int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
-            require(previous>=29&&previous<=31,"versão de teste inválida");
+            require(previous>=29&&previous<=32,"versão de teste inválida");
             require(Integer.toString(previous).equals(System.getenv("MINEFLUX_MIGRATION_BASE")),
                     "fixture não corresponde ao diretório de teste");
             if("seed".equals(PHASE)){
@@ -112,7 +119,7 @@ public final class MigrationSmoke {
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
                 checkCells(level,read("migration-before-check.tsv"),read("migration-kept.tsv"));
                 HubManager.ensureBuilt(server);
-                if(previous==31)checkMineStates();
+                if(previous==32)checkMineStates();
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
                 checkChest(level);

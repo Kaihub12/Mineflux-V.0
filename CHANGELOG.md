@@ -1,3 +1,11 @@
+## 0.21.0 — Veios do Nexus (2026-12-18)
+
+- Integra as seis áreas do Nexus à rocha com fundações distintas, cortes, contrafortes e cabeceiras para as dez pontes.
+- Cria escarpas e estratos que atravessam a caverna; nas minas, mantém a rocha cênica atrás da guarda e a boca central visível.
+- Substitui a seção comum das minas por pedreira em bancada, geoda, garganta de forja, geleira fraturada, casamata, ruína abissal, observatório e fenda geológica. Preserva poço, escadas, saída, guarda, mineração e progressão.
+- Revê acabamento, luz e narrativa ambiental sem adicionar entidades, comportamento de NPC, shaders ou processamento por tick.
+- Mantém migrações versionadas e validações no mundo de teste descartável.
+
 ## 0.20.0 — Travessia (2026-12-18)
 
 - Redesenha a transição da ponte sul para a praça e abre dois pontos laterais de observação, sem mover o spawn.

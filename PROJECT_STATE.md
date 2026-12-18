@@ -1,3 +1,9 @@
+## 0.21.0 — Veios do Nexus (2026-12-18)
+
+Base visual: 0.20.0, PR #56. Local de trabalho: apenas geradores e ferramentas do repositório, sem leitura de saves pessoais. O Nexus usava seis plataformas com contorno circular e pontes repetidas; as oito minas tinham marcos próprios, mas quase a mesma seção atrás deles. Esta rodada verificou cada etapa na ordem: auditoria, arquitetura, geologia, seções das minas, acabamento e QA.
+
+Foram preservados spawn, serviços, NPCs, entradas, saídas, guardas e os dois acessos de escada. Os geradores continuam separados da lógica de progressão, cartas, economia, HUD e saves de jogador. [Diagnóstico, arquivos e evidências](docs/VEIOS_DO_NEXUS.md).
+
 ## 0.20.0 — Travessia (2026-12-18)
 
 Base: `47646c9`. O pedido foi avançar além da 0.19.0. Nesta etapa, a prioridade é o enquadramento e o feedback ao chegar, não a altura. Há duas vistas laterais na chegada do Nexus, orientação no terminal, pulso restrito à proximidade e cenografia de entrada nas oito minas. A identificação e o som são pontuais, sem repetição em cada regeneração do poço. A planta de jogo, permissões, equipamento, progressão e saves do jogador não foram alterados.

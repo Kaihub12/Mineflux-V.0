@@ -7,7 +7,7 @@ import java.nio.file.*;
 import java.security.MessageDigest;
 
 /** Compile com os core/*.java do commit publicado, não com o mapa candidato.
- * Uso: java -cp CLASSES FreezeNexusRevision 31 src/main/resources/mineflux/maps/nexus-v31.b64
+ * Uso: java -cp CLASSES FreezeNexusRevision 32 src/main/resources/mineflux/maps/nexus-v32.b64
  * 0 = nunca gerado; 255 = ar explicitamente escrito pelo gerador publicado (apenas para saves anteriores).
  */
 public final class FreezeNexusRevision {

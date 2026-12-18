@@ -7,42 +7,86 @@ final class ArcaneCitadel {
     private static final String BEAM="polished_blackstone_bricks", PIPE="waxed_cut_copper";
     private static final int VOID=-36;
 
-    private static int height(int x,int z) {
+    // Os afloramentos saem da mesma escarpa, não são torres isoladas no meio das pontes.
+    private static final int[][] SPURS={{-52,-110,30},{47,-109,28},{-113,-26,25},{111,14,21}};
+
+    private static double islandEdge(int x,int z){
         double edge=200;
-        for(var a:NexusConnections.ISLANDS)
-            edge=Math.min(edge,Math.hypot(x-a.x(),z-a.z())-a.r());
-        double fold=3*Math.sin(.21*x+.13*z)+2*Math.cos(.37*z-.12*x)+Math.sin(.62*x+.44*z);
-        double apron=-4-.85*edge+fold;
-        // Crista norte quebrada em cumes, com dois contrafortes laterais.
-        double north=29+8*Math.cos(.17*x)+fold*1.6-1.95*Math.abs(z+108+6*Math.cos(.095*x))
-                -Math.max(0,Math.abs(x)-82);
-        double flank=22+8*Math.sin(.18*z)+fold-2*Math.abs(Math.abs(x)-112-5*Math.sin(.14*z))
-                -Math.max(0,Math.abs(z+24)-52);
-        double top=Math.max(apron,Math.max(north,flank));
-        if(edge < -2 || (edge>13+fold && top< -11))return VOID;
+        for(var island:NexusConnections.ISLANDS)
+            edge=Math.min(edge,Math.hypot(x-island.x(),z-island.z())-island.r());
+        return edge;
+    }
+
+    private static boolean nearBridge(int x,int z){
+        for(var span:NexusConnections.SEGMENTS){
+            double t=span.t(x,z);
+            if(t>=span.start()-2&&t<=span.end()+2&&Math.abs(span.w(x,z))<=7.5)return true;
+        }
+        return false;
+    }
+
+    private static int height(int x,int z){
+        double edge=islandEdge(x,z);
+        if(edge< -2)return VOID;
+        double grain=2.1*Math.sin(x*.21+z*.13)+1.7*Math.cos(z*.29-x*.15)+Math.sin(x*.62+z*.44);
+        double centre=-108+5*Math.cos(x*.10)+3*Math.sin(x*.26);
+        double north=32+7*Math.sin(x*.12)+grain-1.87*Math.abs(z-centre)
+                -Math.max(0,Math.abs(x)-79);
+        double flank=23+7*Math.sin(z*.14)+grain-1.98*Math.abs(Math.abs(x)-111-6*Math.sin(z*.13))
+                -Math.max(0,Math.abs(z+23)-51);
+        double apron=-6-edge*.74+grain;
+        double relief=Math.max(north,flank);
+        // Patamares deslocados e passos de pedra por cima da camada de talude.
+        double shift=2*Math.sin((x+2*z)*.13);
+        double shoulder=(Math.floor((relief+shift)/5.0)*5-shift)*.82+relief*.18;
+        double top=Math.max(apron,shoulder);
+        if(edge>14+grain&&top< -10)return VOID;
+        for(var spur:SPURS){
+            double d=Math.hypot((x-spur[0])*1.14,(z-spur[1])*.83);
+            if(d<5.6)top=Math.max(top,spur[2]-d*4.3+grain*.65);
+        }
+        double seam=NexusStrata.fault(x,z);
+        double pinch=1.25+1.15*Math.sin(x*.18);
+        if(edge>5&&Math.abs(seam)<3.6+pinch&&top> -10){
+            // Dois níveis de corte alternam com ombreiras; o núcleo permanece vazio.
+            boolean cut=Math.abs(seam)<pinch;
+            if(cut&&edge>12&&Math.sin(x*.11-z*.08)>.43)return VOID;
+            top-=cut?12+3*Math.cos(x*.15):5;
+        }
         double rim=127-Math.max(Math.abs(x),Math.abs(z));
-        top=Math.min(top,Math.min(40,Math.min(edge*2-2,3*rim-12+fold)));
-        if(NexusConnections.deck(x,z))top=Math.min(-5,top);
+        top=Math.min(top,Math.min(41,Math.min(edge*1.70-3,3*rim-12+grain)));
+        if(edge<=4.5||nearBridge(x,z))top=Math.min(-5,top);
         return (int)Math.floor(top);
     }
 
-    static void terrain(Sink s) {
-        int[][] h=new int[257][257];
-        for(int i=0;i<=256;i++)for(int j=0;j<=256;j++)
-            h[i][j]=i==0||j==0||i==256||j==256?VOID:height(i-128,j-128);
-        for(int i=1;i<256;i++)for(int j=1;j<256;j++){
-            int x=i-128,z=j-128,top=h[i][j];
+    static void terrain(Sink s){
+        // Uma casca por escarpa, não a coluna inteira até o fundo da dimensão.
+        int radius=HubLayout.HALF;
+        int[][] h=new int[2*radius+1][2*radius+1];
+        for(int i=0;i<h.length;i++)for(int j=0;j<h.length;j++)
+            h[i][j]=i==0||j==0||i==2*radius||j==2*radius?VOID:height(i-radius,j-radius);
+        for(int i=1;i<h.length-1;i++)for(int j=1;j<h.length-1;j++){
+            int x=i-radius,z=j-radius,top=h[i][j];
             if(top==VOID)continue;
-            int low=Math.min(Math.min(h[i-1][j],h[i+1][j]),Math.min(h[i][j-1],h[i][j+1]));
-            // Casca contínua nas escarpas, com pontas irregulares sob as bordas.
-            int taper=(int)(6+3*Math.sin(x*.23)+3*Math.cos(z*.31));
-            int bottom=low==VOID?top-2-taper:Math.min(top-2,low-1);
+            int low=Integer.MAX_VALUE; boolean cliff=false;
+            for(int adj:new int[]{h[i-1][j],h[i+1][j],h[i][j-1],h[i][j+1]}){
+                if(adj==VOID)cliff=true;
+                else low=Math.min(low,adj);
+            }
+            int taper=4+(int)(2*Math.sin(x*.23)+2*Math.cos(z*.31));
+            int bottom=cliff?top-3-taper:Math.max(top-10,Math.min(top-2,low-1));
+            double fault=NexusStrata.fault(x,z);
             for(int y=bottom;y<=top;y++){
-                double band=y+3*Math.sin(.14*x+.09*z)+hash(x,y,z)*.012;
-                String rock=band< -9?"cobbled_deepslate":band< -3?"deepslate":
-                        Math.floorMod((int)Math.floor(band),9)<3?"tuff":"andesite";
-                if(y==top && top>=-5 && low>=top-2 && (x>10||z< -44))
-                    rock=top>27?"calcite":"moss_block";
+                double seam=NexusStrata.layer(x,y,z);
+                String rock;
+                if(Math.abs(fault+y*.20)<2.1&&Math.abs(seam-1.0)<1.25&&y> -20){
+                    rock=Math.abs(fault+y*.20)<1.2&&NexusStrata.speckle(x,y,z)%5==1?
+                            "crying_obsidian":"calcite";
+                } else if(seam< -16)rock="cobbled_deepslate";
+                else if(seam< -3)rock=Math.floorMod((int)Math.floor(seam),10)<2?"tuff":"deepslate";
+                else rock=Math.floorMod((int)Math.floor(seam),12)<4?"tuff":"andesite";
+                if(y==top && !cliff && top>=-4 && low>=top-1 && Math.abs(fault)>7
+                        && Math.sin(x*.092-z*.14)+Math.cos(z*.18)>.94)rock="moss_block";
                 s.set(x,F+y,z,rock);
             }
         }

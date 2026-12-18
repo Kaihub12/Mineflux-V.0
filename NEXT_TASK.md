@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar Veios do Nexus no cliente (2026-12-18)
+
+Numa cópia do mundo, percorra as seis estações do Nexus a partir da praça. Olhe as cabeceiras e os cortes abaixo dos pisos. Entre nas oito minas para comparar as seções, depois confira saídas, escadas e visibilidade com shaders desligados. Faça isso com JAR validado e sem alterar seu mundo original. Registre trechos escuros ou enganosos antes de acrescentar mais luz.
+
 ## Próxima tarefa ativa — aceitar a 0.20.0 no cliente (2026-12-18)
 
 Em uma cópia do mundo, entre pelo spawn e faça a volta pela ponte sul e pelos dois pontos de observação. Observe o pulso com os perfis mínimo e completo; confira ida/volta e a identificação dos oito portais. Entre nas minas com som Ambiente normal e baixo; use as duas escadas e saída sem mudar a rota original. Não use o mundo principal antes de validar. O mod continua sem launcher próprio.
