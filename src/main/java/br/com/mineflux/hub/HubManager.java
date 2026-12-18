@@ -4,6 +4,7 @@ import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.NexusMaintenance;
+import br.com.mineflux.core.NexusSnapshots;
 import br.com.mineflux.entity.HubNpc;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
@@ -57,11 +58,17 @@ public final class HubManager {
         if(level.dimension()!=HUB)throw new IllegalStateException("A migração do Nexus só pode escrever no HUB.");
         if(previous==0){place(level,HubLayout::build);return;}
         if(previous<29){
-            // Conserva a política histórica até v29; só então aplica o delta da reconstrução.
-            place(level,sink->{NexusMaintenance.legacyCleanup(previous,sink);br.com.mineflux.core.HubUpgrade30.baseline(sink);});
+            // Trajeto histórico até o primeiro retrato disponível. Nunca sobrescreve inventários/entidades de bloco.
+            place(level,sink->{
+                HubLayout.Sink preserve=(x,y,z,state)->{
+                    if(level.getBlockEntity(new BlockPos(x,y,z))==null)sink.set(x,y,z,state);
+                };
+                NexusMaintenance.legacyCleanup(previous,preserve);
+                NexusSnapshots.baseline(29,preserve);
+            });
         }
         Map<String,BlockState> oldStates=new HashMap<>();
-        place(level,sink->br.com.mineflux.core.HubUpgrade30.changes(HubLayout::build,(x,y,z,oldText,newText)->{
+        place(level,sink->NexusSnapshots.changes(previous<29?29:previous,HubLayout::build,(x,y,z,oldText,newText)->{
             var pos=new BlockPos(x,y,z);
             if(level.getBlockEntity(pos)!=null)return; // baús, sinais, conteúdo e dados adicionados nunca são destruídos
             var current=level.getBlockState(pos);

@@ -24,7 +24,7 @@ public final class NexusMaintenance {
     public static void migration(int previous,HubLayout.Sink sink){
         if(previous<0||previous>HubLayout.VERSION)throw new IllegalArgumentException("Layout incompatível: "+previous);
         if(previous==HubLayout.VERSION)return;
-        if(previous==29)throw new IllegalArgumentException("Migração v29 requer comparação com o estado atual do mundo.");
+        if(previous>=29)throw new IllegalArgumentException("Migração v"+previous+" requer comparação com o estado atual do mundo.");
         legacyCleanup(previous,sink);
         HubLayout.build(sink);
     }

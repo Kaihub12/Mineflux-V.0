@@ -7,23 +7,28 @@ import java.util.Set;
 
 import static br.com.mineflux.core.NexusCandidate.*;
 
-/** Câmara estática do Nexus. Alturas relativas ao piso, com o núcleo entre os dois polos. */
+/** Extrator da Fenda. O portal entre as duas pinças fica aberto na direção do spawn. */
 public final class FluxReactor {
     static final int PLAZA_RADIUS = 28;
     private static final String GRAPHITE = "gray_concrete", RECESS = "black_concrete";
     private static final String PLATE = "polished_blackstone", RIB = "polished_basalt";
     private static final String SHELL = "polished_blackstone_bricks", BRASS = "gilded_blackstone";
-    // Convenção do gerador: NexusMaterials converte este marcador em flux_conduit no mundo.
-    private static final String CONDUIT = "waxed_oxidized_cut_copper";
     private static final String AMBER = "ochre_froglight";
-    private static final String GLASS = "light_gray_stained_glass";
+    private static final String HAZARD = "mineflux:flux_hazard_panel";
+    private static final String DIELECTRIC = "purple_concrete";
+    private static final String FRAME = "mineflux:flux_reinforced_frame";
+    // Perfis (altura, distância lateral do eixo, profundidade, meias-larguras). Sem espelhar
+    // a profundidade das pinças: frontalmente formam um vão; de lado vê-se a torção da máquina.
+    private static final int[][] WEST = {{1,8,-4,3,3},{7,10,-6,3,3},{16,14,-7,3,3},
+        {22,14,-6,3,3},{27,12,-5,3,3},{32,9,-4,3,2},{36,6,-3,2,2}};
+    private static final int[][] EAST = {{1,8,4,3,3},{7,10,5,3,3},{14,13,5,3,3},
+        {19,14,5,3,3},{24,13,4,3,3},{30,10,3,3,2},{34,7,2,2,2}};
 
     static void build(Sink s) {
         plaza(s);
         chamber(s);
-        containmentRing(s);
-        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) pylon(s, sx, sz);
-
+        jaw(s,-1,WEST);
+        jaw(s, 1,EAST);
     }
 
     /** Placas octogonais de fundação, bancadas baixas e soleiras das cinco pontes. */
@@ -50,7 +55,7 @@ public final class FluxReactor {
             if (z>=17 && z<=22 && ax==z-17) floor=z==17 ? AMBER : BRASS;
             s.set(x,F,z,floor);
         }
-        // Lajes em escada, abas chanfradas e quatro costelas transmitem a carga aos pilares.
+        // Lajes em escada: a base e as cinco soleiras conservam exatamente o piso anterior.
         for (int x=-11;x<=11;x++) for (int z=-11;z<=11;z++) {
             int ax=Math.abs(x),az=Math.abs(z),span=Math.max(ax,az),diag=ax+az;
             if (span<=11 && diag<=16) s.set(x,F+1,z,span==11 || diag==16 ? STONE : GRAPHITE);
@@ -59,55 +64,54 @@ public final class FluxReactor {
     }
 
     private static void chamber(Sink s) {
+        // Bigorna de extração. A fenda cruza o miolo da base sem abrir um buraco no piso.
         for (int x=-7;x<=7;x++) for (int z=-7;z<=7;z++) {
-            int ax=Math.abs(x),az=Math.abs(z);
-            if (ax+az<=9) s.set(x,F+3,z,ax==az ? RIB : RECESS);
-            if (Math.max(ax,az)<=3 && ax+az<=4) s.set(x,F+4,z,ax+az==4 ? BRASS : PLATE);
+            int ax=Math.abs(x),az=Math.abs(z), slit=2*x-z;
+            if (ax+az<=9) s.set(x,F+3,z,Math.abs(slit)<=1 ? DIELECTRIC : ax+az>=8 ? RIB : RECESS);
+            if (Math.max(ax,az)<=3 && ax+az<=4 && Math.abs(slit)>1)
+                s.set(x,F+4,z,Math.abs(slit)==2 ? BRASS : FRAME);
         }
         s.set(0,F+4,0,PURPLE);
-    }
-
-    private static void pylon(Sink s,int sx,int sz) {
-        // Quatro torres de compressão, pés largos, seção ranhurada, cabeça em balanço.
-        for (int h=1;h<=36;h++) {
-            int d=h<=7 ? 8 : h<=21 ? 9 : h<=29 ? 8 : 8-(h-29)/3;
-            int w=h<=5 ? 3 : h<=29 ? 2 : 1;
-            boolean flange=h==5 || h==21 || h==25 || h==29 || h==33;
-            for(int i=-w;i<=w;i++) for(int j=-w;j<=w;j++) {
-                if (Math.abs(i)==w && Math.abs(j)==w || (d+i)*(d+i)+(d+j)*(d+j)>13*13) continue;
-                String m=flange ? SHELL : i==0 || j==0 ? RIB : GRAPHITE;
-                if (flange && (i==-w && j==0 || j==-w && i==0)) m=BRASS;
-                s.set(sx*(d+i),F+h,sz*(d+j),m);
-            }
-        }
-        // O tirante diagonal liga os capitéis à carcaça. A luz fica nas juntas.
-        for (int d=7;d<=10;d++) s.set(sx*d,F+25,sz*d,SHELL);
-        s.set(sx*6,F+36,sz*6,AMBER);
-        // Visores rebaixados no canto interno; o visitante enxerga o cristal de frente.
-        for(int h=5;h<=17;h++) {
-            boolean trim=h==5 || h==17;
-            for(int d=6;d<=8;d++){
-                String m=trim ? SHELL : d==8 ? RIB : GLASS;
-                s.set(sx*5,F+h,sz*d,m);
-                s.set(sx*d,F+h,sz*5,m);
-            }
-            // A longarina mantém a janela soldada ao pé da torre.
-            s.set(sx*6,F+h,sz*8,RIB);
-            s.set(sx*8,F+h,sz*6,RIB);
+        // Terminais partidos; o centro, por onde se vê a pedra, continua livre.
+        for(int d:new int[]{-1,1}){
+            s.set(5*d,F+4,2*d,SHELL);
+            s.set(5*d,F+5,2*d,AMBER);
+            s.set(4*d,F+4,2*d,HAZARD);
         }
     }
 
-    private static void containmentRing(Sink s) {
-        // Um aro horizontal octogonal, chanfrado. As quatro tomadas são as únicas descargas.
-        for (int x=-14;x<=14;x++) for (int z=-14;z<=14;z++) {
-            int ax=Math.abs(x),az=Math.abs(z),flat=Math.max(ax,az),diag=ax+az;
-            boolean outside=flat>14 || diag>20, opening=flat<12 && diag<17;
-            if(outside || opening)continue;
-            boolean lip=flat==14 || diag==20, inner=flat==11 || diag==16;
-            s.set(x,F+26,z,ax+az==13 && (ax==0 || az==0) ? CONDUIT : lip ? RIB : SHELL);
-            if (!lip && !inner) {
-                s.set(x,F+25,z,PLATE);
-                s.set(x,F+27,z,ax==az ? BRASS : STONE);
+    private static int interp(int h,int[] a,int[] b,int component) {
+        double t=(double)(h-a[0])/(b[0]-a[0]);
+        return (int)Math.round(a[component]+t*(b[component]-a[component]));
+    }
+
+    private static void jaw(Sink s,int sign,int[][] profile) {
+        int tip=profile[profile.length-1][0];
+        for(int section=1;section<profile.length;section++){
+            int[] a=profile[section-1], b=profile[section];
+            for(int h=a[0]+(section==1?0:1);h<=b[0];h++){
+                int x=interp(h,a,b,1), z=interp(h,a,b,2);
+                // Os três momentos da silhueta: pé, junta hidráulica, bico chanfrado.
+                boolean joint=h==7 || h==profile[3][0] || h==tip-4;
+                int w=interp(h,a,b,3)+(joint?1:0), depth=interp(h,a,b,4);
+                for(int dx=-w;dx<=w;dx++)for(int dz=-depth;dz<=depth;dz++){
+                    if(Math.abs(dx)==w && Math.abs(dz)==depth)continue;
+                    int px=sign*(x+dx), pz=z+dz;
+                    String part=joint ? SHELL : Math.abs(dx)==w || Math.abs(dz)==depth ? RIB : GRAPHITE;
+                    if(dz==depth){
+                        // Três longarinas grandes são mais legíveis que muitos adornos.
+                        if(Math.abs(dx)==w-1)part=FRAME;
+                        if(joint && Math.abs(dx)<w-1)part=dx==0 ? AMBER : HAZARD;
+                        if(!joint && h>=9 && h<=tip-7 && dx==0)part=h%8==0 ? BRASS : PLATE;
+                    }
+                    if(dx==-w && h>=tip-5)part=Math.abs(dz)==1 ? AMBER : DIELECTRIC;
+                    s.set(px,F+h,pz,part);
+                }
+                // Cabeça do eletroímã voltada para a fenda, não um aro ligando as peças.
+                if(h>=tip-3 && h<tip){
+                    int next=sign*(x-w-1);
+                    for(int dz=-1;dz<=1;dz++)s.set(next,F+h,z+dz,h==tip-2 && dz==0 ? AMBER : SHELL);
+                }
             }
         }
     }
@@ -138,15 +142,19 @@ public final class FluxReactor {
         for (var p : world.keySet())
             if (p.y()>=F+6 && p.y()<=F+25 && Math.hypot(p.x(),p.z())<=5.6)
                 throw new IllegalStateException("Câmara obstruída "+p);
-        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
-            for (int h = 1; h <= 27; h++)
-                if (!world.containsKey(new P(sx * 8, F + h, sz * 8))) throw new IllegalStateException("Pilar interrompido");
-            if (!GLASS.equals(world.get(new P(sx * 5, F + 10, sz * 6))))
-                throw new IllegalStateException("Vidro da câmara ausente");
+        for (int i=0;i<2;i++) {
+            int sign=i==0?-1:1;
+            int[][] profile=i==0?WEST:EAST;
+            int[] tip=profile[profile.length-1];
+            if (!world.containsKey(new P(sign*tip[1],F+tip[0],tip[2])))
+                throw new IllegalStateException("Pinça sem cabeça");
+            if (!AMBER.equals(world.get(new P(sign*profile[3][1],F+profile[3][0],profile[3][2]+3))))
+                throw new IllegalStateException("Junta hidráulica sem baliza âmbar");
         }
-        for (int d : new int[]{-13, 13}) {
-            if (!CONDUIT.equals(world.get(new P(d, F + 26, 0))) || !CONDUIT.equals(world.get(new P(0, F + 26, d))))
-                throw new IllegalStateException("Anel sem contato de energia");
+        // O vazio entre as peças deve existir também quando se olha de baixo, do spawn.
+        for(int z=0;z<=22;z++)for(int h=7;h<=HubLayout.REACTOR_HEIGHT;h++){
+            if(world.containsKey(new P(0,F+h,z)))
+                throw new IllegalStateException("Vista frontal da fenda fechada em "+h+","+z);
         }
         int max = world.keySet().stream().filter(p -> Math.hypot(p.x(), p.z()) <= 23)
                 .mapToInt(P::y).max().orElseThrow();
@@ -167,7 +175,7 @@ public final class FluxReactor {
         }
         removeComponent(remaining, new P(0, F + 1, 0));
         if (!remaining.isEmpty()) throw new IllegalStateException("Fragmentos desconectados");
-        System.out.println("Reator validado: altura " + HubLayout.REACTOR_HEIGHT + ", núcleo suspenso e cinco acessos livres.");
+        System.out.println("Reator validado: altura " + HubLayout.REACTOR_HEIGHT + ", pinças abertas, fenda suspensa e cinco acessos livres.");
     }
 
     private static void removeComponent(Set<P> blocks, P start) {

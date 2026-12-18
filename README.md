@@ -1,4 +1,14 @@
-# MineFlux 0.18.0 — Nexus Reforjado
+# MineFlux 0.19.0 — A Fenda
+
+A atualização dá escala de monumento aos marcos do Nexus e às oito minas, sem mudar a progressão. No centro, duas pinças industriais enquadram uma fenda violeta inclinada. O terminal ganhou oito silhuetas altas, a Oficina um pórtico de montagem, o Mercado um guindaste, o Arquivo uma ampulheta de vitral e a Evolução uma copa acima do terreno.
+
+As câmaras passaram de 29 × 29 para 41 × 41 blocos de largura cenográfica, com teto de 23 para 37 blocos acima do piso. O poço 17 × 17, o limite jogável, o ponto de chegada, as escadas e a saída permanecem os mesmos. Não exige comandos, launcher próprio ou mundo novo.
+
+Instale o JAR validado em uma instância Minecraft 1.21.1 / NeoForge 21.1 / Java 21 existente. Antes de testar, faça uma cópia do seu save. A migração v29/v30→v31 compara a geometria anterior com os blocos do mundo e não substitui entidades de bloco. Inspeção visual com Minecraft aberto é uma verificação separada.
+
+Os blocos próprios da Fenda mantêm seu identificador completo tanto no preview quanto no mundo gerado.
+
+## MineFlux 0.18.0 — Nexus Reforjado
 
 Recriação do mapa do MineFlux no estilo industrial arcano, com o Nexus e as oito câmaras redesenhados. O reator tem quatro torres, um aro e um núcleo suspenso menor; oficina, mercado, arquivo, santuário de evolução e galeria dos portais voltaram a ter silhuetas distintas. O poço de mineração, os acessos, os requisitos e as regras de progressão foram preservados.
 

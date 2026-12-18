@@ -15,7 +15,7 @@ import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
-import br.com.mineflux.core.HubUpgrade30;
+import br.com.mineflux.core.NexusSnapshots;
 import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.NexusMotion;
 import br.com.mineflux.core.NexusRotors;
@@ -46,13 +46,30 @@ public class CoreTest {
         check(at(0,f+4,0).equals("mineflux:flux_core_block"),"polo do núcleo");
         var frames=new HashSet<Integer>();
         for(int t=0;t<120;t++){
-            int[] count={0}, hash={1};
+            int[] count={0}, hash={1}, visible={0}, pulses={0};
+            float[] extents={Float.MAX_VALUE,-Float.MAX_VALUE};
+            var spawn=HubLayout.SPAWN;
+            double ex=spawn.x()+.5,ey=spawn.y()+1.62,ez=spawn.z()+.5;
             br.com.mineflux.core.LivingCore.draw(t,(x,y,z,c)->{
-                check(Math.hypot(x-.5,z-.5)<15.2 && y>=f+5 && y<f+28,"malha fora da câmara");
+                check(Math.hypot(x-.5,z-.5)<5.6 && y>=f+7 && y<f+28,"malha fora da câmara");
                 count[0]++;
                 hash[0]=31*hash[0]+Float.hashCode(y);
+                extents[0]=Math.min(extents[0],y);extents[1]=Math.max(extents[1],y);
+                if ((c>>16&255)>170 && (c&255)>231) pulses[0]++;
+                boolean unobstructed=true;
+                for(int step=1;step<=64;step++){
+                    double u=step/64.;
+                    if(!air((int)Math.floor(ex+(x-ex)*u),(int)Math.floor(ey+(y-ey)*u),(int)Math.floor(ez+(z-ez)*u))){
+                        unobstructed=false;
+                        break;
+                    }
+                }
+                if(unobstructed) visible[0]++;
             });
-            check(count[0]%4==0 && count[0]>=320 && count[0]<2000,"malha incompleta ou excessiva");
+            check(count[0]%4==0 && count[0]>=480 && count[0]<900,"malha incompleta ou excessiva");
+            check(extents[1]-extents[0]>=18.9,"fenda pequena demais para ler do spawn");
+            check(pulses[0]>=20 && pulses[0]<=90,"o pulso deve destacar só a fissura");
+            check(visible[0]*10>=count[0]*9,"alguma pinça oculta a fenda vista do spawn");
             frames.add(hash[0]);
         }
         check(frames.size()>100,"levitação congelada");
@@ -66,8 +83,12 @@ public class CoreTest {
                 check(!air(side,f+h,z),"cabo da ponte sul "+z);
             }
         }
-        check(at(5, f+10, 6).equals("mineflux:flux_core_glass"), "vidro de contenção");
-        check(at(0, f+26, 13).equals("mineflux:flux_conduit"), "alimentação do anel");
+        check(!air(-6, f+36, -3) && !air(7, f+34, 2), "duas cabeças em alturas distintas");
+        check(at(-14, f+22, -3).equals("minecraft:ochre_froglight"), "junta da pinça oeste");
+        check(at(14, f+19, 8).equals("minecraft:ochre_froglight"), "junta da pinça leste");
+        for(int d:new int[]{-13,13}){
+            check(air(0,f+26,d) && air(d,f+26,0),"não recriar o anel horizontal v30");
+        }
         check(air(19,f+21,0)&&air(0,f+40,19),"arcos antigos ausentes");
         for (int z = 6; z <= 22; z++) for (int h = 7; h <= 23; h++)
             check(air(0, f+h, z), "vista do cristal obstruída a partir do spawn");
@@ -156,6 +177,14 @@ public class CoreTest {
         }
     }
 
+    static void blockIds(Collection<String> states,String region) {
+        for(String state:new HashSet<>(states)){
+            int properties=state.indexOf('[');
+            String id=properties<0?state:state.substring(0,properties);
+            check(id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"),"ID de bloco inválido em "+region+": "+state);
+        }
+    }
+
     static void mines() {
         double last = 0;
         for (var mine : MineLayout.Mine.values()) {
@@ -177,16 +206,22 @@ public class CoreTest {
             var theme=br.com.mineflux.core.MineTheme.of(mine);
             check(m.get(key(ox+14,MineLayout.FLOOR+4,3)).equals(theme.light),"iluminação temática "+mine);
             check(m.get(key(ox+12,MineLayout.FLOOR,3)).equals(theme.light),"sinalização de piso "+mine);
-            check(m.get(key(ox,MineLayout.FLOOR+9,0)).equals(theme.light),"núcleo suspenso "+mine);
-            Map<String,String> scenery=new HashMap<>();
-            br.com.mineflux.core.MineScenery.build(mine,(x,y,z,block)->{
-                check(y>=MineLayout.FLOOR+7&&y<MineLayout.CEIL,"cenografia invade circulação");
-                check(!MineLayout.isMineable(mine,x,y,z),"cenografia invade minério");
-                scenery.put(key(x,y,z),block);
-            });
-            check(scenery.size()>100,"cenografia temática incompleta "+mine);
-            check(MineLayout.CEIL==MineLayout.FLOOR+23,"altura catedral");
-            check(m.get(key(ox,MineLayout.FLOOR+17,0)).equals(theme.light),"cristal superior "+mine);
+            check(MineLayout.ROOM==14 && MineLayout.SCENIC_ROOM==20 &&
+                    MineLayout.SCENIC_CEIL==MineLayout.FLOOR+37,"câmara ampliada sem mudar área de jogo");
+            int openings=0, sculpture=0;
+            for(int dx=-13;dx<=13;dx++)for(int dz=-13;dz<=13;dz++){
+                if("minecraft:air".equals(m.get(key(ox+dx,MineLayout.CEIL,dz))))openings++;
+            }
+            for(int dx=-18;dx<=18;dx++)for(int dz=-18;dz<=18;dz++)for(int y=MineLayout.CEIL+1;y<MineLayout.SCENIC_CEIL;y++){
+                if(!"minecraft:air".equals(m.get(key(ox+dx,y,dz))))sculpture++;
+            }
+            check(openings>170,"teto antigo não pode fechar a vista "+mine);
+            check(sculpture>=30,"marco não sobe acima do teto antigo "+mine+": "+sculpture);
+            for(int dx=-MineLayout.ROOM;dx<=MineLayout.ROOM;dx++)for(int dz=-MineLayout.ROOM;dz<=MineLayout.ROOM;dz++){
+                if(Math.max(Math.abs(dx),Math.abs(dz))!=MineLayout.ROOM)continue;
+                check("mineflux:steel_casing".equals(m.get(key(ox+dx,MineLayout.FLOOR+1,dz))) &&
+                        theme.glass.equals(m.get(key(ox+dx,MineLayout.FLOOR+2,dz))),"guarda-corpo descontínuo "+mine);
+            }
             var sp = mine.spawn();
             check(MineLayout.mineAt(ox - 20) == mine && MineLayout.mineAt(ox + 20) == mine, "mineAt");
             check(!m.get(key(sp.x(), sp.y() - 1, sp.z())).equals("minecraft:air")
@@ -201,7 +236,8 @@ public class CoreTest {
                 int[] p = q.poll();
                 if (!m.getOrDefault(key(p[0], p[1], p[2]), "minecraft:air").equals("minecraft:air")) continue;
                 if (!seen.add(key(p[0], p[1], p[2]))) continue;
-                check(Math.abs(p[0] - ox) < 14 && Math.abs(p[2]) < 14 && p[1] < MineLayout.CEIL && p[1] > 52, "vazamento " + mine);
+                check(Math.abs(p[0] - ox) < MineLayout.SCENIC_ROOM && Math.abs(p[2]) < MineLayout.SCENIC_ROOM
+                        && p[1] < MineLayout.SCENIC_CEIL && p[1] > 52, "vazamento " + mine);
                 for (int[] d : new int[][] {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}})
                     q.add(new int[] {p[0] + d[0], p[1] + d[1], p[2] + d[2]});
             }
@@ -225,6 +261,7 @@ public class CoreTest {
             last = value;
             check(mine.unlockedBy(0) == (mine.unlockCost == 0), "bloqueio inicial");
             check(mine.unlockedBy(1 << mine.ordinal()), "desbloqueio");
+            blockIds(m.values(),"mina "+mine);
             MINE_DUMP.add(m);
         }
     }
@@ -751,6 +788,9 @@ public class CoreTest {
         check(Economy.saturatedAdd(Long.MAX_VALUE, 5) == Long.MAX_VALUE, "overflow");
 
         HubLayout.build((x, y, z, b) -> W.put(key(x, y, z), b));
+        blockIds(W.values(),"Nexus");
+        check(W.containsValue("mineflux:flux_reinforced_frame") &&
+                W.containsValue("mineflux:flux_hazard_panel"),"materiais próprios da Fenda");
 
         // Valida a nova geometria com deslocamento de um bloco de altura, sem simular colisões reais.
         int reachable=HubLayout.validate();
@@ -786,7 +826,7 @@ public class CoreTest {
         check(!NexusMaintenance.visibleTrack(60*60,false)&&NexusMaintenance.visibleTrack(60*60,true),"histerese visual");
         var migration=new HashMap<String,String>();
         for(int previous=0;previous<29;previous++){
-            migration.clear();NexusMaintenance.migration(previous,(x,y,z,state)->migration.put(key(x,y,z),state));
+            migration.clear();NexusMaintenance.legacyCleanup(previous,(x,y,z,state)->migration.put(key(x,y,z),state));
             if(previous>=11 && previous<=24) {
                 int f=HubLayout.FLOOR;
                 check("minecraft:air".equals(migration.get(key(19,f+21,0))),"limpa arco vertical "+previous);
@@ -813,22 +853,27 @@ public class CoreTest {
                     check("minecraft:air".equals(migration.get(p)), "peça da v25 não removida em "+p);
                 check(!migration.containsKey(key(19,f+40,1)), "limpeza fora da geometria v25");
             }
+            HubLayout.build((x,y,z,state)->migration.put(key(x,y,z),state));
             for(var e:W.entrySet())check(e.getValue().equals(migration.get(e.getKey())),"migração final "+previous);
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==30 && MineLayout.VERSION==5,"versões da reconstrução");
-        boolean requiresCompare=false;
-        try{NexusMaintenance.migration(29,(x,y,z,b)->{throw new AssertionError("v29 sem leitura do mundo");});}
-        catch(IllegalArgumentException expected){requiresCompare=true;}
-        check(requiresCompare,"v29 exige migração conservadora");
-        int[] unchanged={0};
-        HubUpgrade30.changes(HubUpgrade30::baseline,(x,y,z,b,a)->unchanged[0]++);
-        check(unchanged[0]==0,"mesmo layout sem escritas");
-        var examples=new HashMap<String,String>();
-        HubUpgrade30.changes(s->{HubUpgrade30.baseline(s);s.set(124,120,124,"minecraft:diamond_block");},
-                (x,y,z,b,a)->examples.put(key(x,y,z),b+"|"+a));
-        check(examples.size()==1&&"minecraft:air|minecraft:diamond_block".equals(examples.get(key(124,120,124))),"novo bloco sem expandir migração");
+        check(HubLayout.VERSION==31,"versão da reconstrução do Nexus");
+        for(int version:new int[]{29,30}) {
+            boolean requiresCompare=false;
+            try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}
+            catch(IllegalArgumentException expected){requiresCompare=true;}
+            check(requiresCompare,"v"+version+" exige migração conservadora");
+            int[] unchanged={0};
+            NexusSnapshots.changes(version,sink->NexusSnapshots.baseline(version,sink),(x,y,z,b,a)->unchanged[0]++);
+            check(unchanged[0]==0,"mesmo layout sem escritas v"+version);
+            var examples=new HashMap<String,String>();
+            NexusSnapshots.changes(version,sink->{
+                NexusSnapshots.baseline(version,sink);sink.set(124,120,124,"minecraft:diamond_block");
+            },(x,y,z,b,a)->examples.put(key(x,y,z),b+"|"+a));
+            check(examples.size()==1&&"minecraft:air|minecraft:diamond_block".equals(examples.get(key(124,120,124))),
+                    "novo bloco sem expandir migração v"+version);
+        }
         check(HubLayout.HALF==128 && HubLayout.REACTOR_HEIGHT==36 && HubLayout.CEIL==HubLayout.FLOOR+42,"dimensões Nexus Reborn");
         for(int invalid:new int[]{-1,HubLayout.VERSION+1}){
             boolean rejected=false;
@@ -857,7 +902,7 @@ public class CoreTest {
             List<Integer> contorno=new ArrayList<>();
             for(int dx=-5;dx<=5;dx++){
                 int topo=0;
-                for(int h=13;h<=23;h++)for(int d=0;d<=2;d++)if(!air(c[0]+dx,f+h,plano+lado*d))topo=h;
+                for(int h=13;h<=60;h++)for(int d=0;d<=9;d++)if(!air(c[0]+dx,f+h,plano+lado*d))topo=h;
                 contorno.add(topo);
             }
             check(silhuetas.add(contorno),"contorno de portal repetido: "+mine+" "+contorno);

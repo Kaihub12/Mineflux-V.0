@@ -8,12 +8,16 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 5;
+    public static final int VERSION = 6;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
     public static final int ROOM = 14;    // paredes em +-ROOM
     public static final int CEIL = FLOOR + 23;
+    // A caixa de jogo continua com ROOM=14; a extensão é o palco cênico,
+    // reservado à mesma arena gerada e separado do piso por um guarda-corpo.
+    public static final int SCENIC_ROOM = 20;
+    public static final int SCENIC_CEIL = FLOOR + 37;
     public static final int SPACING = 256;
 
     /** Ordinal usado em rede e salvamento: só acrescente no final. */
@@ -138,14 +142,12 @@ public final class MineLayout {
             for (int z = -ROOM; z <= ROOM; z++) {
                 int ring = Math.max(Math.abs(dx), Math.abs(z));
                 s.set(ox + dx, FLOOR - DEPTH, z, "minecraft:bedrock");
-                s.set(ox + dx, CEIL, z, dx % 6 == 0 && z % 6 == 0 ? "mineflux:flux_panel" : mine.wall);
-                for (int y = FLOOR - DEPTH + 1; y < CEIL; y++) {
+                for (int y = FLOOR - DEPTH + 1; y <= FLOOR; y++) {
                     String b = null;
-                    if (ring == ROOM) b = y == FLOOR + 5 ? mine.accent : mine.wall;
+                    if (ring == ROOM) b = mine.wall;
                     else if (y < FLOOR) b = ring == PIT + 1 ? "mineflux:steel_casing" : ring > PIT + 1 ? mine.wall : null;
-                    else if (y == FLOOR && ring == PIT + 1) b = "mineflux:hazard_stripe";
-                    else if (y == FLOOR && ring > PIT) b = "mineflux:steel_floor";
-                    else if (y > FLOOR) b = "minecraft:air";
+                    else if (ring == PIT + 1) b = "mineflux:hazard_stripe";
+                    else if (ring > PIT) b = "mineflux:steel_floor";
                     if (b != null) s.set(ox + dx, y, z, b);
                 }
             }
@@ -154,11 +156,39 @@ public final class MineLayout {
             s.set(ox, y, -PIT, "minecraft:ladder[facing=south]");
             s.set(ox, y, PIT, "minecraft:ladder[facing=north]");
         }
+        scenicEnvelope(mine,s);
         // A estrutura do poço e as duas escadas já foram colocadas; os
         // geradores temáticos redesenham somente a câmara e sua circulação.
         if (!MineRebuildEarly.build(mine,s) && !MineRebuildLate.build(mine,s))
             throw new IllegalStateException("Mina sem arquitetura: " + mine);
+        // Nenhuma máquina, ruína ou adereço pode abrir a borda da circulação.
+        MineTheme theme=MineTheme.of(mine);
+        for(int dx=-ROOM;dx<=ROOM;dx++) for(int z=-ROOM;z<=ROOM;z++){
+            if(Math.max(Math.abs(dx),Math.abs(z))!=ROOM) continue;
+            s.set(ox+dx,FLOOR+1,z,"mineflux:steel_casing");
+            s.set(ox+dx,FLOOR+2,z,theme.glass);
+        }
         exit(mine, s);
+    }
+
+    /** Reinstala apenas a caixa cênica do slot, inclusive o ar sobre o teto antigo. */
+    private static void scenicEnvelope(Mine mine, HubLayout.Sink s){
+        MineTheme theme=MineTheme.of(mine);
+        int ox=mine.originX();
+        for(int dx=-SCENIC_ROOM;dx<=SCENIC_ROOM;dx++) for(int z=-SCENIC_ROOM;z<=SCENIC_ROOM;z++){
+            int ring=Math.max(Math.abs(dx),Math.abs(z));
+            if(ring>ROOM) s.set(ox+dx,FLOOR,z,ring==ROOM+1?"mineflux:hazard_stripe":theme.wall);
+            for(int y=FLOOR+1;y<=SCENIC_CEIL;y++){
+                int h=y-FLOOR;
+                String material="minecraft:air";
+                if(y==SCENIC_CEIL)
+                    material=(Math.abs(dx)==11||Math.abs(z)==11) && (dx%7==0||z%7==0)
+                            ? theme.light : "mineflux:steel_casing";
+                else if(ring==SCENIC_ROOM)
+                    material=dx%8==0||z%8==0?"mineflux:steel_casing":h==4||h==29?theme.trim:theme.wall;
+                s.set(ox+dx,y,z,material);
+            }
+        }
     }
 
     /** Oito ambientes com molduras, vitrais e luzes integradas. Não toca no poço nem na circulação central. */
