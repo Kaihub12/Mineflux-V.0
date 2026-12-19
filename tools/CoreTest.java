@@ -76,14 +76,19 @@ public class CoreTest {
         check(frames.size()>100,"levitação congelada");
         riftPulse();
         check(at(-104,f+20,16).equals("minecraft:ochre_froglight"),"coletor da fundição");
-        check(at(12,f+12,88).equals("minecraft:light_blue_stained_glass"),"lanternim do mercado");
+        check(at(30,f+11,51).equals("minecraft:tinted_glass"),"lanternim da marquise da Doca");
+        check(at(60,f+28,54).equals("minecraft:ochre_froglight")
+                && at(37,f+12,49).equals("minecraft:raw_iron_block"),"farol e carga suspensa do guindaste da Doca");
+        for(int z=35;z<=60;z++)
+            check(standable(43,z),"pátio central do Mercado sem degrau "+z);
         check(java.util.stream.IntStream.rangeClosed(15,40).anyMatch(h -> !air(0,f+h,-108)),"crista atrás da ponte norte");
-        for(int z=32;z<=65;z++){
-            check(standable(0,z),"faixa central da ponte sul "+z);
-            for(int side:new int[]{-4,4}){
-                int h=5+(int)Math.round(9*Math.pow(2.0*(z-32)/33-1,2));
-                check(!air(side,f+h,z),"cabo da ponte sul "+z);
-            }
+        for(int z=24;z<=37;z++)for(int x=-2;x<=2;x++)
+            check(standable(x,z),"faixa central da nova chegada "+x+","+z);
+        for(int x=-7;x<=7;x++)for(int z=24;z<=39;z++)for(int h=4;h<=14;h++)
+            check(!at(x,f+h,z).contains("chain"),"tirante alto voltou à praça "+x+","+z);
+        for(int side:new int[]{-4,4})for(int x:new int[]{39,45,51}){
+            check(at(x,f+3,side).equals("minecraft:chain"),"tirante da enseada leste "+x+","+side);
+            check(standable(x,0),"eixo do Terminal livre sob os tirantes "+x);
         }
         check(!air(-6, f+36, -3) && !air(7, f+34, 2), "duas cabeças em alturas distintas");
         check(at(-14, f+22, -3).equals("minecraft:ochre_froglight"), "junta da pinça oeste");
@@ -114,7 +119,7 @@ public class CoreTest {
     }
 
     static void riftPulse() {
-        double far=34*34;
+        double far=RiftPulse.END_RADIUS*RiftPulse.END_RADIUS;
         var spawn=HubLayout.SPAWN;
         double radius=spawn.x()*spawn.x()+spawn.z()*spawn.z();
         double floor=spawn.y()-HubLayout.FLOOR;
@@ -124,7 +129,7 @@ public class CoreTest {
                 "intensidade zero ou movimento desligado não produzem pulso");
         check(RiftPulse.influence(far,floor,3,true)==0 && RiftPulse.influence(radius,22,3,true)==0,
                 "o pulso não vaza para longe nem para andares acima");
-        for(int r=25;r<=34;r++)
+        for(double r=RiftPulse.FADE_RADIUS+1;r<=RiftPulse.END_RADIUS;r++)
             check(RiftPulse.influence(r*r,floor,3,true)<RiftPulse.influence((r-1)*(r-1),floor,3,true),
                     "atenuação contínua de alcance");
 
@@ -145,7 +150,8 @@ public class CoreTest {
         check(arrival.phase(20,0)==0,"longe não arma a cena");
         arrival.update(100,radius,floor,3,true);
         check(arrival.phase(142,.25)==42.25 && arrival.phase(220,0)==0,"onda local cíclica após a chegada");
-        arrival.update(143,29*29,floor,3,true);
+        double edge=RiftPulse.FADE_RADIUS+5;
+        arrival.update(143,edge*edge,floor,3,true);
         check(arrival.phase(144,0)==44,"atravessar faixa suave não reinicia");
         arrival.update(150,far,floor,3,true);
         arrival.update(160,radius,floor,3,true);
@@ -633,8 +639,13 @@ public class CoreTest {
         a = pack.album();
         check(a.change(CardAlbum.Action.CHOOSE, FluxCard.DUPLICATION, 0, CardAlbum.EMPTY.revision(), n->0).album()==a,
                 "clique de uma revisão anterior não escolhe carta");
-        for (int x=-2; x<=2; x++)
-            check(HubLayout.cardWallSlot(HubLayout.CARD_WALL_X+x,HubLayout.CARD_WALL_Y+1,HubLayout.CARD_WALL_Z)==Integer.signum(x)+1,"nicho físico");
+        var stands=br.com.mineflux.core.ArcanaPavilion.drawStands();
+        for(int i=0;i<stands.size();i++){
+            var stand=stands.get(i);
+            check(HubLayout.cardStandSlot(stand.x(),stand.y(),stand.z())==i
+                    && HubLayout.cardStandSlot(stand.x(),stand.y()+1,stand.z())==i,"pedestal físico");
+        }
+        check(HubLayout.cardStandSlot(-55,66,-79)==-1,"parede aposentada não sorteia cartas");
 
         check(a.change(CardAlbum.Action.OPEN,FluxCard.TIME,1000,a.revision(),n->0).album()==a,"sorteio pendente não rerrola");
         check(a.change(CardAlbum.Action.CHOOSE,FluxCard.INFINITE,0,a.revision(),n->0).album()==a,"rejeita carta fora do sorteio");
@@ -1007,7 +1018,7 @@ public class CoreTest {
             check(!station.near(station.x()+50,station.y(),station.z()),"alcance remoto negado");
         }
         check(!br.com.mineflux.core.NexusStations.nearWorkshop(0,65,23),"plaza não autoriza oficina");
-        var exhibits=br.com.mineflux.core.ArcanaSanctuary.EXHIBITS;
+        var exhibits=br.com.mineflux.core.ArcanaPavilion.EXHIBITS;
         check(exhibits.size()==22,"22 expositores");
         for(int i=0;i<22;i++)check(exhibits.get(i).card().arcanaNumber()==i,"ordem dos Arcanos");
         check(exhibits.get(12).card().rarity==6,"Enforcado Cósmico");
@@ -1052,8 +1063,8 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==34&&MineLayout.VERSION==9,"versões de layout 0.22");
-        for(int version:new int[]{29,30,31,32,33}) {
+        check(HubLayout.VERSION==35&&MineLayout.VERSION==9,"versões de layout 0.24");
+        for(int version:new int[]{29,30,31,32,33,34}) {
             boolean requiresCompare=false;
             try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}
             catch(IllegalArgumentException expected){requiresCompare=true;}

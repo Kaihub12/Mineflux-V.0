@@ -35,8 +35,8 @@ public final class NexusMaterials {
         String b=state.substring(10);
         int h=y-HubLayout.FLOOR;
         boolean reactor=Math.hypot(x,z)<=23, workshop=Math.abs(x+88)<=19&&Math.abs(z)<=18,
-                archive=Math.abs(x+61)<=20&&Math.abs(z+77)<=20,
-                market=Math.hypot(x,z-93)<25, garden=Math.hypot(x-61,z+77)<22;
+                archive=Math.abs(x-NexusPlan.ARCHIVE_X)<=21&&Math.abs(z-NexusPlan.ARCHIVE_Z)<=21,
+                market=Math.hypot(x-NexusPlan.MARKET_X,z-NexusPlan.MARKET_Z)<25, garden=Math.hypot(x-61,z+77)<22;
         // A base e as colunas usam grafite. Só as juntas oxidadas alimentam o anel.
         if(reactor){
             if(b.equals("light_gray_stained_glass") && h>0)return material("core_glass");

@@ -27,8 +27,8 @@ jobs:
       - name: Pré-validar modelos e texturas
         run: python3 tools/validate_render_assets.py --source
       - run: bash tools/test.sh
-      - name: Verificar cenários de equilíbrio contra a versão anterior
-        run: bash tools/compare_balance.sh bbb694b1deee749b4fa3e9a96f8d87b2b508d870 64
+      - name: Preservar salas, poços e equilíbrio da 0.23.0
+        run: bash tools/compare_balance.sh 1446abfc0d2de95ea0be70f5f9577a9465bd777e 64 mines-only
       - run: bash tools/preview_nexus.sh
       - run: python3 -c 'from pathlib import Path; s=Path("tools/nexus-preview.html").read_text(); Path("/tmp/nexus-preview.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
       - run: node --check /tmp/nexus-preview.js
@@ -60,8 +60,8 @@ jobs:
           path: ${{ steps.release.outputs.jar }}
           if-no-files-found: error
 
-      - name: Testar migrações diretas v29–v33 em saves isolados (três inicializações cada)
-        timeout-minutes: 80
+      - name: Testar migrações diretas v29–v34 em saves isolados (três inicializações cada)
+        timeout-minutes: 115
         run: bash tools/test_migration_server.sh
       - uses: actions/upload-artifact@v4
         if: always()

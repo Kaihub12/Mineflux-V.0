@@ -27,7 +27,7 @@ final class ArcaneCitadel {
 
     private static int height(int x,int z){
         double edge=islandEdge(x,z);
-        if(edge< -2)return VOID;
+        if(edge< -2||NexusConnections.onIsland(x,z,.5))return VOID;
         double grain=2.1*Math.sin(x*.21+z*.13)+1.7*Math.cos(z*.29-x*.15)+Math.sin(x*.62+z*.44);
         double centre=-108+5*Math.cos(x*.10)+3*Math.sin(x*.26);
         double north=32+7*Math.sin(x*.12)+grain-1.87*Math.abs(z-centre)
@@ -93,21 +93,22 @@ final class ArcaneCitadel {
     }
 
     static void build(Sink s) {
+        // Só há tirantes altos na enseada industrial do Terminal, em vãos longos
+        // e descobertos. A silhueta baixa das demais travessias deixa aparecer o destino.
         for(var span:NexusConnections.SEGMENTS){
-            int start=span.a().r()+2,end=(int)span.length()-span.b().r()-2;
+            int start=(int)Math.ceil(span.start())+2,end=(int)Math.floor(span.end())-2;
+            if(end-start<18)continue;
+            int mx=(int)Math.round(span.a().x()+span.ux()*(start+end)*.5);
+            int mz=(int)Math.round(span.a().z()+span.uz()*(start+end)*.5);
+            if(mx<30 || Math.abs(mz)>6 || NexusConnections.onIsland(mx,mz,0))continue;
             for(int side:new int[]{-1,1})for(int t=start;t<=end;t++){
-                int x=(int)Math.round(span.a().x()+span.ux()*t-side*4.1*span.uz());
-                int z=(int)Math.round(span.a().z()+span.uz()*t+side*4.1*span.ux());
+                int x=(int)Math.round(span.a().x()+span.ux()*t-side*4.3*span.uz());
+                int z=(int)Math.round(span.a().z()+span.uz()*t+side*4.3*span.ux());
+                if(NexusConnections.onIsland(x,z,0)||NexusConnections.lane(x,z))continue;
                 double u=2.0*(t-start)/(end-start)-1;
-                int y=F+5+(int)Math.round(9*u*u);
-                if(t>start){
-                    double prev=u-2.0/(end-start);
-                    int last=F+5+(int)Math.round(9*prev*prev);
-                    box(s,x,last,z,x,y,z,STONE);
-                }
+                int y=F+4+(int)Math.round(6*u*u);
                 boolean tower=t==start||t==end;
-                if(tower || (t-start)%6==0)
-                    box(s,x,F+1,z,x,y,z,tower?BEAM:"chain");
+                if(tower || (t-start)%6==0)box(s,x,F+1,z,x,y,z,tower?BEAM:"chain");
                 s.set(x,y,z,tower?PIPE:STONE);
                 if(tower)s.set(x,y+1,z,"shroomlight");
             }
@@ -126,19 +127,6 @@ final class ArcaneCitadel {
             box(s,x,F+16,14,x,F+17,15,x%4==0?STONE:PIPE);
             s.set(x,F+20,14,PIPE);
         }
-        // Coberturas dentadas com lanternins sobre as duas alas de carga.
-        for(int side:new int[]{-1,1})for(int z=78;z<=108;z++){
-            int pitch=(z-78)%10;
-            int y=F+10+pitch/2;
-            for(int a=9;a<=19;a++){
-                int x=side*a;
-                if(pitch==0){
-                    box(s,x,y,z,x,y+4,z,a%5==0?BEAM:"light_blue_stained_glass");
-                    if(a==19)box(s,x,F+1,z,x,y,z,BEAM);
-                }
-                s.set(x,y,z,a==9||a==19?PIPE:pitch==9?BEAM:TILE);
-                if(pitch==0 && a==14)s.set(x,y-1,z,"ochre_froglight");
-            }
-        }
+        // As coberturas agora pertencem aos galpões no Mercado ativo, não à ilha antiga.
     }
 }

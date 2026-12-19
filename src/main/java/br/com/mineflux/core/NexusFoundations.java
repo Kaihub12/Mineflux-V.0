@@ -1,6 +1,6 @@
 package br.com.mineflux.core;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import static br.com.mineflux.core.NexusCandidate.*;
@@ -114,49 +114,37 @@ final class NexusFoundations {
 
     // Cais vazado: passeio existente permanece em cima, duas docas secas se leem embaixo do piso.
     private static void dryDock(Sink s){
-        var south=new Front(s,4,111,0,-1);
-        south.retaining(-21,20,-15);south.arcade(-20,4,10,-14,-2);
-        south.steppedFoot(-19,2,-25);south.steppedFoot(17,3,-21);
-        var east=new Front(s,22,95,-1,0);
-        east.retaining(-14,16,-19);east.arcade(-14,3,10,-16,-3);
-        east.steppedFoot(-14,2,-26);
-        for(int x=-16;x<=16;x++){
-            s.set(x,F-7,114,CAP);
-            if(x%8==0)line(s,x,F-7,114,x,F-17,117,STRUT,1);
+        int x=NexusPlan.MARKET_X,z=NexusPlan.MARKET_Z;
+        // Escada das marés: três berços de carga escalonados sustentam o galpão ao sul.
+        // Nenhuma coluna ou cobertura atravessa a chegada ao norte nem o trajeto com minério.
+        var south=new Front(s,x,z+15,0,-1);
+        south.retaining(-15,15,-17);south.arcade(-15,3,10,-13,-2);
+        south.steppedFoot(-12,2,-23);south.steppedFoot(12,2,-23);
+        var east=new Front(s,x+18,z+3,-1,0);
+        east.retaining(-9,9,-12);east.arcade(-8,2,8,-10,-3);
+        for(int i=-12;i<=12;i+=6){
+            line(s,x+i,F-4,z+17,x+i,F-15,z+21,STRUT,0);
+            s.set(x+i,F-8,z+16,AMBER);
         }
-        inspection(s,5,7,100,105);
-        inspection(s,-7,-5,100,105);
-        s.set(6,F-5,102,AMBER);s.set(-6,F-5,103,AMBER);
-        // Vão de acesso permanece livre. Só o bordo das coberturas recebe o vão de descarga.
-        for(int z=85;z<=103;z++){
-            s.set(-20,F+6,z,CAP);
-            if((z-85)%6==0){
-                box(s,-22,F+3,z,-21,F+6,z,STRUT);
-                s.set(-21,F+6,z-1,AMBER);
-            }
-        }
+        // Duas escotilhas no pátio interior, com piso e borda (sem acesso ao vazio).
+        inspection(s,x-10,x-8,z+5,z+9);inspection(s,x+8,x+10,z+5,z+9);
     }
 
-    // A nave não flutua: atrás do vitral há ombreiras cortadas no maciço e capacidade de escorar o teto.
+    // Mesa das cartas: a fachada leste (visível da chegada) é toda abaixo do piso.
+    // Do lado de cima não há contraforte, teto nem anteparo entre quem chega e o curador.
     private static void archives(Sink s){
-        var front=new Front(s,-62,-53,0,-1);
-        front.retaining(-23,17,-17);
-        front.arcade(-22,4,9,-14,-3);
-        front.steppedFoot(-18,3,-24);
-        var wall=new Front(s,-85,-77,1,0);
-        wall.retaining(-19,20,-22);
-        wall.arcade(-16,3,11,-19,-4);
-        for(int side:new int[]{-1,1}){
-            int x=-61+20*side;
-            for(int h=2;h<=23;h++){
-                int dx=h/6;
-                box(s,x-side*dx-1,F+h,-100+dx,x-side*dx+1,F+h,-96+dx,
-                    h%5==0?ROCK:GRAPHITE);
-            }
-            line(s,x+2*side,F+2,-86,x+side,F+17,-96,STRUT,1);
-            s.set(x,F+6,-88,AMBER);
+        int x=NexusPlan.ARCHIVE_X,z=NexusPlan.ARCHIVE_Z;
+        var east=new Front(s,x+19,z,-1,0);
+        east.retaining(-13,13,-12);east.arcade(-12,3,8,-10,-2);
+        east.steppedFoot(-11,2,-23);east.steppedFoot(11,2,-23);
+        var west=new Front(s,x-19,z+1,1,0);
+        west.retaining(-14,14,-19);west.arcade(-12,3,8,-15,-3);
+        // Bandas na base repetem as arestas de uma carta; leitura pelo perfil, sem placa.
+        for(int side:new int[]{-1,1})for(int u=-12;u<=12;u++){
+            int h=3+Math.abs(u)/4;
+            s.set(x+u,F-h,z+side*17,Math.abs(u)%6==0?"amethyst_block":"calcite");
+            s.set(x+u,F-h-1,z+side*17,CAP);
         }
-        for(int x=-77;x<=-45;x++)s.set(x,F+8,-100,x%5==0?ROCK:DARK);
     }
 
     // Terraços sobre o corte da Evolução. Degraus de contenção crescem para fora, não invadem o anel dos altares.
@@ -202,56 +190,54 @@ final class NexusFoundations {
         }
     }
 
-    // Cada vão recebe cabeceiras que abraçam o tabuleiro e dois apoios ancorados nas extremidades.
-    // Sem pilares soltos no meio do vazio ou novo bloco na altura de caminhada.
-    private static void supports(Sink s){
-        int index=0;
+    // Cais de verdade: estacas apenas sob vãos expostos, nunca por contagem fixa
+    // de pontes. Nodes de curva/chegada dentro dos pisos não ganham falsas cabeceiras.
+    private record Pier(int x,int z){}
+    private static Set<Pier> piers(){
+        Set<Pier> result=new LinkedHashSet<>();
         for(var e:NexusConnections.SEGMENTS){
-            int start=(int)Math.ceil(e.start())+5,end=(int)Math.floor(e.end())-5;
-            int span=end-start;
-            for(int sign:new int[]{1,-1}){
-                int head=sign==1? start :end;
-                for(int side:new int[]{-1,1}){
-                    for(int i=0;i<=Math.min(12,span/3);i++){
-                        int h= -Math.max(2,15-i);
-                        int a=head+sign*i;
-                        int x=(int)Math.round(e.a().x()+e.ux()*a- e.uz()*side*3.5);
-                        int z=(int)Math.round(e.a().z()+e.uz()*a+ e.ux()*side*3.5);
-                        box(s,x-1,F+h-1,z-1,x+1,F+h+1,z+1,(i+index)%7==0?ROCK:STRUT);
-                        if(i<=2)box(s,x,F+h,z,x,F-2,z,GRAPHITE);
+            int first=-1,last=-1;
+            for(int a=(int)Math.ceil(e.start());a<=Math.floor(e.end());a++){
+                int x=(int)Math.round(e.a().x()+e.ux()*a),z=(int)Math.round(e.a().z()+e.uz()*a);
+                boolean free=!NexusConnections.onIsland(x,z,0);
+                if(free){if(first<0)first=a;last=a;}
+                if(first>=0&&(!free||a==(int)Math.floor(e.end()))){
+                    if(last-first>=6){
+                        int inset=Math.min(3,(last-first)/3);
+                        for(int t:new int[]{first+inset,last-inset}){
+                            var p=new Pier((int)Math.round(e.a().x()+e.ux()*t),(int)Math.round(e.a().z()+e.uz()*t));
+                            if(result.stream().noneMatch(q->Math.abs(p.x-q.x)<3&&Math.abs(p.z-q.z)<3))result.add(p);
+                        }
                     }
+                    first=last=-1;
                 }
-                int x=(int)Math.round(e.a().x()+e.ux()*head);
-                int z=(int)Math.round(e.a().z()+e.uz()*head);
-                box(s,x-1,F-15,z-1,x+1,F-12,z+1,STRUT);
             }
-            index++;
+        }
+        return result;
+    }
+    private static void supports(Sink s){
+        for(var p:piers()){
+            for(int h=-16;h<=-3;h++){
+                int r=h>=-7?2:1;
+                box(s,p.x-r,F+h,p.z-r,p.x+r,F+h,p.z+r,h==-7?CAP:STRUT);
+            }
         }
     }
-
     static void validate(Map<P,String> w){
-        int count=0;
-        Set<Long> centers=new HashSet<>();
-        for(var e:NexusConnections.SEGMENTS){
-            for(int a:new int[]{(int)Math.ceil(e.start())+5,(int)Math.floor(e.end())-5}){
-                int x=(int)Math.round(e.a().x()+e.ux()*a),z=(int)Math.round(e.a().z()+e.uz()*a);
-                if(!STRUT.equals(w.get(new P(x,F-14,z))))throw new IllegalStateException("Cabeceira sem apoio "+x+","+z);
-                centers.add(((long)x<<32)|(z&0xffffffffL));
-                count++;
-            }
-        }
-        if(count!=20||centers.size()!=20)throw new IllegalStateException("Apoios compartilhados de forma inválida");
-        for(int[] p:new int[][]{{-3,-2,29},{-91,-4,20},{4,-2,112},{-62,-3,-52},{64,-3,-53},{88,-3,22}}){
+        var piers=piers();
+        if(piers.isEmpty())throw new IllegalStateException("Nenhum vão livre com apoio no Nexus");
+        for(var p:piers())if(!STRUT.equals(w.get(new P(p.x,F-14,p.z))))
+            throw new IllegalStateException("Apoio faltando sob a travessia "+p);
+        int mx=NexusPlan.MARKET_X,mz=NexusPlan.MARKET_Z;
+        int ax=NexusPlan.ARCHIVE_X,az=NexusPlan.ARCHIVE_Z;
+        for(int[] p:new int[][]{{-3,-2,29},{-91,-4,20},{mx,-2,mz+16},{ax+20,-2,az},{64,-3,-53},{88,-3,22}})
             if(!w.containsKey(new P(p[0],F+p[1],p[2])))throw new IllegalStateException("Coroamento faltando na fundação "+p[0]+","+p[2]);
-        }
-        for(int[] p:new int[][]{{12,18},{-12,18},{6,102},{-6,102}}) {
+        for(int[] p:new int[][]{{12,18},{-12,18},{mx-9,mz+7},{mx+9,mz+7}}){
             if(!"gray_stained_glass".equals(w.get(new P(p[0],F,p[1]))) ||
-                !NexusConnections.stand(w,new P(p[0],F+1,p[1])) ||
-                w.containsKey(new P(p[0],F-2,p[1])))
+                !NexusConnections.stand(w,new P(p[0],F+1,p[1])) || w.containsKey(new P(p[0],F-2,p[1])))
                 throw new IllegalStateException("Corte visível do tabuleiro inválido em "+p[0]+","+p[1]);
         }
-        System.out.println("Fundações: seis frentes, quatro cortes de piso vedados e as vinte cabeceiras das dez pontes.");
+        System.out.println("Fundações: seis frentes estruturais, quatro cortes vedados, "+piers.size()+" apoios em vãos livres.");
     }
-
     private NexusFoundations(){}
 }

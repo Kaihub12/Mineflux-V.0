@@ -16,7 +16,7 @@ public final class NexusMaintenance {
         for(var role:HubLayout.Role.values()){var p=role.pos;out.add(new Anchor(Kind.NPC,role.ordinal(),p.x(),p.y(),p.z()));}
         for(var d:HubLayout.gearDisplays())out.add(new Anchor(Kind.GEAR,d.gear().ordinal(),d.x(),d.y(),d.z()));
         for(var m:MineLayout.Mine.values()){var c=MineLayout.portalCenter(m);out.add(new Anchor(Kind.PORTAL,m.ordinal(),c[0],HubLayout.FLOOR+7,MineLayout.portalPlaneZ(m)));}
-        for(var e:ArcanaSanctuary.EXHIBITS)out.add(new Anchor(Kind.ARCANA,e.card().ordinal(),e.x(),e.y(),e.z()));
+        for(var e:ArcanaPavilion.EXHIBITS)out.add(new Anchor(Kind.ARCANA,e.card().ordinal(),e.x(),e.y(),e.z()));
         for(var station:NexusStations.signedStations())
             out.add(new Anchor(Kind.SIGN,NexusStations.ALL.indexOf(station),station.x(),station.y()+2,station.z()));
         return List.copyOf(out);

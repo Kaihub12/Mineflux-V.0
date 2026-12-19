@@ -10,8 +10,6 @@ final class NexusFinishing {
 
     static void build(Sink s) {
         workshop(s);
-        dock(s);
-        archive(s);
         roots(s);
         terminal(s);
         rift(s);

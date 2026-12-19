@@ -24,7 +24,7 @@ public final class NexusOreRouteTest {
         });
         var writes = new HashMap<P,String>();
         NexusOreRoute.build((x,y,z,b)->require(writes.put(new P(x,y,z),b)==null,"marca duplicada"));
-        require(writes.size()==26,"orçamento fora dos 26 blocos de acabamento");
+        require(writes.size()==40,"orçamento fora dos 40 blocos de apoio e acabamento");
 
         Set<NexusOreRoute.Profile> profiles = new HashSet<>();
         Set<P> feet = new HashSet<>();
@@ -33,19 +33,22 @@ public final class NexusOreRouteTest {
             var first=head.rail().getFirst();
             var last=head.rail().getLast();
             double dx=last.x()-first.x(), dz=last.z()-first.z();
-            var route=NexusConnections.SEGMENTS.stream().filter(e->e.a().x()==0 && e.a().z()==93
-                    && e.b().z()==0 && Math.abs(e.b().x())==88 && e.deck(first.x(),first.z())).findFirst().orElseThrow();
-            int walkSign=(dx*route.ux()+dz*route.uz()>0)?1:-1;
-            int goalX=walkSign==1 ? route.b().x() : route.a().x();
-            require(goalX==head.endX(),"perfil aponta para distrito errado: "+head);
-            double tAhead=route.t(first.x(),first.z())-walkSign*5;
+            var nodes=NexusPlan.CORRIDORS.get(head.route());
+            var route=NexusConnections.SEGMENTS.stream().filter(e->
+                    head.rail().stream().allMatch(p->e.deck(p.x(),p.z())) &&
+                    java.util.stream.IntStream.range(1,nodes.size()).anyMatch(i->
+                            nodes.get(i-1).x()==e.a().x() && nodes.get(i-1).z()==e.a().z() &&
+                            nodes.get(i).x()==e.b().x() && nodes.get(i).z()==e.b().z())).findFirst().orElseThrow();
+            require(dx*route.ux()+dz*route.uz()>0,"perfil aponta de costas para o ramal: "+head);
+            double tAhead=route.t(first.x(),first.z())-5;
             double eyeX=route.a().x()+route.ux()*tAhead+.5;
             double eyeZ=route.a().z()+route.uz()*tAhead+.5;
             int bright=0, visible=0;
             for (var f : head.rail()) {
-                require(route.deck(f.x(),f.z()) && !route.clear(f.x(),f.z()),"marca no meio da pista");
+                require(route.deck(f.x(),f.z()) && !NexusConnections.lane(f.x(),f.z()),"marca no meio da pista");
                 require(feet.add(new P(f.x(),F,f.z())),"marcas sobrepostas");
-                require(world.containsKey(new P(f.x(),F+1,f.z())),"sem apoio no corrimão");
+                require(world.containsKey(new P(f.x(),F,f.z())) && world.containsKey(new P(f.x(),F+1,f.z())),
+                        "sem apoio no tabuleiro e corrimão: "+f);
                 for (int h=2;h<=4;h++) {
                     var p=new P(f.x(),F+h,f.z());
                     String target=writes.get(p);
@@ -61,11 +64,12 @@ public final class NexusOreRouteTest {
             }
             require(bright>=2 && visible>=1,"falta contraste legível à frente: "+head);
             for (int s=0;s<=10;s++) {
-                int x=(int)Math.round(route.a().x()+route.ux()*(tAhead+walkSign*s));
-                int z=(int)Math.round(route.a().z()+route.uz()*(tAhead+walkSign*s));
+                int x=(int)Math.round(route.a().x()+route.ux()*(tAhead+s));
+                int z=(int)Math.round(route.a().z()+route.uz()*(tAhead+s));
                 require(NexusConnections.stand(world,new P(x,F+1,z)),"eixo interrompido");
             }
-            System.out.printf("%s → X=%d: %d faces contrastantes em até 12 blocos%n", head.profile(),goalX,visible);
+            var goal=nodes.getLast();
+            System.out.printf("%s → %d/%d: %d faces contrastantes em até 12 blocos%n", head.profile(),goal.x(),goal.z(),visible);
         }
         require(profiles.size()==3 && feet.size()==14,"quatro marcas, três identidades, 14 apoios");
         System.out.println("Caminho do Minério: rota preservada nas quatro aproximações.");

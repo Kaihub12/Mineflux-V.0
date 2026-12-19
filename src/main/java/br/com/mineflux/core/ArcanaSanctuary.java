@@ -89,7 +89,7 @@ public final class ArcanaSanctuary {
         // Local reservado ao Curador: piso sinalizado, sem criar entidade neste protótipo.
         for(int x=6;x<=8;x++)for(int z=-6;z<=-4;z++)put(s,x,1,z,(x==7&&z==-5)?LIGHT:GOLD);
     }
-    static void build(NexusCandidate.Sink s){NexusDistricts.archive(s);}
+    static void build(NexusCandidate.Sink s){ArcanaPavilion.build(s);}
     // Geometria histórica: usada somente pelo cálculo da migração.
     static void buildV29(NexusCandidate.Sink s){floor(s);walls(s);roof(s);cards(s);altar(s);library(s);}
     static void library(NexusCandidate.Sink s){

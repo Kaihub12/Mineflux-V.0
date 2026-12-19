@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-case "${1:-33}" in
+case "${1:-34}" in
   29) BASE=36432d80250014f231548cdc74c0bb24e8673e7b; NAME=before-v29.html ;;
   30) BASE=9c448ab530d610437497a7145f38fae252620e86; NAME=before-v30.html ;;
   31) BASE=47646c94be26c3ee89b61b411226f6c744b91130; NAME=before-v31.html ;;
   32) BASE=212f663cd4cd22451efde41c57f28b50c68ce857; NAME=before-v32.html ;;
-  33) BASE=7c1081cd693e7a46a8f30a519fc4c98187ef0360; NAME=before.html ;;
+  33) BASE=7c1081cd693e7a46a8f30a519fc4c98187ef0360; NAME=before-v33.html ;;
+  34) BASE=1446abfc0d2de95ea0be70f5f9577a9465bd777e; NAME=before.html ;;
   *) echo "Versão de comparação não suportada: $1" >&2; exit 1 ;;
 esac
 TEMP=$(mktemp -d)
 trap 'rm -rf "$TEMP"' EXIT
 ARCHIVE="$BASE"
 if [[ "$NAME" == "before.html" ]]; then
-  test "$(git rev-parse "$ARCHIVE^{tree}")" = 1035fa9560b1a239d45f9408a29eca7b350f5d27
+  test "$(git rev-parse "$ARCHIVE^{tree}")" = abf83e7849ae54722172e92fdb09919f30e33c9b
 fi
 git archive "$ARCHIVE" | tar -x -C "$TEMP"
 (cd "$TEMP" && GITHUB_SHA="$BASE" bash tools/preview_nexus.sh)

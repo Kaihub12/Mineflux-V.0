@@ -401,7 +401,7 @@ public final class MineManager {
         player.getPersistentData().remove("mineflux_frenzy");
         clearLoans(player);
         if (returnToHub) {
-            HubManager.travel(player, HubLayout.Sector.PORTALS);
+            HubManager.returnFromMine(player);
             show(player, round.exists());
             if (round.exitBonus() > 0 && bonus > 0) hint(player, "vein_reward", Economy.abbreviated(round.exitBonus()));
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.8F);

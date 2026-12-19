@@ -4,10 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 base=${1:-bbb694b1deee749b4fa3e9a96f8d87b2b508d870}
 trials=${2:-256}
-expected=d9d4e0890a2e10b91a699fad7d291b7cc5bd5945
+mode=${3:-full-hub}
+case "$mode" in
+  full-hub) expected=d9d4e0890a2e10b91a699fad7d291b7cc5bd5945; version=0.22.0 ;;
+  mines-only) expected=abf83e7849ae54722172e92fdb09919f30e33c9b; version=0.23.0 ;;
+  *) echo "Modo de comparação desconhecido: $mode" >&2; exit 2 ;;
+esac
 actual="$(git rev-parse --verify "$base^{tree}")"
 if [[ "$actual" != "$expected" ]]; then
-  printf 'Comparação recusada: a referência precisa ter a árvore publicada da rodada 0.22 (%s).\n' "$expected" >&2
+  printf 'Comparação recusada: a referência precisa ter a árvore publicada da versão %s (%s).\n' "$version" "$expected" >&2
   exit 2
 fi
 tmp="$(mktemp -d)"
@@ -20,9 +25,18 @@ javac -encoding UTF-8 -d "$tmp/classes-base" "$tmp/base/$core/"*.java tools/Bala
 javac -encoding UTF-8 -d "$tmp/classes-atual" "$core/"*.java tools/BalanceMatrix.java tools/BalanceGeometryCompat.java
 java -Xmx384m -cp "$tmp/classes-base" BalanceGeometryCompat > "$tmp/base-layout.sha"
 java -Xmx384m -cp "$tmp/classes-atual" BalanceGeometryCompat > "$tmp/current-layout.sha"
-diff -u "$tmp/base-layout.sha" "$tmp/current-layout.sha"
-printf 'Geometria idêntica: Nexus + oito salas/poços gerados com a mesma semente.\n'
-printf '\n=== Base 0.22.0 (%s) ===\n' "$base"
-java -Xmx512m -cp "$tmp/classes-base" BalanceMatrix "$tmp/base/$config" "$trials"
-printf '\n=== Candidata (%s) ===\n' "$(git rev-parse --short HEAD)"
-java -Xmx512m -cp "$tmp/classes-atual" BalanceMatrix "$config" "$trials"
+if [[ "$mode" == mines-only ]]; then
+  diff -u <(tail -n +2 "$tmp/base-layout.sha") <(tail -n +2 "$tmp/current-layout.sha")
+  printf 'Oito salas/poços idênticos à 0.23.0; o Nexus tem gate separado de circulação e migração.\n'
+  java -Xmx512m -cp "$tmp/classes-base" BalanceMatrix "$tmp/base/$config" "$trials" > "$tmp/base-balance"
+  java -Xmx512m -cp "$tmp/classes-atual" BalanceMatrix "$config" "$trials" > "$tmp/current-balance"
+  diff -u "$tmp/base-balance" "$tmp/current-balance"
+  printf 'Cenários de equilíbrio reproduzidos sem alteração em %s amostras por cenário.\n' "$trials"
+else
+  diff -u "$tmp/base-layout.sha" "$tmp/current-layout.sha"
+  printf 'Geometria idêntica: Nexus + oito salas/poços gerados com a mesma semente.\n'
+  printf '\n=== Base %s (%s) ===\n' "$version" "$base"
+  java -Xmx512m -cp "$tmp/classes-base" BalanceMatrix "$tmp/base/$config" "$trials"
+  printf '\n=== Candidata (%s) ===\n' "$(git rev-parse --short HEAD)"
+  java -Xmx512m -cp "$tmp/classes-atual" BalanceMatrix "$config" "$trials"
+fi

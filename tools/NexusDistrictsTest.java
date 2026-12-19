@@ -33,30 +33,39 @@ public final class NexusDistrictsTest {
         f.at(-88,21,5,"raw_iron_block","peça suspensa sobre a linha");
         f.at(-97,17,5,"air","abertura na cobertura da oficina");
         f.at(-78,2,0,"air","caminho da oficina sem pilares");
-        f.at(20,44,101,"ochre_froglight","farol do guindaste");
-        f.at(-15,40,90,"polished_basalt","extremidade da lança");
-        f.at(-10,25,92,"chain","guincho suspende cápsula do terminal");
-        f.at(-9,17,92,"amethyst_block","mineral carregado no terminal");
-        f.at(0,2,102,"air","eixo do cais livre sob o guindaste");
-        f.at(0,14,95,"ochre_froglight","balança suspensa do cais");
-        for(int side:new int[]{-1,1}){
-            for(int row=0;row<3;row++){
-                int z=81+12*row;
-                f.at(15*side,2,z,new String[]{"raw_iron_block","amethyst_block","raw_gold_block"}[row],"balcão de carga");
-                for(int h=1;h<=2;h++)f.at(12*side,h,z,"air","acesso ao balcão");
-            }
-            f.at(side*4,9,95,"chain","suspensão do prato");
-            f.at(side*4,7,95,"polished_andesite","prato da balança");
+        // Doca do Mercado: seis balcões, recebimento norte, guincho e vão de retorno.
+        f.at(60,28,54,"ochre_froglight","farol do guindaste do cais");
+        f.at(30,27,48,"polished_basalt","extremidade da lança sobre o novo pátio");
+        f.at(36,18,49,"chain","carga do guincho");
+        f.at(37,13,49,"raw_iron_block","lote suspenso do cais");
+        f.at(43,9,35,"ochre_froglight","marco da entrada da doca");
+        f.at(59,9,14,"ochre_froglight","berço que distingue o caminho de volta");
+        f.at(59,2,16,"air","vão de retorno desobstruído");
+        for(int side:new int[]{-1,1})for(int row=0;row<3;row++){
+            int z=43+8*row;
+            f.at(43+15*side,2,z,new String[]{"raw_iron_block","amethyst_block","raw_gold_block"}[row],"balcão de carga");
+            for(int h=1;h<=2;h++)f.at(43+12*side,h,z,"air","acesso ao balcão");
         }
-        f.at(-61,50,-58,"ochre_froglight","coroamento do pórtico arcano");
-        f.at(-61,41,-60,"calcite","travessa superior da ampulheta");
-        f.at(-61,32,-60,"ochre_froglight","areia na cintura da ampulheta");
-        f.at(-64,32,-60,"air","vão vazado separa ampulheta dos arcos");
-        f.at(-61,3,-58,"air","entrada do arquivo livre sob o pórtico");
-        f.at(-61,20,-61,"amethyst_block","lombada sobre a entrada do arquivo");
-        f.at(-61,24,-77,"tinted_glass","eixo de vidro da cobertura");
-        f.at(-78,9,-90,"mineflux:flux_library_panel","livros em galeria elevada");
-        f.at(-61,15,-92,"calcite","lâmina do calendário");
+        // O curador encontra o visitante antes dos expositores; nenhum dos lados é parede de cartas.
+        var curator=HubLayout.Role.CURATOR.pos;
+        f.at(curator.x(),curator.y()-HubLayout.FLOOR,curator.z(),"air","vão de atendimento do curador");
+        for(var stand:br.com.mineflux.core.ArcanaPavilion.drawStands()){
+            f.at(stand.x(),2,stand.z(),"mineflux:flux_reinforced_frame","base do pedestal de sorteio");
+            f.at(stand.x(),3,stand.z(),stand.z()==8?"amethyst_block":"calcite","marcador do pedestal");
+            f.at(stand.approachX(),2,stand.z(),"air","face do pedestal acessível");
+            f.at(stand.x(),3,stand.z()+1,"air","pedestais separados por vão livre");
+        }
+        for(var e:br.com.mineflux.core.ArcanaPavilion.EXHIBITS){
+            f.at(e.x(),4,e.z(),e.card().arcanaNumber()==12?"amethyst_block":"calcite","coroamento de expositor "+e.card());
+            f.at(e.x(),3,e.approachZ(),"air","visita ao expositor "+e.card());
+        }
+        for(int z:new int[]{3,8,13})f.at(-21,13,z,"pearlescent_froglight","losango da fachada aberta");
+        f.at(-56,6,8,"amethyst_block","Enforcado no extremo oposto à chegada");
+        // Antigo calendário e antiga ponte rolante não podem formar prédios-fantasma.
+        f.at(20,44,101,"air","sem guindaste no cais antigo");
+        f.at(0,14,95,"air","sem balança solta no mercado antigo");
+        f.at(-61,50,-58,"air","sem pórtico no endereço antigo do Arquivo");
+        f.at(-61,15,-92,"air","sem calendário fora do pavilhão");
         f.at(61,12,-77,"stripped_dark_oak_wood","tronco enxertado");
         int idx=0;
         for(var a:EvolutionSanctuary.ALTARS){
@@ -71,26 +80,31 @@ public final class NexusDistrictsTest {
         }
         var found=new HashMap<P,String>();
         int[] skyline=new int[4];int[] cols=new int[4];
-        // A massa, não só um lampião isolado, precisa aparecer acima dos telhados da versão anterior.
-        var visible=new java.util.HashSet<String>();
+        int[] shoulders={35,18,10,35};
+        // Medir voxels não-ar que RESTARAM na geometria, não escritas transitórias cobertas/apagadas.
+        var upper=new HashMap<P,Integer>();
         HubLayout.build((x,y,z,b)->{
-            int i=x<=-68&&z>=-17&&z<=14?0:Math.abs(x)<=26&&z>=76&&z<=115?1
-                :x<=-41&&x>=-82&&z>=-97&&z<=-56?2:x>=37&&x<=85&&z>=-98&&z<=-55?3:-1;
-            if(i>=0&&y>HubLayout.FLOOR+35&&!b.equals("minecraft:air")){
-                skyline[i]=Math.max(skyline[i],y-HubLayout.FLOOR);
-                if(visible.add(i+":"+x+":"+z))cols[i]++;
-            }
+            int i=x<=-68&&z>=-17&&z<=14?0:x>=23&&x<=64&&z>=32&&z<=65?1
+                :x>=-60&&x<=-21&&z>=-8&&z<=24?2:x>=37&&x<=85&&z>=-98&&z<=-55?3:-1;
             var pos=new P(x,y-HubLayout.FLOOR,z);
+            if(i>=0&&pos.h()>shoulders[i]){
+                if(b.equals("minecraft:air"))upper.remove(pos);else upper.put(pos,i);
+            }
             if(checks.containsKey(pos))found.put(pos,b);
+        });
+        var visible=new java.util.HashSet<String>();
+        upper.forEach((p,i)->{
+            skyline[i]=Math.max(skyline[i],p.h());
+            if(visible.add(i+":"+p.x()+":"+p.z()))cols[i]++;
         });
         for(var entry:checks.entrySet()){
             var pos=entry.getKey();var item=entry.getValue();
             String actual=found.getOrDefault(pos,"minecraft:air");
             if(!actual.equals(item.state()))throw new AssertionError(item.motivo()+" "+pos+": "+actual+" != "+item.state());
         }
-        if(!Arrays.equals(skyline,new int[]{41,44,50,60}))
+        if(!Arrays.equals(skyline,new int[]{41,28,17,60}))
             throw new AssertionError("Alturas dos marcos: "+Arrays.toString(skyline));
-        int[] minimum={100,100,110,650};
+        int[] minimum={100,80,100,650};
         for(int i=0;i<4;i++)if(cols[i]<minimum[i])
             throw new AssertionError("Massa do marco "+i+": "+cols[i]+" colunas visíveis");
         System.out.println("Distritos: "+checks.size()+" verificações, marcos em "+Arrays.toString(skyline)

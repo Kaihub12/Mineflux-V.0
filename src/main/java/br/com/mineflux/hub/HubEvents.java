@@ -125,7 +125,7 @@ public final class HubEvents {
             }
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
         }
-        if (HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
+        if (HubLayout.cardStandSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             event.setCanceled(true);
         } else if (!event.getEntity().isCreative()) {

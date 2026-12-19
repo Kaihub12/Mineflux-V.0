@@ -1,3 +1,9 @@
+## Nexus de Portas Abertas — 0.24.0 (2026-12-18)
+
+- Prioridade explícita: a planta deve deixar a estação de Cartas visível antes da primeira bifurcação; tirar a revelação e a coleção da parede e deixar os controles acessíveis.
+- Conferir a rota natural de chegada, preparação, ida às minas e retorno ao vendedor, sem exigir teleporte ou comandos para circulação normal.
+- Validar o mapa v35 e as migrações antes de integrar. Rever a leitura de placas e marcos em primeira pessoa no cliente, sem alterar economia ou ampliar o número de minas.
+
 ## Ritmo do Nexus — 0.23.0 (2026-12-18)
 
 - Validar a cadência da primeira sessão, a comparação de builds com o mesmo número de espaços e a escolha de extração do Ferro num cliente real.
