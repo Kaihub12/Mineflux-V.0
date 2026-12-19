@@ -4,6 +4,8 @@ import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.ExpeditionOverview;
+import br.com.mineflux.core.ExpeditionOverview.Stage;
 import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.core.GuideLayout;
 import br.com.mineflux.core.MineAccessPlan;
@@ -34,21 +36,21 @@ import org.lwjgl.glfw.GLFW;
 
 final class GuideScreen extends Screen {
     private static final Component PATCH_NOTES = Component.translatable("guide.mineflux.patch_notes");
-    private static final Component TUTORIAL = Component.translatable("guide.mineflux.tutorial");
     static final String RESUME_KEY="guide.mineflux.resume.";
 
-    private enum ResumeStage { SYNC, ACTIVE, PENDING, SOLD, IRON, OUTSIDE }
-    private record ResumeAction(ExpeditionGuide.Action action, ResumeStage stage, String roundId) {}
+    private record ResumeAction(ExpeditionGuide.Action action, Stage stage, String roundId) {}
     private final Screen parent;
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
-    private enum Control { NOTES, TUTORIAL, BRIEFING, CARDS, WORKSHOP, CURATOR, TERMINAL, ACTION, PREVIOUS, NEXT, DONE }
+    private enum Control { NOTES, SUMMARY, BRIEFING, CARDS, WORKSHOP, CURATOR, TERMINAL, ACTION, DETAIL, PREVIOUS, NEXT, DONE }
     private enum View {
-        NOTES(Control.NOTES), ROUTE(Control.TUTORIAL), BRIEFING(Control.BRIEFING), CARDS(Control.CARDS);
+        NOTES(Control.NOTES,0), OVERVIEW(Control.SUMMARY,1), ROUTE(Control.SUMMARY,1),
+        BRIEFING(Control.BRIEFING,2), CARDS(Control.CARDS,3);
         final Control control;
-        View(Control control){this.control=control;}
+        final int tabIndex;
+        View(Control control,int tabIndex){this.control=control;this.tabIndex=tabIndex;}
     }
-    private static final int TAB_COUNT=View.values().length;
+    private static final int TAB_COUNT=4;
     private record FieldArcana(boolean inMine, ActivePower power) {}
     private enum BriefContext { OUTSIDE, SYNC, OTHER_MINE, ACTIVE_IRON, ENDING }
     private record BriefState(BriefContext context,int vein,int zone,int strata) {}
@@ -62,6 +64,7 @@ final class GuideScreen extends Screen {
     private FieldArcana shownArcana;
     private BriefState shownBriefing;
     private ExpeditionGuide.Guidance guidance;
+    private ExpeditionOverview.Plan shownOverview;
     private ResumeAction shownAction;
     private record GalleryAdvice(MineAccessPlan.Entry next,MineAccessPlan.Entry suggested) {}
     private GalleryAdvice displayedGalleryAdvice;
@@ -77,7 +80,7 @@ final class GuideScreen extends Screen {
     GuideScreen(Screen parent, boolean tutorial) {
         super(tutorial?Component.translatable(RESUME_KEY+"open"):PATCH_NOTES);
         this.parent = parent;
-        view=tutorial?View.ROUTE:View.NOTES;
+        view=tutorial?View.OVERVIEW:View.NOTES;
         history = readHistory();
     }
 
@@ -98,16 +101,22 @@ final class GuideScreen extends Screen {
         lines.clear();
         controls.clear();
         guidance = currentGuidance(minecraft);
-        var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
+        var state=ClientHandlers.mining;
+        var round=state==null?null:state.round();
+        boolean overview=view==View.OVERVIEW;
         boolean tutorial=view==View.ROUTE;
         boolean canMark=tutorial&&canMark(minecraft,round);
         shownAction=resumeAction(guidance,round);
         boolean hasAction=tutorial&&shownAction.action()!=ExpeditionGuide.Action.NONE;
-        layout=GuideLayout.help(width,height,canMark,hasAction);
+        layout=GuideLayout.help(width,height,canMark,hasAction||overview);
         pageSize=layout.pageSize();
         displayedGalleryAdvice=canMark?galleryAdvice(ClientHandlers.mining):null;
         List<Component> content=new ArrayList<>();
-        if(tutorial){
+        if(overview){
+            shownOverview=overviewPlan(guidance,state);
+            content.add(overview("stage",resumeText(guidance)).copy().withColor(0x67E8F9));
+            content.add(overviewText(shownOverview));
+        }else if(tutorial){
             content.add(resumeText(guidance).copy().withColor(0x67E8F9));
             if(canMark&&guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL){
                 var suggested=displayedGalleryAdvice==null?null:displayedGalleryAdvice.suggested();
@@ -115,10 +124,10 @@ final class GuideScreen extends Screen {
                 if(suggested!=null&&!suggested.readyToEnter())content.add(Component.translatable("guide.mineflux.portal.may_unlock"));
             }
             content.add(guidanceText(guidance));
-            var stage=resumeStage(guidance);
-            if(stage==ResumeStage.IRON || stage==ResumeStage.ACTIVE&&round!=null&&round.mine()==MineLayout.Mine.IRON.ordinal())
+            var stage=ExpeditionOverview.stage(guidance);
+            if(stage==Stage.IRON || stage==Stage.ACTIVE&&round!=null&&round.mine()==MineLayout.Mine.IRON.ordinal())
                 content.add(briefing("route_hint",briefing("tab")));
-            if(!ImpactEffects.minimap()&&(stage==ResumeStage.IRON||stage==ResumeStage.PENDING||canMark))
+            if(!ImpactEffects.minimap()&&(stage==Stage.IRON||stage==Stage.PENDING||canMark))
                 content.add(Component.translatable("guide.mineflux.prep.map_off"));
             if(canMark){
                 var next=displayedGalleryAdvice==null?null:displayedGalleryAdvice.next();
@@ -145,7 +154,7 @@ final class GuideScreen extends Screen {
         }
         page=GuideLayout.page(page,lines.size(),pageSize);
         tabButton(View.NOTES,PATCH_NOTES,briefing("tab_notes"),PATCH_NOTES);
-        tabButton(View.ROUTE,TUTORIAL,briefing("tab_route"),TUTORIAL);
+        tabButton(View.OVERVIEW,overview("tab"),overview("tab_short"),overview("tab"));
         tabButton(View.BRIEFING,briefing("title"),briefing("tab"),briefing("title"));
         tabButton(View.CARDS,arcana("tab"),arcana("tab"),arcana("title"));
         if(canMark){
@@ -161,15 +170,21 @@ final class GuideScreen extends Screen {
             }
         }
         var footer=layout.footer();
-        if(hasAction){
-            var action=shownAction;
+        if(overview||hasAction){
             var rect=layout.compact()?layout.auxiliary(layout.auxiliaryCount()-1):footer.action();
-            button(Control.ACTION,rect,Component.translatable(actionKey(action,rect.width()>=98)),()->request(action),true)
-                    .setTooltip(Tooltip.create(Component.translatable(actionKey(action,true))));
+            if(overview){
+                var label=overview("details");
+                button(Control.DETAIL,rect,font.width(label)>rect.width()-4?overview("details_short"):label,
+                        ()->tab(View.ROUTE),true).setTooltip(Tooltip.create(label));
+            }else{
+                var action=shownAction;
+                button(Control.ACTION,rect,Component.translatable(actionKey(action,rect.width()>=98)),()->request(action),true)
+                        .setTooltip(Tooltip.create(Component.translatable(actionKey(action,true))));
+            }
         }
         button(Control.PREVIOUS,footer.previous(),Component.literal("<"),()->move(-1,Control.PREVIOUS),page>0);
         button(Control.NEXT,footer.next(),Component.literal(">"),()->move(1,Control.NEXT),page+1<pageCount());
-        button(Control.DONE,footer.done(),Component.translatable("gui.done"),this::onClose,true);
+        button(Control.DONE,footer.done(),overview("back"),this::onClose,true);
         var keep=focusAfterUpdate==null?null:controls.get(focusAfterUpdate);
         if(keep!=null&&!keep.active&&(focusAfterUpdate==Control.NEXT||focusAfterUpdate==Control.PREVIOUS))
             keep=controls.get(focusAfterUpdate==Control.NEXT?Control.PREVIOUS:Control.NEXT);
@@ -271,7 +286,7 @@ final class GuideScreen extends Screen {
         content.add(briefing("vein_title").copy().withColor(0x67E8F9));
         content.add(briefing("accept",sneak,use));
         content.add(briefing("mine_vein",FerroUnstableVein.ORE_BLOCKS));
-        content.add(briefing("exit_vein",FerroUnstableVein.BONUS,ClientSetup.hubKey()));
+        content.add(briefing("exit_vein",FerroUnstableVein.BONUS));
         content.add(Component.empty());
         content.add(briefing("sample_title").copy().withColor(0x67E8F9));
         content.add(briefing("sample",Component.translatable("gui.mineflux.mineplan.brief.open"),
@@ -290,7 +305,7 @@ final class GuideScreen extends Screen {
     private GuideLayout.Rect tabBox(View target){
         var first=layout.tab(0);
         var last=layout.tab(1);
-        int gap=3,index=target.ordinal();
+        int gap=3,index=target.tabIndex;
         int width=Math.max(TAB_COUNT,last.right()-first.x()-(TAB_COUNT-1)*gap);
         int start=width*index/TAB_COUNT,end=width*(index+1)/TAB_COUNT;
         return new GuideLayout.Rect(first.x()+index*gap+start,first.y(),end-start,first.height());
@@ -396,31 +411,37 @@ final class GuideScreen extends Screen {
         return Component.translatable("guide.mineflux.route."+guidance.route().name().toLowerCase(Locale.ROOT));
     }
 
-    /** Estado resumido deriva do mesmo roteiro que aponta o caminho, não de histórico local. */
-    private static ResumeStage resumeStage(ExpeditionGuide.Guidance guidance){
-        return switch(guidance.route()){
-            case SYNC -> ResumeStage.SYNC;
-            case MINE -> ResumeStage.ACTIVE;
-            case SELL_FROM_TERMINAL,SELL_AT_JUNCTION,SELL_TOWARD_DOCK,SELL_AT_DOCK,SELL_FROM_HUB -> ResumeStage.PENDING;
-            case AFTER_SALE,PREPARE_WORKSHOP,PREPARE_CURATOR,PREPARE_TERMINAL,EXPLORE -> ResumeStage.SOLD;
-            case IRON_FROM_PLAZA,IRON_FROM_DOCK,IRON_AT_TERMINAL -> ResumeStage.IRON;
-            case ENTER_HUB -> ResumeStage.OUTSIDE;
+    private static Component overview(String key,Object... args){
+        return Component.translatable("guide.mineflux.overview."+key,args);
+    }
+
+    private static ExpeditionOverview.Plan overviewPlan(ExpeditionGuide.Guidance guidance,Network.MineState state){
+        return ExpeditionOverview.resolve(guidance,state==null?null:state.round(),state==null?-1:state.secondsLeft(),
+                state==null?FerroUnstableVein.HUD_NONE:state.veinStatus());
+    }
+
+    private static Component overviewText(ExpeditionOverview.Plan plan){
+        String key=plan.next().name().toLowerCase(Locale.ROOT);
+        return switch(plan.next()){
+            case MARKED -> overview(key,Component.translatable("guide.mineflux.prep."
+                    +plan.marked().name().toLowerCase(Locale.ROOT)));
+            default -> overview(key);
         };
     }
 
     static Component resumeText(ExpeditionGuide.Guidance guidance){
-        return Component.translatable(RESUME_KEY+resumeStage(guidance).name().toLowerCase(Locale.ROOT));
+        return Component.translatable(RESUME_KEY+ExpeditionOverview.stage(guidance).name().toLowerCase(Locale.ROOT));
     }
 
     private static ResumeAction resumeAction(ExpeditionGuide.Guidance guidance,MiningRound round){
         String id=guidance.action()==ExpeditionGuide.Action.OPEN_RECEIPT&&round!=null?round.id():"";
-        return new ResumeAction(guidance.action(),resumeStage(guidance),id);
+        return new ResumeAction(guidance.action(),ExpeditionOverview.stage(guidance),id);
     }
 
     private static String actionKey(ResumeAction action,boolean wide){
         return switch(action.action()){
             case ENTER_HUB -> wide?"guide.mineflux.to_plaza":"guide.mineflux.plaza_short";
-            case OPEN_RECEIPT -> action.stage()==ResumeStage.ACTIVE
+            case OPEN_RECEIPT -> action.stage()==Stage.ACTIVE
                     ?RESUME_KEY+(wide?"bag":"bag_short")
                     :wide?"guide.mineflux.open_receipt":"guide.mineflux.receipt_short";
             case NONE -> throw new IllegalArgumentException("O passo não oferece botão");
@@ -439,14 +460,20 @@ final class GuideScreen extends Screen {
 
     @Override public void tick(){
         var state=ClientHandlers.mining;
-        if(view==View.CARDS){
+        if(view==View.OVERVIEW){
+            var live=currentGuidance(minecraft);
+            if(!overviewPlan(live,state).equals(shownOverview)){
+                page=0;
+                queueRefresh(focusedControl());
+            }
+        }else if(view==View.CARDS){
             if(!fieldArcana(minecraft).equals(shownArcana))queueRefresh(focusedControl());
         }else if(view==View.BRIEFING){
             if(!briefState(minecraft).equals(shownBriefing))queueRefresh(focusedControl());
         }else if(view==View.ROUTE){
             var hint=state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
             var live=currentGuidance(minecraft);
-            if(resumeStage(live)!=resumeStage(guidance))page=0;
+            if(ExpeditionOverview.stage(live)!=ExpeditionOverview.stage(guidance))page=0;
             if(!live.equals(guidance)||!resumeAction(live,state==null?null:state.round()).equals(shownAction)
                     ||!Objects.equals(hint,displayedGalleryAdvice))queueRefresh(focusedControl());
         }

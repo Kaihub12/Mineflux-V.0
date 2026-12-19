@@ -1,3 +1,9 @@
+## 0.33.0 — Expedição do Nexus (2026-12-19)
+
+Última etapa cumulativa sobre a 0.24.0. Une cartão/equipamento, briefing e entrada, extração, venda e reinvestimento numa sequência que se pode retomar sem comando. O resumo e os lembretes são orientação, não autorização de compra, ativação, acesso ou viagem. O recibo preserva valores históricos; mapa, economia, dados persistentes e protocolo 26 não mudam nesta etapa.
+
+O [roteiro único](docs/EXPEDICAO_NEXUS_033_QA.md) distingue ensaio automatizado e migrações de partida real. A compilação NeoForge e as inicializações de saves isolados são gates de CI. Renderização, escala, latência e navegação efetiva por teclado ainda dependem do cliente gráfico. Nenhum PC ou save pessoal foi acessado.
+
 ## 0.32.0 — Briefing da Mina (2026-12-19)
 
 Oitava etapa cumulativa. Compara a rodada comum com a adesão à Amostra e explica a oportunidade da Veia separadamente. A Amostra registra o selo ao completar as três faixas com minério aceito; não é pagamento ou condição física de saída. A Veia concede bônus somente com as condições da saída física e prazo. Ambas podem ocorrer na mesma Ferro. O fluxo normal permanece disponível.

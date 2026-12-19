@@ -148,6 +148,67 @@ public final class NexusJourneyTest {
         System.out.println("Baías: oito trajetos sem ativação até a placa, com alcance visual ao símbolo e losango no minimapa.");
     }
 
+    private record Block(int x,int y,int z) {
+        long key(){return pos(x,y,z);}
+    }
+
+    private static Block firstOccupied(Set<Long> blocks,Block viewer,Block target){
+        double dx=target.x()-viewer.x(),dy=target.y()-viewer.y()-1.12,dz=target.z()-viewer.z();
+        int steps=(int)Math.ceil(Math.sqrt(dx*dx+dy*dy+dz*dz)*24);
+        for(int i=1;i<=steps;i++){
+            double t=i/(double)steps;
+            var probe=new Block((int)Math.floor(viewer.x()+.5+t*dx),
+                    (int)Math.floor(viewer.y()+1.62+t*dy),(int)Math.floor(viewer.z()+.5+t*dz));
+            if(blocks.contains(probe.key()))return probe;
+        }
+        return null;
+    }
+
+    private static void verifyFreightLandmarks(Map<Long,String> world){
+        int f=HubLayout.FLOOR;
+        var route=NexusNavigation.route(NexusNavigation.Target.SELL);
+        var junction=route.get(1);
+        var freightGate=new Block(59,f+9,14);
+        var craneCargo=new Block(37,f+11,48);
+        var dockEntry=HubLayout.Sector.MARKET.pos;
+        var merchant=HubLayout.Role.MERCHANT.pos;
+        var fromJunction=new Block(junction.x(),f+1,junction.z());
+        var fromDockEntry=new Block(dockEntry.x(),dockEntry.y(),dockEntry.z());
+        check(route.get(2).z()>junction.z(),"o ramal deve seguir para o sul após a curva");
+        check(freightGate.equals(firstOccupied(world.keySet(),fromJunction,freightGate)),
+                "pórtico de carga não é visível ao virar do corredor leste");
+        check(craneCargo.equals(firstOccupied(world.keySet(),fromDockEntry,craneCargo)),
+                "carga do guindaste não é visível da entrada da Doca");
+        check(firstOccupied(world.keySet(),fromDockEntry,new Block(merchant.x(),merchant.y()+1,merchant.z()))==null,
+                "bloco separa a recepção do Mercador");
+        // Diagnóstico, não uma exigência de preservar o V invertido em um futuro layout.
+        if("minecraft:ochre_froglight".equals(world.get(pos(59,f,16)))
+                && "mineflux:flux_steel_block".equals(world.get(pos(58,f,17)))
+                && "mineflux:flux_steel_block".equals(world.get(pos(60,f,17)))
+                && "mineflux:flux_steel_block".equals(world.get(pos(57,f,18)))
+                && "mineflux:flux_steel_block".equals(world.get(pos(61,f,18))))
+            System.out.println("Doca: V do piso na faixa (59,64,16) aponta para norte, contrário ao retorno. Pórtico e carga vistos pelo traçado.");
+    }
+
+    private static void verifyIronExitStrip(){
+        var mine=MineLayout.Mine.IRON;
+        var blocks=new HashMap<Long,String>();
+        MineLayout.buildRoom(mine,(x,y,z,b)->{
+            if(b.equals("minecraft:air"))blocks.remove(pos(x,y,z));
+            else blocks.put(pos(x,y,z),b);
+        });
+        int floor=MineLayout.FLOOR,z=MineLayout.ROOM-2,ox=mine.originX();
+        for(int dx=-1;dx<=1;dx++){
+            var strip=new HubLayout.Point(ox+dx,floor+1,z,0);
+            check(stand(blocks.keySet(),strip)&&MineLayout.onExit(mine,strip.x(),strip.y(),strip.z()),
+                    "faixa da saída sem piso/célula livre ou sem gatilho: "+strip);
+        }
+        check("minecraft:light_blue_stained_glass".equals(blocks.get(pos(ox,floor+1,z+1)))
+                        && !MineLayout.onExit(mine,ox,floor+1,z+1)
+                        && !MineLayout.onExit(mine,ox,floor+2,z),
+                "orientação deve levar ao piso diante do vidro, não ao vidro ou a um salto");
+    }
+
     private static void recoverReceipt(){
         var running=new MiningRound("reentrada",MineLayout.Mine.IRON.ordinal(),0,60_000,20,
                 1,1,Map.of(),-1,0,false,"",0)
@@ -176,12 +237,13 @@ public final class NexusJourneyTest {
         check(go.x()==back.x() && go.y()==back.y() && go.z()==back.z(),"volta de mina trocou a plataforma");
         check(facing(go,1,0)>.99 && facing(back,-1,0)>.99,"ida e volta deveriam estar viradas para lados opostos");
         check(MineLayout.hubPortal(back.x(),back.y(),back.z())==null,"retorno dispara outra rodada");
-        Set<Long> blocks=new HashSet<>();
+        Map<Long,String> world=new HashMap<>();
         HubLayout.build((x,y,z,id)->{
-            if(y<HubLayout.FLOOR || y>HubLayout.FLOOR+4)return;
+            if(y<HubLayout.FLOOR || y>HubLayout.FLOOR+11)return;
             long key=pos(x,y,z);
-            if(id.equals("minecraft:air")||id.equals("air"))blocks.remove(key);else blocks.add(key);
+            if(id.equals("minecraft:air")||id.equals("air"))world.remove(key);else world.put(key,id);
         });
+        var blocks=world.keySet();
         for(var sector:HubLayout.Sector.values()){
             var p=sector.pos;
             check(stand(blocks,p),"destino sem piso ou obstruído: "+sector+" "+p);
@@ -196,6 +258,8 @@ public final class NexusJourneyTest {
         verifyGuidedRoutes(blocks);
         verifyPreparation(blocks);
         verifyPortalApproaches(blocks);
+        verifyFreightLandmarks(world);
+        verifyIronExitStrip();
         recoverReceipt();
         for(int size:new int[]{40,56}){
             var art=NexusNavigation.chart(size);

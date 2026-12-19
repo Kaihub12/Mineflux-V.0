@@ -1,3 +1,9 @@
+## MineFlux 0.33.0 — Expedição do Nexus
+
+Uma atualização cumulativa da primeira sessão: encontre os pedestais no Nexus, prepare a Ferro, decida quando sair, venda na Doca, compare melhorias e planeje a próxima mina. O Guia mostra em que etapa você está; não compra, equipa nem inicia uma rodada em seu lugar.
+
+No Windows, use Minecraft 1.21.1 com NeoForge 21.1 e Java 21. Feche o jogo, extraia o `mineflux-0.33.0.jar` do ZIP validado do GitHub Actions e substitua apenas o JAR anterior do MineFlux na pasta `mods` dessa instância. Se jogar em servidor, use a mesma versão nos dois lados. Não substitua a pasta `saves`. Comece em um mundo novo e depois confira uma cópia do seu mundo. [Instalação e teste completo](docs/EXPEDICAO_NEXUS_033_QA.md).
+
 ## MineFlux 0.32.0 — Briefing da Mina
 
 Antes de entrar na Ferro, compare a rodada padrão e a Amostra. A Veia ainda pode aparecer em ambas: o selo da Amostra é reconhecimento da coleta manual, enquanto o bônus da Veia exige sair fisicamente a tempo. O Guia, HUD e recibo explicam a próxima ação sem misturar os dois objetivos. Veja [o roteiro de testes](docs/BRIEFING_032_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21; teste primeiro em um mundo novo ou cópia.

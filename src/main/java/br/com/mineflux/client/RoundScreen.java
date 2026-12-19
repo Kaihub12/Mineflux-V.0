@@ -87,11 +87,13 @@ final class RoundScreen extends Screen {
         boolean physicalExit=ReceiptJourney.showPhysicalExitReminder(round,minesAtInit);
         actionOffset=postSale!=null?GUIDANCE_HEIGHT:pending||physicalExit?REMINDER_HEIGHT:0;
         boolean recorded = round != null && round.exists();
-        details = state != null && (forceDetails != null ? forceDetails
-                : RoundPanelLayout.preferReceiptDetails(width, height, actionOffset + (recorded ? EFFECTS_DETAILS : 0)));
+        boolean optionalUpgrade = postSale != null && state.tier() < MiningConfig.MAX_TIER;
+        int upgradeRow = optionalUpgrade ? RoundPanelLayout.EXTRA_UPGRADE_ROW : 0;
+        details = state != null && (forceDetails != null ? forceDetails : RoundPanelLayout.preferReceiptDetails(
+                width, height, actionOffset + (recorded ? EFFECTS_DETAILS : 0) + upgradeRow));
         detailsShift = details ? 0 : RoundPanelLayout.DETAIL_SHIFT;
         effectsInset = !recorded ? 0 : details ? EFFECTS_DETAILS : EFFECTS_SUMMARY;
-        var panel = RoundPanelLayout.receipt(width, height, actionOffset + effectsInset, details);
+        var panel = RoundPanelLayout.receipt(width, height, actionOffset + effectsInset + (details ? upgradeRow : 0), details);
         frameHeight = panel.height();
         uiScale = panel.scale();
         left = panel.left();
@@ -106,21 +108,17 @@ final class RoundScreen extends Screen {
                 this::toggleDetails, true);
         if (round.active()) {
             addAction(Control.EXIT_OPTIONS, 10, 162, 284, ExtractionScreen.entryLabel(), () -> ExtractionScreen.open(minecraft), minesAtInit);
+        } else if (postSale != null) {
+            initPostSale(state, details && optionalUpgrade);
+            restoreFocus(state);
+            return;
         } else if (hub) {
-            if (postSale != null) {
-                // O slot é reusado ao trocar de fase; restoreFocus nunca leva foco da venda para o Guia.
-                var resume = addAction(Control.SELL, 10, 162, 138, text("resume.open_guide"), () -> openGuide(state), true);
-                resume.setTooltip(Tooltip.create(text("resume.guide_tip")));
-            } else {
-                addAction(Control.SELL, 10, 162, 138, saleLabel(state),
-                        () -> sellShown(state), saleAtInit == SaleView.PENDING || saleAtInit == SaleView.RETRY);
-            }
-            addAction(Control.UPGRADE, 156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
+            addAction(Control.SELL, 10, 162, 138, saleLabel(state),
+                    () -> sellShown(state), saleAtInit == SaleView.PENDING || saleAtInit == SaleView.RETRY);
+            if (!round.sold()) addAction(Control.UPGRADE, 156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
                     text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE,state),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
-            var replay = addAction(Control.REPLAY, 10, 186, 138, round.exists() ? text("next.replay_mine", mineName(Mine.byId(round.mine())))
-                    : text("replay"), () -> transact(ServerActions.REPLAY,state), ReceiptJourney.replayMatches(round, round, hub));
-            if (replay.active) replay.setTooltip(Tooltip.create(text("next.replay_tip")));
+            addReplay(state, 10, 186);
             var destination = pending ? HubLayout.Sector.MARKET : HubLayout.Sector.PORTALS;
             var travel = addAction(Control.NAVIGATE, 156, 186, 138, text(pending ? "next.dock" : "next.go_gallery"),
                     () -> navigate(state, destination), true);
@@ -138,6 +136,38 @@ final class RoundScreen extends Screen {
                     this::onClose, true);
         }
         restoreFocus(state);
+    }
+
+    private void initPostSale(Network.MineState state, boolean upgradeInDetails) {
+        for (var slot : RoundPanelLayout.postSaleSlots(upgradeInDetails)) {
+            int x = slot.x(), y = slot.y();
+            switch (slot.control()) {
+                case GUIDE -> addAction(Control.GUIDE, x, y, 138, text("resume.open_guide"),
+                        () -> openGuide(state), true).setTooltip(Tooltip.create(text("resume.guide_tip")));
+                case NAVIGATE -> addPostSaleTravel(state, slot, HubLayout.Sector.PORTALS, "next.go_gallery", "next.gallery_tip");
+                case WORKSHOP -> addPostSaleTravel(state, slot, HubLayout.Sector.WORKSHOP, "plan.compare_workshop", "plan.workshop_tip");
+                case CURATOR -> addPostSaleTravel(state, slot, HubLayout.Sector.ARCHIVE, "plan.compare_curator", "plan.curator_tip");
+                case REPLAY -> addReplay(state, x, y);
+                case CLOSE -> addAction(Control.CLOSE, x, y, 138, origin != null ? text("resume.back_dock") : text("close"),
+                        this::onClose, true);
+                case UPGRADE -> addAction(Control.UPGRADE, x, y, 284, text("plan.optional_bag_action", state.upgradeCost()),
+                        () -> transact(ServerActions.UPGRADE,state), ClientHandlers.coins >= state.upgradeCost());
+                default -> throw new IllegalArgumentException("Controle não pertence ao recibo vendido: " + slot.control());
+            }
+        }
+    }
+
+    private void addPostSaleTravel(Network.MineState state, RoundPanelLayout.Slot slot, HubLayout.Sector sector,
+                                   String label, String help) {
+        addAction(slot.control(), slot.x(), slot.y(), 138, text(label), () -> navigate(state, sector), true)
+                .setTooltip(Tooltip.create(text(help)));
+    }
+
+    private void addReplay(Network.MineState state, int x, int y) {
+        var round = state.round();
+        var replay = addAction(Control.REPLAY, x, y, 138, round.exists() ? text("next.replay_mine", mineName(Mine.byId(round.mine())))
+                : text("replay"), () -> transact(ServerActions.REPLAY,state), ReceiptJourney.replayMatches(round, round, inHub()));
+        if (replay.active) replay.setTooltip(Tooltip.create(text("next.replay_tip")));
     }
 
     private FluxButton addAction(Control control, int x, int y, int w, Component name, Runnable action, boolean enabled) {
@@ -197,6 +227,8 @@ final class RoundScreen extends Screen {
     private void transact(int action, Network.MineState shown) {
         var current=ClientHandlers.mining;
         if(current==null || shown.tier()!=current.tier()) return;
+        if (action == ServerActions.UPGRADE && (current.upgradeCost() != shown.upgradeCost()
+                || current.tier() >= MiningConfig.MAX_TIER || ClientHandlers.coins < shown.upgradeCost())) return;
         boolean matches = action == ServerActions.REPLAY
                 ? ReceiptJourney.replayMatches(shown.round(), current.round(), inHub())
                 : ReceiptJourney.navigationMatches(shown.round(), current.round(), inHub());
@@ -262,12 +294,18 @@ final class RoundScreen extends Screen {
     void refresh() {
         var state = ClientHandlers.mining;
         if (activeMiningAtInit && state != null && state.round().active() && inMines()) return;
-        focusRequest = null;
-        for (var entry : controls.entrySet()) if (entry.getValue() == getFocused()) {
-            focusRequest = entry.getKey();
-            break;
-        }
+        focusRequest = focusedControl();
         rebuildWidgets();
+    }
+
+    @Override public void resize(Minecraft client, int newWidth, int newHeight) {
+        focusRequest = RoundPanelLayout.resizeControl(focusedControl());
+        super.resize(client, newWidth, newHeight);
+    }
+
+    private Control focusedControl() {
+        for (var entry : controls.entrySet()) if (entry.getValue() == getFocused()) return entry.getKey();
+        return null;
     }
 
     @Override public void tick(){
@@ -437,7 +475,11 @@ final class RoundScreen extends Screen {
                 }
             }
         }
-        // Mantém a prévia do investimento separada da capacidade histórica da rodada.
+        if (!details) {
+            guidance(g, 224, text("plan.free_comparison"), 0xFFE2E8F0);
+            return;
+        }
+        // A compra opcional e a prévia da próxima mochila ficam em Detalhes, não no resumo de rota.
         long missing = TutorialGuide.shortfall(state.upgradeCost(), ClientHandlers.coins);
         Component bag=state.tier()>=MiningConfig.MAX_TIER?text("resume.next_bag_max",state.nextBag()):
                 missing>0?text("resume.next_bag_short",state.nextBag(),state.upgradedBag(),missing)

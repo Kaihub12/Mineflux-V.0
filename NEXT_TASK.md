@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar Expedição do Nexus (2026-12-19)
+
+Em uma instância NeoForge de teste, siga [o roteiro único](docs/EXPEDICAO_NEXUS_033_QA.md). Compare equipar uma carta com apenas coletá-la; consulte Normal e Amostra sem iniciar por engano; faça uma Ferro, retorne pela saída física, venda uma vez, compare opções e volte para um portal. Em segunda passagem, diminua a janela, remapeie os atalhos e anote o primeiro ponto em que o foco, as placas ou a indicação do Guia não ajudem. Não teste primeiro no save original.
+
 ## Próxima tarefa ativa — Briefing da Mina (2026-12-19)
 
 Use [o roteiro de Briefing](docs/BRIEFING_032_QA.md) em mundo descartável. Abra a prévia no Operador e saia sem iniciar. Faça uma Ferro padrão, outra com Amostra e, se a Veia surgir, compare a saída física com o atalho. Quando os dois estados coexistirem, verifique se as dicas e o recibo mostram cada resultado separadamente. Teste a janela reduzida e teclas remapeadas.

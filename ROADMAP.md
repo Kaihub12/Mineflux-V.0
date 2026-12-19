@@ -1,3 +1,9 @@
+## Expedição do Nexus — 0.33.0 (2026-12-19)
+
+- Conferir a sessão inteira no cliente com [um roteiro único](docs/EXPEDICAO_NEXUS_033_QA.md), em mundo novo e em cópia. Repetir em janela reduzida e com atalhos remapeados.
+- Conferir em primeira pessoa o V do piso no pórtico da Doca: a ponta está voltada à Galeria no mapa gerado. Use o pórtico, o guindaste e o marcador como referências; uma correção visual precisa considerar a migração dos mundos existentes.
+- Priorizar o primeiro ponto em que a orientação, o foco ou a leitura não funcionarem em jogo; não usar aprovação de testes de núcleo como substituto do aceite visual. Manter a planta e o equilíbrio atuais enquanto não houver evidência de problema.
+
 ## Briefing da Mina — 0.32.0 (2026-12-19)
 
 - Conferir em jogo a prévia do Operador, a dica física, as condições simultâneas e o recibo em janela pequena.

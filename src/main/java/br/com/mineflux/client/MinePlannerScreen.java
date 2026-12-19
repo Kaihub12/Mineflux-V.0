@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** Terminal do Operador. Planejar é consultar; desbloquear nunca abre uma rodada. */
 final class MinePlannerScreen extends Screen {
@@ -31,7 +32,8 @@ final class MinePlannerScreen extends Screen {
     private enum Intent { NONE, ENTER, UNLOCK }
     private Intent primaryIntent=Intent.NONE;
     private record FocusKey(Control control,Mine mine) {}
-    private FocusKey resizeFocus;
+    private FocusKey resizeFocus,returnFocus;
+    private final MinePlannerInput input=new MinePlannerInput();
 
     private record Snapshot(Network.MineState mineState,int level,int unlocked,long coins){
         static Snapshot latest(){
@@ -83,7 +85,8 @@ final class MinePlannerScreen extends Screen {
     private boolean inHub(){return minecraft.level!=null&&minecraft.level.dimension().equals(HubManager.HUB);}
 
     @Override public void resize(Minecraft client,int width,int height){
-        resizeFocus=focusKey();
+        var current=getFocused();
+        resizeFocus=returnFocus!=null&&current instanceof FluxButton b&&(!b.active||!b.visible)?returnFocus:focusKey();
         super.resize(client,width,height);
     }
 
@@ -220,6 +223,7 @@ final class MinePlannerScreen extends Screen {
             var mode=briefingOpen?briefing.mode():null;
             normalMode.setMessage(t(mode==BriefMode.NORMAL?"brief.normal_selected":"brief.normal"));
             sampleMode.setMessage(t(mode==BriefMode.SAMPLE?"brief.sample_selected":"brief.sample"));
+            cancel.setMessage(t(briefingOpen?"brief.back":"cancel"));
             confirm.setMessage(t(!briefingOpen?"confirm":mode==null?"brief.confirm_entry"
                     :mode==BriefMode.SAMPLE?"brief.start_sample":"brief.start_normal"));
         }
@@ -228,7 +232,7 @@ final class MinePlannerScreen extends Screen {
         // O mouse Vanilla pode focar o widget clicado DEPOIS do seu callback.
         // No tick seguinte retira também esse foco tardio de controles que ficaram ocultos.
         if(targetChanged||current instanceof FluxButton b&&(!b.active||!b.visible))
-            focus(null);
+            focus(returnFocus);
     }
 
     private static boolean validQuote(MineAccessPlan fresh,Snapshot snapshot,Quote q){
@@ -265,10 +269,16 @@ final class MinePlannerScreen extends Screen {
     }
 
     private void cancelModal(){
+        closeModal(briefing!=null?new FocusKey(Control.BRIEFING,null):new FocusKey(Control.MINE,selected));
+    }
+
+    private void closeModal(FocusKey destination){
         quote=null;
         briefing=null;
+        // O mouse pode deixar foco tardio no botão ocultado até o próximo tick.
+        returnFocus=destination;
         sync(true);
-        focus(new FocusKey(Control.MINE,selected));
+        focus(destination);
     }
 
     private void confirmModal(){
@@ -287,7 +297,7 @@ final class MinePlannerScreen extends Screen {
         }
         int action=ServerActions.UNLOCK_MINE+quote.mine().ordinal();
         sendCooldown=12;
-        cancelModal();
+        closeModal(new FocusKey(Control.MINE,selected));
         PacketDistributor.sendToServer(new Network.Action(action));
     }
 
@@ -300,6 +310,7 @@ final class MinePlannerScreen extends Screen {
     private void openBriefing(){
         if(modalOpen()||!inHub())return;
         initialSelectionDone=true;
+        returnFocus=null;
         var current=Snapshot.latest().mineState();
         briefing=new Briefing(current==null?null:current.round().id(),null);
         sync(true);
@@ -326,7 +337,7 @@ final class MinePlannerScreen extends Screen {
             return;
         }
         sendCooldown=12;
-        cancelModal();
+        closeModal(new FocusKey(Control.MINE,selected));
         if(proposal.mode()==BriefMode.SAMPLE){
             PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.ENTER_IRON_SAMPLE,proposal.roundId(),0));
         }else{
@@ -334,11 +345,34 @@ final class MinePlannerScreen extends Screen {
         }
     }
 
+    private static MinePlannerInput.Key actionKey(int key){
+        return switch(key){
+            case GLFW.GLFW_KEY_ESCAPE -> MinePlannerInput.Key.ESCAPE;
+            case GLFW.GLFW_KEY_ENTER -> MinePlannerInput.Key.ENTER;
+            case GLFW.GLFW_KEY_KP_ENTER -> MinePlannerInput.Key.NUMPAD_ENTER;
+            case GLFW.GLFW_KEY_SPACE -> MinePlannerInput.Key.SPACE;
+            default -> null;
+        };
+    }
+
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        var action=actionKey(key);
+        if(action!=null&&!input.firstPress(action))return true;
+        return super.keyPressed(key,scan,mods);
+    }
+
+    @Override public boolean keyReleased(int key,int scan,int mods){
+        var action=actionKey(key);
+        if(action!=null)input.release(action);
+        return super.keyReleased(key,scan,mods);
+    }
+
     @Override public void tick(){
         super.tick();
         if(!inHub()){super.onClose();return;}
         if(sendCooldown>0)sendCooldown--;
         sync(false);
+        returnFocus=null;
     }
 
     @Override public void onClose(){
@@ -462,6 +496,7 @@ final class MinePlannerScreen extends Screen {
         if(sendCooldown>0)return t("sent");
         if(activeRound())return t("active");
         if(pendingSale())return t(layout.compact()?"pending_short":"pending");
+        if(selected==Mine.IRON)return t("brief.discover");
         return t(layout.compact()?"help_short":"help");
     }
 
