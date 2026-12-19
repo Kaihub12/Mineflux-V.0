@@ -49,7 +49,8 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
         head.zRot=0F; body.zRot=0F; body.xRot=0F; body.yRot=0F; rightArm.zRot=0F; leftArm.zRot=0F;
         super.setupAnim(entity,limbSwing,limbSwingAmount,ageInTicks,netHeadYaw,headPitch);
         var role=entity.role();
-        float phase=ageInTicks*.08F+role.ordinal()*1.1F;
+        boolean moving=ImpactEffects.nexusMotion();
+        float phase=moving?ageInTicks*.08F+role.ordinal()*1.1F:0;
         float breath=(float)Math.sin(phase)*.025F;
         body.xRot=breath*.25F;
         head.yRot=Math.clamp(head.yRot,-.70F,.70F);
@@ -74,6 +75,24 @@ public class HubNpcModel extends HumanoidModel<HubNpc> {
         }
         if(role==HubLayout.Role.MERCHANT)head.zRot+=idle*.022F;
         if(role==HubLayout.Role.OPERATOR)leftArm.zRot-=idle*.025F;
+        // Perto do visitante vale a leitura do rosto. A uma curta distância aparecem
+        // os gestos de ofício; sem pathfinding, pacotes ou mudanças na hitbox do NPC.
+        var viewer=net.minecraft.client.Minecraft.getInstance().player;
+        if(moving && viewer!=null && greeting<.01F){
+            double dist=viewer.distanceToSqr(entity);
+            if(dist>16 && dist<24*24){
+                float work=br.com.mineflux.core.NexusWorkbeat.gesture(ageInTicks,role)
+                        *(float)Math.clamp((dist-16)/20,0,1);
+                switch(role){
+                    case MERCHANT -> { rightArm.xRot-=.36F*work; rightArm.zRot+=.17F*work; }
+                    case ENGINEER -> { rightArm.xRot-=.58F*work; leftArm.xRot-=.14F*work; }
+                    case CURATOR -> { head.xRot+=.16F*work; leftArm.xRot-=.38F*work; rightArm.zRot-=.16F*work; }
+                    case GUIDE -> { rightArm.zRot+=.15F*work; rightArm.xRot-=.24F*work; }
+                    case OPERATOR -> { leftArm.xRot-=.33F*work; head.xRot+=.11F*work; }
+                    case PROGRESSION -> { leftArm.zRot-=.2F*work; rightArm.xRot-=.32F*work; }
+                }
+            }
+        }
         head.zRot=Math.clamp(head.zRot,-.045F,.045F);
         head.xRot=Math.clamp(head.xRot,-.45F,.45F);
         hat.copyFrom(head);

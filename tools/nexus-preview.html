@@ -22,6 +22,12 @@ const blocks=[];
 for(let i=0;i<buf.length;i+=8){const x=dv.getInt16(i),y=dv.getInt16(i+2),z=dv.getInt16(i+4),p=dv.getUint16(i+6);vox[idx(x,y,z)]=p;blocks.push([x,y,z,p]);}
 const shades={white:"#dddfe5",orange:"#d99036",magenta:"#c15cbb",light_blue:"#62aee2",yellow:"#e6c84c",lime:"#94c84f",pink:"#df8bb2",gray:"#646a70",light_gray:"#a4abb5",cyan:"#47aab7",purple:"#8d60ba",blue:"#5373bd",brown:"#79583d",green:"#64845b",red:"#bd5953",black:"#343740"};
 function colorOf(s){
+ const botanical={"cherry_leaves":[1,.66,.78],"flowering_azalea_leaves":[.49,.61,.33],
+ "spruce_leaves":[.21,.39,.31],"azalea_leaves":[.36,.57,.26],"dark_oak_wood":[.29,.19,.15],
+ "spruce_wood":[.31,.22,.16],"mossy_stone_bricks":[.44,.51,.39],"dark_prismarine":[.21,.45,.43],
+ "tuff_bricks":[.39,.41,.38],"pearlescent_froglight":[1,.92,.98]};
+ const stem=s.split("[")[0].replace("minecraft:","");
+ if(botanical[stem])return botanical[stem];
  const rock={"minecraft:tuff":[.38,.4,.37],"minecraft:andesite":[.53,.53,.54],"minecraft:moss_block":[.33,.45,.17],"minecraft:calcite":[.88,.87,.84],"minecraft:ochre_froglight":[1,.82,.45],"minecraft:shroomlight":[1,.6,.24]}; if(rock[s])return rock[s];
  let n=s.split("[")[0].replace("minecraft:",""),c=D.materialColors?.[n.replace("mineflux:","").replace("block/","")];
  if(c)return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);

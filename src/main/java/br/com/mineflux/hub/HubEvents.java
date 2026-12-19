@@ -105,7 +105,7 @@ public final class HubEvents {
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);event.setCanceled(true);return;
         }
         var lore=br.com.mineflux.core.NexusLore.at(pos.getX(),pos.getY(),pos.getZ());
-        if(lore!=null){
+        if(lore!=null && br.com.mineflux.registry.ModContent.isSeal(lore,event.getLevel().getBlockState(pos).getBlock())){
             if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p
                     &&p.isAlive()&&!p.isSpectator()&&lore.near(p.getX(),p.getY(),p.getZ())){
                 p.displayClientMessage(NexusInteractions.loreMessage(p,lore),false);

@@ -16,6 +16,8 @@ if len(jars) != 1 or jars[0].name != f"mineflux-{version}.jar":
 with zipfile.ZipFile(jars[0]) as jar:
     validate_render_assets(jar)
     validate_interface_jar(jar)
+    from district_seals import run as validate_district_seals
+    validate_district_seals(jar=jar)
     import json
     from validate_block_textures import NAMES, EXTRA
     names=set(jar.namelist())
@@ -27,6 +29,8 @@ with zipfile.ZipFile(jars[0]) as jar:
         32: "d8b3ff4ae0f1693812cb165e606e3c433f7829a6f073588e2c269e8222a294e8",
         33: "b8ccfb153bab8548bba7bb7512246d380bb0c443cf274a392e141fe49eba6bea",
         34: "7934c3d4f3e3726ba3b4670c6129752c1e4147e38c29f8c0f8ba52843f7bf2d6",
+        35: "28229b2d63883e59d6fe68b5e9c6e0a7933e2bc211b3ca8140f377860b94b41a",
+        36: "2730fbe6d720cc01d44f3ed8f1a19b90db81df0e14f0209c7b85c68121581453",
     }.items():
         mask=gzip.decompress(base64.b64decode(jar.read(f"mineflux/maps/nexus-v{revision}.b64")))
         assert hashlib.sha256(mask).hexdigest()==expected,f"Máscara da v{revision} corrompida"

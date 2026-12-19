@@ -5,7 +5,9 @@ import br.com.mineflux.entity.HubNpc;
 import br.com.mineflux.item.ServicePickaxe;
 import br.com.mineflux.item.EvolvingTool;
 import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.NexusLore;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import br.com.mineflux.player.Profile;
 import java.util.ArrayList;
@@ -35,6 +37,12 @@ public final class ModContent {
 
     private static final List<DeferredBlock<Block>> HUB_BLOCKS = new ArrayList<>();
 
+    private static final Map<NexusLore.Site, DeferredBlock<Block>> SEALS = new HashMap<>();
+
+    public static boolean isSeal(NexusLore.Site site, Block block) {
+        return SEALS.get(site).get()==block;
+    }
+
     static {
         block("steel_floor", 0);
         block("steel_casing", 0);
@@ -56,6 +64,7 @@ public final class ModContent {
         block("flux_core_glass", 0);
         block("flux_arcane_lamp", 15);
         block("flux_rune_tile", 3);
+        for(var site:NexusLore.SITES) SEALS.put(site, block(site.block(), 3));
         block("flux_prism_block", 5);
         block("flux_crystal_cluster", 5);
         block("flux_reactor_shell", 0);
@@ -63,6 +72,13 @@ public final class ModContent {
         block("flux_market_trim", 0);
         block("flux_sanctuary_trim", 0);
         block("flux_garden_stone", 0);
+        for(String id:br.com.mineflux.core.NexusDevices.IDS) {
+            var props=BlockBehaviour.Properties.of().strength(4F,12F).sound(SoundType.METAL).noOcclusion();
+            boolean mobile=br.com.mineflux.core.NexusDevices.moving(id);
+            DeferredBlock<Block> device=BLOCKS.register(id,()->mobile?new ServiceBlock(props):new Block(props));
+            ITEMS.registerSimpleBlockItem(device);
+            HUB_BLOCKS.add(device);
+        }
     }
 
     public static final Supplier<EntityType<HubNpc>> HUB_NPC = ENTITIES.register("hub_npc",
@@ -87,7 +103,7 @@ public final class ModContent {
 
     public static EvolvingTool gearItem(Gear gear) { return GEAR.get(gear).get(); }
 
-    private static void block(String name, int light) {
+    private static DeferredBlock<Block> block(String name, int light) {
         BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
                 .strength(4.0F, 12.0F).sound(SoundType.METAL).lightLevel(state -> light);
         if (name.equals("flux_core_glass")) props.noOcclusion();
@@ -96,6 +112,7 @@ public final class ModContent {
                 : BLOCKS.registerSimpleBlock(name, props);
         ITEMS.registerSimpleBlockItem(block);
         HUB_BLOCKS.add(block);
+        return block;
     }
 
     public static void register(IEventBus modBus) {

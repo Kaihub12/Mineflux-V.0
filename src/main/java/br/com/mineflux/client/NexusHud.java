@@ -139,7 +139,8 @@ final class NexusHud {
             };
             return new Focus(Component.translatable("station.mineflux.hint",key,name),null);
         }
-        return NexusLore.at(p.getX(),p.getY(),p.getZ())==null?null:
+        var site=NexusLore.at(p.getX(),p.getY(),p.getZ());
+        return site==null || !br.com.mineflux.registry.ModContent.isSeal(site,mc.level.getBlockState(p).getBlock())?null:
                 new Focus(Component.translatable("lore.mineflux.hint",key),null);
     }
 

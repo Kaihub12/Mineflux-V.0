@@ -10,8 +10,8 @@ base { archivesName = 'mineflux' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // Um diretório efêmero por versão de origem, sem reusar nenhum save.
-def migrationRevision = providers.environmentVariable('MINEFLUX_MIGRATION_BASE').orElse('34').get()
-if (!(migrationRevision in ['29', '30', '31', '32', '33', '34'])) throw new GradleException("Versão de origem inválida para o smoke.")
+def migrationRevision = providers.environmentVariable('MINEFLUX_MIGRATION_BASE').orElse('36').get()
+if (!(migrationRevision in ['29', '30', '31', '32', '33', '34', '35', '36'])) throw new GradleException("Versão de origem inválida para o smoke.")
 
 neoForge {
     version = project.neo_version

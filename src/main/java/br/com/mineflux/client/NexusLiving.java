@@ -18,6 +18,7 @@ final class NexusLiving {
         if(mc.level!=level){clear();level=mc.level;}
         if(level==null||mc.player==null||level.dimension()!=HubManager.HUB){clear();return;}
         boolean animate=ImpactEffects.nexusMotion();
+        boolean fine=ImpactEffects.intensity()>0 && mc.options.particles().get()!=net.minecraft.client.ParticleStatus.MINIMAL;
         double tick=level.getGameTime();
         for(var r:br.com.mineflux.core.NexusRotors.ALL){
             var d=rotors.get(r.id());
@@ -40,7 +41,8 @@ final class NexusLiving {
         }
         if(!animate){for(var list:active.values())for(var d:list)d.discard();active.clear();return;}
         for(var t:NexusMotion.TRACKS){
-            boolean nearby=br.com.mineflux.core.NexusMaintenance.visibleTrack(mc.player.distanceToSqr(t.x(),t.y(),t.z()),active.containsKey(t.name()));
+            boolean nearby=NexusMotion.visible(t,mc.player.distanceToSqr(t.x(),t.y(),t.z()),active.containsKey(t.name()),fine)
+                    && (t!=NexusMotion.AMBER_SEED || level.hasChunk((int)Math.floor(t.x()/16),(int)Math.floor(t.z()/16)));
             if(!nearby){var old=active.remove(t.name());if(old!=null)for(var d:old)d.discard();continue;}
             var list=active.get(t.name());
             if(list!=null&&list.stream().anyMatch(d->d.isRemoved())){for(var d:list)d.discard();active.remove(t.name());list=null;}
@@ -48,7 +50,7 @@ final class NexusLiving {
                 var d=new Display.BlockDisplay(EntityType.BLOCK_DISPLAY,level);
                 CompoundTag tag=new CompoundTag(),state=new CompoundTag(),brightness=new CompoundTag();
                 state.putString("Name","minecraft:"+t.material());tag.put("block_state",state);
-                brightness.putInt("sky",15);brightness.putInt("block",15);tag.put("brightness",brightness);tag.putFloat("view_range",1.0F);
+                brightness.putInt("sky",15);brightness.putInt("block",15);tag.put("brightness",brightness);tag.putFloat("view_range",t==NexusMotion.AMBER_SEED?1.2F:1.0F);
                 float s=(float)t.size();
                 var tr=new com.mojang.math.Transformation(new org.joml.Vector3f(-s/2,-s/2,-s/2),null,new org.joml.Vector3f(s,s,s),null);
                 tag.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,tr).getOrThrow());

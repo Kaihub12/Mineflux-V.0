@@ -31,7 +31,6 @@ public final class NexusMaterials {
     private static String material(String id){return "mineflux:flux_"+id;}
     public static String at(int x,int y,int z,String state){
         if(!state.startsWith("minecraft:"))return state;
-        if(NexusLore.at(x,y,z)!=null&&!state.equals("minecraft:air"))return material("rune_tile");
         String b=state.substring(10);
         int h=y-HubLayout.FLOOR;
         boolean reactor=Math.hypot(x,z)<=23, workshop=Math.abs(x+88)<=19&&Math.abs(z)<=18,

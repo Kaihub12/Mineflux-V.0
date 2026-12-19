@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mineflux:block/district_seal_market",
+    "bottom": "mineflux:block/flux_steel_block",
+    "side": "mineflux:block/flux_steel_tiles"
+  }
+}

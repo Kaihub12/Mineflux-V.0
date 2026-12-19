@@ -1,6 +1,5 @@
 package br.com.mineflux.client;
 import br.com.mineflux.core.*;
-import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -17,15 +16,7 @@ final class FluxAtmosphere {
         if(mc.level==null||mc.player==null||mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL
                 ||ImpactEffects.intensity()==0)return;
         long tick=mc.level.getGameTime();
-        if(mc.level.dimension()==HubManager.HUB){
-            if(!ImpactEffects.nexusMotion()||tick%12!=0)return;
-            for(var site:NexusLore.SITES){
-                if(mc.player.distanceToSqr(site.x()+.5,site.y()+1,site.z()+.5)>12*12)continue;
-                double a=tick*.07+site.x()*.2;
-                mc.level.addParticle(dust(0xB6A1FF,.45f),site.x()+.5+Math.cos(a)*.22,site.y()+1.1,site.z()+.5+Math.sin(a)*.22,0,.018,0);
-            }
-            return;
-        }
+        // Placas estáticas do Nexus continuam legíveis sem HUD e sem partículas ociosas.
         if(mc.level.dimension()!=MineManager.MINES)return;
         var state=ClientHandlers.mining;
         if(state==null||!state.round().active())return;

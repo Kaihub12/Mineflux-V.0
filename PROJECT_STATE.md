@@ -1,3 +1,13 @@
+## 0.36.0-living.1 · The Living Nexus (19/12/2026)
+
+Base Garden 2 exata: `86871b4b905da488b9ad07c49709b7d0ecc40819`, PR #72. Layout 37, com máscara 36 extraída do commit de origem e validada no JAR. Comparação do mundo tem golden exato para o HUB, conserva hash completo das oito minas e mantém iguais simulações e arquivos de economia, progressão e perfil. As migrações são ensaiadas apenas em mundos descartáveis.
+
+A primeira passagem muda os marcos do Nexus e a leitura de estações/portais. Não altera minério, regras, equipamentos possuídos, disposição interna dos poços ou protocolo. Prévia por geometria, não captura do cliente. Aceite visual, multiplayer e FPS não são substituídos por testes headless.
+
+## 0.35.0-garden.2 · Nexus florido (19/12/2026)
+
+Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.
+
 ## 0.35.0 — Interface em Foco (2026-12-19)
 
 A preferência PT-BR/EN é persistida no cliente, independente do mundo, do servidor e de `options.txt`. O catálogo local complementa as chaves MineFlux dos Components do cliente, sem reescrever a linguagem global. Os avisos de carta no treino, pavilhão e revelação usam chaves traduzíveis; nomes antigos gravados em displays já existentes não são reescritos por esta atualização.

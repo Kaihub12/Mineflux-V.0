@@ -37,6 +37,7 @@ public final class ImpactEffects {
     private static final ModConfigSpec.BooleanValue TUTORIAL=B.define("contextTutorial",true);
     static boolean tutorial(){return TUTORIAL.get();}
     static boolean nexusMotion(){return NEXUS_MOTION.get();}
+    static boolean sounds(){return SOUNDS.get();}
     static int intensity(){return INTENSITY.get();}
     private static final ModConfigSpec.BooleanValue TWO_HAND_VIEW=B.define("twoHandView",true);
     static boolean twoHandView(){return TWO_HAND_VIEW.get();}
