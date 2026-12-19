@@ -1,3 +1,9 @@
+## 0.30.0 — Retome a Expedição (2026-12-19)
+
+Sexta etapa cumulativa. A retomada usa o estado existente (dimensão, rodada, recibo e acesso às minas) para explicar o próximo passo. Reconectar com rodada interrompida continua encerrando e levando ao Nexus pelo caminho existente, sem bônus físico; agora sincroniza sem abrir o recibo. As aberturas adiadas são vinculadas a ID e fase. O fluxo mantém sugestão, navegação, venda e entrada como operações distintas.
+
+Não há protocolo, economia, terreno ou codec novo. [Roteiro e regressão de retomada](docs/RETOMADA_030_QA.md). A compilação NeoForge e as inicializações sintéticas são verificadas em CI; login, foco e leitura em Minecraft gráfico precisam de aceite real. Nenhum save pessoal foi utilizado.
+
 ## 0.29.0 — Sessão sem aperto (2026-12-19)
 
 Quinta etapa cumulativa. Ajusta os pontos de entrada da sessão para janela pequena e teclado: caminhos no Guia, objetivo ativo no HUD, decisão de extração, venda, comparação na Oficina e próxima mina. A seleção de mina é independente de desbloquear ou entrar; o foco retorna a um controle seguro após confirmação. O HUD mantém texto e símbolo antes do mapa quando falta altura. Sem mudança no mapa, regras econômicas, saves ou protocolo.

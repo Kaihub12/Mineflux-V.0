@@ -27,6 +27,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 public final class Hud {
     private record Line(Component text, int color) {}
+    private record ResumeCue(Component destination,Component shortcut) {}
     private record TutorialTip(List<FormattedCharSequence> rows,int width,int height,int top) {}
 
     private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
@@ -126,12 +127,14 @@ public final class Hud {
         int width=view.width(),center=(width-badge)/2,rx=width-right-6;
         int leftWidth=view.compact()?view.compactWidth():left;
         int leftTop=66;
-        var target=!mining&&ImpactEffects.minimap()?nexusTarget(mc,state):null;
+        boolean mapVisible=!mining&&ImpactEffects.minimap();
+        var target=!mining&&(mapVisible||ImpactEffects.tutorial())?nexusTarget(mc,state):null;
+        var resume=!mining?resumeCue(mc,state,target,mapVisible):null;
         int bottom=(int)((g.guiHeight()-54)/scale);
         g.pose().pushPose();
         g.pose().scale(scale,scale,1);
         if(view.compact()){
-            leftTop=compactReadout(g,font,state,location,coins,mining,leftWidth,bottom);
+            leftTop=compactReadout(g,font,state,location,coins,mining,leftWidth,bottom,resume);
         }else{
             panel(g, center, 5, badge, 19);
             crystal(g, center + 8, 8);
@@ -140,8 +143,11 @@ public final class Hud {
             panel(g, 6, 5, left, 30);
             int themeColor=mining&&state!=null?br.com.mineflux.core.MineTheme.of(MineLayout.Mine.byId(state.round().mine())).color:0xFFEFC4FF;
             g.fill(6,5,6+left,7,themeColor);
-            g.drawString(font, location, 14, 10, themeColor);
-            g.drawString(font, coords, 14, 22, 0xFFDFD6E9);
+            if(resume!=null)renderResumeRows(g,font,left,location,resume);
+            else {
+                g.drawString(font, location, 14, 10, themeColor);
+                g.drawString(font, coords, 14, 22, 0xFFDFD6E9);
+            }
             panel(g, 6, 39, left, 23);
             g.drawString(font, progress, 14, 44, 0xFFF3EAF9);
             int track = left - 16;
@@ -179,7 +185,7 @@ public final class Hud {
             if(!ExtractionHud.render(g,font,mc,state,6,leftTop,column,tipLimit)&&view.compact()&&tip!=null
                     &&ExtractionHud.render(g,font,mc,state,6,leftTop,column,bottom))tip=null;
         }
-        if(!mining&&ImpactEffects.minimap()){
+        if(mapVisible){
             var fit=HudViewport.minimap(Math.max(leftWidth,view.compact()?0:68),tipLimit-leftTop,target!=null);
             if(fit.height()==0&&target!=null&&tip!=null){
                 var named=HudViewport.minimap(leftWidth,bottom-leftTop,true);
@@ -297,6 +303,33 @@ public final class Hud {
         };
     }
 
+    private static ResumeCue resumeCue(Minecraft mc,Network.MineState state,NexusNavigation.Target target,boolean minimap){
+        boolean visible=state!=null&&mc.screen==null&&mc.player.isAlive()
+                &&!mc.player.isCreative()&&!mc.player.isSpectator();
+        boolean choice=visible&&ExpeditionGuide.mayPrepare(ExpeditionGuide.Place.HUB,state.round());
+        var action=NexusResumeHint.action(visible,minimap,ImpactEffects.tutorial(),target,choice);
+        if(action==NexusResumeHint.Action.NONE)return null;
+        var portal=target==NexusNavigation.Target.TERMINAL?GuideScreen.markedGallery(state):null;
+        Component name=portal!=null?GuideScreen.galleryName(portal.mine(),true)
+                :target!=null?objectiveName(target):Component.translatable("hud.mineflux.resume.plan");
+        var shortcut=action==NexusResumeHint.Action.RECEIPT
+                ?Component.translatable("hud.mineflux.resume.receipt",ClientSetup.roundKey())
+                :Component.translatable("hud.mineflux.resume.guide",ClientSetup.menuKey());
+        return new ResumeCue(name,shortcut);
+    }
+
+    private static void renderResumeRows(GuiGraphics g,Font font,int width,Component context,ResumeCue cue){
+        var pair=Component.empty().append(cue.destination()).append(" · ").append(cue.shortcut());
+        int max=width-16;
+        if(NexusResumeHint.inlineFits(width,font.width(pair))){
+            drawFitted(g,font,context,14,10,max,0xFFF4F7FA);
+            drawFitted(g,font,pair,14,22,max,0xFFF4F8FF);
+        }else {
+            drawFitted(g,font,cue.destination(),14,10,max,0xFFF4F8FF);
+            drawFitted(g,font,cue.shortcut(),14,22,max,0xFFDFE8F6);
+        }
+    }
+
     private static int chartWidth;
     private static List<NexusNavigation.Ink> chart=List.of();
     private static final EnumMap<NexusNavigation.Target,List<NexusNavigation.Ink>> ROUTE_CHARTS=
@@ -312,7 +345,7 @@ public final class Hud {
     }
 
     private static int compactReadout(GuiGraphics g,Font font,Network.MineState state,Component location,
-                                      Component coins,boolean mining,int width,int bottom){
+                                      Component coins,boolean mining,int width,int bottom,ResumeCue resume){
         if(width<36||bottom<35)return 5;
         int h=30;
         panel(g,6,5,width,h);
@@ -327,10 +360,13 @@ public final class Hud {
             if(font.width(bagTip)<=width-16)g.drawString(font,bagTip,14,22,0xFFE2EBF5);
             else drawFitted(g,font,Component.literal(bag),14,22,width-16,0xFFE2EBF5);
         }else{
-            drawFitted(g,font,location,14,10,width-16,0xFFF4F7FA);
             var balance=state!=null&&state.round().pending()
                     ?Component.translatable("hud.mineflux.pending",state.round().payout()):coins;
-            drawFitted(g,font,balance,14,22,width-16,0xFFFFD773);
+            if(resume!=null)renderResumeRows(g,font,width,balance,resume);
+            else {
+                drawFitted(g,font,location,14,10,width-16,0xFFF4F7FA);
+                drawFitted(g,font,balance,14,22,width-16,0xFFFFD773);
+            }
         }
         return 39;
     }

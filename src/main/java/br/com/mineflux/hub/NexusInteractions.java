@@ -35,21 +35,61 @@ final class NexusInteractions {
                 else message(player,"station.mineflux.arcana.detail",card.numeral+" "+card.title,FluxCard.RARITIES[card.rarity],
                     card.ability,album.owned(card),album.equipped(card));
             }
-            case PORTAL -> {
-                var mine=MineLayout.Mine.byId(s.index());
-                var name=Component.translatable("mine.mineflux."+mine.name().toLowerCase(java.util.Locale.ROOT));
-                int required=ProgressionCatalog.requiredLevelMine(mine.ordinal());
-                if(profile.progression().level()<required)message(player,"station.mineflux.portal.level",name,required);
-                else if(!MiningConfig.unlocked(mine,profile.unlocked()))
-                    message(player,"station.mineflux.portal.locked",name,Economy.abbreviated(MiningConfig.unlockCost(mine)));
-                else message(player,"station.mineflux.portal.ready",name);
-            }
+            case PORTAL -> portalInfo(player,profile,MineLayout.Mine.byId(s.index()));
             case TRAINING, TRAINING_CONTROL -> {return false;}
             case NAVIGATION -> PacketDistributor.sendToPlayer(player,new Network.OpenMenu(HubLayout.Role.GUIDE.ordinal()));
         }
         player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),SoundSource.PLAYERS,.25F,1.15F);
         return true;
     }
+    private static Component mineName(MineLayout.Mine mine){
+        return Component.translatable("mine.mineflux."+mine.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private static void portalInfo(ServerPlayer player,Profile profile,MineLayout.Mine mine){
+        var access=MineAccessPlan.forMine(mine,profile.progression().level(),profile.unlocked(),
+                profile.coins(),profile.round(),MiningConfig.unlockCost(mine));
+        var name=mineName(mine);
+        switch(access.status()){
+            case PENDING_SALE -> message(player,"station.mineflux.portal.sell_first",name);
+            case NEED_BOTH -> message(player,"station.mineflux.portal.need_both",name,access.requiredLevel(),access.coinsMissing());
+            case NEED_LEVEL -> message(player,"station.mineflux.portal.level",name,access.requiredLevel());
+            case NEED_COINS -> message(player,"station.mineflux.portal.need_coins",name,access.coinsMissing());
+            case CAN_UNLOCK -> message(player,"station.mineflux.portal.locked",name,access.unlockCost());
+            case READY -> message(player,"station.mineflux.portal.ready",name);
+        }
+    }
+
+    /** Somente informação local ao clicar na runa; o lore das demais estações permanece. */
+    static Component loreMessage(ServerPlayer player,NexusLore.Site site){
+        if(!site.id().equals("market")&&!site.id().equals("portal"))
+            return Component.translatable(site.key());
+        var profile=Profile.of(player);
+        var round=profile.round();
+        if(site.id().equals("market")){
+            return switch(NexusServiceAdvice.dock(round)){
+                case FIRST_TRIP -> route("dock.first");
+                case ROUND_ACTIVE -> route("busy");
+                case SELL -> route("dock.sell",round.payout());
+                case SOLD -> route("dock.sold");
+                case NO_HAUL -> route("dock.empty");
+            };
+        }
+        var plan=MineAccessPlan.of(profile.progression().level(),profile.unlocked(),profile.coins(),round,
+                MiningConfig::unlockCost);
+        var next=NexusServiceAdvice.gallery(round,plan);
+        return switch(next.action()){
+            case ROUND_ACTIVE -> route("busy");
+            case SELL_FIRST -> route("gallery.sell");
+            case CONSULT_PORTAL -> route("gallery.consult",mineName(next.recommended()));
+            case CHOOSE_OPEN -> route("gallery.choose");
+        };
+    }
+
+    private static Component route(String key,Object...args){
+        return Component.translatable("lore.mineflux.wayfinding."+key,args);
+    }
+
     private static void focus(ServerPlayer p,NexusStations.Station s){
         PacketDistributor.sendToPlayer(p,new Network.StationFocus(NexusStations.ALL.indexOf(s)));
     }

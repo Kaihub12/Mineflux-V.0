@@ -1,3 +1,7 @@
+## MineFlux 0.30.0 — Retome a Expedição
+
+Volte ao Nexus e veja a próxima ação pelo Guia, pela Doca, pelo Operador ou pelas runas dos distritos, mesmo sem minimapa. Reconectar não força a abertura do recibo; o minério de rodada interrompida continua disponível para vender quando houver saldo a creditar. Consulte [o teste de retomada](docs/RETOMADA_030_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21. Comece em mundo novo ou cópia e use a mesma versão no cliente e no servidor.
+
 ## MineFlux 0.29.0 — Sessão sem aperto
 
 A jornada da chegada ao próximo portal fica mais fácil de ler em janelas pequenas. Use Tab para escolher os controles e Enter para a ação em foco; o planejamento da mina não é uma compra. Veja [como testar a primeira sessão](docs/SESSAO_029_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21; use a mesma versão no cliente e no servidor. Comece com um mundo novo ou uma cópia.

@@ -1,6 +1,7 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.RoundViewRequest;
 import br.com.mineflux.net.Network;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -24,7 +25,7 @@ public final class ClientHandlers {
     public static void combo(br.com.mineflux.net.ComboState state) { combo = state; }
     public static void frenzy(br.com.mineflux.net.FrenzyState state) { frenzy=state; }
     static Network.ProgressionView progression;
-    private static boolean openRound;
+    private static RoundViewRequest queuedRound;
 
     public static void profile(long value, int mask, int playerLevel, long xp, long nextXp, int points) {
         coins = value;
@@ -44,12 +45,19 @@ public final class ClientHandlers {
         mining = next;
         GuideScreen.preparationFor(next.round());
         Minecraft mc = Minecraft.getInstance();
+        if (queuedRound != null && !queuedRound.matches(next.round())) queuedRound = null;
         if (next.open()) {
-            // Um pedido antigo de mochila não substitui a confirmação de saída.
-            // Recibos após o encerramento continuam sendo abertos pelo servidor.
-            if (next.round().active() && !started && mc.screen instanceof ExtractionScreen) return;
-            openRound = true;
-            openRoundWhenReady(mc);
+            // Uma resposta de mochila não substitui a confirmação de saída.
+            if (next.round().active() && mc.screen instanceof ExtractionScreen) {
+                queuedRound = null;
+                return;
+            }
+            if (mc.player == null || mc.screen instanceof ReceivingLevelScreen || mc.screen instanceof GuideScreen)
+                queuedRound = RoundViewRequest.from(next.round());
+            else {
+                queuedRound = null;
+                showRound(mc);
+            }
         }
         else if(mc.screen instanceof MarketServiceScreen service){if(started)mc.setScreen(null);else service.refresh();}
         else if (mc.screen instanceof RoundScreen screen) {
@@ -59,10 +67,20 @@ public final class ClientHandlers {
     }
 
     static void openRoundWhenReady(Minecraft mc) {
-        if (openRound && mc.player != null && !(mc.screen instanceof ReceivingLevelScreen) && !(mc.screen instanceof GuideScreen)) {
-            openRound = false;
-            mc.setScreen(new RoundScreen());
+        if (queuedRound == null) return;
+        if (mining == null || !queuedRound.matches(mining.round())) {
+            queuedRound = null;
+            return;
         }
+        if (mc.player == null || mc.screen instanceof ReceivingLevelScreen || mc.screen instanceof GuideScreen) return;
+        queuedRound = null;
+        // A abertura automática em espera não toma o foco de outra tarefa.
+        if (mc.screen == null || mc.screen instanceof RoundScreen) showRound(mc);
+    }
+
+    private static void showRound(Minecraft mc) {
+        if (mc.screen instanceof RoundScreen receipt) receipt.refresh();
+        else mc.setScreen(new RoundScreen());
     }
 
     static void disconnect() {
@@ -74,7 +92,7 @@ public final class ClientHandlers {
         powers = null;
         CardWall.clear();
         NexusLiving.clear();
-        openRound = false;
+        queuedRound = null;
         mining = null;
         progression = null;
         coins = 0;
@@ -103,7 +121,7 @@ public final class ClientHandlers {
         var mc=Minecraft.getInstance();
         if(station==null||mc.player==null||mc.level==null||mc.level.dimension()!=br.com.mineflux.hub.HubManager.HUB)return;
         switch(station.kind()){
-            case SELL,BAG,RECEIPT,BALANCE -> {if(mining!=null&&!mining.round().active()){openRound=false;mc.setScreen(new MarketServiceScreen(station.kind()));}}
+            case SELL,BAG,RECEIPT,BALANCE -> {if(mining!=null&&!mining.round().active()){queuedRound=null;mc.setScreen(new MarketServiceScreen(station.kind()));}}
             case GEAR,WORKSHOP -> {if(mc.screen instanceof WorkshopScreen screen)screen.focus(station);}
             case ARCANA -> {if(mc.screen instanceof CardScreen screen)screen.focus(br.com.mineflux.core.FluxCard.values()[station.index()]);}
             case TRAINING -> {}

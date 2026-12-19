@@ -31,6 +31,10 @@ import org.lwjgl.glfw.GLFW;
 final class GuideScreen extends Screen {
     private static final Component PATCH_NOTES = Component.translatable("guide.mineflux.patch_notes");
     private static final Component TUTORIAL = Component.translatable("guide.mineflux.tutorial");
+    static final String RESUME_KEY="guide.mineflux.resume.";
+
+    private enum ResumeStage { SYNC, ACTIVE, PENDING, SOLD, IRON, OUTSIDE }
+    private record ResumeAction(ExpeditionGuide.Action action, ResumeStage stage, String roundId) {}
     private final Screen parent;
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
@@ -43,6 +47,7 @@ final class GuideScreen extends Screen {
     private static ExpeditionGuide.Preparation markedPreparation;
     private boolean tutorial;
     private ExpeditionGuide.Guidance guidance;
+    private ResumeAction shownAction;
     private record GalleryAdvice(MineAccessPlan.Entry next,MineAccessPlan.Entry suggested) {}
     private GalleryAdvice displayedGalleryAdvice;
     private static final int MINE_COUNT=MineLayout.Mine.values().length;
@@ -55,7 +60,7 @@ final class GuideScreen extends Screen {
     private GuideLayout.Help layout;
 
     GuideScreen(Screen parent, boolean tutorial) {
-        super(PATCH_NOTES);
+        super(tutorial?Component.translatable(RESUME_KEY+"open"):PATCH_NOTES);
         this.parent = parent;
         this.tutorial = tutorial;
         history = readHistory();
@@ -80,25 +85,28 @@ final class GuideScreen extends Screen {
         guidance = currentGuidance(minecraft);
         var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
         boolean canMark=tutorial&&canMark(minecraft,round);
-        boolean hasAction=tutorial&&guidance.action()!=ExpeditionGuide.Action.NONE;
+        shownAction=resumeAction(guidance,round);
+        boolean hasAction=tutorial&&shownAction.action()!=ExpeditionGuide.Action.NONE;
         layout=GuideLayout.help(width,height,canMark,hasAction);
         pageSize=layout.pageSize();
         displayedGalleryAdvice=canMark?galleryAdvice(ClientHandlers.mining):null;
         List<Component> content=new ArrayList<>();
         if(tutorial){
-            content.add(Component.translatable("guide.mineflux.current_route").withColor(0x67E8F9));
+            content.add(resumeText(guidance).copy().withColor(0x67E8F9));
             if(canMark&&guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL){
                 var suggested=displayedGalleryAdvice==null?null:displayedGalleryAdvice.suggested();
                 content.add(suggested==null?Component.translatable("guide.mineflux.portal.none"):portalInstruction(suggested));
                 if(suggested!=null&&!suggested.readyToEnter())content.add(Component.translatable("guide.mineflux.portal.may_unlock"));
             }
             content.add(guidanceText(guidance));
+            var stage=resumeStage(guidance);
+            if(!ImpactEffects.minimap()&&(stage==ResumeStage.IRON||stage==ResumeStage.PENDING||canMark))
+                content.add(Component.translatable("guide.mineflux.prep.map_off"));
             if(canMark){
                 var next=displayedGalleryAdvice==null?null:displayedGalleryAdvice.next();
                 if(next!=null&&(guidance.route()==ExpeditionGuide.Route.AFTER_SALE
                         ||(guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL
                         &&!next.equals(displayedGalleryAdvice.suggested()))))content.add(nextStatus(next));
-                if(!ImpactEffects.minimap())content.add(Component.translatable("guide.mineflux.prep.map_off"));
             }
             content.addAll(List.of(Component.empty(),
                     Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey()),
@@ -128,7 +136,7 @@ final class GuideScreen extends Screen {
         }
         var footer=layout.footer();
         if(hasAction){
-            var action=guidance.action();
+            var action=shownAction;
             var rect=layout.compact()?layout.auxiliary(layout.auxiliaryCount()-1):footer.action();
             button(Control.ACTION,rect,Component.translatable(actionKey(action,rect.width()>=98)),()->request(action),true)
                     .setTooltip(Tooltip.create(Component.translatable(actionKey(action,true))));
@@ -244,19 +252,43 @@ final class GuideScreen extends Screen {
         return Component.translatable("guide.mineflux.route."+guidance.route().name().toLowerCase(Locale.ROOT));
     }
 
-    private static String actionKey(ExpeditionGuide.Action action,boolean wide){
-        return switch(action){
+    /** Estado resumido deriva do mesmo roteiro que aponta o caminho, não de histórico local. */
+    private static ResumeStage resumeStage(ExpeditionGuide.Guidance guidance){
+        return switch(guidance.route()){
+            case SYNC -> ResumeStage.SYNC;
+            case MINE -> ResumeStage.ACTIVE;
+            case SELL_FROM_TERMINAL,SELL_AT_JUNCTION,SELL_TOWARD_DOCK,SELL_AT_DOCK,SELL_FROM_HUB -> ResumeStage.PENDING;
+            case AFTER_SALE,PREPARE_WORKSHOP,PREPARE_CURATOR,PREPARE_TERMINAL,EXPLORE -> ResumeStage.SOLD;
+            case IRON_FROM_PLAZA,IRON_FROM_DOCK,IRON_AT_TERMINAL -> ResumeStage.IRON;
+            case ENTER_HUB -> ResumeStage.OUTSIDE;
+        };
+    }
+
+    static Component resumeText(ExpeditionGuide.Guidance guidance){
+        return Component.translatable(RESUME_KEY+resumeStage(guidance).name().toLowerCase(Locale.ROOT));
+    }
+
+    private static ResumeAction resumeAction(ExpeditionGuide.Guidance guidance,MiningRound round){
+        String id=guidance.action()==ExpeditionGuide.Action.OPEN_RECEIPT&&round!=null?round.id():"";
+        return new ResumeAction(guidance.action(),resumeStage(guidance),id);
+    }
+
+    private static String actionKey(ResumeAction action,boolean wide){
+        return switch(action.action()){
             case ENTER_HUB -> wide?"guide.mineflux.to_plaza":"guide.mineflux.plaza_short";
-            case OPEN_RECEIPT -> wide?"guide.mineflux.open_receipt":"guide.mineflux.receipt_short";
+            case OPEN_RECEIPT -> action.stage()==ResumeStage.ACTIVE
+                    ?RESUME_KEY+(wide?"bag":"bag_short")
+                    :wide?"guide.mineflux.open_receipt":"guide.mineflux.receipt_short";
             case NONE -> throw new IllegalArgumentException("O passo não oferece botão");
         };
     }
 
-    private void request(ExpeditionGuide.Action expected){
-        if(currentGuidance(minecraft).action()!=expected)return;
-        if(expected==ExpeditionGuide.Action.NONE)return;
-        int action=expected==ExpeditionGuide.Action.ENTER_HUB?HubLayout.Sector.PLAZA.ordinal():ServerActions.SHOW_ROUND;
-        // GuideScreen pausa a fila de recibos; feche antes de solicitar a tela autorizada pelo servidor.
+    private void request(ResumeAction expected){
+        var state=ClientHandlers.mining;
+        if(!expected.equals(resumeAction(currentGuidance(minecraft),state==null?null:state.round()))
+                ||expected.action()==ExpeditionGuide.Action.NONE)return;
+        int action=expected.action()==ExpeditionGuide.Action.ENTER_HUB?HubLayout.Sector.PLAZA.ordinal():ServerActions.SHOW_ROUND;
+        // O clique só pede a entrada explícita na praça ou abre a consulta. Não termina/salva/vende uma rodada.
         minecraft.setScreen(null);
         PacketDistributor.sendToServer(new Network.Action(action));
     }
@@ -264,8 +296,12 @@ final class GuideScreen extends Screen {
     @Override public void tick(){
         var state=ClientHandlers.mining;
         var hint=tutorial&&state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
-        if(tutorial&&(!currentGuidance(minecraft).equals(guidance)||!Objects.equals(hint,displayedGalleryAdvice)))
-            queueRefresh(focusedControl());
+        if(tutorial){
+            var live=currentGuidance(minecraft);
+            if(resumeStage(live)!=resumeStage(guidance))page=0;
+            if(!live.equals(guidance)||!resumeAction(live,state==null?null:state.round()).equals(shownAction)
+                    ||!Objects.equals(hint,displayedGalleryAdvice))queueRefresh(focusedControl());
+        }
         refreshAfterInput();
     }
 

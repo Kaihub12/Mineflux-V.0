@@ -2,6 +2,7 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
@@ -21,6 +22,7 @@ final class MinePlannerScreen extends Screen {
     private final EnumMap<Mine,FluxButton> selectors=new EnumMap<>(Mine.class);
     private int sendCooldown;
     private Mine selected=Mine.IRON;
+    private boolean initialSelectionDone;
     private MinePlannerLayout layout;
     private NumberFormat numbers;
     private FluxButton done,receipt,sample,primary,cancel,confirm;
@@ -38,10 +40,29 @@ final class MinePlannerScreen extends Screen {
             return mineState==null?null:MineAccessPlan.of(level,unlocked,coins,mineState.round(),mineState.unlockCosts());
         }
     }
+    /** A meta só descreve a progressão do recibo mostrado; nunca representa uma autorização. */
+    private record Goal(Mine next, Mine previous, boolean pending) {
+        static Goal from(MineAccessPlan plan, MiningRound round){
+            if(plan==null||round==null||round.active())return null;
+            var next=plan.next().orElse(null);
+            if(next==null)return null;
+            if(!round.exists())return new Goal(next.mine(),null,false);
+            if(round.id().isBlank()||round.mine()<0||round.mine()>=Mine.values().length)return null;
+            return new Goal(next.mine(),Mine.byId(round.mine()),round.pending());
+        }
+        Component label(){
+            var name=shortName(next);
+            if(previous==null)return t("first_goal",name);
+            if(pending)return t("goal_after_sale",name);
+            return t("next_goal",name,shortName(previous));
+        }
+    }
+
     /** Cotação exibida, revalidada ao clicar; não altera carteira ou seleção local. */
     private record Quote(Mine mine,long cost,String roundId){}
     private Snapshot shown;
     private MineAccessPlan plan;
+    private Goal goal;
     private Quote quote;
 
     MinePlannerScreen() { super(t("title")); }
@@ -53,6 +74,7 @@ final class MinePlannerScreen extends Screen {
         return "mine.mineflux."+mine.name().toLowerCase(Locale.ROOT);
     }
     private static Component mineName(Mine mine) {return Component.translatable(mineKey(mine));}
+    private static Component shortName(Mine mine) {return Component.translatable(mineKey(mine)+".short");}
     private String amount(long n) {return numbers.format(n);}
     private boolean inHub(){return minecraft.level!=null&&minecraft.level.dimension().equals(HubManager.HUB);}
 
@@ -67,7 +89,7 @@ final class MinePlannerScreen extends Screen {
         numbers=NumberFormat.getIntegerInstance(Locale.forLanguageTag(language.replace('_','-')));
         selectors.clear();
         for(Mine mine:Mine.values()){
-            Component label=layout.compact()?Component.translatable(mineKey(mine)+".short"):t("select");
+            Component label=layout.compact()?shortName(mine):t("select");
             var b=button(layout.selector(mine.ordinal()),label,()->select(mine));
             b.setTooltip(Tooltip.create(mineName(mine).copy().append(" · ").append(Component.translatable(mineKey(mine)+".info"))));
             selectors.put(mine,b);
@@ -91,6 +113,7 @@ final class MinePlannerScreen extends Screen {
 
     private void select(Mine mine){
         if(quote!=null)return;
+        initialSelectionDone=true;
         selected=mine;
         updateControls(true);
     }
@@ -126,11 +149,23 @@ final class MinePlannerScreen extends Screen {
     private void sync(boolean force){
         var now=Snapshot.latest();
         boolean changed=force||!now.equals(shown);
+        boolean moveProvisionalFocus=false;
         if(changed){
             shown=now;
             plan=shown.plan();
+            goal=plan==null?null:Goal.from(plan,shown.mineState().round());
+            // Resolve a aba inicial uma vez. Um pacote posterior altera somente o
+            // destaque/explicação da meta; até uma escolha prévia ao sync permanece.
+            if(!initialSelectionDone&&plan!=null){
+                initialSelectionDone=true;
+                if(goal!=null&&goal.next()!=selected){
+                    moveProvisionalFocus=getFocused()==selectors.get(selected);
+                    selected=goal.next();
+                }
+            }
         }
         updateControls(changed);
+        if(moveProvisionalFocus)focus(new FocusKey(Control.MINE,selected));
     }
 
     private void updateControls(boolean changed){
@@ -259,7 +294,7 @@ final class MinePlannerScreen extends Screen {
             int color=br.com.mineflux.core.MineTheme.of(mine).color;
             if(!layout.compact())FluxUi.tile(g,box.x(),box.y(),box.width(),box.height(),color);
             // A sugestão não muda a seleção escolhida pelo jogador.
-            if(plan!=null&&plan.next().filter(row->row.mine()==mine).isPresent())
+            if(goal!=null&&goal.next()==mine)
                 g.renderOutline(box.x()-1,box.y()-1,box.width()+2,box.height()+2,GOLD);
         }
         g.pose().popPose();
@@ -283,9 +318,7 @@ final class MinePlannerScreen extends Screen {
             line(g,t("syncing"),14,header,w,MUTED);
         }else{
             line(g,t("profile",shown.level(),amount(shown.coins())),14,header,w,TEXT);
-            if(plan.next().isPresent())
-                line(g,t(pendingSale()?"suggestion_after_sale_short":"suggestion_short",
-                        mineName(plan.next().orElseThrow().mine())),14,header+11,w,GOLD);
+            if(goal!=null)line(g,goal.label(),14,header+11,w,GOLD);
         }
         if(layout.compact()){
             var row=plan==null?null:plan.at(selected);
