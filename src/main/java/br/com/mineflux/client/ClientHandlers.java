@@ -42,7 +42,9 @@ public final class ClientHandlers {
     public static void mineState(Network.MineState next) {
         boolean started = next.round().active()
                 && (mining == null || !next.round().id().equals(mining.round().id()));
+        var previous = mining;
         mining = next;
+        ImpactEffects.firstIron(previous == null ? null : previous.round(), next.round());
         GuideScreen.preparationFor(next.round());
         Minecraft mc = Minecraft.getInstance();
         if (queuedRound != null && !queuedRound.matches(next.round())) queuedRound = null;
@@ -85,6 +87,7 @@ public final class ClientHandlers {
 
     static void disconnect() {
         QuantumAnimation.reset();
+        ImpactEffects.resetIronPulse();
         Hud.resetTutorial();
         GuideScreen.resetPreparation();
         combo = null;

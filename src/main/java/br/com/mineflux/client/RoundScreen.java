@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.IronPulse;
 import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
@@ -49,7 +50,7 @@ final class RoundScreen extends Screen {
     private RoundPanelLayout.Context previousContext;
     private Control focusRequest;
     private Boolean forceDetails;
-    private boolean details;
+    private boolean details, testimonyAtInit;
     private int left, top;
     private int actionOffset, detailsShift, effectsInset, frameHeight;
     private MineAccessPlan postSale;
@@ -80,6 +81,7 @@ final class RoundScreen extends Screen {
         minesAtInit=inMines();
         var round=state==null?null:state.round();
         saleAtInit = saleView(state);
+        testimonyAtInit = canShowTestimony(state);
         activeMiningAtInit = minesAtInit && round != null && round.active();
         postSale = state == null ? null : ReceiptJourney.postSalePlan(round, hub, ClientHandlers.level,
                 ClientHandlers.unlocked, ClientHandlers.coins, state.unlockCosts()).orElse(null);
@@ -106,6 +108,8 @@ final class RoundScreen extends Screen {
         }
         addControl(Control.DETAILS, 224, 4, 70, 16, text(details ? "show_summary" : "show_details"),
                 this::toggleDetails, true);
+        if (testimonyAtInit) addControl(Control.TESTIMONY, 127, 4, 92, 16, IronPulseScreen.text("open"),
+                () -> openTestimony(state), true);
         if (round.active()) {
             addAction(Control.EXIT_OPTIONS, 10, 162, 284, ExtractionScreen.entryLabel(), () -> ExtractionScreen.open(minecraft), minesAtInit);
         } else if (postSale != null) {
@@ -136,6 +140,16 @@ final class RoundScreen extends Screen {
                     this::onClose, true);
         }
         restoreFocus(state);
+    }
+
+    private boolean canShowTestimony(Network.MineState state) {
+        return state!=null && IronPulseScreen.atDock(minecraft) && IronPulse.testimony(state.round())>0;
+    }
+
+    private void openTestimony(Network.MineState shown) {
+        var current=ClientHandlers.mining;
+        if(canShowTestimony(current) && IronPulse.sameTestimony(shown.round(),current.round()))
+            minecraft.setScreen(new IronPulseScreen(this,current.round()));
     }
 
     private void initPostSale(Network.MineState state, boolean upgradeInDetails) {
@@ -311,7 +325,8 @@ final class RoundScreen extends Screen {
     @Override public void tick(){
         super.tick();
         // O recibo pode chegar na mesma transição que a dimensão. Não depender de outro pacote.
-        if(hubAtInit!=inHub() || minesAtInit!=inMines() || saleAtInit!=saleView(ClientHandlers.mining))refresh();
+        if(hubAtInit!=inHub() || minesAtInit!=inMines() || saleAtInit!=saleView(ClientHandlers.mining)
+                ||testimonyAtInit!=canShowTestimony(ClientHandlers.mining))refresh();
     }
 
     @Override

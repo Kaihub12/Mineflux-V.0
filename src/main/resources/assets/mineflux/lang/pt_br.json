@@ -1,4 +1,11 @@
 {
+  "pulse.mineflux.title": "Testemunho da Ferro",
+  "pulse.mineflux.open": "Ver achado",
+  "pulse.mineflux.prismatic": "Testemunho prismático",
+  "pulse.mineflux.receipt_bonus": "+%s FC da Veia no recibo",
+  "pulse.mineflux.examining": "Examinando a carga…",
+  "pulse.mineflux.skip": "Pular animação",
+  "pulse.mineflux.back": "Voltar à Doca",
   "round.mineflux.plan.compare_workshop": "Comparar na Oficina",
   "round.mineflux.plan.workshop_tip": "Vai à Oficina. Abra o comparador com o NPC. Não compra nem equipa.",
   "round.mineflux.plan.compare_curator": "Comparar no Curador",

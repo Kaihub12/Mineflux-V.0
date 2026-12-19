@@ -1,6 +1,7 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.IronPulse;
 import br.com.mineflux.core.NexusStations.Kind;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.ReceiptJourney;
@@ -22,6 +23,8 @@ final class MarketServiceScreen extends Screen {
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
     private static final int W=326,H=190;
+    private int panelHeight;
+    private boolean testimonyAtInit;
     MarketServiceScreen(Kind service){super(Component.translatable("station.mineflux."+service.name().toLowerCase(Locale.ROOT)));this.service=service;}
     private FluxButton button(int y,Component label,Runnable task,boolean active){
         var b=new FluxButton(left+sx(16),top+sx(y),Math.max(1,sx(W-32)),Math.max(1,sx(20)),label,v->task.run());
@@ -29,9 +32,11 @@ final class MarketServiceScreen extends Screen {
         return addRenderableWidget(b);
     }
     @Override protected void init(){
-        uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/H)));
-        left=(width-sx(W))/2;top=(height-sx(H))/2;
         var s=ClientHandlers.mining;
+        testimonyAtInit=canShowTestimony(s);
+        panelHeight=H+(testimonyAtInit?24:0);
+        uiScale=Math.min(1F,Math.min(Math.max(1,width-12F)/W,Math.max(1,height-12F)/panelHeight));
+        left=(width-sx(W))/2;top=(height-sx(panelHeight))/2;
         saleAtInit = RoundScreen.saleView(s);
         if(s==null){setInitialFocus(button(160,RoundScreen.text("close"),this::onClose,true));return;}
         var r=s.round();
@@ -46,7 +51,16 @@ final class MarketServiceScreen extends Screen {
             Component label=Component.translatable("station.mineflux.full_receipt");
             button(136,label,()->openReceipt(s),r.exists()&&!r.active());
         }
-        setInitialFocus(button(160,RoundScreen.text("close"),this::onClose,true));
+        if(testimonyAtInit) button(160,IronPulseScreen.text("open"),()->openTestimony(s),true);
+        setInitialFocus(button(testimonyAtInit?184:160,RoundScreen.text("close"),this::onClose,true));
+    }
+    private boolean canShowTestimony(Network.MineState state) {
+        return service==Kind.SELL && state!=null && IronPulseScreen.atDock(minecraft) && IronPulse.testimony(state.round())>0;
+    }
+    private void openTestimony(Network.MineState shown) {
+        var current=ClientHandlers.mining;
+        if(canShowTestimony(current) && IronPulse.sameTestimony(shown.round(), current.round()))
+            minecraft.setScreen(new IronPulseScreen(this,current.round()));
     }
     private void openReceipt(Network.MineState shown) {
         var current = ClientHandlers.mining;
@@ -73,12 +87,13 @@ final class MarketServiceScreen extends Screen {
     void refresh(){rebuildWidgets();}
     @Override public void tick() {
         super.tick();
-        if (service == Kind.SELL && saleAtInit != RoundScreen.saleView(ClientHandlers.mining)) refresh();
+        if (service == Kind.SELL && (saleAtInit != RoundScreen.saleView(ClientHandlers.mining)
+                || testimonyAtInit != canShowTestimony(ClientHandlers.mining))) refresh();
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){
         FluxUi.backdrop(g,width,height);
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
-        FluxUi.frame(g,left,top,W,H,0xFF55E8E4);
+        FluxUi.frame(g,left,top,W,panelHeight,0xFF55E8E4);
         g.fill(left,top+27,left+W,top+29,0xFF32CBD8);g.pose().popPose();
     }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){

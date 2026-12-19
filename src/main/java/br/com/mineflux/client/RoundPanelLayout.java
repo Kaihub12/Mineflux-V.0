@@ -11,7 +11,7 @@ final class RoundPanelLayout {
 
     static final int EXTRA_UPGRADE_ROW = 24;
 
-    enum Control { CLOSE, DETAILS, EXIT_OPTIONS, SELL, UPGRADE, REPLAY, NAVIGATE, WORKSHOP, GUIDE, CURATOR }
+    enum Control { CLOSE, DETAILS, EXIT_OPTIONS, SELL, UPGRADE, REPLAY, NAVIGATE, WORKSHOP, GUIDE, CURATOR, TESTIMONY }
     record Slot(Control control, int x, int y) {}
 
     private static final List<Slot> POST_SALE = List.of(

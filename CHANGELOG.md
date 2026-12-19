@@ -1,3 +1,10 @@
+## 0.34.0 — Pulso da Ferro (2026-12-19)
+
+- Resposta curta à primeira coleta aceita em cada rodada da Ferro.
+- Pistas discretas no pórtico e guindaste para o jogador com bônus pendente da Veia.
+- O Mercador oferece Ver achado: testemunho opcional, pulável, resultado imediato com movimento reduzido. A cena não vende nem muda a recompensa.
+- Sem mudanças de blocos, economia, formato do perfil ou protocolo 26.
+
 ## 0.33.0 — Expedição do Nexus (2026-12-19)
 
 - O Guia abre com um resumo da etapa atual, mantendo acessíveis a rota detalhada e as abas Mina, Cartas e Notas.

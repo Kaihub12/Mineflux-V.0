@@ -1,4 +1,11 @@
 {
+  "pulse.mineflux.title": "Iron Witness",
+  "pulse.mineflux.open": "Inspect discovery",
+  "pulse.mineflux.prismatic": "Prismatic Witness",
+  "pulse.mineflux.receipt_bonus": "+%s FC from the vein on the receipt",
+  "pulse.mineflux.examining": "Inspecting the cargo…",
+  "pulse.mineflux.skip": "Skip animation",
+  "pulse.mineflux.back": "Back to the dock",
   "round.mineflux.plan.compare_workshop": "Compare at Workshop",
   "round.mineflux.plan.workshop_tip": "Travels to the Workshop. Open the comparison with the NPC. Does not buy or equip anything.",
   "round.mineflux.plan.compare_curator": "Compare with Curator",
