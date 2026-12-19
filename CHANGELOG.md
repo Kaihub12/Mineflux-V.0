@@ -1,3 +1,10 @@
+## 0.30.0 — Retome a Expedição (2026-12-19)
+
+- M e o Guia retomam a etapa pelo estado recebido, sem criar um objetivo persistente. O HUD de ajuda pode orientar também sem minimapa, respeitando as preferências do jogador.
+- O Operador mostra a próxima meta sem trocar uma seleção manual. Pontos de orientação da Doca e Galeria distinguem os impedimentos e a ação disponível sem alterar a planta.
+- Abrir o recibo a partir da Doca permite voltar ao balcão. O envio de venda não presume sucesso e o valor histórico continua separado da próxima mochila.
+- Reconexão sincroniza sem abrir o recibo. Uma abertura em espera não sobrevive a troca de ID ou fase nem toma o foco de outra tarefa. Nenhuma venda, compra ou entrada passa a ser automática.
+
 ## 0.29.0 — Sessão sem aperto (2026-12-19)
 
 - Guia e menu M paginam conteúdo e destinos em janela pequena; a tecla de página não aciona o destino. O foco continua visível também sem distinguir a cor.

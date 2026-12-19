@@ -108,7 +108,7 @@ public final class HubEvents {
         if(lore!=null){
             if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p
                     &&p.isAlive()&&!p.isSpectator()&&lore.near(p.getX(),p.getY(),p.getZ())){
-                p.displayClientMessage(net.minecraft.network.chat.Component.translatable(lore.key()),false);
+                p.displayClientMessage(NexusInteractions.loreMessage(p,lore),false);
                 p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.35F,1.25F);
                 if(MiningConfig.hubParticleIntensity()>0)
                     p.serverLevel().sendParticles(p,ParticleTypes.END_ROD,false,pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,6,.3,.25,.3,.01);

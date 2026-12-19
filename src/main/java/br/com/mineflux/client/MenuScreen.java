@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -50,7 +51,8 @@ public class MenuScreen extends Screen {
         guideLayout=GuideLayout.menu(width,height);
         guideButtons.clear();
         var items=new ArrayList<MenuItem>();
-        items.add(item("route","guide.mineflux.see_route",()->openGuideChild("route",new GuideScreen(this,true))));
+        String resumeLabel=GuideScreen.RESUME_KEY+(guideLayout.frame().width()<235?"open_short":"open");
+        items.add(item("route",resumeLabel,()->openGuideChild("route",new GuideScreen(this,true))));
         boolean inHub=minecraft.level!=null&&minecraft.level.dimension()==HubManager.HUB;
         if(inHub){
             for(var sector:HubLayout.Sector.values()){
@@ -74,7 +76,8 @@ public class MenuScreen extends Screen {
         int start=guidePage*slots;
         for(int i=start;i<items.size()&&i<start+slots;i++){
             var entry=items.get(i);
-            guideButton(entry.id(),guideLayout.item(i-start),entry.title(),entry.action(),true);
+            var widget=guideButton(entry.id(),guideLayout.item(i-start),entry.title(),entry.action(),true);
+            if("route".equals(entry.id()))widget.setTooltip(Tooltip.create(Component.translatable(GuideScreen.RESUME_KEY+"open_hint")));
         }
         var footer=guideLayout.footer();
         guideButton("previous",footer.previous(),Component.literal("<"),()->moveGuide(-1),guidePage>0);
@@ -96,11 +99,11 @@ public class MenuScreen extends Screen {
         return new MenuItem(id,Component.translatable(key),action);
     }
 
-    private void guideButton(String id,GuideLayout.Rect box,Component label,Runnable action,boolean active){
+    private FluxButton guideButton(String id,GuideLayout.Rect box,Component label,Runnable action,boolean active){
         var button=new FluxButton(box.x(),box.y(),box.width(),box.height(),label,b->action.run());
         button.active=active;
         guideButtons.put(id,button);
-        addRenderableWidget(button);
+        return addRenderableWidget(button);
     }
 
     private String focusedGuide(){
@@ -190,11 +193,20 @@ public class MenuScreen extends Screen {
         g.drawCenteredString(font,title,frame.centerX(),frame.y()+6,0xFF22D3EE);
         int left=frame.x()+8, y=guideLayout.routesY();
         int routesWidth=Math.max(1,frame.width()-30);
-        var detail=GuideScreen.detail(GuideScreen.currentGuidance(minecraft));
-        var lines=font.split(detail,routesWidth);
-        int shown=Math.min(guideLayout.routesLines(),lines.size());
-        for(int i=0;i<shown;i++)g.drawString(font,lines.get(i),left,y+i*GuideLayout.LINE_HEIGHT,0xFFE2E8F0);
-        if(lines.size()>shown)g.drawString(font,"…",left+routesWidth+2,y+(shown-1)*GuideLayout.LINE_HEIGHT,0xFFCBD5E1);
+        var current=GuideScreen.currentGuidance(minecraft);
+        var summary=GuideScreen.resumeText(current);
+        float scale=Math.min(1F,(float)routesWidth/Math.max(1,font.width(summary)));
+        g.pose().pushPose();
+        g.pose().translate(left,y,0);
+        g.pose().scale(scale,1F,1F);
+        g.drawString(font,summary,0,0,0xFF67E8F9);
+        g.pose().popPose();
+        if(guideLayout.routesLines()>1){
+            var detail=font.split(GuideScreen.detail(current),routesWidth);
+            int second=y+GuideLayout.LINE_HEIGHT;
+            if(!detail.isEmpty())g.drawString(font,detail.getFirst(),left,second,0xFFE2E8F0);
+            if(detail.size()>1)g.drawString(font,"…",left+routesWidth+2,second,0xFFCBD5E1);
+        }
         var footer=guideLayout.footer();
         String page=(guidePage+1)+"/"+guidePages;
         if(font.width(page)<footer.done().x()-footer.counterX()-2)

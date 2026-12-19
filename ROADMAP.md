@@ -1,3 +1,8 @@
+## Retome a Expedição — 0.30.0 (2026-12-19)
+
+- Conferir login e retorno pelas quatro etapas da rodada, com minimapa ativo e desligado; revisar leitura das runas sem trocar a planta.
+- Próximo eixo cumulativo: reduzir ambiguidades que ainda separam a primeira escolha de cartas e o efeito observado durante a expedição; manter economia e mapa estáveis enquanto faltar evidência de desequilíbrio.
+
 ## Sessão sem aperto — 0.29.0 (2026-12-19)
 
 - Aceitar a jornada ponta a ponta no cliente usando mouse e teclado, janelas compactas e placar ativo; priorizar problemas observados em jogo.

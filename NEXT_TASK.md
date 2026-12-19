@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Retome a Expedição (2026-12-19)
+
+Teste [a retomada](docs/RETOMADA_030_QA.md) sem minimapa em mundo descartável. Saia do servidor no meio de Ferro com minério coletado, volte e confirme a chegada ao Nexus sem recibo forçado; use R para revisar e Doca para vender uma vez. Na Galeria, descubra o que falta para a meta sem perder a mina selecionada. Repita com recibo vendido e com mundo recém-criado. Abra a Oficina, o Guia e o Planejador em situações de atualização para conferir que a retomada não toma o foco.
+
 ## Próxima tarefa ativa — Sessão sem aperto (2026-12-19)
 
 Em um mundo novo, siga [a primeira sessão completa](docs/SESSAO_029_QA.md) com Tab, Shift+Tab, Enter e Esc. Passe por Ferro, Doca, Oficina e Galeria; compare a saída física com o atalho usando uma Veia. Diminua o tamanho da janela com Guia, recibo, Oficina e Planejador abertos. Confirme o foco seguro quando mudar preço, estado da rodada ou mina. Faça uma segunda passagem com placar lateral e uma terceira em uma cópia de mundo anterior. Anote a primeira ação que exigiu o mouse ou saiu da tela.

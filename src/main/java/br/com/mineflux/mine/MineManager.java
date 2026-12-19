@@ -429,6 +429,11 @@ public final class MineManager {
     }
 
     private static void finish(ServerPlayer player,boolean returnToHub,FerroUnstableVein.End end,boolean normalCompletion) {
+        finish(player, returnToHub, end, normalCompletion, true);
+    }
+
+    private static void finish(ServerPlayer player,boolean returnToHub,FerroUnstableVein.End end,
+                               boolean normalCompletion,boolean announceReturn) {
         long now = System.currentTimeMillis();
         Chamber chamber = chamber(player);
         settleShadow(player,chamber,now);
@@ -449,9 +454,10 @@ public final class MineManager {
         clearLoans(player);
         if (returnToHub) {
             HubManager.returnFromMine(player);
-            show(player, round.exists());
+            show(player, announceReturn && round.exists());
             if (round.exitBonus() > 0 && bonus > 0) hint(player, "vein_reward", Economy.abbreviated(round.exitBonus()));
-            player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.8F);
+            if (announceReturn)
+                player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.8F);
         }
     }
 
@@ -562,7 +568,9 @@ public final class MineManager {
     public static void activateFrenzy(ServerPlayer player,String roundId){FrenzyService.activate(player,roundId);}
 
     public static void recover(ServerPlayer player) {
-        if (inMines(player) || Profile.of(player).round().active()) finish(player, true);
+        // Após reconectar, sincroniza o recibo sem tomá-lo como pedido de abrir a tela.
+        if (inMines(player) || Profile.of(player).round().active())
+            finish(player, true, FerroUnstableVein.End.OTHER, false, false);
         else show(player, false);
     }
 

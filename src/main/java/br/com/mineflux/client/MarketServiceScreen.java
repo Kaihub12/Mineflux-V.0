@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.NexusStations.Kind;
 import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.ReceiptJourney;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MiningConfig;
 import br.com.mineflux.net.Network;
@@ -17,29 +18,40 @@ import java.util.Locale;
 final class MarketServiceScreen extends Screen {
     private final Kind service;
     private int left,top;
+    private RoundScreen.SaleView saleAtInit;
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
     private static final int W=326,H=190;
     MarketServiceScreen(Kind service){super(Component.translatable("station.mineflux."+service.name().toLowerCase(Locale.ROOT)));this.service=service;}
-    private void button(int y,Component label,Runnable task,boolean active){
-        var b=new FluxButton(left+sx(16),top+sx(y),sx(W-32),Math.max(1,sx(20)),label,v->task.run());b.active=active;addRenderableWidget(b);
+    private FluxButton button(int y,Component label,Runnable task,boolean active){
+        var b=new FluxButton(left+sx(16),top+sx(y),Math.max(1,sx(W-32)),Math.max(1,sx(20)),label,v->task.run());
+        b.active=active;
+        return addRenderableWidget(b);
     }
     @Override protected void init(){
         uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/H)));
         left=(width-sx(W))/2;top=(height-sx(H))/2;
-        var s=ClientHandlers.mining;if(s==null){button(160,Component.translatable("gui.done"),this::onClose,true);return;}
+        var s=ClientHandlers.mining;
+        saleAtInit = RoundScreen.saleView(s);
+        if(s==null){setInitialFocus(button(160,RoundScreen.text("close"),this::onClose,true));return;}
         var r=s.round();
         if(service==Kind.SELL){
             if(r.sold())button(112,Component.translatable("station.mineflux.plan_next"),()->planNext(r.id()),true);
-            else button(112,RoundScreen.saleLabel(s),()->RoundScreen.sellShown(s),r.pending()&&!r.active());
+            else button(112,RoundScreen.saleLabel(s),()->RoundScreen.sellShown(s),
+                    saleAtInit==RoundScreen.SaleView.PENDING || saleAtInit==RoundScreen.SaleView.RETRY);
         }
         if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
             ()->upgradeShown(s),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
         if(service==Kind.RECEIPT||service==Kind.SELL) {
             Component label=Component.translatable("station.mineflux.full_receipt");
-            button(136,label,()->minecraft.setScreen(new RoundScreen()),r.exists());
+            button(136,label,()->openReceipt(s),r.exists()&&!r.active());
         }
-        button(160,Component.translatable("gui.done"),this::onClose,true);
+        setInitialFocus(button(160,RoundScreen.text("close"),this::onClose,true));
+    }
+    private void openReceipt(Network.MineState shown) {
+        var current = ClientHandlers.mining;
+        if (current != null && ReceiptJourney.navigationMatches(shown.round(), current.round(), inHub()))
+            minecraft.setScreen(new RoundScreen(this, shown.round().id()));
     }
     private boolean inHub(){
         return minecraft.level!=null && minecraft.level.dimension().equals(HubManager.HUB);
@@ -59,6 +71,10 @@ final class MarketServiceScreen extends Screen {
         }
     }
     void refresh(){rebuildWidgets();}
+    @Override public void tick() {
+        super.tick();
+        if (service == Kind.SELL && saleAtInit != RoundScreen.saleView(ClientHandlers.mining)) refresh();
+    }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){
         FluxUi.backdrop(g,width,height);
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
@@ -85,8 +101,8 @@ final class MarketServiceScreen extends Screen {
         }else if(r.exists()){
             var name=Component.translatable("mine.mineflux."+Mine.byId(r.mine()).name().toLowerCase(Locale.ROOT));
             g.drawString(font,RoundScreen.text("duration",name,RoundScreen.clock(r.duration())),left+16,top+57,0xFFE2E8F0);
-            g.drawString(font,RoundScreen.text("profit",Economy.abbreviated(r.payout())),left+16,top+73,0xFFFFD773);
-            g.drawString(font,RoundScreen.text(r.sold()?"status_sold":r.pending()?"status_pending":"status_empty"),left+16,top+89,r.pending()?0xFFFACC15:0xFF94A3B8);
+            g.drawString(font,RoundScreen.saleValue(s),left+16,top+73,0xFFFFD773);
+            g.drawString(font,RoundScreen.saleStatus(saleAtInit),left+16,top+89,r.sold()?0xFF4ADE80:r.pending()?0xFFFACC15:0xFF94A3B8);
         }else g.drawString(font,RoundScreen.text("empty"),left+16,top+57,0xFF94A3B8);
         g.pose().popPose();
     }

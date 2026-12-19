@@ -13,7 +13,11 @@ import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
 import br.com.mineflux.client.RoundPanelLayout.Control;
 import br.com.mineflux.client.RoundPanelLayout.Phase;
+import java.lang.ref.WeakReference;
 import java.util.EnumMap;
+import java.util.concurrent.TimeUnit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
@@ -29,6 +33,15 @@ final class RoundScreen extends Screen {
     private static final int GUIDANCE_HEIGHT = RoundPanelLayout.GUIDANCE_HEIGHT;
     private static final int REMINDER_HEIGHT = RoundPanelLayout.REMINDER_HEIGHT;
     private final EnumMap<Control, FluxButton> controls = new EnumMap<>(Control.class);
+    private static final long SALE_WAIT = TimeUnit.SECONDS.toNanos(6);
+    enum SaleView { NONE, PENDING, WAITING, RETRY, PAID }
+    /** Exclusivamente feedback local, sem marcar recibo como vendido antes do servidor. */
+    private record SaleAttempt(WeakReference<ClientPacketListener> connection, String receipt,
+                               long payout, long sentAt) {}
+    private static SaleAttempt lastSale;
+    private final MarketServiceScreen origin;
+    private final String originReceipt;
+    private SaleView saleAtInit;
     private RoundPanelLayout.Context previousContext;
     private Control focusRequest;
     private Boolean forceDetails;
@@ -40,7 +53,13 @@ final class RoundScreen extends Screen {
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
 
-    RoundScreen() { super(text("title")); }
+    RoundScreen() { this(null, ""); }
+
+    RoundScreen(MarketServiceScreen origin, String receipt) {
+        super(text("title"));
+        this.origin = origin;
+        originReceipt = receipt;
+    }
 
     static Component text(String key, Object... args) {
         return Component.translatable("round.mineflux." + key, args);
@@ -56,6 +75,7 @@ final class RoundScreen extends Screen {
         boolean hub=hubAtInit=inHub();
         minesAtInit=inMines();
         var round=state==null?null:state.round();
+        saleAtInit = saleView(state);
         activeMiningAtInit = minesAtInit && round != null && round.active();
         postSale = state == null ? null : ReceiptJourney.postSalePlan(round, hub, ClientHandlers.level,
                 ClientHandlers.unlocked, ClientHandlers.coins, state.unlockCosts()).orElse(null);
@@ -81,8 +101,14 @@ final class RoundScreen extends Screen {
         if (round.active()) {
             addAction(Control.EXIT_OPTIONS, 10, 162, 284, ExtractionScreen.entryLabel(), () -> ExtractionScreen.open(minecraft), minesAtInit);
         } else if (hub) {
-            addAction(Control.SELL, 10, 162, 138, saleLabel(state),
-                    () -> sellShown(state), round.pending());
+            if (postSale != null) {
+                // O slot é reusado ao trocar de fase; restoreFocus nunca leva foco da venda para o Guia.
+                var resume = addAction(Control.SELL, 10, 162, 138, text("resume.open_guide"), () -> openGuide(state), true);
+                resume.setTooltip(Tooltip.create(text("resume.guide_tip")));
+            } else {
+                addAction(Control.SELL, 10, 162, 138, saleLabel(state),
+                        () -> sellShown(state), saleAtInit == SaleView.PENDING || saleAtInit == SaleView.RETRY);
+            }
             addAction(Control.UPGRADE, 156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
                     text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE,state),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
@@ -98,7 +124,9 @@ final class RoundScreen extends Screen {
             var workshop = addAction(Control.WORKSHOP, 10, 210, 138, text("next.go_workshop"),
                     () -> navigate(state, HubLayout.Sector.WORKSHOP), true);
             workshop.setTooltip(Tooltip.create(text("next.workshop_tip")));
-            addAction(Control.CLOSE, 156, 210, 138, pending?text("next.keep_receipt"):text("close"), this::onClose, true);
+            addAction(Control.CLOSE, 156, 210, 138,
+                    origin != null ? text("resume.back_dock") : pending ? text("next.keep_receipt") : text("close"),
+                    this::onClose, true);
         } else {
             addAction(Control.CLOSE, 10, 210, 284, round.active()&&minesAtInit?text("next.keep_mining"):text("close"),
                     this::onClose, true);
@@ -140,7 +168,24 @@ final class RoundScreen extends Screen {
         var current = ClientHandlers.mining;
         if (current == null || !ReceiptJourney.navigationMatches(shown.round(), current.round(), inHub())) return;
         PacketDistributor.sendToServer(new Network.Action(sector.ordinal()));
-        onClose();
+        minecraft.setScreen(null);
+    }
+
+    private void openGuide(Network.MineState shown) {
+        var current = ClientHandlers.mining;
+        if (current != null && current.round().sold() &&
+                ReceiptJourney.navigationMatches(shown.round(), current.round(), inHub()))
+            minecraft.setScreen(new GuideScreen(this, true));
+    }
+
+    @Override public void onClose() {
+        var state = ClientHandlers.mining;
+        if (origin != null && inHub() && state != null && !state.round().active()
+                && originReceipt.equals(state.round().id())) {
+            minecraft.setScreen(origin);
+        } else {
+            super.onClose();
+        }
     }
 
     private void transact(int action, Network.MineState shown) {
@@ -152,15 +197,51 @@ final class RoundScreen extends Screen {
         if(matches) PacketDistributor.sendToServer(new Network.RoundAction(action,shown.round().id(),shown.tier()));
     }
 
+    static SaleView saleView(Network.MineState shown) {
+        if (shown == null) return SaleView.NONE;
+        var round = shown.round();
+        if (round.sold()) return SaleView.PAID;
+        if (!round.pending()) return SaleView.NONE;
+        var connection = Minecraft.getInstance().getConnection();
+        var attempt = lastSale;
+        if (connection != null && attempt != null && attempt.connection().get() == connection
+                && attempt.receipt().equals(round.id()) && attempt.payout() == round.payout())
+            return System.nanoTime() - attempt.sentAt() < SALE_WAIT ? SaleView.WAITING : SaleView.RETRY;
+        return SaleView.PENDING;
+    }
+
     static Component saleLabel(Network.MineState shown) {
-        var round=shown.round();
-        return round.pending()?text("sell_amount",round.payout()):text(round.sold()?"sold":"sell");
+        return switch (saleView(shown)) {
+            case WAITING -> text("resume.sale_await_button");
+            case RETRY -> text("resume.sale_retry", shown.round().payout());
+            case PENDING -> text("sell_amount", shown.round().payout());
+            case PAID -> text("sold");
+            case NONE -> text("sell");
+        };
+    }
+
+    static Component saleStatus(SaleView view) {
+        return text(switch (view) {
+            case PAID -> "status_sold";
+            case WAITING -> "resume.sale_await_status";
+            case PENDING, RETRY -> "status_pending";
+            case NONE -> "status_empty";
+        });
+    }
+
+    static Component saleValue(Network.MineState shown) {
+        var round = shown.round();
+        if (!round.sold() && !round.pending()) return text("resume.sale_no_value");
+        return text(round.sold() ? "resume.sale_paid_value" : "resume.sale_pending_value", round.payout());
     }
 
     static void sellShown(Network.MineState shown) {
-        var current=ClientHandlers.mining;
-        if(current!=null && ReceiptJourney.saleMatches(shown.round(),current.round(),inHub()))
-            PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.SELL,shown.round().id(),shown.tier()));
+        var current = ClientHandlers.mining;
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection == null || current == null || !ReceiptJourney.saleMatches(shown.round(), current.round(), inHub())
+                || saleView(current) == SaleView.WAITING) return;
+        lastSale = new SaleAttempt(new WeakReference<>(connection), shown.round().id(), shown.round().payout(), System.nanoTime());
+        PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.SELL,shown.round().id(),shown.tier()));
     }
 
     private static boolean inHub(){
@@ -186,7 +267,7 @@ final class RoundScreen extends Screen {
     @Override public void tick(){
         super.tick();
         // O recibo pode chegar na mesma transição que a dimensão. Não depender de outro pacote.
-        if(hubAtInit!=inHub() || minesAtInit!=inMines())refresh();
+        if(hubAtInit!=inHub() || minesAtInit!=inMines() || saleAtInit!=saleView(ClientHandlers.mining))refresh();
     }
 
     @Override
@@ -216,11 +297,10 @@ final class RoundScreen extends Screen {
             var mine = mineName(Mine.byId(round.mine()));
             line(g, 28, text(round.active() ? "time" : "duration", mine, clock(round.active() ? state.secondsLeft() : round.duration())));
             if (!round.active()) {
-                Component status = round.sold() ? text("status_sold")
-                        : round.pending() ? text("status_pending") : text("status_empty");
+                Component status = saleStatus(saleAtInit);
                 int statusColor = round.sold() ? 0xFF4ADE80 : round.pending() ? 0xFFFACC15 : 0xFF94A3B8;
                 g.drawString(font, status, left + W - font.width(status) - 10, top + 28, statusColor);
-                g.drawString(font, text("profit", Economy.abbreviated(round.payout())), left + 10, top + 39, 0xFFFACC15);
+                g.drawString(font, saleValue(state), left + 10, top + 39, 0xFFFACC15);
                 long base = round.baseValue(state.prices());
                 long extra = round.exitBonus();
                 // Recibos antigos não ganham um bônus fantasma se a cotação mudou desde a coleta.
@@ -249,21 +329,29 @@ final class RoundScreen extends Screen {
                 if (details && font.width(mark) > W - 25 - font.width(total)) {
                     mark = Component.translatable("contract.mineflux.strata.progress", bands);
                 }
-                g.drawString(font, mark, left + 10, top + (details ? 71 : 51), sealed ? 0xFF5EEAD4 : 0xFFB6CBD8);
-            } else if (!details && !round.active()) {
-                line(g, 51, text("summary_balance", Economy.abbreviated(ClientHandlers.coins)));
+                g.drawString(font, mark, left + 10, top + (details ? 71 : 62), sealed ? 0xFF5EEAD4 : 0xFFB6CBD8);
             }
-            if (details) g.drawString(font, total, left + W - font.width(total) - 10, top + 71, 0xFFA78BFA);
-            else if (round.exitBonus() > 0) {
-                var earned = text("summary_bonus", Economy.abbreviated(round.exitBonus()));
-                g.drawString(font, earned, left + W - font.width(earned) - 10, top + 51, 0xFF86EFAC);
+            if (details) {
+                g.drawString(font, total, left + W - font.width(total) - 10, top + 71, 0xFFA78BFA);
+            } else if (!round.active()) {
+                line(g, 51, text("resume.historical_load", round.used(), round.capacity()));
+                Component side = round.exitBonus() > 0 ? text("summary_bonus", Economy.abbreviated(round.exitBonus()))
+                        : text("summary_balance", Economy.abbreviated(ClientHandlers.coins));
+                g.drawString(font, side, left + W - font.width(side) - 10, top + 51,
+                        round.exitBonus() > 0 ? 0xFF86EFAC : 0xFFE2E8F0);
             }
         } else {
             line(g, 33, text("empty"));
             if (details) line(g, 48, text("price_list"));
         }
         if (details) {
-            line(g, 82, text("equipment", state.tier(), state.capacity(), Economy.abbreviated(ClientHandlers.coins)));
+            Component equipment = round.exists() ? text("resume.historical_load", round.used(), round.capacity())
+                    : text("equipment", state.tier(), state.nextBag(), Economy.abbreviated(ClientHandlers.coins));
+            line(g, 82, equipment);
+            if (round.exists()) {
+                Component liveBalance = text("summary_balance", Economy.abbreviated(ClientHandlers.coins));
+                g.drawString(font, liveBalance, left + W - font.width(liveBalance) - 10, top + 82, 0xFFE2E8F0);
+            }
             Gear gear = Gear.byId(round.toolId());
             if (gear != null) {
                 line(g, 93, text("tool", Component.translatable("item.mineflux." + gear.id), round.toolLevel()));
@@ -293,7 +381,9 @@ final class RoundScreen extends Screen {
         else if(actionOffset==REMINDER_HEIGHT){
             g.fill(left+9,top+162-detailsShift,left+W-9,top+193-detailsShift,0xFF151F31);
             g.fill(left+9,top+162-detailsShift,left+11,top+193-detailsShift,0xFFFACC15);
-            guidance(g, 167, text(round.active()?"next.physical_exit":"next.pending_dock"), 0xFFE2E8F0);
+            String reason = round.active() ? "next.physical_exit" : saleAtInit == SaleView.WAITING
+                    ? "resume.sale_await_note" : saleAtInit == SaleView.RETRY ? "resume.sale_retry_note" : "next.pending_dock";
+            guidance(g, 167, text(reason), 0xFFE2E8F0);
         }
         g.pose().popPose();
         if(hovered!=null)g.renderTooltip(font,hovered,physicalX,physicalY);
@@ -327,9 +417,9 @@ final class RoundScreen extends Screen {
         }
         // Mantém a prévia do investimento separada da capacidade histórica da rodada.
         long missing = TutorialGuide.shortfall(state.upgradeCost(), ClientHandlers.coins);
-        Component bag=state.tier()>=MiningConfig.MAX_TIER?text("next.bag_max"):
-                missing>0?text("next.bag_compare_short",state.nextBag(),state.upgradedBag(),missing)
-                :text("next.bag_compare",state.nextBag(),state.upgradedBag(),state.upgradeCost());
+        Component bag=state.tier()>=MiningConfig.MAX_TIER?text("resume.next_bag_max",state.nextBag()):
+                missing>0?text("resume.next_bag_short",state.nextBag(),state.upgradedBag(),missing)
+                :text("resume.next_bag_compare",state.nextBag(),state.upgradedBag(),state.upgradeCost());
         guidance(g, 224, bag, 0xFFE2E8F0);
     }
 
