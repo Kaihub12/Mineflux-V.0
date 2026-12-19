@@ -25,6 +25,9 @@ public final class DimensionalGallery {
         Mark(String... shape){rows=java.util.List.of(shape);}
         boolean at(int u,int row){return rows.get(row).charAt(u+3)=='#';}
     }
+    /** O próprio estêncil construído no chão e na bandeira, sem dependência da cor. */
+    static java.util.List<String> symbol(MineLayout.Mine mine){return Mark.values()[mine.ordinal()].rows;}
+
     private static final int[] PEAKS={44,48,43,42,50,45,47,56};
 
     /** d positivo é o fundo técnico da plataforma, longe dos gatilhos. */

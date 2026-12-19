@@ -3,10 +3,10 @@ package br.com.mineflux.client;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.NexusNavigation;
-import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
@@ -37,7 +37,13 @@ final class GuideScreen extends Screen {
     private static ExpeditionGuide.Preparation markedPreparation;
     private boolean tutorial;
     private ExpeditionGuide.Guidance guidance;
-    private TutorialGuide.CrystalGoal crystalGoal;
+    private record GalleryAdvice(MineAccessPlan.Entry next,MineAccessPlan.Entry suggested) {}
+    private GalleryAdvice displayedGalleryAdvice;
+    private static final int MINE_COUNT=MineLayout.Mine.values().length;
+    private static Network.MineState plannedState;
+    private static int plannedLevel,plannedUnlocked;
+    private static long plannedCoins;
+    private static GalleryAdvice cachedGalleryAdvice;
     private int page;
     private int pageSize;
     private int left, top, panelWidth, panelHeight, contentStart;
@@ -75,14 +81,21 @@ final class GuideScreen extends Screen {
         boolean routeButtons=canMark&&panelWidth>=155&&panelHeight>=110;
         contentStart=routeButtons?65:44;
         pageSize=Math.max(1,(panelHeight-contentStart-32)/11);
-        crystalGoal=currentCrystalGoal(minecraft);
+        displayedGalleryAdvice=canMark?galleryAdvice(ClientHandlers.mining):null;
         List<Component> content=new ArrayList<>();
         if(tutorial){
             content.add(Component.translatable("guide.mineflux.current_route").withColor(0x67E8F9));
+            if(canMark&&guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL){
+                var suggested=displayedGalleryAdvice==null?null:displayedGalleryAdvice.suggested();
+                content.add(suggested==null?Component.translatable("guide.mineflux.portal.none"):portalInstruction(suggested));
+                if(suggested!=null&&!suggested.readyToEnter())content.add(Component.translatable("guide.mineflux.portal.may_unlock"));
+            }
             content.add(guidanceText(guidance));
             if(canMark){
-                if(crystalGoal!=null&&(guidance.route()==ExpeditionGuide.Route.AFTER_SALE
-                        ||guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL))content.add(crystalText(crystalGoal));
+                var next=displayedGalleryAdvice==null?null:displayedGalleryAdvice.next();
+                if(next!=null&&(guidance.route()==ExpeditionGuide.Route.AFTER_SALE
+                        ||(guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL
+                        &&!next.equals(displayedGalleryAdvice.suggested()))))content.add(nextStatus(next));
                 if(routeButtons&&!ImpactEffects.minimap())content.add(Component.translatable("guide.mineflux.prep.map_off"));
                 if(!routeButtons)content.add(Component.translatable("guide.mineflux.prep.compact"));
             }
@@ -135,8 +148,10 @@ final class GuideScreen extends Screen {
         var place=level.dimension()==HubManager.HUB?ExpeditionGuide.Place.HUB
                 :level.dimension()==MineManager.MINES?ExpeditionGuide.Place.MINE:ExpeditionGuide.Place.OTHER;
         var round=state==null?null:state.round();
-        return ExpeditionGuide.resolve(place,round,player.getBlockX(),player.getBlockZ(),
-                canMark(mc,round)?preparationFor(round):null);
+        var marked=canMark(mc,round)?preparationFor(round):null;
+        var gallery=marked==null||marked.target()!=NexusNavigation.Target.TERMINAL?null:markedGallery(state);
+        return ExpeditionGuide.resolve(place,round,player.getBlockX(),player.getBlockZ(),marked,
+                gallery==null?null:gallery.mine());
     }
 
     private static boolean canMark(Minecraft mc,MiningRound round){
@@ -150,7 +165,9 @@ final class GuideScreen extends Screen {
         return markedPreparation;
     }
 
-    static void resetPreparation(){markedPreparation=null;}
+    static void resetPreparation(){
+        markedPreparation=null;plannedState=null;cachedGalleryAdvice=null;
+    }
 
     private void choosePreparation(String receiptId,NexusNavigation.Target target){
         var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
@@ -162,23 +179,52 @@ final class GuideScreen extends Screen {
         if(button!=null)setInitialFocus(button);
     }
 
-    private static TutorialGuide.CrystalGoal currentCrystalGoal(Minecraft mc){
-        var state=ClientHandlers.mining;
-        int index=MineLayout.Mine.CRYSTAL.ordinal();
-        if(state==null||!canMark(mc,state.round())||state.round().mine()!=MineLayout.Mine.IRON.ordinal()
-                ||state.unlockCosts().size()<=index)return null;
-        return TutorialGuide.crystalGoal(ClientHandlers.level,ClientHandlers.unlocked,ClientHandlers.coins,
-                state.unlockCosts().get(index));
+    private static GalleryAdvice galleryAdvice(Network.MineState state){
+        if(state==null||state.unlockCosts().size()!=MINE_COUNT)return null;
+        int level=ClientHandlers.level,unlocked=ClientHandlers.unlocked;
+        long coins=ClientHandlers.coins;
+        if(state!=plannedState||level!=plannedLevel||unlocked!=plannedUnlocked||coins!=plannedCoins){
+            var plan=MineAccessPlan.of(level,unlocked,coins,state.round(),state.unlockCosts());
+            cachedGalleryAdvice=new GalleryAdvice(plan.next().orElse(null),ExpeditionGuide.galleryRecommendation(plan).orElse(null));
+            plannedState=state;plannedLevel=level;plannedUnlocked=unlocked;plannedCoins=coins;
+        }
+        return cachedGalleryAdvice;
     }
 
-    private static Component crystalText(TutorialGuide.CrystalGoal goal){
-        String root="guide.mineflux.prep.crystal.";
-        if(goal.readyToEnter())return Component.translatable(root+"open");
-        if(goal.readyToUnlock())return Component.translatable(root+"available");
-        String cost=Economy.abbreviated(goal.missingCoins());
-        if(goal.missingLevels()==0)return Component.translatable(root+"coins",cost);
-        if(goal.missingCoins()==0)return Component.translatable(root+"level",goal.requiredLevel());
-        return Component.translatable(root+"both",goal.requiredLevel(),cost);
+    static NexusNavigation.GalleryRoute markedGallery(Network.MineState state){
+        if(state==null)return null;
+        var marked=preparationFor(state.round());
+        if(marked==null||marked.target()!=NexusNavigation.Target.TERMINAL)return null;
+        var advice=galleryAdvice(state);
+        return advice==null||advice.suggested()==null?null:NexusNavigation.galleryRoute(advice.suggested().mine());
+    }
+
+    static Component galleryName(MineLayout.Mine mine,boolean compact){
+        return Component.translatable((compact?"hud.mineflux.gallery.":"mine.mineflux.")+mine.name().toLowerCase(Locale.ROOT));
+    }
+
+    static Component galleryNumber(NexusNavigation.GalleryRoute route){
+        return Component.translatable(route.north()?"guide.mineflux.portal.number_north":"guide.mineflux.portal.number_south",route.bay());
+    }
+
+    private static Component portalInstruction(MineAccessPlan.Entry entry){
+        var route=NexusNavigation.galleryRoute(entry.mine());
+        var symbol=Component.translatable("guide.mineflux.portal.shape."+entry.mine().name().toLowerCase(Locale.ROOT));
+        var side=Component.translatable(route.north()?"guide.mineflux.portal.north":"guide.mineflux.portal.south");
+        return Component.translatable("guide.mineflux.portal.stop",galleryName(entry.mine(),false),side,route.bay(),symbol);
+    }
+
+    private static Component nextStatus(MineAccessPlan.Entry entry){
+        String root="guide.mineflux.portal.next.";
+        var name=galleryName(entry.mine(),false);
+        return switch(entry.status()){
+            case READY -> Component.translatable(root+"ready",name);
+            case CAN_UNLOCK -> Component.translatable(root+"available",name);
+            case NEED_LEVEL -> Component.translatable(root+"level",name,entry.requiredLevel());
+            case NEED_COINS -> Component.translatable(root+"coins",name,Economy.abbreviated(entry.coinsMissing()));
+            case NEED_BOTH -> Component.translatable(root+"both",name,entry.requiredLevel(),Economy.abbreviated(entry.coinsMissing()));
+            case PENDING_SALE -> Component.empty();
+        };
     }
 
     /** O menu do Guia reserva só duas linhas acima dos botões. */
@@ -214,8 +260,10 @@ final class GuideScreen extends Screen {
     }
 
     @Override public void tick(){
-        if(tutorial&&(!currentGuidance(minecraft).equals(guidance)
-                ||!Objects.equals(currentCrystalGoal(minecraft),crystalGoal)))rebuildWidgets();
+        if(!tutorial)return;
+        var state=ClientHandlers.mining;
+        var hint=state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
+        if(!currentGuidance(minecraft).equals(guidance)||!Objects.equals(hint,displayedGalleryAdvice))rebuildWidgets();
     }
 
     private int pageCount() {

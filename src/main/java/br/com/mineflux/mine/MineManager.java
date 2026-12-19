@@ -23,9 +23,10 @@ import br.com.mineflux.item.ServicePickaxe;
 import net.minecraft.world.item.enchantment.Enchantments;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MineAccessPlan;
+import br.com.mineflux.core.MineAdmission;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
-import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionCatalog.Effect;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.ProgressionService;
@@ -94,27 +95,52 @@ public final class MineManager {
     }
 
     public static void enter(ServerPlayer player, Mine mine, boolean strataSample) {
+        enter(player, mine, strataSample, null);
+    }
+
+    /** Pisar no portal só tenta entrar; a compra é outra ação, no Operador. */
+    static void enterFromPortal(ServerPlayer player, Mine mine, MineAdmission.PortalContact contact) {
+        enter(player, mine, false, contact);
+    }
+
+    private static MineAccessPlan.Entry access(Profile profile, Mine mine) {
+        return MineAccessPlan.forMine(mine, profile.progression().level(), profile.unlocked(),
+                profile.coins(), profile.round(), MiningConfig.unlockCost(mine));
+    }
+
+    private static void entryBlocked(ServerPlayer player, MineAccessPlan.Entry access, MineAdmission.Block block,
+                                     MineAdmission.PortalContact contact) {
+        if (contact != null && !contact.notice(access.mine(), block)) return;
+        switch (block) {
+            case RECEIPT_PENDING -> {
+                hint(player, "access_pending");
+                show(player, true);
+            }
+            case LEVEL -> hint(player, "access_level", access.requiredLevel(), access.levelsMissing());
+            case MISSING_COINS -> hint(player, "access_missing_coins", access.coinsMissing());
+            case MINE_CLOSED -> hint(player, "access_closed", access.unlockCost());
+            case INVENTORY -> hint(player, "access_inventory");
+            case READY, ROUND_ACTIVE -> { }
+        }
+    }
+
+    private static void enter(ServerPlayer player, Mine mine, boolean strataSample, MineAdmission.PortalContact contact) {
         if (!HubManager.inHub(player) || player.isCreative() || player.isSpectator()) return;
         Profile profile = Profile.of(player);
-        if (profile.round().active()) return;
-        if (profile.round().pending()) {
-            show(player, true);
+        var access = access(profile, mine);
+        var block = MineAdmission.entrance(access, true);
+        if (block != MineAdmission.Block.READY) {
+            entryBlocked(player, access, block, contact);
             return;
         }
-        int requiredLevel=ProgressionCatalog.requiredLevelMine(mine.ordinal());
-        if(profile.progression().level()<requiredLevel) {
-            hint(player,"locked_level",requiredLevel);
-            return;
-        }
-        if (!MiningConfig.unlocked(mine, profile.unlocked())) {
-            hint(player, "locked", Economy.abbreviated(MiningConfig.unlockCost(mine)));
-            return;
-        }
+        // A limpeza já fazia parte da entrada: uma ferramenta emprestada antiga pode liberar o espaço.
         clearLoans(player);
-        if (player.getInventory().getFreeSlot() < 0) {
-            hint(player, "inventory_full");
+        block = MineAdmission.entrance(access, player.getInventory().getFreeSlot() >= 0);
+        if (block != MineAdmission.Block.READY) {
+            entryBlocked(player, access, block, contact);
             return;
         }
+        if (contact != null) contact.notice(mine, MineAdmission.Block.READY);
         ServerLevel level = player.server.getLevel(MINES);
         if (level == null) throw new IllegalStateException("Dimensão mineflux:mines não carregada");
 
@@ -569,12 +595,15 @@ public final class MineManager {
 
     public static void unlock(ServerPlayer player, Mine mine) {
         Profile profile = Profile.of(player);
-        if (MiningConfig.unlocked(mine, profile.unlocked())) return;
-        int requiredLevel=ProgressionCatalog.requiredLevelMine(mine.ordinal());
-        if(profile.progression().level()<requiredLevel){hint(player,"locked_level",requiredLevel);return;}
-        long cost = MiningConfig.unlockCost(mine);
-        if (profile.coins() < cost) {
-            hint(player, "not_enough", Economy.abbreviated(cost));
+        var access = access(profile, mine);
+        if (access.unlocked()) return;
+        if (access.levelsMissing() > 0) {
+            hint(player, "access_level", access.requiredLevel(), access.levelsMissing());
+            return;
+        }
+        long cost = access.unlockCost();
+        if (access.coinsMissing() > 0) {
+            hint(player, "access_purchase_coins", cost, access.coinsMissing());
             return;
         }
         Profile.save(player, profile.withCoins(profile.coins() - cost)

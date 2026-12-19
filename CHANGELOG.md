@@ -1,3 +1,9 @@
+## 0.28.0 — Da Doca à Próxima Mina (2026-12-19)
+
+- O recibo e o Operador distinguem mina aberta, desbloqueio disponível e falta de nível ou saldo. O custo mostrado vem do servidor, e vender, desbloquear e entrar continuam ações separadas.
+- A Doca dá acesso ao planejamento depois da venda. A Galeria indica a aproximação da próxima mina sem empurrar o jogador pelo portal. Ainda é possível escolher outra mina ou repetir uma rodada.
+- Portais explicam o impedimento sem insistir no mesmo aviso a cada passagem de tick. Preços, níveis, recibos e saves mantidos.
+
 ## 0.27.0 — Escolhas da Oficina (2026-12-19)
 
 - Depois da venda, o Guia pode marcar Oficina, Curador ou Galeria de Portais no mapa, sem comprar, equipar ou transportar o jogador.

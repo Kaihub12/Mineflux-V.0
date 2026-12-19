@@ -107,6 +107,47 @@ public final class NexusJourneyTest {
         System.out.println("Preparação: Oficina, Curador e Galeria alcançáveis a pé desde o Mercador sem cruzar portais.");
     }
 
+    private static NexusStations.Station visibleStation(Set<Long> blocks,NexusNavigation.GalleryRoute path){
+        var station=path.station();
+        double x=path.approach().x()+.5,y=station.approachY()+1.62,z=path.approach().z()+.5;
+        double dx=station.x()+.5-x,dy=path.consultationY()+.5-y,dz=station.z()+.5-z;
+        check(dx*dx+dy*dy+dz*dz<4.5*4.5,"leitura fora do alcance normal do clique");
+        for(int i=1;i<=80;i++){
+            double t=i/80.0;
+            int bx=(int)Math.floor(x+t*dx),by=(int)Math.floor(y+t*dy),bz=(int)Math.floor(z+t*dz);
+            if(blocks.contains(pos(bx,by,bz)))return NexusStations.at(bx,by,bz);
+        }
+        return null;
+    }
+    private static void verifyPortalApproaches(Set<Long> blocks){
+        var merchant=HubLayout.Role.MERCHANT.pos;
+        var symbols=new HashSet<List<String>>();
+        for(var mine:MineLayout.Mine.values()){
+            var path=NexusNavigation.galleryRoute(mine);
+            var station=path.station();
+            var route=path.points();
+            var stop=path.approach();
+            check(path.mine()==mine&&station.index()==mine.ordinal()&&route.getFirst().equals(node(merchant)),"portal ou origem incorretos");
+            check(stop.x()==station.approachX()+1&&stop.z()==station.approachZ(),"o mapa deve parar na placa do próprio portal");
+            check(MineLayout.hubPortal(stop.x(),station.approachY(),stop.z())==null,"a marca não pode ativar uma mina");
+            check(station.near(stop.x()+.5,station.approachY(),stop.z()+.5)&&visibleStation(blocks,path)==station,
+                    "placa não está acessível de frente: "+mine);
+            Set<Integer> y=Set.of(merchant.y());
+            for(int i=1;i<route.size();i++)y=prepSegment(blocks,route.get(i-1),route.get(i),y);
+            check(y.contains(station.approachY()),"altura da aproximação não pode ser alcançada: "+mine);
+            check(path.symbol().size()==5&&path.symbol().stream().allMatch(row->row.length()==7)
+                    &&symbols.add(path.symbol()),"a figura deve identificar a própria baia: "+mine);
+            for(int size:new int[]{40,56}){
+                var chart=NexusNavigation.chart(size,NexusNavigation.Target.TERMINAL,mine);
+                int px=NexusNavigation.project(stop.x(),size),pz=NexusNavigation.project(stop.z(),size);
+                var center=chart.stream().filter(i->px>=i.x()&&px<i.x()+i.w()&&pz>=i.z()&&pz<i.z()+i.h())
+                        .reduce((old,next)->next).orElseThrow();
+                check(center.argb()==0xFF111820,"baia tem losango vazado separado dos setores");
+            }
+        }
+        System.out.println("Baías: oito trajetos sem ativação até a placa, com alcance visual ao símbolo e losango no minimapa.");
+    }
+
     private static void recoverReceipt(){
         var running=new MiningRound("reentrada",MineLayout.Mine.IRON.ordinal(),0,60_000,20,
                 1,1,Map.of(),-1,0,false,"",0)
@@ -154,6 +195,7 @@ public final class NexusJourneyTest {
         }
         verifyGuidedRoutes(blocks);
         verifyPreparation(blocks);
+        verifyPortalApproaches(blocks);
         recoverReceipt();
         for(int size:new int[]{40,56}){
             var art=NexusNavigation.chart(size);

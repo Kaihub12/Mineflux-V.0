@@ -3,7 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.NexusStations.Kind;
 import br.com.mineflux.core.MineLayout.Mine;
-import br.com.mineflux.core.TutorialGuide;
+import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MiningConfig;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
@@ -29,19 +29,34 @@ final class MarketServiceScreen extends Screen {
         left=(width-sx(W))/2;top=(height-sx(H))/2;
         var s=ClientHandlers.mining;if(s==null){button(160,Component.translatable("gui.done"),this::onClose,true);return;}
         var r=s.round();
-        if(service==Kind.SELL)button(112,RoundScreen.saleLabel(s),()->RoundScreen.sellShown(s),r.pending()&&!r.active());
+        if(service==Kind.SELL){
+            if(r.sold())button(112,Component.translatable("station.mineflux.plan_next"),()->planNext(r.id()),true);
+            else button(112,RoundScreen.saleLabel(s),()->RoundScreen.sellShown(s),r.pending()&&!r.active());
+        }
         if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
-            ()->send(ServerActions.UPGRADE),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
+            ()->upgradeShown(s),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
         if(service==Kind.RECEIPT||service==Kind.SELL) {
-            Component label=TutorialGuide.postSaleIron(r,true)?RoundScreen.text("next.open_receipt")
-                    :Component.translatable("station.mineflux.full_receipt");
+            Component label=Component.translatable("station.mineflux.full_receipt");
             button(136,label,()->minecraft.setScreen(new RoundScreen()),r.exists());
         }
         button(160,Component.translatable("gui.done"),this::onClose,true);
     }
-    private void send(int action){
-        var s=ClientHandlers.mining;if(s!=null&&!s.round().active())
-            PacketDistributor.sendToServer(new Network.RoundAction(action,s.round().id(),s.tier()));
+    private boolean inHub(){
+        return minecraft.level!=null && minecraft.level.dimension().equals(HubManager.HUB);
+    }
+    private void planNext(String shownRound){
+        var current=ClientHandlers.mining;
+        if(inHub() && current!=null && current.round().sold() && current.round().id().equals(shownRound)) {
+            minecraft.setScreen(new GuideScreen(this,true));
+        }
+    }
+    private void upgradeShown(Network.MineState shown){
+        var current=ClientHandlers.mining;
+        if(inHub() && current!=null && !current.round().active() && current.tier()==shown.tier()
+                && current.tier()<MiningConfig.MAX_TIER && current.upgradeCost()==shown.upgradeCost()
+                && ClientHandlers.coins>=shown.upgradeCost()) {
+            PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.UPGRADE,shown.round().id(),shown.tier()));
+        }
     }
     void refresh(){rebuildWidgets();}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){
@@ -58,7 +73,13 @@ final class MarketServiceScreen extends Screen {
         g.drawString(font,Component.translatable("station.mineflux.balance.detail",Economy.abbreviated(ClientHandlers.coins),ClientHandlers.level),left+16,top+39,0xFFFFD773);
         if(service==Kind.BAG){
             g.drawString(font,Component.translatable("station.mineflux.bag.tier",s.tier(),MiningConfig.MAX_TIER),left+16,top+57,0xFFE2E8F0);
-            if(s.tier()<MiningConfig.MAX_TIER)g.drawString(font,Component.translatable("station.mineflux.bag.cost",Economy.abbreviated(s.upgradeCost())),left+16,top+73,0xFFE2E8F0);
+            if(s.tier()<MiningConfig.MAX_TIER){
+                long missing=Math.max(0,s.upgradeCost()-ClientHandlers.coins);
+                var comparison=missing>0
+                        ?RoundScreen.text("next.bag_compare_short",s.nextBag(),s.upgradedBag(),missing)
+                        :RoundScreen.text("next.bag_compare",s.nextBag(),s.upgradedBag(),s.upgradeCost());
+                g.drawWordWrap(font,comparison,left+16,top+73,W-32,0xFFE2E8F0);
+            }
         }else if(service==Kind.BALANCE){
             g.drawString(font,Component.translatable("station.mineflux.balance.points",ClientHandlers.skillPoints),left+16,top+57,0xFFE2E8F0);
         }else if(r.exists()){

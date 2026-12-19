@@ -288,13 +288,19 @@ public final class Hud {
     private static List<NexusNavigation.Ink> chart=List.of();
     private static final EnumMap<NexusNavigation.Target,List<NexusNavigation.Ink>> ROUTE_CHARTS=
             new EnumMap<>(NexusNavigation.Target.class);
-    private static List<NexusNavigation.Ink> nexusChart(int size,NexusNavigation.Target target){
-        if(size!=chartWidth){chart=NexusNavigation.chart(size);chartWidth=size;ROUTE_CHARTS.clear();}
+    private static final EnumMap<MineLayout.Mine,List<NexusNavigation.Ink>> PORTAL_CHARTS=
+            new EnumMap<>(MineLayout.Mine.class);
+    private static List<NexusNavigation.Ink> nexusChart(int size,NexusNavigation.Target target,NexusNavigation.GalleryRoute portal){
+        if(size!=chartWidth){
+            chart=NexusNavigation.chart(size);chartWidth=size;ROUTE_CHARTS.clear();PORTAL_CHARTS.clear();
+        }
+        if(portal!=null)return PORTAL_CHARTS.computeIfAbsent(portal.mine(),mine->NexusNavigation.chart(size,target,mine));
         return target==null?chart:ROUTE_CHARTS.computeIfAbsent(target,key->NexusNavigation.chart(size,key));
     }
 
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width,int bottom,NexusNavigation.Target target){
         int size=width-12,cx=x+width/2,cy=y+size/2+4,baseHeight=size+8;
+        var portal=target==NexusNavigation.Target.TERMINAL?GuideScreen.markedGallery(ClientHandlers.mining):null;
         var caption=target==null||bottom-y<baseHeight+11?null:Component.translatable(switch(target){
             case FIRST_MINE -> "hud.mineflux.route.iron";
             case SELL -> "hud.mineflux.route.market";
@@ -302,10 +308,25 @@ public final class Hud {
             case CURATOR -> "guide.mineflux.prep.curator";
             case TERMINAL -> "guide.mineflux.prep.terminal";
         });
-        if(caption!=null&&mc.font.width(caption)>width-8)caption=null;
+        if(portal!=null&&caption!=null){
+            caption=GuideScreen.galleryName(portal.mine(),true);
+            if(mc.font.width(caption)>width-20)caption=GuideScreen.galleryNumber(portal);
+        }
+        if(caption!=null&&mc.font.width(caption)>width-(portal==null?8:20))caption=null;
         panel(g,x,y,width,baseHeight+(caption==null?0:11));
-        if(caption!=null)g.drawCenteredString(mc.font,caption,cx,y+baseHeight,target.color());
-        for(var ink:nexusChart(size,target))g.fill(cx+ink.x(),cy+ink.z(),cx+ink.x()+ink.w(),cy+ink.z()+ink.h(),ink.argb());
+        if(caption!=null){
+            if(portal==null)g.drawCenteredString(mc.font,caption,cx,y+baseHeight,target.color());
+            else {
+                // Traço da mesma figura física da baia, em alto contraste e sem animação.
+                int left=cx-(mc.font.width(caption)+11)/2;
+                for(int row=0;row<portal.symbol().size();row++)for(int col=0;col<portal.symbol().get(row).length();col++){
+                    if(portal.symbol().get(row).charAt(col)=='#')
+                        g.fill(left+col,y+baseHeight+2+row,left+col+1,y+baseHeight+3+row,0xFFF1F5F9);
+                }
+                g.drawString(mc.font,caption,left+11,y+baseHeight,target.color());
+            }
+        }
+        for(var ink:nexusChart(size,target,portal))g.fill(cx+ink.x(),cy+ink.z(),cx+ink.x()+ink.w(),cy+ink.z()+ink.h(),ink.argb());
         g.drawString(mc.font,"N",x+3,y+2,0xFFC9CDDC,false);
         int bound=size/2-4;
         int px=cx+Math.clamp(NexusNavigation.project(mc.player.getX(),size),-bound,bound);

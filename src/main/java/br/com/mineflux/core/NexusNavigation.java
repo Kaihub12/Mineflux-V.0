@@ -2,6 +2,8 @@ package br.com.mineflux.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 
 /** Mesmo traçado nos pés do jogador e no mapa de bolso (norte para cima). */
 public final class NexusNavigation {
@@ -9,6 +11,14 @@ public final class NexusNavigation {
     private static final int EXTENT = HubLayout.HALF * 2;
     private static final List<List<NexusPlan.Node>> WALKS = NexusPlan.walkingLines();
     public record Ink(int x, int z, int w, int h, int argb) {}
+
+    public record GalleryRoute(MineLayout.Mine mine, NexusStations.Station station, List<NexusPlan.Node> points,
+                               List<String> symbol) {
+        public NexusPlan.Node approach(){return points.getLast();}
+        public int consultationY(){return station.y()-2;}
+        public boolean north(){return station.approachZ()<0;}
+        public int bay(){return mine.ordinal()%4+1;}
+    }
 
     public enum Target {
         FIRST_MINE(0xFFB9F7FF), SELL(0xFFFFD188),
@@ -34,6 +44,25 @@ public final class NexusNavigation {
     private static final List<NexusPlan.Node> WORKSHOP_ROUTE = prepare(NexusPlan.WORKSHOP_APPROACH,HubLayout.Role.ENGINEER.pos);
     private static final List<NexusPlan.Node> CURATOR_ROUTE = prepare(NexusPlan.ARCHIVE_APPROACH,HubLayout.Role.CURATOR.pos);
     private static final List<NexusPlan.Node> TERMINAL_ROUTE = List.copyOf(SELL_ROUTE.reversed());
+    private static final Map<MineLayout.Mine,GalleryRoute> GALLERY = galleryRoutes();
+
+    public static GalleryRoute galleryRoute(MineLayout.Mine mine){return GALLERY.get(mine);}
+
+    private static Map<MineLayout.Mine,GalleryRoute> galleryRoutes(){
+        var out=new EnumMap<MineLayout.Mine,GalleryRoute>(MineLayout.Mine.class);
+        for(var station:NexusStations.ALL){
+            if(station.kind()!=NexusStations.Kind.PORTAL)continue;
+            var mine=MineLayout.Mine.byId(station.index());
+            // Deixe o ramal da Doca pelo corredor central e termine no ponto de consulta, não na soleira.
+            var points=new ArrayList<>(TERMINAL_ROUTE.subList(0,TERMINAL_ROUTE.size()-1));
+            // Um bloco mais à direita evita a moldura que cobre a parte alta do pilar.
+            int consultationX=station.approachX()+1;
+            points.add(new NexusPlan.Node(consultationX,0));
+            points.add(new NexusPlan.Node(consultationX,station.approachZ()));
+            out.put(mine,new GalleryRoute(mine,station,List.copyOf(points),DimensionalGallery.symbol(mine)));
+        }
+        return Map.copyOf(out);
+    }
 
     /** Eixos sinalizados, do ponto de chegada ao destino; não tenta recalcular um GPS. */
     public static List<NexusPlan.Node> route(Target target) {
@@ -95,7 +124,11 @@ public final class NexusNavigation {
     // Montado apenas quando a largura lógica muda, nunca puxa chunks ou entidades.
     public static List<Ink> chart(int size) { return chart(size,null); }
 
-    public static List<Ink> chart(int size, Target target) {
+    public static List<Ink> chart(int size, Target target) { return chart(size,target,null); }
+
+    public static List<Ink> chart(int size,Target target,MineLayout.Mine mine) {
+        GalleryRoute gallery=target==Target.TERMINAL&&mine!=null?galleryRoute(mine):null;
+        List<NexusPlan.Node> focused=target==null?List.of():gallery==null?route(target):gallery.points();
         if (size < 16 || size > 128) throw new IllegalArgumentException("Tamanho de planta inválido");
         List<Ink> out = new ArrayList<>();
         int half=size/2;
@@ -117,7 +150,7 @@ public final class NexusNavigation {
         for(var walk:WALKS) paintWalk(out,walk,size,0xFF9396AE);
         if(target!=null) {
             var active = new ArrayList<Ink>();
-            paintWalk(active,route(target),size,target.color());
+            paintWalk(active,focused,size,target.color());
             // A silhueta escura isola o eixo ativo do tabuleiro e das outras linhas.
             for(var p:active) out.add(new Ink(p.x()-1,p.z()-1,3,3,0xFF111820));
             out.addAll(active);
@@ -130,11 +163,16 @@ public final class NexusNavigation {
             out.add(new Ink(x-1,z-1,3,3,pinColor(sector)));
         }
         if(target!=null) {
-            var goal=route(target).getLast();
+            var goal=focused.getLast();
             int x=project(goal.x(),size),z=project(goal.z(),size);
             // Alvo com quatro dentes; não é necessário distinguir as rotas apenas pela cor.
             out.add(new Ink(x-2,z-2,5,5,0xFF111820));
-            out.add(new Ink(x-1,z-1,3,3,target.color()));
+            if(gallery==null)out.add(new Ink(x-1,z-1,3,3,target.color()));
+            else {
+                // Losango com interior vazio distingue a baia de um setor sem depender da cor.
+                out.add(new Ink(x-1,z,1,1,target.color()));out.add(new Ink(x+1,z,1,1,target.color()));
+                out.add(new Ink(x,z-1,1,1,target.color()));out.add(new Ink(x,z+1,1,1,target.color()));
+            }
             out.add(new Ink(x-3,z,1,1,target.color()));
             out.add(new Ink(x+3,z,1,1,target.color()));
             out.add(new Ink(x,z-3,1,1,target.color()));

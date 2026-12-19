@@ -1,3 +1,9 @@
+## 0.28.0 — Da Doca à Próxima Mina (2026-12-19)
+
+Quarta etapa cumulativa. A volta da mina não termina na venda: o recibo propõe uma próxima mina, a Galeria e o Operador traduzem os requisitos, e o caminho pode ser marcado com uma escolha no Guia. O modelo de acesso distingue a recomendação da autorização: abrir uma mina e iniciar uma rodada são ações separadas, e uma venda pendente bloqueia a entrada. As regras de custos, nível e desbloqueio vêm do servidor.
+
+Sem mudança de geometria, preços ou formato de save. Veja [o roteiro de aceite e as regressões](docs/PROXIMA_MINA_028_QA.md). Testes de núcleo e servidor não substituem o aceite gráfico da primeira sessão. Nenhum save pessoal foi lido ou editado.
+
 ## 0.27.0 — Escolhas da Oficina (2026-12-19)
 
 Terceira etapa cumulativa, após Rota de Extração. A comparação de ferramentas explicita quando avalia só a ferramenta e os módulos. No Curador a prévia de preset usa a validação do servidor e não salva, gasta nem equipa por si. Os valores de mochila da próxima rodada não substituem os que constam em um recibo histórico. Não são estimativas de mineração por minuto. O protocolo 26 transporta prévias sem mudar o formato dos dados persistentes. Consulte o [roteiro de investimento](docs/INVESTIMENTO_027_QA.md) e a [orientação após a venda](docs/PREPARACAO_NO_NEXUS.md).

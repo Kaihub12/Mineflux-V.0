@@ -1,3 +1,8 @@
+## Da Doca à Próxima Mina — 0.28.0 (2026-12-19)
+
+- Validar a sessão completa: Ferro, saída física, venda, comparação na Oficina/Curador e volta à Galeria, tanto com Cristal bloqueada quanto já aberta.
+- Próximo eixo da atualização cumulativa: regressões de ponta a ponta, legibilidade em escala pequena e fluxo por teclado sem comandos no chat.
+
 ## Escolhas da Oficina — 0.27.0 (2026-12-19)
 
 - Testar a volta completa da Doca à Oficina ou ao Curador, a mudança real depois de confirmar e o retorno ao Ferro ou Cristal.

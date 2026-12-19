@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.core.ReceiptJourney;
@@ -12,6 +13,7 @@ import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -22,10 +24,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class RoundScreen extends Screen {
     private static final int W = 304;
     private static final int H = 242;
-    private static final int GUIDANCE_HEIGHT = 56;
+    private static final int GUIDANCE_HEIGHT = 94;
     private static final int REMINDER_HEIGHT = 36;
     private int left, top;
     private int actionOffset;
+    private MineAccessPlan postSale;
     private boolean hubAtInit, minesAtInit, activeMiningAtInit;
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
@@ -47,10 +50,11 @@ final class RoundScreen extends Screen {
         minesAtInit=inMines();
         var round=state==null?null:state.round();
         activeMiningAtInit = minesAtInit && round != null && round.active();
-        boolean soldIron=TutorialGuide.postSaleIron(round,hub);
+        postSale = state == null ? null : ReceiptJourney.postSalePlan(round, hub, ClientHandlers.level,
+                ClientHandlers.unlocked, ClientHandlers.coins, state.unlockCosts()).orElse(null);
         boolean pending=hub && round!=null && round.pending();
         boolean physicalExit=ReceiptJourney.showPhysicalExitReminder(round,minesAtInit);
-        actionOffset=soldIron?GUIDANCE_HEIGHT:pending||physicalExit?REMINDER_HEIGHT:0;
+        actionOffset=postSale!=null?GUIDANCE_HEIGHT:pending||physicalExit?REMINDER_HEIGHT:0;
         uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/(H+actionOffset))));
         left=(width-sx(W))/2;top=(height-sx(H+actionOffset))/2;
         if(state==null){addButton(10,210,284,Component.translatable("gui.done"),this::onClose,true);return;}
@@ -62,47 +66,44 @@ final class RoundScreen extends Screen {
             addButton(156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
                     text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE,state),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
-            addButton(10, 186, 138, text(soldIron?"next.replay_iron":"replay"), () -> transact(ServerActions.REPLAY,state),
-                    round.exists() && !round.pending());
-            var destination=ReceiptJourney.destination(round,hub,ClientHandlers.level,ClientHandlers.unlocked,
-                    ClientHandlers.coins,state.unlockCosts().get(Mine.CRYSTAL.ordinal()));
-            Component label=switch(destination){
-                case DOCK -> text("next.dock");
-                case CRYSTAL_GALLERY -> text("next.crystal_gallery");
-                case GALLERY -> text("portals");
-            };
-            addButton(156, 186, 138, label, () -> {
-                if(!inHub())return;
-                send((destination==ReceiptJourney.Destination.DOCK?HubLayout.Sector.MARKET:HubLayout.Sector.PORTALS).ordinal());
-                onClose();
-            }, true);
+            var replay = addButton(10, 186, 138, round.exists() ? text("next.replay_mine", mineName(Mine.byId(round.mine())))
+                    : text("replay"), () -> transact(ServerActions.REPLAY,state), ReceiptJourney.replayMatches(round, round, hub));
+            if (replay.active) replay.setTooltip(Tooltip.create(text("next.replay_tip")));
+            var destination = pending ? HubLayout.Sector.MARKET : HubLayout.Sector.PORTALS;
+            var travel = addButton(156, 186, 138, text(pending ? "next.dock" : "next.go_gallery"),
+                    () -> navigate(state, destination), true);
+            travel.setTooltip(Tooltip.create(text(pending ? "next.dock_tip" : "next.gallery_tip")));
         }
         if (hub && !round.active()) {
-            addButton(10, 210, 138, Component.translatable("workshop.mineflux.title"), () -> {
-                send(HubLayout.Sector.WORKSHOP.ordinal());
-                onClose();
-            }, true);
+            var workshop = addButton(10, 210, 138, text("next.go_workshop"),
+                    () -> navigate(state, HubLayout.Sector.WORKSHOP), true);
+            workshop.setTooltip(Tooltip.create(text("next.workshop_tip")));
             addButton(156, 210, 138, pending?text("next.keep_receipt"):Component.translatable("gui.done"), this::onClose, true);
         } else {
             addButton(10, 210, 284, round.active()&&minesAtInit?text("next.keep_mining"):Component.translatable("gui.done"), this::onClose, true);
         }
     }
 
-    private void addButton(int x, int y, int w, Component name, Runnable action, boolean enabled) {
+    private FluxButton addButton(int x, int y, int w, Component name, Runnable action, boolean enabled) {
         var button = new FluxButton(left+sx(x),top+sx(y+actionOffset),sx(w),Math.max(1,sx(20)), name, b -> action.run());
         button.active = enabled;
-        addRenderableWidget(button);
+        return addRenderableWidget(button);
     }
 
-    private void send(int action) {
-        PacketDistributor.sendToServer(new Network.Action(action));
+    private void navigate(Network.MineState shown, HubLayout.Sector sector) {
+        var current = ClientHandlers.mining;
+        if (current == null || !ReceiptJourney.navigationMatches(shown.round(), current.round(), inHub())) return;
+        PacketDistributor.sendToServer(new Network.Action(sector.ordinal()));
+        onClose();
     }
 
     private void transact(int action, Network.MineState shown) {
         var current=ClientHandlers.mining;
-        if(inHub() && current!=null && !current.round().active()
-                && shown.round().id().equals(current.round().id()) && shown.tier()==current.tier())
-            PacketDistributor.sendToServer(new Network.RoundAction(action,shown.round().id(),shown.tier()));
+        if(current==null || shown.tier()!=current.tier()) return;
+        boolean matches = action == ServerActions.REPLAY
+                ? ReceiptJourney.replayMatches(shown.round(), current.round(), inHub())
+                : ReceiptJourney.navigationMatches(shown.round(), current.round(), inHub());
+        if(matches) PacketDistributor.sendToServer(new Network.RoundAction(action,shown.round().id(),shown.tier()));
     }
 
     static Component saleLabel(Network.MineState shown) {
@@ -161,7 +162,7 @@ final class RoundScreen extends Screen {
         var name = text(round.active() ? "bag" : round.exists() ? "results" : "title");
         g.drawCenteredString(font, name, left+W/2, top + 8, 0xFF22D3EE);
         if (round.exists()) {
-            var mine = Component.translatable("mine.mineflux." + Mine.byId(round.mine()).name().toLowerCase(Locale.ROOT));
+            var mine = mineName(Mine.byId(round.mine()));
             line(g, 28, text(round.active() ? "time" : "duration", mine, clock(round.active() ? state.secondsLeft() : round.duration())));
             if (!round.active()) {
                 Component status = round.sold() ? text("status_sold")
@@ -229,7 +230,7 @@ final class RoundScreen extends Screen {
             }
             i++;
         }
-        if(actionOffset==GUIDANCE_HEIGHT)renderNextStep(g,state);
+        if(postSale!=null)renderNextStep(g,state);
         else if(actionOffset==REMINDER_HEIGHT){
             g.fill(left+9,top+162,left+W-9,top+193,0xFF151F31);
             g.fill(left+9,top+162,left+11,top+193,0xFFFACC15);
@@ -241,27 +242,45 @@ final class RoundScreen extends Screen {
     }
 
     private void renderNextStep(GuiGraphics g,Network.MineState state) {
-        g.fill(left+9,top+162,left+W-9,top+213,0xFF151F31);
-        g.fill(left+9,top+162,left+11,top+213,0xFF55E8E4);
-        long missing=TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
+        g.fill(left+9,top+162,left+W-9,top+250,0xFF151F31);
+        g.fill(left+9,top+162,left+11,top+250,0xFF55E8E4);
+        var next = postSale.next().orElse(null);
+        if (next == null) {
+            boolean last = state.round().mine() == Mine.FLUX.ordinal();
+            guidance(g, 167, text(last ? "next.final_mine" : "next.awaiting_access"), 0xFFC4B5FD);
+            if (last) guidance(g, 181, text("next.final_options"), 0xFFE2E8F0);
+        } else {
+            guidance(g, 167, text("next.next_mine", mineName(next.mine())), 0xFFC4B5FD);
+            if (next.readyToEnter()) guidance(g, 181, text("next.portal_ready"), 0xFF86EFAC);
+            else if (next.canUnlock()) guidance(g, 181, text("next.portal_can_unlock", next.unlockCost()), 0xFF86EFAC);
+            else {
+                int y = 181;
+                if (next.levelsMissing() > 0) {
+                    guidance(g, y, text("next.portal_need_level", next.requiredLevel(), next.levelsMissing()), 0xFFFACC15);
+                    y += 20;
+                }
+                if (!next.unlocked()) {
+                    Component cost = next.coinsMissing() > 0
+                            ? text("next.portal_need_coins", next.unlockCost(), next.coinsMissing())
+                            : text("next.portal_cost", next.unlockCost());
+                    guidance(g, y, cost, next.coinsMissing() > 0 ? 0xFFFACC15 : 0xFFE2E8F0);
+                }
+            }
+        }
+        // Mantém a prévia do investimento separada da capacidade histórica da rodada.
+        long missing = TutorialGuide.shortfall(state.upgradeCost(), ClientHandlers.coins);
         Component bag=state.tier()>=MiningConfig.MAX_TIER?text("next.bag_max"):
                 missing>0?text("next.bag_compare_short",state.nextBag(),state.upgradedBag(),missing)
                 :text("next.bag_compare",state.nextBag(),state.upgradedBag(),state.upgradeCost());
-        // A grade de minérios termina em y=157. Até duas linhas lógicas aqui
-        // e uma por requisito, sem cobrir botões mesmo em escala pequena.
-        g.drawWordWrap(font,bag,left+17,top+167,W-34,0xFFE2E8F0);
+        guidance(g, 224, bag, 0xFFE2E8F0);
+    }
 
-        var crystal=TutorialGuide.crystalGoal(ClientHandlers.level,ClientHandlers.unlocked,ClientHandlers.coins,
-                state.unlockCosts().get(Mine.CRYSTAL.ordinal()));
-        Component level=crystal.missingLevels()>0?text("next.crystal_level_short",crystal.requiredLevel(),crystal.missingLevels())
-                :text("next.crystal_level_met",crystal.requiredLevel());
-        Component cost=crystal.readyToEnter()?text("next.crystal_open")
-                :crystal.purchasedOrFree()?text("next.crystal_cost_met")
-                :crystal.readyToUnlock()?text("next.crystal_ready")
-                :crystal.missingCoins()>0?text("next.crystal_cost_short",crystal.missingCoins())
-                :text("next.crystal_coins_met");
-        g.drawString(font,level,left+17,top+188,0xFFC4B5FD);
-        g.drawString(font,cost,left+17,top+200,0xFFE2E8F0);
+    private void guidance(GuiGraphics g, int y, Component component, int color) {
+        g.drawWordWrap(font, component, left+17, top+y, W-34, color);
+    }
+
+    private static Component mineName(Mine mine) {
+        return Component.translatable("mine.mineflux." + mine.name().toLowerCase(Locale.ROOT));
     }
 
     private void line(GuiGraphics g, int y, Component content) {
