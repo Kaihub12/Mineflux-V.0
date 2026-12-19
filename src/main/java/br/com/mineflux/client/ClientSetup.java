@@ -130,6 +130,7 @@ public final class ClientSetup {
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         ImpactEffects.tick();
+        ImpactEffects.dockPulse(mc);
         CardWall.tick(mc);
         NexusLiving.tick(mc);
         CoreRenderer.tick(mc);
@@ -149,6 +150,7 @@ public final class ClientSetup {
         }
         tickFrenzyVisual(mc);
         while (HUB_KEY.consumeClick()) {
+            if (mc.screen instanceof IronPulseScreen) continue;
             if (ExtractionScreen.inMines(mc)) {
                 if (mc.screen == null || mc.screen instanceof MenuScreen || mc.screen instanceof RoundScreen)
                     ExtractionScreen.open(mc);
@@ -157,11 +159,11 @@ public final class ClientSetup {
             }
         }
         while (ROUND_KEY.consumeClick()) {
-            if (!(mc.screen instanceof ExtractionScreen))
+            if (!(mc.screen instanceof ExtractionScreen) && !(mc.screen instanceof IronPulseScreen))
                 PacketDistributor.sendToServer(new Network.Action(ServerActions.SHOW_ROUND));
         }
         while (MENU_KEY.consumeClick()) {
-            if (!(mc.screen instanceof ExtractionScreen))
+            if (!(mc.screen instanceof ExtractionScreen) && !(mc.screen instanceof IronPulseScreen))
                 mc.setScreen(new MenuScreen(HubLayout.Role.GUIDE));
         }
     }

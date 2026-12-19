@@ -3,6 +3,10 @@ package br.com.mineflux.client;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.MiningFeedback;
 import br.com.mineflux.core.CollectionVisuals;
+import br.com.mineflux.core.IronPulse;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.hub.HubManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,6 +57,52 @@ public final class ImpactEffects {
     private static final ArrayList<Fragment> FRAGMENTS = new ArrayList<>();
     private static ClientLevel level;
     private static long impulse = -10;
+
+    private static String pulsedIron = "";
+    private static long lastDockPulse = Long.MIN_VALUE;
+
+    static void resetIronPulse() {
+        pulsedIron = "";
+        lastDockPulse = Long.MIN_VALUE;
+    }
+
+    private static int pulseParticles(Minecraft mc) {
+        if (!NEXUS_MOTION.get() || mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL) return 0;
+        return Math.min(3,INTENSITY.get());
+    }
+
+    static void firstIron(MiningRound before, MiningRound after) {
+        if (!IronPulse.firstCollection(before,after) || pulsedIron.equals(after.id())) return;
+        var mc=Minecraft.getInstance();
+        if (mc.player==null || mc.level==null || !MineManager.MINES.equals(mc.level.dimension())) return;
+        pulsedIron=after.id();
+        if (SOUNDS.get()) mc.level.playLocalSound(mc.player.getX(),mc.player.getY(),mc.player.getZ(),
+                SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.38F,1.22F,false);
+        int count=pulseParticles(mc)*2;
+        for(int i=0;i<count;i++){
+            double angle=2*Math.PI*i/count;
+            mc.level.addParticle(ParticleTypes.END_ROD,mc.player.getX()+Math.cos(angle)*.55,mc.player.getY()+.8,
+                    mc.player.getZ()+Math.sin(angle)*.55,Math.cos(angle)*.025,.05,Math.sin(angle)*.025);
+        }
+    }
+
+    static void dockPulse(Minecraft mc) {
+        if (mc.player==null || mc.level==null || mc.screen!=null || !HubManager.HUB.equals(mc.level.dimension())
+                || ClientHandlers.mining==null || IronPulse.testimony(ClientHandlers.mining.round())<=0
+                || !ClientHandlers.mining.round().pending() || pulseParticles(mc)==0) return;
+        long now=mc.level.getGameTime();
+        if (now==lastDockPulse || now%32!=0) return;
+        lastDockPulse=now;
+        // Os dois marcos têm linha de visão verificada em NexusJourneyTest. Não muda blocos nem sinaliza a seta do chão.
+        dockSpark(mc,59.5,HubLayout.FLOOR+8.4,14.5);
+        dockSpark(mc,37.5,HubLayout.FLOOR+10.4,48.5);
+    }
+
+    private static void dockSpark(Minecraft mc,double x,double y,double z) {
+        if (!mc.player.position().closerThan(new Vec3(x,y,z),24)) return;
+        for(int i=-1;i<=1;i++)
+            mc.level.addParticle(ParticleTypes.WAX_ON,x+i*.28,y,z,0,-.025,0);
+    }
 
     public static void show(MiningFeedback p) {
         var mc = Minecraft.getInstance();

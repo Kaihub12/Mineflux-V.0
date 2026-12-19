@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar Pulso da Ferro (2026-12-19)
+
+Siga [o roteiro](docs/PULSO_DA_FERRO_034_QA.md): primeira coleta, saída física com Veia, revelação normal e pulada, venda única, atalho, prazo e movimento reduzido. Faça primeiro em mundo novo, depois numa cópia.
+
 ## Próxima tarefa ativa — aceitar Expedição do Nexus (2026-12-19)
 
 Em uma instância NeoForge de teste, siga [o roteiro único](docs/EXPEDICAO_NEXUS_033_QA.md). Compare equipar uma carta com apenas coletá-la; consulte Normal e Amostra sem iniciar por engano; faça uma Ferro, retorne pela saída física, venda uma vez, compare opções e volte para um portal. Em segunda passagem, diminua a janela, remapeie os atalhos e anote o primeiro ponto em que o foco, as placas ou a indicação do Guia não ajudem. Não teste primeiro no save original.

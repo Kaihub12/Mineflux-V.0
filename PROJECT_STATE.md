@@ -1,3 +1,7 @@
+## 0.34.0 — Pulso da Ferro (2026-12-19)
+
+Protótipo Ferro–Doca. Usa a transição de mochila em estado recebido do servidor e o bônus de saída gravado no recibo. Efeito e tela são locais. Os marcos da Doca reutilizam o pórtico e o guindaste sem colocar blocos. Sem mudar probabilidade, loot, pagamentos, XP, protocolo ou saves. A animação respeita a opção de movimento do Nexus. Sem teste gráfico confirmado; veja [aceite](docs/PULSO_DA_FERRO_034_QA.md).
+
 ## 0.33.0 — Expedição do Nexus (2026-12-19)
 
 Última etapa cumulativa sobre a 0.24.0. Une cartão/equipamento, briefing e entrada, extração, venda e reinvestimento numa sequência que se pode retomar sem comando. O resumo e os lembretes são orientação, não autorização de compra, ativação, acesso ou viagem. O recibo preserva valores históricos; mapa, economia, dados persistentes e protocolo 26 não mudam nesta etapa.

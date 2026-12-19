@@ -1,3 +1,7 @@
+## MineFlux 0.34.0 — Pulso da Ferro
+
+A primeira coleta aceita da Ferro dá um pulso curto. Se estabilizar a Veia e sair fisicamente a tempo, volte à Doca e escolha **Ver achado** no Mercador. A cena dura até 2,25 s, é pulável e só mostra o bônus já registrado; não dá um item nem vende automaticamente. [Instalação e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).
+
 ## MineFlux 0.33.0 — Expedição do Nexus
 
 Uma atualização cumulativa da primeira sessão: encontre os pedestais no Nexus, prepare a Ferro, decida quando sair, venda na Doca, compare melhorias e planeje a próxima mina. O Guia mostra em que etapa você está; não compra, equipa nem inicia uma rodada em seu lugar.

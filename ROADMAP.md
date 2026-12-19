@@ -1,3 +1,8 @@
+## Pulso da Ferro — 0.34.0 (2026-12-19)
+
+- Comparar a mesma Ferro com e sem animação, registrar entendimento e atrito no cliente. Avaliar clareza da saída física e visibilidade da Doca.
+- Só então avaliar o mapa de Amostra como utilidade na próxima rodada e a revelação no Pavilhão. Sem renda passiva, probabilidades manipuladas ou alterações na economia.
+
 ## Expedição do Nexus — 0.33.0 (2026-12-19)
 
 - Conferir a sessão inteira no cliente com [um roteiro único](docs/EXPEDICAO_NEXUS_033_QA.md), em mundo novo e em cópia. Repetir em janela reduzida e com atalhos remapeados.
