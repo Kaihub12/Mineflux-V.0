@@ -1,9 +1,5 @@
 package br.com.mineflux.client;
 
-import br.com.mineflux.core.ActivePower;
-import br.com.mineflux.core.ActivePowers;
-import br.com.mineflux.core.FluxCard;
-import net.minecraft.client.KeyMapping;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
 import br.com.mineflux.core.HubLayout;
@@ -30,18 +26,6 @@ public final class Hud {
     private record ResumeCue(Component destination,Component shortcut) {}
     private record TutorialTip(List<FormattedCharSequence> rows,int width,int height,int top) {}
 
-    private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
-        if (power == ActivePower.NONE) return;
-        boolean affordable = energy >= cost;
-        Component status = (power == ActivePower.COSMIC_SACRIFICE || power==ActivePower.AWAKENING) && remainingTicks > 1_000_000
-                ? Component.translatable("msg.mineflux.cosmic_spent") : remainingTicks > 0
-                ? Component.translatable("hud.mineflux.power_cooldown", (remainingTicks + 19) / 20)
-                : Component.translatable("hud.mineflux.power_cost", cost);
-        int color = remainingTicks > 0 ? 0xFF94A3B8 : affordable ? 0xFFE6B6FF : 0xFFF87171;
-        lines.add(new Line(Component.translatable("hud.mineflux.power", key.getTranslatedKeyMessage(),
-                Component.translatable(power.nameKey()), status), color));
-    }
-
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui
@@ -54,6 +38,7 @@ public final class Hud {
         var state = ClientHandlers.mining;
         var tip = tutorialTip(g,mc,state,sidebarLeft);
         List<Line> lines = new ArrayList<>();
+        ArcanaFieldHud.Line compactArcana=null;
         String place = mining
                 ? "mine.mineflux." + MineLayout.Mine.byId(state == null ? 0 : state.round().mine()).name().toLowerCase(Locale.ROOT)
                 : "sector.mineflux." + HubLayout.Sector.at(mc.player.getX(), mc.player.getZ()).name().toLowerCase(Locale.ROOT);
@@ -86,14 +71,11 @@ public final class Hud {
                             ? 0xFFFFD773 : 0xFFE6B6FF));
                 }
             }
-            var powers = ClientHandlers.powers;
-            if (powers != null && powers.round().equals(round.id())
-                    && (powers.tool() != ActivePower.NONE || powers.card() != ActivePower.NONE)) {
-                lines.add(new Line(Component.translatable("hud.mineflux.energy", powers.energy(), ActivePowers.MAX_ENERGY), 0xFF67E8F9));
-                long tick = mc.level.getGameTime();
-                int charges = combo != null && combo.round().equals(round.id()) ? combo.charges() : 0;
-                addPower(lines, powers.tool(), ClientSetup.TOOL_POWER_KEY, powers.energy(), powers.toolCost(), charges, powers.toolReadyAt() - tick);
-                addPower(lines, powers.card(), ClientSetup.CARD_POWER_KEY, powers.energy(), powers.cardCost(), charges, powers.cardReadyAt() - tick);
+            var arcana=ArcanaFieldHud.read(mc,state);
+            compactArcana=arcana.compact();
+            for(int i=0;i<arcana.lines().size();i++){
+                var entry=arcana.lines().get(i);
+                lines.add(i,new Line(entry.text(),entry.color()));
             }
             int s = state.secondsLeft();
             lines.addFirst(new Line(Component.translatable("hud.mineflux.round", RoundScreen.clock(s)),
@@ -108,8 +90,6 @@ public final class Hud {
                     RoundScreen.multiplier(round.totalMultiplier())), 0xFFA78BFA));
             if(!round.activeSynergy().isEmpty())lines.add(new Line(Component.translatable("hud.mineflux.synergy",
                     Component.translatable("synergy.mineflux."+round.activeSynergy()+".name")),0xFF67E8F9));
-            Component bonus = formatDeckBonus(state.deckBonus());
-            if (bonus != null) lines.add(new Line(bonus, state.deckBonus().startsWith("!")?0xFFE879F9:0xFFA6C8DC));
         } else if (!mining && state != null && state.round().pending()) {
             lines.add(new Line(Component.translatable("hud.mineflux.pending", state.round().payout()), 0xFF75F0D7));
         }
@@ -182,8 +162,14 @@ public final class Hud {
         if(mining&&state!=null&&state.round().active()){
             int column=view.compact()?leftWidth+12:rx;
             // Só deprecia a dica temporária quando uma instrução de extração efetivamente a substitui.
-            if(!ExtractionHud.render(g,font,mc,state,6,leftTop,column,tipLimit)&&view.compact()&&tip!=null
-                    &&ExtractionHud.render(g,font,mc,state,6,leftTop,column,bottom))tip=null;
+            boolean extraction=ExtractionHud.render(g,font,mc,state,6,leftTop,column,tipLimit);
+            if(!extraction&&view.compact()&&tip!=null&&ExtractionHud.render(g,font,mc,state,6,leftTop,column,bottom)){
+                extraction=true;tip=null;
+            }
+            if(!extraction&&view.compact()&&compactArcana!=null&&leftWidth>=52&&tipLimit-leftTop>=16){
+                panel(g,6,leftTop,leftWidth,16);
+                drawFitted(g,font,compactArcana.text(),14,leftTop+4,leftWidth-16,compactArcana.color());
+            }
         }
         if(mapVisible){
             var fit=HudViewport.minimap(Math.max(leftWidth,view.compact()?0:68),tipLimit-leftTop,target!=null);
@@ -448,30 +434,6 @@ public final class Hud {
             g.fill(x + 5, y + row, x + 5 + span, y + row + 1, 0xFF8A31C6);
         }
         g.fill(x + 3, y + 3, x + 5, y + 6, 0xFFFFDEFF);
-    }
-
-    private static Component formatDeckBonus(String raw) {
-        if (raw == null || raw.isEmpty()) return null;
-        if(raw.startsWith("#"))return Component.translatable("hud.mineflux.cosmic."+raw.substring(1).toLowerCase(Locale.ROOT));
-        int sep = raw.indexOf('|');
-        if(raw.startsWith("@") && sep>1) {
-            try {var power=ActivePower.valueOf(raw.substring(1,sep));
-                return Component.translatable(power.nameKey()).append(" · "+raw.substring(sep+1)+"s");
-            }catch(IllegalArgumentException ignored){}
-        }
-        if(raw.startsWith("!") && sep>1) {
-            FluxCard card=FluxCard.byId(raw.substring(1,sep));
-            if(card!=null)return Component.translatable("hud.mineflux.shadow",card.title,raw.substring(sep+1));
-        }
-        if (sep > 0) {
-            FluxCard card = FluxCard.byId(raw.substring(0, sep));
-            String factor = raw.substring(sep + 1);
-            if (card != null) {
-                return Component.translatable("card.mineflux.kind." + card.kind.name().toLowerCase(Locale.ROOT),
-                        card.title, factor);
-            }
-        }
-        return Component.literal(raw);
     }
 
     private static Line dynamicLine(Network.MineState state) {

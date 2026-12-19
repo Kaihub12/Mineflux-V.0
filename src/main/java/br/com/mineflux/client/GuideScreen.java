@@ -1,6 +1,7 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
 import br.com.mineflux.core.GuideLayout;
@@ -38,14 +39,21 @@ final class GuideScreen extends Screen {
     private final Screen parent;
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
-    private enum Control { NOTES, TUTORIAL, WORKSHOP, CURATOR, TERMINAL, ACTION, PREVIOUS, NEXT, DONE }
+    private enum Control { NOTES, TUTORIAL, CARDS, WORKSHOP, CURATOR, TERMINAL, ACTION, PREVIOUS, NEXT, DONE }
+    private enum View {
+        NOTES(Control.NOTES), ROUTE(Control.TUTORIAL), CARDS(Control.CARDS);
+        final Control control;
+        View(Control control){this.control=control;}
+    }
+    private record FieldArcana(boolean inMine, ActivePower power) {}
     private final EnumMap<Control,FluxButton> controls = new EnumMap<>(Control.class);
     private Control focusAfterUpdate;
     private boolean refreshQueued;
     private static final List<NexusNavigation.Target> PREPARATIONS=List.of(NexusNavigation.Target.WORKSHOP,
             NexusNavigation.Target.CURATOR,NexusNavigation.Target.TERMINAL);
     private static ExpeditionGuide.Preparation markedPreparation;
-    private boolean tutorial;
+    private View view;
+    private FieldArcana shownArcana;
     private ExpeditionGuide.Guidance guidance;
     private ResumeAction shownAction;
     private record GalleryAdvice(MineAccessPlan.Entry next,MineAccessPlan.Entry suggested) {}
@@ -62,7 +70,7 @@ final class GuideScreen extends Screen {
     GuideScreen(Screen parent, boolean tutorial) {
         super(tutorial?Component.translatable(RESUME_KEY+"open"):PATCH_NOTES);
         this.parent = parent;
-        this.tutorial = tutorial;
+        view=tutorial?View.ROUTE:View.NOTES;
         history = readHistory();
     }
 
@@ -84,6 +92,7 @@ final class GuideScreen extends Screen {
         controls.clear();
         guidance = currentGuidance(minecraft);
         var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
+        boolean tutorial=view==View.ROUTE;
         boolean canMark=tutorial&&canMark(minecraft,round);
         shownAction=resumeAction(guidance,round);
         boolean hasAction=tutorial&&shownAction.action()!=ExpeditionGuide.Action.NONE;
@@ -114,14 +123,19 @@ final class GuideScreen extends Screen {
                     Component.empty(), Component.translatable("guide.mineflux.step_mine", ClientSetup.roundKey()),
                     Component.empty(), Component.translatable("guide.mineflux.step_sell", ClientSetup.roundKey()),
                     Component.empty(), Component.translatable("guide.mineflux.step_upgrade")));
+        }else if(view==View.CARDS){
+            shownArcana=fieldArcana(minecraft);
+            content=arcanaContent(minecraft,shownArcana);
         }else content=history;
         for (Component line : content) {
             if (line.getString().isEmpty()) lines.add(FormattedCharSequence.EMPTY);
             else lines.addAll(font.split(line,layout.textWidth()));
         }
         page=GuideLayout.page(page,lines.size(),pageSize);
-        button(Control.NOTES,layout.tab(0),PATCH_NOTES,()->tab(false),true);
-        button(Control.TUTORIAL,layout.tab(1),TUTORIAL,()->tab(true),true);
+        button(Control.NOTES,tabBox(View.NOTES),PATCH_NOTES,()->tab(View.NOTES),true);
+        button(Control.TUTORIAL,tabBox(View.ROUTE),TUTORIAL,()->tab(View.ROUTE),true);
+        button(Control.CARDS,tabBox(View.CARDS),arcana("tab"),()->tab(View.CARDS),true)
+                .setTooltip(Tooltip.create(arcana("title")));
         if(canMark){
             var marked=preparationFor(round);
             String receiptId=round.id();
@@ -147,9 +161,60 @@ final class GuideScreen extends Screen {
         var keep=focusAfterUpdate==null?null:controls.get(focusAfterUpdate);
         if(keep!=null&&!keep.active&&(focusAfterUpdate==Control.NEXT||focusAfterUpdate==Control.PREVIOUS))
             keep=controls.get(focusAfterUpdate==Control.NEXT?Control.PREVIOUS:Control.NEXT);
-        if(keep==null||!keep.active)keep=controls.get(tutorial?Control.TUTORIAL:Control.NOTES);
+        if(keep==null||!keep.active)keep=controls.get(view.control);
         focusAfterUpdate=null;
         setInitialFocus(keep);
+    }
+
+    private static Component arcana(String key,Object... args){
+        return Component.translatable("guide.mineflux.arcana."+key,args);
+    }
+
+    /** A seleção exibida é a da rodada atual, não a última prévia vista no Pavilhão. */
+    private static FieldArcana fieldArcana(Minecraft mc){
+        boolean inMine=mc.level!=null&&mc.level.dimension()==MineManager.MINES;
+        var state=ClientHandlers.mining;
+        var powers=ClientHandlers.powers;
+        ActivePower selected=inMine&&state!=null&&state.round().active()&&powers!=null
+                &&state.round().id().equals(powers.round())?powers.card():null;
+        return new FieldArcana(inMine,selected);
+    }
+
+    private static List<Component> arcanaContent(Minecraft mc,FieldArcana state){
+        var use=mc.options.keyUse.getTranslatedKeyMessage();
+        var album=ClientSetup.CARD_INVENTORY_KEY.getTranslatedKeyMessage();
+        var power=ClientSetup.cardPowerKey();
+        var sneak=mc.options.keyShift.getTranslatedKeyMessage();
+        var content=new ArrayList<Component>();
+        content.add(arcana("title").copy().withColor(0x67E8F9));
+        if(state.inMine()){
+            if(state.power()==null)content.add(arcana("sync"));
+            else if(state.power()==ActivePower.NONE)content.add(arcana("no_manual"));
+            else content.add(arcana("selected",Component.translatable(state.power().nameKey())));
+            content.add(arcana("activate",power));
+            content.add(arcana("switch_power",sneak,power));
+            content.add(Component.empty());
+        }
+        content.add(arcana("optional"));
+        content.add(Component.empty());
+        content.add(arcana("choose",use));
+        content.add(arcana("deck",album));
+        content.add(Component.empty());
+        content.add(arcana("observe"));
+        if(!state.inMine()){
+            content.add(arcana("activate",power));
+            content.add(arcana("switch_power",sneak,power));
+        }
+        return content;
+    }
+
+    private GuideLayout.Rect tabBox(View target){
+        var first=layout.tab(0);
+        var last=layout.tab(1);
+        int count=View.values().length,gap=4,index=target.ordinal();
+        int width=Math.max(count,last.right()-first.x()-(count-1)*gap);
+        int start=width*index/count,end=width*(index+1)/count;
+        return new GuideLayout.Rect(first.x()+index*gap+start,first.y(),end-start,first.height());
     }
 
     static ExpeditionGuide.Guidance currentGuidance(Minecraft mc){
@@ -295,8 +360,10 @@ final class GuideScreen extends Screen {
 
     @Override public void tick(){
         var state=ClientHandlers.mining;
-        var hint=tutorial&&state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
-        if(tutorial){
+        if(view==View.CARDS){
+            if(!fieldArcana(minecraft).equals(shownArcana))queueRefresh(focusedControl());
+        }else if(view==View.ROUTE){
+            var hint=state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
             var live=currentGuidance(minecraft);
             if(resumeStage(live)!=resumeStage(guidance))page=0;
             if(!live.equals(guidance)||!resumeAction(live,state==null?null:state.round()).equals(shownAction)
@@ -318,11 +385,11 @@ final class GuideScreen extends Screen {
 
     private int pageCount(){return GuideLayout.pages(lines.size(),pageSize);}
 
-    private void tab(boolean tutorial){
-        if(this.tutorial==tutorial)return;
-        this.tutorial=tutorial;
+    private void tab(View target){
+        if(view==target)return;
+        view=target;
         page=0;
-        queueRefresh(tutorial?Control.TUTORIAL:Control.NOTES);
+        queueRefresh(target.control);
     }
 
     private void move(int delta,Control keep){
@@ -371,7 +438,7 @@ final class GuideScreen extends Screen {
 
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick){
         super.render(g,mouseX,mouseY,partialTick);
-        var selected=layout.tab(tutorial?1:0);
+        var selected=tabBox(view);
         g.fill(selected.x()+2,selected.bottom()-2,selected.right()-2,selected.bottom()-1,0xFF67E8F9);
         int start=page*pageSize;
         for(int row=0;row<pageSize&&start+row<lines.size();row++){

@@ -1,3 +1,7 @@
+## MineFlux 0.31.0 — Cartas em Campo
+
+Do Pavilhão à mina, fica mais claro o que foi guardado, o que está equipado e quais efeitos dependem de condição ou de ativação. O recibo distingue o fator registrado dos efeitos que não mede. Veja [como conferir os Arcanos em jogo](docs/ARCANOS_031_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21; use a mesma versão no cliente e no servidor. Teste primeiro num mundo novo ou numa cópia.
+
 ## MineFlux 0.30.0 — Retome a Expedição
 
 Volte ao Nexus e veja a próxima ação pelo Guia, pela Doca, pelo Operador ou pelas runas dos distritos, mesmo sem minimapa. Reconectar não força a abertura do recibo; o minério de rodada interrompida continua disponível para vender quando houver saldo a creditar. Consulte [o teste de retomada](docs/RETOMADA_030_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21. Comece em mundo novo ou cópia e use a mesma versão no cliente e no servidor.

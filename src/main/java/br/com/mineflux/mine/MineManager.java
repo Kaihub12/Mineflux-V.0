@@ -487,11 +487,15 @@ public final class MineManager {
 
         ActivePowers powers = chamber.powers();
         if(slot==Slot.CARD && player.isShiftKeyDown()) {
-            if(powers.cycleCard()) PowerState.send(player,roundId,powers);
+            if (powers.cycleCard()) {
+                PowerState.send(player, roundId, powers);
+                hint(player, "arcana_power_selected", Component.translatable(powers.power(Slot.CARD).nameKey()));
+            }
             return;
         }
         if (powers.cosmic.blocked(System.currentTimeMillis()) || powers.aspect.suppressPower(System.currentTimeMillis())) {
-            player.displayClientMessage(Component.literal("Poder temporariamente indisponível"),true); return;
+            hint(player, "power_temporarily_blocked");
+            return;
         }
         ActivePower power = powers.power(slot);
         if (power == ActivePower.NONE) return;

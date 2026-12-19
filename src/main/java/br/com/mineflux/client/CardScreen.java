@@ -17,9 +17,9 @@ public final class CardScreen extends Screen {
     private static final int[] COLORS={0xFFB7C9CF,0xFF6DE9A4,0xFF65BBFF,0xFFBE8AF8,0xFFFFD473,0xFFFF83AD,0xFF93F8F9};
     private Curator.View view;
     private int left,top,rarity=-1,effect=-1,rank=-1,selected=-1,dragSource=-1,dragIndex=-1,selectedBuildSlot;
-    private boolean buildMode, previewMode;
+    private boolean buildMode, previewMode, previewConditions;
     private int previewSlot = -1;
-    private record PreviewInput(Curator.View view, FluxCard card, int source, int target) {}
+    private record PreviewInput(Curator.View view, FluxCard card, int source, int target, boolean editable) {}
     private PreviewInput previewInput;
     private ArcanaDeckPreview.Preview cachedPreview;
     private List<ArcanaDeckPreview.Delta> cachedDeltas=List.of();
@@ -32,7 +32,7 @@ public final class CardScreen extends Screen {
     private static final int PAGE_SIZE=10;
     private int page;
     private String draggedCard="";
-    private FluxButton buyButton,evolveButton;
+    private FluxButton buyButton,evolveButton,clearButton,slotButton,previewToggle,previewSlotButton,previewSectionButton,prevCard,nextCard;
     private EditBox search;
     private static final List<String> ABILITIES=Arrays.stream(FluxCard.values()).map(c->c.ability).distinct().toList();
     private CardScreen(Curator.View view){super(ArcanaText.t("title"));this.view=view;}
@@ -42,7 +42,7 @@ public final class CardScreen extends Screen {
         else if(mc.screen instanceof CardScreen screen){screen.saveSearch();screen.view=view;screen.rebuildWidgets();}
     }
     void focus(FluxCard card){
-        buildMode=false;previewMode=false;previewSlot=-1;rarity=-1;effect=-1;rank=-1;searchValue="";
+        buildMode=false;previewMode=false;previewConditions=false;previewSlot=-1;rarity=-1;effect=-1;rank=-1;searchValue="";
         if(search!=null)search.setValue("");
         selected=card.arcanaNumber();page=selected/PAGE_SIZE;
         rebuildWidgets();
@@ -57,7 +57,7 @@ public final class CardScreen extends Screen {
     }
     private FluxCard selected(){var list=filtered();if(list.isEmpty())return null;selected=Math.clamp(selected,0,list.size()-1);return list.get(selected);}
     private void send(int operation,int source,int target,String card){
-        if(!view.editable())return;
+        if(previewMode||!view.editable())return;
         PacketDistributor.sendToServer(new Curator.Move(operation,source,target,card==null?"":card,view.album().revision()));
     }
     private void filterButton(int x,int w,String text,Runnable action){
@@ -114,10 +114,15 @@ public final class CardScreen extends Screen {
         filterButton(118,72,ArcanaText.t("rarity_filter",rarity<0?ArcanaText.t("all"):ArcanaText.rarity(rarity)).getString(),()->{saveSearch();page=0;selected=0;rarity=(rarity+2)%(FluxCard.RARITIES.length+1)-1;});
         filterButton(193,74,ArcanaText.t("effect_filter",effect<0?ArcanaText.t("all"):ArcanaText.ability(Arrays.stream(FluxCard.values()).filter(c->c.ability.equals(ABILITIES.get(effect))).findFirst().orElseThrow())).getString(),()->{saveSearch();page=0;selected=0;effect=(effect+2)%(ABILITIES.size()+1)-1;});
         filterButton(270,67,ArcanaText.t("level_filter",rank<0?ArcanaText.t("all"):Component.literal(""+(rank+1))).getString(),()->{saveSearch();page=0;selected=0;rank=(rank+2)%6-1;});
-        var clear=new FluxButton(left+sx(340),top+sx(84),sx(120),Math.max(12,sx(18)),ArcanaText.t("clear"),b->send(3,0,0,""));
+        var clear=clearButton=new FluxButton(left+sx(340),top+sx(84),sx(120),Math.max(12,sx(18)),ArcanaText.t("clear"),b->send(3,0,0,""));
         clear.active=view.editable()&&!view.album().deck().isEmpty();addRenderableWidget(clear);
-        addRenderableWidget(new FluxButton(left+sx(8),top+sx(264),sx(32),Math.max(12,sx(16)),Component.literal("<"),b->turnPage(-1)));
-        addRenderableWidget(new FluxButton(left+sx(207),top+sx(264),sx(32),Math.max(12,sx(16)),Component.literal(">"),b->turnPage(1)));
+        int browseButtonHeight=Math.max(1,Math.min(Math.max(12,sx(16)),sx(280)-sx(264)));
+        addRenderableWidget(new FluxButton(left+sx(8),top+sx(264),sx(32),browseButtonHeight,Component.literal("<"),b->turnPage(-1)));
+        addRenderableWidget(new FluxButton(left+sx(207),top+sx(264),sx(32),browseButtonHeight,Component.literal(">"),b->turnPage(1)));
+        prevCard=addRenderableWidget(new FluxButton(left+sx(47),top+sx(264),sx(53),browseButtonHeight,
+                ArcanaPreviewText.t("prev_card"),b->stepCard(-1)));
+        nextCard=addRenderableWidget(new FluxButton(left+sx(147),top+sx(264),sx(53),browseButtonHeight,
+                ArcanaPreviewText.t("next_card"),b->stepCard(1)));
         var close=new FluxButton(left+sx(418),top+sx(305),sx(42),Math.max(12,sx(17)),Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
         var buy=buyButton=new FluxButton(left+sx(8),top+sx(305),sx(70),Math.max(12,sx(17)),ArcanaText.t("buy"),b->request(CardAlbum.Action.BUY));
         buy.active=view.editable()&&view.canShop()&&selected()!=null&&selected().rarity<=view.maxRarity()
@@ -126,26 +131,48 @@ public final class CardScreen extends Screen {
         evolve.active=view.editable()&&view.canShop()&&selected()!=null&&view.album().level(selected())<CardAlbum.MAX_LEVEL
                 &&view.album().owned(selected())>Math.max(1,view.album().equipped(selected()))
                 &&view.coins()>=view.album().cost(CardAlbum.Action.EVOLVE,selected());addRenderableWidget(evolve);
-        var slot=new FluxButton(left+sx(162),top+sx(305),sx(105),Math.max(12,sx(17)),ArcanaText.t("slot",500*view.album().slots()),b->request(CardAlbum.Action.SLOT));
+        var slot=slotButton=new FluxButton(left+sx(162),top+sx(305),sx(105),Math.max(12,sx(17)),ArcanaText.t("slot",500*view.album().slots()),b->request(CardAlbum.Action.SLOT));
         slot.active=view.editable()&&view.canShop()&&view.album().slots()<view.maxSlots()&&view.coins()>=500L*view.album().slots();addRenderableWidget(slot);
         var builds=new FluxButton(left+sx(271),top+sx(305),sx(140),Math.max(12,sx(17)),Component.translatable("gui.mineflux.build.open"),
                 b->{buildMode=true;rebuildWidgets();});addRenderableWidget(builds);
         int previewButtonHeight=Math.max(1,Math.min(Math.max(12,sx(15)),sx(303)-sx(279)));
-        addRenderableWidget(new FluxButton(left+sx(258),top+sx(279),sx(94),previewButtonHeight,
-                ArcanaPreviewText.t(previewMode?"details":"open"),b->{
-            saveSearch();
-            previewMode=!previewMode;
-            if(previewMode)previewSlot=-1;
-            rebuildWidgets();
-        }));
-        if(previewMode){
-            var nextSlot=new FluxButton(left+sx(356),top+sx(279),sx(102),previewButtonHeight,
-                    ArcanaPreviewText.t("next_slot"),b->cyclePreviewSlot());
-            nextSlot.active=lastPreviewSlot()>0&&view.editable();
-            addRenderableWidget(nextSlot);
-        }
+        previewToggle=addRenderableWidget(new FluxButton(left+sx(258),top+sx(279),sx(70),previewButtonHeight,
+                ArcanaPreviewText.t("open_short"),b->togglePreview()));
+        previewSlotButton=addRenderableWidget(new FluxButton(left+sx(331),top+sx(279),sx(56),previewButtonHeight,
+                ArcanaPreviewText.t("next_slot"),b->cyclePreviewSlot()));
+        previewSectionButton=addRenderableWidget(new FluxButton(left+sx(390),top+sx(279),sx(68),previewButtonHeight,
+                ArcanaPreviewText.t("conditions_tab"),b->{previewConditions=!previewConditions;updatePreviewControls();}));
+        updatePreviewControls();
         super.init();
     }
+
+    private void updatePreviewControls(){
+        previewToggle.setMessage(ArcanaPreviewText.t(previewMode?"details":"open_short"));
+        previewSlotButton.visible=previewSectionButton.visible=previewMode;
+        previewSlotButton.active=previewMode&&lastPreviewSlot()>0;
+        previewSlotButton.setMessage(ArcanaPreviewText.t("slot_cycle",selectedPreviewSlot()+1));
+        previewSectionButton.active=previewMode;
+        previewSectionButton.setMessage(ArcanaPreviewText.t(previewConditions?"base_tab":"conditions_tab"));
+    }
+
+    private void togglePreview(){
+        previewMode=!previewMode;
+        dragSource=dragIndex=-1;draggedCard="";
+        if(previewMode){
+            previewSlot=-1;
+            previewConditions=false;
+            buyButton.active=evolveButton.active=clearButton.active=slotButton.active=false;
+        }
+        updatePreviewControls();
+    }
+
+    private void stepCard(int delta){
+        var cards=filtered();
+        if(cards.isEmpty())return;
+        selected=Math.floorMod(Math.clamp(selected,0,cards.size()-1)+delta,cards.size());
+        page=selected/PAGE_SIZE;
+    }
+
     private int lastPreviewSlot(){
         return Math.min(ArcanaDeckPreview.limit(view.album(),view.maxSlots())-1,view.album().deck().size());
     }
@@ -157,13 +184,14 @@ public final class CardScreen extends Screen {
     private void cyclePreviewSlot(){
         int last=lastPreviewSlot();
         if(last>0)previewSlot=(selectedPreviewSlot()+1)%(last+1);
+        updatePreviewControls();
     }
     private int pageCount(){return Math.max(1,(filtered().size()+PAGE_SIZE-1)/PAGE_SIZE);}
-    private void turnPage(int delta){saveSearch();page=Math.clamp(page+delta,0,pageCount()-1);selected=page*PAGE_SIZE;rebuildWidgets();}
+    private void turnPage(int delta){saveSearch();page=Math.clamp(page+delta,0,pageCount()-1);selected=page*PAGE_SIZE;}
     private String searchValue="";
     @Override public void resize(Minecraft mc,int w,int h){if(search!=null)searchValue=search.getValue();super.resize(mc,w,h);}
     private void request(CardAlbum.Action action){
-        FluxCard c=selected();if(c==null||!view.editable()||!view.canShop())return;
+        FluxCard c=selected();if(previewMode||c==null||!view.editable()||!view.canShop())return;
         var album=view.album();
         if(action==CardAlbum.Action.BUY&&(c.rarity>view.maxRarity()||view.coins()<c.price()||album.owned(c)>=100000))return;
         if(action==CardAlbum.Action.EVOLVE&&(album.level(c)>=CardAlbum.MAX_LEVEL||album.owned(c)<=Math.max(1,album.equipped(c))||view.coins()<album.cost(action,c)))return;
@@ -189,6 +217,13 @@ public final class CardScreen extends Screen {
         mx=logicalX(mx);my=logicalY(my);
         if(buildMode)return false;
         int d=deckSlot(mx,my);
+        if(previewMode&&d>=0){
+            if(button==0&&d<=lastPreviewSlot()){
+                previewSlot=d;
+                updatePreviewControls();
+            }
+            return true;
+        }
         if(button==0&&d>=0){
             if(hasShiftDown())send(1,d,-1,"");
             else if(d<view.album().deck().size()){dragSource=1;dragIndex=d;}
@@ -198,6 +233,7 @@ public final class CardScreen extends Screen {
         int cell=cardCell(mx,my);
         if(cell>=0){
             var cards=filtered();var c=cards.get(cell);selected=cell;
+            if(previewMode)return true;
             if(button==0&&hasShiftDown())send(2,0,0,c.id());
             else if(button==0){saveSearch();dragSource=0;dragIndex=cell;draggedCard=c.id();rebuildWidgets();}
             return true;
@@ -215,7 +251,10 @@ public final class CardScreen extends Screen {
         dragSource=-1;dragIndex=-1;draggedCard="";return true;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
-        if(search!=null&&search.isFocused())return super.keyPressed(key,scan,mods);
+        if(!buildMode&&(search==null||!search.isFocused())){
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP){stepCard(-1);return true;}
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN){stepCard(1);return true;}
+        }
         return super.keyPressed(key,scan,mods);
     }
     private static String fmt(double v){return v>=1000||!Double.isFinite(v)?Economy.abbreviated(v):String.format(Locale.ROOT,"%.2f",v);}
@@ -251,9 +290,13 @@ public final class CardScreen extends Screen {
         // Search changes selection without rebuilding the screen: keep controls consistent with it.
         if(!buildMode && buyButton!=null && evolveButton!=null){
             var c=selected(); var album=view.album();
-            buyButton.active=view.editable()&&view.canShop()&&c!=null&&c.rarity<=view.maxRarity()
+            prevCard.active=nextCard.active=c!=null&&filtered().size()>1;
+            clearButton.active=!previewMode&&view.editable()&&!album.deck().isEmpty();
+            slotButton.active=!previewMode&&view.editable()&&view.canShop()
+                    &&album.slots()<view.maxSlots()&&view.coins()>=500L*album.slots();
+            buyButton.active=!previewMode&&view.editable()&&view.canShop()&&c!=null&&c.rarity<=view.maxRarity()
                     &&album.owned(c)<100000&&view.coins()>=c.price();
-            evolveButton.active=view.editable()&&view.canShop()&&c!=null&&album.level(c)<CardAlbum.MAX_LEVEL
+            evolveButton.active=!previewMode&&view.editable()&&view.canShop()&&c!=null&&album.level(c)<CardAlbum.MAX_LEVEL
                     &&album.owned(c)>Math.max(1,album.equipped(c))&&view.coins()>=album.cost(CardAlbum.Action.EVOLVE,c);
         }
         super.render(g,mx,my,dt);
@@ -316,7 +359,8 @@ public final class CardScreen extends Screen {
             g.drawWordWrap(font,ArcanaText.description(c,a.level(c)),x,top+232,198,0xFFE0E9EF);
             g.drawString(font,ArcanaText.t("equipped_factor",fmt(a.factor(c))),x,top+270,0xFFFFD773);
         }
-        if(!view.editable())g.drawWordWrap(font,ArcanaText.t("locked"),left+8,top+281,232,0xFFFFC46B);
+        if(previewMode)g.drawWordWrap(font,ArcanaPreviewText.t("navigation"),left+8,top+281,232,0xFF91A7B6);
+        else if(!view.editable())g.drawWordWrap(font,ArcanaText.t("locked"),left+8,top+281,232,0xFFFFC46B);
         else g.drawWordWrap(font,ArcanaText.t("hint",ClientSetup.CARD_INVENTORY_KEY.getTranslatedKeyMessage()),left+8,top+281,232,0xFF91A7B6);
         if(!draggingToSlot&&!draggingOut&&hover!=null&&!previewMode)g.renderTooltip(font,tooltip(hover),Optional.empty(),mx,my);
         else if(!previewMode&&!draggingToSlot&&!draggingOut&&mx>=left+345&&mx<left+460&&my>=top+205&&my<top+226&&!view.activeSynergy().isEmpty()){
@@ -348,12 +392,14 @@ public final class CardScreen extends Screen {
         };
     }
     private ArcanaDeckPreview.Preview preview(FluxCard card,int source,int target){
+        // Permite a hipótese durante uma rodada, mas o álbum real continua congelado.
+        boolean hypothetical=view.editable()||previewMode&&source<0;
         if(previewInput==null||previewInput.view()!=view||previewInput.card()!=card
-                ||previewInput.source()!=source||previewInput.target()!=target){
-            previewInput=new PreviewInput(view,card,source,target);
+                ||previewInput.source()!=source||previewInput.target()!=target||previewInput.editable()!=hypothetical){
+            previewInput=new PreviewInput(view,card,source,target,hypothetical);
             cachedPreview=source>=0
                     ? ArcanaDeckPreview.move(view.album(),source,target,view.maxSlots(),view.editable())
-                    : ArcanaDeckPreview.placement(view.album(),card,target,view.maxSlots(),view.editable());
+                    : ArcanaDeckPreview.placement(view.album(),card,target,view.maxSlots(),hypothetical);
             cachedDeltas=ArcanaDeckPreview.compare(cachedPreview);
         }
         return cachedPreview;
@@ -363,22 +409,37 @@ public final class CardScreen extends Screen {
         if(p.target()>=0&&p.target()<p.limit()){
             g.renderOutline(left+11+p.target()*STEP,top+33,CELL+2,40,0xFF75F0D7);
         }
+        FluxCard equipped=ArcanaPreviewText.equippedAtTarget(p), candidate=ArcanaPreviewText.candidate(p);
         int x=left+258,y=top+111;
-        y=previewLine(g,ArcanaPreviewText.t("title",ArcanaText.name(p.card())),x,y,0xFF75F0D7);
-        y=previewLine(g,ArcanaPreviewText.action(p),x,y,0xFFF5E0AD);
-        y=previewLine(g,ArcanaPreviewText.occupancy(p),x,y,0xFFB9CEDD);
-        y=previewLine(g,ArcanaPreviewText.t("scope"),x,y,0xFF91A7B6)+2;
-        y=previewLine(g,ArcanaPreviewText.behavior(p.card()),x,y,0xFFB9CEDD);
-        y=previewLine(g,ArcanaPreviewText.activation(p.card()),x,y,0xFFE4D7F1)+2;
-        var deltas=cachedDeltas;
-        for(var d:deltas){
+        y=previewLine(g,ArcanaPreviewText.t(view.editable()?"next_round":"next_round_locked"),x,y,0xFF75F0D7);
+        y=previewLine(g,ArcanaPreviewText.t("equipped_compare",ArcanaPreviewText.nameOrEmpty(equipped)),x,y,0xFFB9CEDD);
+        y=previewLine(g,ArcanaPreviewText.t("candidate_compare",ArcanaPreviewText.nameOrEmpty(candidate)),x,y,0xFFF5E0AD);
+        var status=p.operation()==ArcanaDeckPreview.Operation.REPLACE
+                ?ArcanaPreviewText.t("replace_short",p.target()+1):ArcanaPreviewText.action(p);
+        y=previewLine(g,status,x,y,0xFFF5E0AD);
+        y=previewLine(g,ArcanaPreviewText.occupancy(p),x,y,0xFFB9CEDD)+2;
+        boolean conditions=previewMode?previewConditions:cachedDeltas.stream()
+                .allMatch(d->ArcanaPreviewText.conditional(d.metric()));
+        y=previewLine(g,ArcanaPreviewText.t(conditions?"conditions_heading":"base_heading"),x,y,0xFF75F0D7);
+        boolean any=false;
+        for(var d:cachedDeltas){
+            if(ArcanaPreviewText.conditional(d.metric())!=conditions)continue;
             y=previewLine(g,ArcanaPreviewText.metric(d),x,y,d.changes()?0xFF9FE9D5:0xFFB9CEDD);
+            any=true;
         }
-        if(p.changesDeck()&&deltas.stream().noneMatch(ArcanaDeckPreview.Delta::changes)){
-            y=previewLine(g,ArcanaPreviewText.t("same_metrics"),x,y,0xFFB9CEDD);
+        if(!any)y=previewLine(g,ArcanaPreviewText.t(p.changesDeck()?"none_in_section":"unchanged"),x,y,0xFFB9CEDD);
+        if(conditions){
+            Component manual=ArcanaPreviewText.comparePower(equipped,candidate);
+            if(manual!=null)y=previewLine(g,manual,x,y,0xFFE4D7F1);
+            Component first=ArcanaPreviewText.firstPower(p);
+            if(first!=null)y=previewLine(g,first,x,y,0xFFE4D7F1);
+            Component before=ArcanaPreviewText.compareCondition(equipped,false);
+            Component after=ArcanaPreviewText.compareCondition(candidate,true);
+            if(before!=null)y=previewLine(g,before,x,y,0xFFB9CEDD);
+            if(after!=null&&candidate!=equipped)previewLine(g,after,x,y,0xFFB9CEDD);
+        }else if(p.before().nextShadow()!=null){
+            previewLine(g,ArcanaPreviewText.t("shadow_notice",ArcanaText.name(p.before().nextShadow())),x,y,0xFFE4D7F1);
         }
-        Component first=ArcanaPreviewText.firstPower(p);
-        if(first!=null)previewLine(g,first,x,y,0xFFE4D7F1);
     }
     private int previewLine(GuiGraphics g,Component content,int x,int y,int color){
         for(var line:font.split(content,202)){

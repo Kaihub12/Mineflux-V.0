@@ -68,6 +68,7 @@ final class CardWall {
             if(delta.isPresent())hint.append("\n").append(ArcanaPreviewText.metric(delta.get()));
             else if(!deltas.isEmpty())hint.append("\n").append(ArcanaPreviewText.t("same_metrics"));
         }
+        hint.append("\n").append(Component.translatable("wall.mineflux.choice_aspect"));
         previewSlot=slot;
         previewKey=key;
         previewHint=hint;
@@ -81,15 +82,19 @@ final class CardWall {
                 new Curator.Request(action.ordinal(),slot,view.album().revision()));
     }
 
+    static CardAlbum album(){return view==null?null:view.album();}
+
     static void receive(Curator.View next) {
         // Mudar de câmera, distância ou tela não recomeça a escolha já sincronizada.
         if(view==null || !view.album().pending().equals(next.album().pending()))revealAt=clientTicks;
         view=next;
         previewSlot=-1;
+        ArcanaReveal.albumUpdated(next.album());
     }
 
     static void clear() {
         removeCards();
+        ArcanaReveal.clear();
         level = null;
         view = null;
         clientTicks=revealAt=0;

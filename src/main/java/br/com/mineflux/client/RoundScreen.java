@@ -5,6 +5,8 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.core.ReceiptJourney;
 import br.com.mineflux.hub.HubManager;
@@ -32,6 +34,7 @@ final class RoundScreen extends Screen {
     private static final int W = RoundPanelLayout.RECEIPT_W;
     private static final int GUIDANCE_HEIGHT = RoundPanelLayout.GUIDANCE_HEIGHT;
     private static final int REMINDER_HEIGHT = RoundPanelLayout.REMINDER_HEIGHT;
+    private static final int EFFECTS_DETAILS = 60, EFFECTS_SUMMARY = 27;
     private final EnumMap<Control, FluxButton> controls = new EnumMap<>(Control.class);
     private static final long SALE_WAIT = TimeUnit.SECONDS.toNanos(6);
     enum SaleView { NONE, PENDING, WAITING, RETRY, PAID }
@@ -47,7 +50,7 @@ final class RoundScreen extends Screen {
     private Boolean forceDetails;
     private boolean details;
     private int left, top;
-    private int actionOffset, detailsShift, frameHeight;
+    private int actionOffset, detailsShift, effectsInset, frameHeight;
     private MineAccessPlan postSale;
     private boolean hubAtInit, minesAtInit, activeMiningAtInit;
     private float uiScale=1F;
@@ -82,10 +85,12 @@ final class RoundScreen extends Screen {
         boolean pending=hub && round!=null && round.pending();
         boolean physicalExit=ReceiptJourney.showPhysicalExitReminder(round,minesAtInit);
         actionOffset=postSale!=null?GUIDANCE_HEIGHT:pending||physicalExit?REMINDER_HEIGHT:0;
+        boolean recorded = round != null && round.exists();
         details = state != null && (forceDetails != null ? forceDetails
-                : RoundPanelLayout.preferReceiptDetails(width, height, actionOffset));
+                : RoundPanelLayout.preferReceiptDetails(width, height, actionOffset + (recorded ? EFFECTS_DETAILS : 0)));
         detailsShift = details ? 0 : RoundPanelLayout.DETAIL_SHIFT;
-        var panel = RoundPanelLayout.receipt(width, height, actionOffset, details);
+        effectsInset = !recorded ? 0 : details ? EFFECTS_DETAILS : EFFECTS_SUMMARY;
+        var panel = RoundPanelLayout.receipt(width, height, actionOffset + effectsInset, details);
         frameHeight = panel.height();
         uiScale = panel.scale();
         left = panel.left();
@@ -135,7 +140,7 @@ final class RoundScreen extends Screen {
     }
 
     private FluxButton addAction(Control control, int x, int y, int w, Component name, Runnable action, boolean enabled) {
-        return addControl(control, x, y + actionOffset - detailsShift, w, 20, name, action, enabled);
+        return addControl(control, x, y + actionOffset - detailsShift + effectsInset, w, 20, name, action, enabled);
     }
 
     private FluxButton addControl(Control control, int x, int y, int w, int h, Component name, Runnable action, boolean enabled) {
@@ -301,22 +306,16 @@ final class RoundScreen extends Screen {
                 int statusColor = round.sold() ? 0xFF4ADE80 : round.pending() ? 0xFFFACC15 : 0xFF94A3B8;
                 g.drawString(font, status, left + W - font.width(status) - 10, top + 28, statusColor);
                 g.drawString(font, saleValue(state), left + 10, top + 39, 0xFFFACC15);
-                long base = round.baseValue(state.prices());
-                long extra = round.exitBonus();
-                // Recibos antigos não ganham um bônus fantasma se a cotação mudou desde a coleta.
-                if (details && (extra > 0 || base > 0 && Economy.payout(base, round.totalMultiplier()) == round.payout())) {
-                    Component breakdown = extra > 0
-                            ? text("breakdown_extra", Economy.abbreviated(round.payout() - extra), Economy.abbreviated(extra))
-                            : text("breakdown", Economy.abbreviated(base), multiplier(round.totalMultiplier()),
-                                    Economy.abbreviated(Economy.payout(base, round.totalMultiplier())));
-                    g.drawString(font, breakdown, left + W - font.width(breakdown) - 10, top + 39, 0xFF94A3B8);
+                // A tabela deste pacote é a cotação atual, não a que fechou o recibo.
+                if (details && round.exitBonus() > 0) {
+                    Component bonus = text("summary_bonus", round.exitBonus());
+                    g.drawString(font, bonus, left + W - font.width(bonus) - 10, top + 39, 0xFF86EFAC);
                 }
             } else {
                 line(g, 39, text("capacity", round.used(), round.capacity()));
             }
-            if (details) g.drawWordWrap(font, text("multipliers", multiplier(round.mineMultiplier()),
-                    multiplier(round.equipmentMultiplier()), multiplier(round.cardMultiplier()),
-                    multiplier(round.progressionMultiplier()), multiplier(round.synergyMultiplier())),
+            if (details) g.drawWordWrap(font, text("effects.other_factors", multiplier(round.mineMultiplier()),
+                    multiplier(round.equipmentMultiplier()), multiplier(round.progressionMultiplier())),
                     left + 10, top + 50, W - 20, 0xFFE2E8F0);
             Component total = text("total_multiplier", multiplier(round.totalMultiplier()));
             int sample = state.strataSample();
@@ -365,22 +364,23 @@ final class RoundScreen extends Screen {
                 ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)));
                 g.renderItem(icon, x, y);
                 int qty = round.resources().getOrDefault(item, 0);
-                long unitPrice = state.prices().getOrDefault(item, Economy.PRICES.get(item));
+                boolean currentPrices = !round.exists() || round.active();
+                long unitPrice = currentPrices ? state.prices().getOrDefault(item, Economy.PRICES.get(item)) : 0;
                 String count = round.exists() ? "×" + qty : "$" + unitPrice;
                 g.drawString(font, count, x + 20, y + 4, qty > 0 ? 0xFFF1F5F9 : 0xFF94A3B8);
-                if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
-                    Component tip = round.exists()
-                            ? text("priced_subtotal", icon.getHoverName(), qty, unitPrice, qty * unitPrice)
-                            : text("priced_item", icon.getHoverName(), unitPrice);
-                    hovered=tip;
+                if (mouseX >= x && mouseX < x + 54 && mouseY >= y && mouseY < y + 16) {
+                    hovered = !round.exists() ? text("effects.catalog_price", icon.getHoverName(), unitPrice)
+                            : round.active() ? text("effects.active_quantity", icon.getHoverName(), qty, unitPrice)
+                            : text("effects.recorded_quantity", icon.getHoverName(), qty);
                 }
                 i++;
             }
         }
+        if (effectsInset > 0 && round.exists()) renderCardEffects(g, round);
         if(postSale!=null)renderNextStep(g,state);
         else if(actionOffset==REMINDER_HEIGHT){
-            g.fill(left+9,top+162-detailsShift,left+W-9,top+193-detailsShift,0xFF151F31);
-            g.fill(left+9,top+162-detailsShift,left+11,top+193-detailsShift,0xFFFACC15);
+            g.fill(left+9,bodyY(162),left+W-9,bodyY(193),0xFF151F31);
+            g.fill(left+9,bodyY(162),left+11,bodyY(193),0xFFFACC15);
             String reason = round.active() ? "next.physical_exit" : saleAtInit == SaleView.WAITING
                     ? "resume.sale_await_note" : saleAtInit == SaleView.RETRY ? "resume.sale_retry_note" : "next.pending_dock";
             guidance(g, 167, text(reason), 0xFFE2E8F0);
@@ -389,9 +389,30 @@ final class RoundScreen extends Screen {
         if(hovered!=null)g.renderTooltip(font,hovered,physicalX,physicalY);
     }
 
+    private void renderCardEffects(GuiGraphics g, MiningRound round) {
+        int y = top + 162 - detailsShift;
+        g.fill(left + 9, y, left + W - 9, y + effectsInset - 4, 0xFF211C36);
+        g.fill(left + 9, y, left + 11, y + effectsInset - 4, 0xFFC4B5FD);
+        g.drawString(font, text("effects.card_sale", multiplier(round.cardMultiplier())), left + 17, y + 3, 0xFFC4B5FD);
+        if (!details) {
+            g.drawString(font, text("effects.compact_limit"), left + 17, y + 13, 0xFFE2E8F0);
+            return;
+        }
+        var synergy = ProgressionCatalog.synergy(round.activeSynergy());
+        Component recordedSynergy = synergy != null
+                ? text("effects.synergy_named", Component.translatable("synergy.mineflux." + synergy.id + ".name"),
+                        multiplier(round.synergyMultiplier()))
+                : round.synergyMultiplier() == 1D ? text("effects.synergy_none")
+                : text("effects.synergy_factor", multiplier(round.synergyMultiplier()));
+        g.drawString(font, recordedSynergy, left + 17, y + 15, 0xFFE2E8F0);
+        g.drawWordWrap(font, text("effects.detail_limit"), left + 17, y + 28, W - 34, 0xFFB6CBD8);
+    }
+
+    private int bodyY(int logicalY) { return top + logicalY - detailsShift + effectsInset; }
+
     private void renderNextStep(GuiGraphics g,Network.MineState state) {
-        g.fill(left+9,top+162-detailsShift,left+W-9,top+250-detailsShift,0xFF151F31);
-        g.fill(left+9,top+162-detailsShift,left+11,top+250-detailsShift,0xFF55E8E4);
+        g.fill(left+9,bodyY(162),left+W-9,bodyY(250),0xFF151F31);
+        g.fill(left+9,bodyY(162),left+11,bodyY(250),0xFF55E8E4);
         var next = postSale.next().orElse(null);
         if (next == null) {
             boolean last = state.round().mine() == Mine.FLUX.ordinal();
@@ -424,7 +445,7 @@ final class RoundScreen extends Screen {
     }
 
     private void guidance(GuiGraphics g, int y, Component component, int color) {
-        g.drawWordWrap(font, component, left+17, top+y-detailsShift, W-34, color);
+        g.drawWordWrap(font, component, left+17, bodyY(y), W-34, color);
     }
 
     private static Component mineName(Mine mine) {

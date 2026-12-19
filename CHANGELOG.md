@@ -1,3 +1,10 @@
+## 0.31.0 — Cartas em Campo (2026-12-19)
+
+- O Guia apresenta os Arcanos da expedição e os atalhos configurados. Pavilhão e Álbum distinguem coleção, cópia equipada, prévia para a próxima rodada e efeito sujeito a condição.
+- Na mina, o HUD usa o poder indicado pelo servidor para a rodada atual. Alternar um poder dá retorno explícito sem ativá-lo nem gastar energia.
+- O recibo mostra o fator registrado da venda e distingue aquilo que não foi medido por carta. Preços atuais não reconstroem valores históricos.
+- Sem mudança de cartas, probabilidades, resgate, nível, geometria, save ou protocolo.
+
 ## 0.30.0 — Retome a Expedição (2026-12-19)
 
 - M e o Guia retomam a etapa pelo estado recebido, sem criar um objetivo persistente. O HUD de ajuda pode orientar também sem minimapa, respeitando as preferências do jogador.
