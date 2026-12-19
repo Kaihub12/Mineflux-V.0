@@ -1,0 +1,1 @@
+{"variants":{"active=false":{"model":"mineflux:block/atelier_sell","y":90},"active=true":{"model":"mineflux:block/atelier_sell_active","y":90}}}

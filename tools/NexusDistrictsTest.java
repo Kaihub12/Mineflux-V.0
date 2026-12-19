@@ -24,7 +24,7 @@ public final class NexusDistrictsTest {
         f.at(-89,3,8,"gray_concrete","rolete da linha de montagem");
         f.at(-98,4,8,"raw_iron_block","peça sobre a linha");
         for(int h=7;h<=12;h++)f.at(-84,h,5,"air","curso livre do pistão animado");
-        for(int x:new int[]{-96,-80})f.at(x,3,2,"smithing_table","bancada de forja");
+        for(int x:new int[]{-96,-80})f.at(x,3,2,x==-96?"mineflux:atelier_forge":"mineflux:atelier_modules","bancada de serviço");
         for(int x:new int[]{-105,-88,-72}){
             f.at(x,41,-11,"ochre_froglight","baliza do pórtico da oficina");
             f.at(x,41,10,"ochre_froglight","baliza do pórtico da oficina");
@@ -43,7 +43,7 @@ public final class NexusDistrictsTest {
         f.at(59,2,16,"air","vão de retorno desobstruído");
         for(int side:new int[]{-1,1})for(int row=0;row<3;row++){
             int z=43+8*row;
-            f.at(43+15*side,2,z,new String[]{"raw_iron_block","amethyst_block","raw_gold_block"}[row],"balcão de carga");
+            f.at(43+15*side,2,z,"mineflux:atelier_"+new String[]{"sell","bag","receipt","balance","album","talents"}[row+(side<0?0:3)],"balcão de carga");
             for(int h=1;h<=2;h++)f.at(43+12*side,h,z,"air","acesso ao balcão");
         }
         // O curador encontra o visitante antes dos expositores; nenhum dos lados é parede de cartas.
@@ -51,7 +51,7 @@ public final class NexusDistrictsTest {
         f.at(curator.x(),curator.y()-HubLayout.FLOOR,curator.z(),"air","vão de atendimento do curador");
         for(var stand:br.com.mineflux.core.ArcanaPavilion.drawStands()){
             f.at(stand.x(),2,stand.z(),"mineflux:flux_reinforced_frame","base do pedestal de sorteio");
-            f.at(stand.x(),3,stand.z(),stand.z()==8?"amethyst_block":"calcite","marcador do pedestal");
+            f.at(stand.x(),3,stand.z(),"mineflux:atelier_oracle_"+((12-stand.z())/4),"marcador do pedestal");
             f.at(stand.approachX(),2,stand.z(),"air","face do pedestal acessível");
             f.at(stand.x(),3,stand.z()+1,"air","pedestais separados por vão livre");
         }

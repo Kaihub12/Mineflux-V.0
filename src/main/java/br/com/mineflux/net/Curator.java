@@ -215,6 +215,8 @@ public final class Curator {
         FluxCard card=action==CardAlbum.Action.OPEN?FluxCard.EXPANSION:FluxCard.byId(album.pending().get(slot));
         CardAlbum.Change change = change(player, profile, action, card, album.revision());
         if (change.album() != album) {
+            var stand=br.com.mineflux.core.ArcanaPavilion.drawStands().get(slot);
+            br.com.mineflux.registry.ServiceBlock.engage(player.serverLevel(),stand.x(),stand.y()+1,stand.z());
             player.getPersistentData().putLong("minefluxWallRevealUntil", now + ArcanaPedestalFlow.REVEAL_TICKS);
             if (action == CardAlbum.Action.CHOOSE) {
                 boolean equipped = change.album().equipped(card) > album.equipped(card);

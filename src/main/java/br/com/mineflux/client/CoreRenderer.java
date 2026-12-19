@@ -39,6 +39,8 @@ final class CoreRenderer {
         }
         ARRIVAL.update(level.getGameTime(),radialSquared(player.getX(),player.getZ()),
                 player.getY()-HubLayout.FLOOR,intensity(mc),ImpactEffects.nexusMotion());
+        if(ImpactEffects.nexusMotion() && !mc.isPaused())
+            NexusGarden.tick(level,player,intensity(mc),ARRIVAL.phase(level.getGameTime(),0));
     }
 
     static void render(RenderLevelStageEvent event) {
