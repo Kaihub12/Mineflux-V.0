@@ -1,3 +1,7 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+Testar a chegada à Árvore da Vida a pé em janela 720p, com distância curta de renderização e movimento normal/reduzido. Conferir o mesmo percurso em mundo novo e cópia migrada antes de integrar.
+
 ## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
 
 Validar os nomes novos em NPCs, placas, menus e dicas no cliente a 720p, e alternar entre português e inglês sem trocar o idioma global do Minecraft.

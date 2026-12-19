@@ -48,7 +48,12 @@ public final class LivingNexusCanopyTest {
                 var p=new P(x,y,z);
                 if(tree.containsKey(p)) actual.put(p,s);
             });
-            check(tree.equals(actual),"Árvore incompleta no gerador usado pelo jogo");
+            var expected=new HashMap<>(tree);
+            LivingNexusCanopy.buildCourt((x,y,z,s)->{
+                var p=new P(x,y,z);
+                if(expected.containsKey(p))expected.put(p,s);
+            });
+            check(expected.equals(actual),"Árvore incompleta no gerador usado pelo jogo");
         }
         var second=new LinkedHashMap<P,String>();
         LivingNexusCanopy.build((x,y,z,s)->second.put(new P(x,y,z),s));

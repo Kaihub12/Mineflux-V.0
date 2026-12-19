@@ -1,3 +1,7 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+A Árvore da Vida reage à aproximação: um único cubo âmbar desce, um pulso percorre as raízes no piso e uma bacia de água rasa fica sob a copa. Efeitos são locais; use cópia do mundo para testar o layout 38.
+
 ## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
 
 A candidata **Nexus Vivo** usa nomes de função no jogo: Mestre das Cartas, Comprador de Minérios, Mestra da Oficina, Encarregado das Minas e Mentora de Talentos. PT-BR segue padrão; English continua disponível no menu do mod.

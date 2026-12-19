@@ -31,6 +31,42 @@ public final class LivingNexusCanopy {
                 sink.set(ROOT_X+p.x, p.y, ROOT_Z+p.z, "minecraft:"+id));
     }
 
+    /** Raízes no piso, sem erguer degrau na faixa de circulação. A bacia tem
+     * água contida em lajes, com bordas maciças, sem cascata de fluido. */
+    public static void buildCourt(HubLayout.Sink sink){
+        var tree=new LivingNexusCanopy();
+        tree.rootCourt();
+        tree.shape.forEach((p,id)->sink.set(ROOT_X+p.x,p.y,ROOT_Z+p.z,"minecraft:"+id));
+    }
+    private void rootCourt(){
+        int i=0;
+        for(int[] p:TreeArrival.ROOT_PATH){
+            set(p[0]-ROOT_X,64,p[1]-ROOT_Z,i++%5==2?WORN:BARK);
+        }
+        // Abertura na antiga mureta: dois blocos de largura, com piso suportado.
+        for(int z=4;z<=5;z++){
+            set(-3,65,z,"moss_carpet");
+            for(int x=-3;x<=0;x++) set(x,64,z,(x==-3||z==5)?WORN:MOSS);
+        }
+        set(-3,66,5,"air"); // Só o bloco acima do segundo acesso.
+        for(int x=-2;x<=0;x++){
+            set(x,64,6,BARK);
+            set(x,65,6,ROOT);
+        }
+        trace(ROOT,-2,64,2, -4,64,3, -6,64,4, -7,64,6, -9,64,7);
+        trace(WORN,-1,64,-2, -4,64,-3, -6,64,-4, -8,64,-4);
+        trace(BARK,3,65,3, 6,64,4, 7,63,5, 8,61,6, 8,58,7);
+        trace(ROOT,6,64,-2, 8,63,-3, 9,61,-4, 9,58,-4);
+        trace(WORN,4,63,5, 6,61,6, 7,59,7, 7,56,8);
+        for(int x=3;x<=7;x++) for(int z=-1;z<=3;z++){
+            boolean bank=x==3||x==7||z==-1||z==3;
+            if(bank) around(x,65,z,(x+z)%3==0?ROOT:MOSS);
+            else set(x,64,z,"prismarine_slab[type=bottom,waterlogged=true]");
+            if(bank) set(x,64,z,(x+z)%3==0?BARK:MOSS);
+            else set(x,63,z,(x+z)%3==0?LIGHT:"prismarine");
+        }
+    }
+
     private void set(int x, int y, int z, String id) { shape.put(new Cell(x,y,z), id); }
     private void around(int x, int y, int z, String id) { shape.putIfAbsent(new Cell(x,y,z), id); }
     private static int grain(int x, int y, int z) {

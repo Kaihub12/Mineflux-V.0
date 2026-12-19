@@ -1,3 +1,9 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+- Raízes cruzam juntas das lajotas, entram na rocha e descem da borda. Bacia rasa contida e folhas esparsas sob a copa.
+- Um único cubo desce à chegada e o pulso se move da árvore pelo piso. Sem efeitos em loop por permanência.
+- Layout 38, migração conservadora com instantâneo do layout 37.
+
 ## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
 
 - Troca de jargões e nomes vagos em PT-BR: Mestre das Cartas, Pavilhão das Cartas, Baralho, Conjuntos salvos e Preparação da Mina.

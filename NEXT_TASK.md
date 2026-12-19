@@ -1,3 +1,7 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+Entre em um mundo de teste, siga a ponte da praça, aproxime-se da árvore a pé e observe o cubo e as raízes. Saia e volte; repetir em movimento reduzido confirma que o cenário permanece legível sem animação. Use cópia de save para verificar a atualização.
+
 ## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
 
 Em um mundo descartável, confirme que o Mestre das Cartas abre o Álbum, que o pedestal sorteia cartas, e que os mesmos nomes aparecem no Guia e no HUD. Repita em inglês. Não há migração de layout entre as duas candidatas.

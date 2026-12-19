@@ -1,5 +1,6 @@
 package br.com.mineflux.client;
 import br.com.mineflux.core.NexusMotion;
+import br.com.mineflux.core.TreeArrival;
 import br.com.mineflux.hub.HubManager;
 import java.util.*;
 import net.minecraft.client.Minecraft;
@@ -11,15 +12,21 @@ import net.minecraft.world.entity.EntityType;
 /** Displays locais não persistentes, sem tráfego de entidade adicional ou colisão. */
 final class NexusLiving {
     private static ClientLevel level;
+    private static final TreeArrival arrival=new TreeArrival();
+    static int treeAge(long tick){return arrival.age(tick);}
     private static final Map<String,List<Display.BlockDisplay>> active=new HashMap<>();
     private static final Map<String,Display.ItemDisplay> rotors=new HashMap<>();
-    static void clear(){for(var d:rotors.values())d.discard();rotors.clear();for(var list:active.values())for(var d:list)d.discard();active.clear();level=null;}
+    static void clear(){arrival.reset();for(var d:rotors.values())d.discard();rotors.clear();for(var list:active.values())for(var d:list)d.discard();active.clear();level=null;}
     static void tick(Minecraft mc){
         if(mc.level!=level){clear();level=mc.level;}
         if(level==null||mc.player==null||level.dimension()!=HubManager.HUB){clear();return;}
         boolean animate=ImpactEffects.nexusMotion();
         boolean fine=ImpactEffects.intensity()>0 && mc.options.particles().get()!=net.minecraft.client.ParticleStatus.MINIMAL;
-        double tick=level.getGameTime();
+        long tick=level.getGameTime();
+        var seed=NexusMotion.AMBER_SEED;
+        if(animate && fine && level.hasChunk((int)Math.floor(seed.x()/16),(int)Math.floor(seed.z()/16)))
+            arrival.update(tick,mc.player.distanceToSqr(seed.x(),66,seed.z()));
+        else arrival.reset();
         for(var r:br.com.mineflux.core.NexusRotors.ALL){
             var d=rotors.get(r.id());
             if(!br.com.mineflux.core.NexusMaintenance.visibleTrack(mc.player.distanceToSqr(r.x(),r.y(),r.z()),d!=null)){
@@ -54,9 +61,9 @@ final class NexusLiving {
                 float s=(float)t.size();
                 var tr=new com.mojang.math.Transformation(new org.joml.Vector3f(-s/2,-s/2,-s/2),null,new org.joml.Vector3f(s,s,s),null);
                 tag.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,tr).getOrThrow());
-                d.load(tag);d.setId(-d.getId());var p=NexusMotion.pose(t,i,tick);d.setPos(p.x(),p.y(),p.z());level.addEntity(d);list.add(d);
+                d.load(tag);d.setId(-d.getId());var p=t==NexusMotion.AMBER_SEED?TreeArrival.seed(tick,arrival.age(tick)):NexusMotion.pose(t,i,tick);d.setPos(p.x(),p.y(),p.z());level.addEntity(d);list.add(d);
             }active.put(t.name(),list);}
-            for(int i=0;i<list.size();i++){var p=NexusMotion.pose(t,i,tick);list.get(i).setPos(p.x(),p.y(),p.z());}
+            for(int i=0;i<list.size();i++){var p=t==NexusMotion.AMBER_SEED?TreeArrival.seed(tick,arrival.age(tick)):NexusMotion.pose(t,i,tick);list.get(i).setPos(p.x(),p.y(),p.z());}
         }
     }
     private NexusLiving(){}

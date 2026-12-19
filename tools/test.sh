@@ -7,7 +7,7 @@ javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tools/MineRoundViewportTest.java tools/NexusHudSpaceTest.java tools/ProgressStripTest.java tools/LivingNexusSignsTest.java tools/LivingNexusCanopyTest.java tools/LivingNexusMotionTest.java tools/LivingArchitectureTest.java tools/PortalFieldworkTest.java
 java -cp "$OUT" InterfaceLanguageTest
 mkdir -p "$OUT/mineflux/maps"
-cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34,35,36}.b64 "$OUT/mineflux/maps/"
+cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34,35,36,37}.b64 "$OUT/mineflux/maps/"
 java -cp "$OUT" CoreTest "$@"
 java -cp "$OUT" NexusBloomTest
 java -cp "$OUT" ArcanaSim
@@ -65,5 +65,7 @@ java -cp "$OUT" ProgressStripTest
 java -cp "$OUT" LivingNexusSignsTest
 java -cp "$OUT" LivingNexusCanopyTest
 java -cp "$OUT" LivingNexusMotionTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/TreeArrivalTest.java
+java -cp "$OUT" TreeArrivalTest
 java -cp "$OUT" br.com.mineflux.core.LivingArchitectureTest
 java -cp "$OUT" br.com.mineflux.core.PortalFieldworkTest

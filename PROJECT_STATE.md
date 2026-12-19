@@ -1,3 +1,7 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+A candidata 0.36.0-living.3 registra o layout 37 exato antes de migrar para 38. A geometria muda só na praça da árvore. Reação local, sem blocos atualizados por proximidade, pacotes extras, inimigos ou recompensa. Preserva economia e interiores de minas. Aceite visual e FPS pendentes.
+
 ## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
 
 Revisão só de textos em PT-BR: NPCs, setores, estações, chaves, suportes, Guias, HUD e telas. Nenhum ID, protocolo, economia ou geometria alterado. Layout permanece 37. Nomes antigos gravados em displays de versões anteriores não são reescritos.

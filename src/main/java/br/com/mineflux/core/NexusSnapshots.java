@@ -10,6 +10,7 @@ import java.util.zip.GZIPInputStream;
 public final class NexusSnapshots {
     static final int HALF=128, SIDE=257, HEIGHT=128, LENGTH=SIDE*SIDE*HEIGHT;
     private static final String AIR="minecraft:air";
+    private static final String SHA37="60d2fa6fb0b70981d5fc78da328e40bd17a43e6a59fee93365796c5abfca7b45";
     private static final String SHA29="9e6adaf66580ac24588734c3ab0383916ce28337e63e243e2275a86788784807";
     private static final String SHA30="9eed5dd475a3af1a38a43efbeb5539f4a1beca7a7a64f18ecfbf603bf00dfb25";
     private static final String SHA31="b1eb5849683cebdacf3dcf1301dfa620d84a28559832947def989da5000fc999";
@@ -20,6 +21,7 @@ public final class NexusSnapshots {
     private static final String SHA34="7934c3d4f3e3726ba3b4670c6129752c1e4147e38c29f8c0f8ba52843f7bf2d6";
     @FunctionalInterface public interface Delta { void change(int x,int y,int z,String before,String after); }
     private record Grid(List<String> states,byte[] data) {}
+    private static final class V37 { static final Grid GRID=load(37,SHA37); }
     private static final class V29 { static final Grid GRID=load(29,SHA29); }
     private static final class V30 { static final Grid GRID=load(30,SHA30); }
     private static final class V31 { static final Grid GRID=load(31,SHA31); }
@@ -38,6 +40,7 @@ public final class NexusSnapshots {
             case 34 -> V34.GRID;
             case 35 -> V35.GRID;
             case 36 -> V36.GRID;
+            case 37 -> V37.GRID;
             default -> throw new IllegalArgumentException("Versão sem retrato do Nexus: "+version);
         };
     }
