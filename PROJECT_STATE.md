@@ -2,7 +2,7 @@
 
 Terceira etapa cumulativa, após Rota de Extração. A comparação de ferramentas explicita quando avalia só a ferramenta e os módulos. No Curador a prévia de preset usa a validação do servidor e não salva, gasta nem equipa por si. Os valores de mochila da próxima rodada não substituem os que constam em um recibo histórico. Não são estimativas de mineração por minuto. O protocolo 26 transporta prévias sem mudar o formato dos dados persistentes. Consulte o [roteiro de investimento](docs/INVESTIMENTO_027_QA.md) e a [orientação após a venda](docs/PREPARACAO_NO_NEXUS.md).
 
-O gate checa código, geo/economia anteriores, pacote e migrações. Legibilidade, navegação, controles e diferenças percebidas em partida continuam dependentes de inspeção no cliente NeoForge gráfico. Nenhum save pessoal foi lido ou editado.
+A primeira CI detectou uma variável duplicada ao preparar os ícones da Oficina. O nome foi corrigido sem alterar a regra de comparação. O gate checa código, geo/economia anteriores, pacote e migrações. Legibilidade, navegação, controles e diferenças percebidas em partida continuam dependentes de inspeção no cliente NeoForge gráfico. Nenhum save pessoal foi lido ou editado.
 
 ## 0.26.0 — Rota de Extração (2026-12-18)
 

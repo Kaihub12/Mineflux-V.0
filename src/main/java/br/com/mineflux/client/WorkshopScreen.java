@@ -74,8 +74,8 @@ final class WorkshopScreen extends Screen {
         }
         icons.clear();
         for (Gear gear : Gear.values()) {
-            int rank = state.loadout().level(gear);
-            icons.put(gear, EvolvingTool.display(gear, Math.max(1, rank)));
+            int iconRank = state.loadout().level(gear);
+            icons.put(gear, EvolvingTool.display(gear, Math.max(1, iconRank)));
             button(8, row(gear), 100, t(gear.id + ".short"), () -> {
                 viewed = gear;
                 rebuildWidgets();
