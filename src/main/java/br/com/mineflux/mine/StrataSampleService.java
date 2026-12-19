@@ -44,23 +44,38 @@ public final class StrataSampleService {
         return StrataSample.read(round, tag.getString("round"), tag.getInt("bands"));
     }
 
-    /** Executado após a coleta oficial, com o ID do BLOCO alvo, não o ID de uma recompensa. */
-    public static void collect(ServerPlayer player, String roundId, BlockPos pos, int accepted,
+    static void announceStart(ServerPlayer player, MiningRound round) {
+        var band = StrataSample.nextMissingBand(status(player, round));
+        if (band != null) player.displayClientMessage(
+                Component.translatable("contract.mineflux.strata.started", band.minY(), band.maxY()), true);
+    }
+
+    /** Executado após a coleta oficial. Devolve só transições efetivas para compor um único aviso. */
+    static int collect(ServerPlayer player, String roundId, BlockPos pos, int accepted,
                                boolean manual, String blockId) {
         if (!manual || accepted <= 0 || !StrataSample.isNativeOre(blockId)
-                || !MineManager.inMines(player) || player.isCreative() || player.isSpectator()) return;
+                || !MineManager.inMines(player) || player.isCreative() || player.isSpectator()) return StrataSample.NONE;
         var chamber = MineManager.chamber(player);
         if (chamber == null || chamber.mine() != MineLayout.Mine.IRON
-                || !chamber.contains(player) || !chamber.mineable(pos)) return;
+                || !chamber.contains(player) || !chamber.mineable(pos)) return StrataSample.NONE;
         var round = Profile.of(player).round();
-        if (!round.active() || !round.id().equals(roundId)) return;
+        if (!round.active() || !round.id().equals(roundId)) return StrataSample.NONE;
         int current = status(player, round);
         int next = StrataSample.collect(current, pos.getY(), true, accepted, true);
-        if (next == current) return;
+        if (next == current) return StrataSample.NONE;
         write(player, persisted(player), roundId, next);
-        player.displayClientMessage(Component.translatable(
-                StrataSample.complete(next) ? "contract.mineflux.strata.seal" : "contract.mineflux.strata.progress",
-                StrataSample.count(next)), true);
+        return next;
+    }
+
+    static Component progressNotice(int next) {
+        if (StrataSample.complete(next)) return Component.translatable("contract.mineflux.strata.sealed");
+        var band = StrataSample.nextMissingBand(next);
+        return Component.translatable("contract.mineflux.strata.next", StrataSample.count(next), band.minY(), band.maxY());
+    }
+
+    static Component shortNotice(int next) {
+        return StrataSample.complete(next) ? Component.translatable("contract.mineflux.strata.seal")
+                : Component.translatable("contract.mineflux.strata.progress", StrataSample.count(next));
     }
 
     private StrataSampleService() {}

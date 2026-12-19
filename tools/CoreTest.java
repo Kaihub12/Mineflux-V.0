@@ -416,6 +416,16 @@ public class CoreTest {
         check(!vein.offered(crystal, 0, warning), "desafio exclusivo do Ferro");
         check(vein.accept(round, 1_000, 240, warning) && !vein.accept(round, 1_001, 241, warning),
                 "opt-in aceito apenas uma vez");
+        check(!vein.announcePulse(warning) && !vein.announcePulse(anotherZone)
+                && vein.announcePulse(pulse) && !vein.announcePulse(pulse),
+                "aceitar antes do pulso instrui uma vez, só quando abre na zona certa");
+        var direct = new br.com.mineflux.core.FerroUnstableVein(round.id());
+        check(direct.accept(round, 1_000, 320, pulse) && !direct.announcePulse(pulse),
+                "aceitar no pulso já informa a ação inicial sem duplicar o aviso");
+        var firstHit = new br.com.mineflux.core.FerroUnstableVein(round.id());
+        check(firstHit.accept(round, 1_000, 240, warning)
+                && firstHit.ore(round, round.id(), 4_000, 320, pulse, -5, -5, 41L, true, 1)
+                && !firstHit.announcePulse(pulse), "aviso atrasado não substitui avanço de uma coleta");
         check(!vein.ore(round, round.id(), 3_000, 300, warning, -5, -5, 1L, true, 1)
                 && !vein.ore(round, "obsoleto", 4_000, 320, pulse, -5, -5, 1L, true, 1)
                 && !vein.ore(round, round.id(), 4_000, 320, anotherZone, -5, -5, 1L, true, 1)

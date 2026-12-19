@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Rota de Extração (2026-12-18)
+
+No Ferro, entre sem contrato, minere até sobrar pouco espaço e compare o HUD ao chegar perto do prazo. Depois faça uma Veia e uma Amostra em rodadas separadas; compare a saída física e o atalho, sem confundir o valor da coleta com o bônus da Veia ou o selo da Amostra. Veja se as instruções continuam legíveis com escala pequena, sem depender de cor. Só depois leve uma cópia de mundo anterior.
+
 ## Próxima tarefa ativa — validar a primeira expedição (2026-12-18)
 
 Em mundo novo, abra o Guia sem digitar comandos. Encontre Ferro, complete uma rodada e retorne à doca; confira o recibo antes e depois de vender. Repita com a Veia e compare saída física e atalho. No Pavilhão, confira indicação e estado de cada pedestal em uma primeira visita e após reabrir uma escolha pendente. Teste com teclado, escala de interface pequena e uma cópia de mundo antigo.

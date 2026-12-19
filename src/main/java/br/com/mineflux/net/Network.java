@@ -88,13 +88,17 @@ public final class Network {
     public record MineState(MiningRound round, int secondsLeft, int resetLeft, int tier, int capacity,
                             long upgradeCost, Map<String, Long> prices, List<Long> unlockCosts, String deckBonus,
                             int dynamicPhase, int dynamicZone, int dynamicSeconds, boolean open,
-                            int strataSample) implements CustomPacketPayload {
+                            int strataSample, int veinStatus, int chamberX, int veinZone) implements CustomPacketPayload {
         public static final Type<MineState> TYPE = new Type<>(MineFlux.id("mine_state"));
         public static final StreamCodec<FriendlyByteBuf, MineState> CODEC =
                 StreamCodec.of((buf, state) -> state.write(buf), MineState::read);
 
         public MineState {
             if (!br.com.mineflux.core.StrataSample.active(strataSample)) strataSample = 0;
+            if (!round.active() || veinStatus < 0
+                    || veinStatus > br.com.mineflux.core.FerroUnstableVein.HUD_STABILIZED) veinStatus = 0;
+            if (!round.active()) chamberX = Integer.MIN_VALUE;
+            if (veinStatus < br.com.mineflux.core.FerroUnstableVein.HUD_IN_PROGRESS || veinZone < 0 || veinZone > 3) veinZone = -1;
         }
 
         private void write(FriendlyByteBuf buf) {
@@ -129,6 +133,9 @@ public final class Network {
             buf.writeVarInt(dynamicSeconds);
             buf.writeBoolean(open);
             buf.writeVarInt(strataSample);
+            buf.writeVarInt(veinStatus);
+            buf.writeVarInt(chamberX);
+            buf.writeVarInt(veinZone);
         }
 
         private static MineState read(FriendlyByteBuf buf) {
@@ -158,7 +165,8 @@ public final class Network {
                     progression,synergy,activeSynergy,exitBonus);
             return new MineState(round, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                     buf.readVarInt(), buf.readVarLong(), prices, costs, buf.readUtf(64),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt());
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt(), buf.readVarInt());
         }
 
         @Override
@@ -289,7 +297,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("24");
+        PayloadRegistrar registrar = event.registrar("25");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);

@@ -41,6 +41,23 @@ public final class StrataSampleTest {
             check(next == (StrataSample.STARTED | expected), "fronteira da faixa " + d);
         }
 
+        for (int mask = 0; mask <= 7; mask++) {
+            int selected = StrataSample.STARTED | mask;
+            var next = StrataSample.nextMissingBand(selected);
+            if (mask == 7) check(next == null, "contrato completo não sugere outra faixa");
+            else {
+                int firstMissing = Integer.numberOfTrailingZeros(~mask & 7);
+                check(next.equals(new StrataSample.Band(61 - firstMissing * 4, 64 - firstMissing * 4)),
+                        "intervalo preciso da primeira faixa em aberto " + mask);
+                check(StrataSample.collect(selected, next.minY(), true, 1, true)
+                                == StrataSample.collect(selected, next.maxY(), true, 1, true)
+                        && StrataSample.count(StrataSample.collect(selected, next.minY(), true, 1, true))
+                                == StrataSample.count(selected) + 1, "a faixa sugerida resolve a mesma lacuna " + mask);
+            }
+        }
+        check(StrataSample.nextMissingBand(StrataSample.NONE) == null && StrataSample.nextMissingBand(16) == null,
+                "estado sem opt-in ou inválido não gera instrução");
+
         int deep = StrataSample.collect(state, floor - 11, true, 4, true);
         int top = StrataSample.collect(deep, floor, true, 2, true);
         int done = StrataSample.collect(top, floor - 4, true, 1, true);

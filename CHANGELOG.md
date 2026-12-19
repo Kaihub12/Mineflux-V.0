@@ -1,3 +1,10 @@
+## 0.26.0 — Rota de Extração (2026-12-18)
+
+- O HUD avisa quando o tempo de rodada está curto, a mochila efetiva lotou ou a Veia já pode render bônus. Distingue o progresso da Amostra do prêmio da Veia. A margem de 12 segundos é um aviso, não uma estimativa de trajeto.
+- A orientação usa a câmara atual e o alvo da rodada, incluindo a saída física. H, Guia e recibo oferecem opções de saída antes de encerrar; voltar à mina não encerra nem vende. O pedido manual fica vinculado à rodada mostrada.
+- A Veia e a Amostra dão retorno sobre qual ação falta, sem prometer valores ou esconder a coleta base. Geometria, pagamentos e formato do save mantidos.
+- O protocolo passa a 25; no multiplayer, atualize cliente e servidor juntos.
+
 ## 0.25.0 — Primeira Expedição (2026-12-18)
 
 - O Guia mostra a próxima parada conforme a dimensão e o estado da rodada; o minimapa diferencia ida ao Ferro de retorno à doca com traço e marca próprios.

@@ -122,7 +122,7 @@ public final class MigrationSmoke {
         require(seen.size()>=40,"paleta da mina não exercitada");
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MINE_STATES_OK "+seen.size());
     }
-    /** Exercita o pacote real do recibo com os dois novos campos na mesma mensagem. */
+    /** Exercita no codec NeoForge tanto o estado vivo da Veia como o recibo final. */
     private static void checkRoundWire(){
         var prices=br.com.mineflux.core.Economy.PRICES;
         var old=new br.com.mineflux.core.MiningRound("smoke",0,0,30_000,64,1,1,
@@ -135,20 +135,25 @@ public final class MigrationSmoke {
         }
         require(br.com.mineflux.core.StrataSample.complete(complete),"fixture de estratos não concluiu as três faixas");
         for(int contract:new int[]{br.com.mineflux.core.StrataSample.NONE,started,complete}){
-            long bonus=contract==complete?br.com.mineflux.core.FerroUnstableVein.BONUS:0;
-            var completed=old.finish(19_000,prices,bonus);
-            var sample=new br.com.mineflux.net.Network.MineState(completed,0,0,1,64,100,prices,
-                    costs,"",0,0,0,true,contract);
-            var buffer=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-            try{
-                br.com.mineflux.net.Network.MineState.CODEC.encode(buffer,sample);
-                var received=br.com.mineflux.net.Network.MineState.CODEC.decode(buffer);
-                require(buffer.readableBytes()==0 && received.strataSample()==contract
-                        && received.round().exitBonus()==bonus && received.round().payout()==completed.payout()
-                        && received.round().resources().equals(completed.resources())
-                        && received.open(),"pacote de recibo não preservou coleta/veia/estratos: esperado "+contract+"/"+bonus
-                                +", recebido "+received.strataSample()+"/"+received.round().exitBonus());
-            }finally{buffer.release();}
+            for(int vein=0;vein<=br.com.mineflux.core.FerroUnstableVein.HUD_STABILIZED;vein++){
+                boolean active=vein!=0;
+                long bonus=!active && contract==complete?br.com.mineflux.core.FerroUnstableVein.BONUS:0;
+                var snapshot=active?old:old.finish(19_000,prices,bonus);
+                var sample=new br.com.mineflux.net.Network.MineState(snapshot,active?11:0,0,1,64,100,prices,
+                        costs,"",0,0,0,true,contract,vein,active?1024:Integer.MIN_VALUE,vein>=2?3:-1);
+                var buffer=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+                try{
+                    br.com.mineflux.net.Network.MineState.CODEC.encode(buffer,sample);
+                    var received=br.com.mineflux.net.Network.MineState.CODEC.decode(buffer);
+                    require(buffer.readableBytes()==0 && received.strataSample()==contract && received.veinStatus()==vein
+                            && received.round().exitBonus()==bonus && received.round().payout()==snapshot.payout()
+                            && received.round().active()==active && received.secondsLeft()==(active?11:0)
+                            && received.chamberX()==(active?1024:Integer.MIN_VALUE) && received.veinZone()==(vein>=2?3:-1)
+                            && received.round().resources().equals(snapshot.resources())
+                            && received.open(),"pacote de recibo não preservou coleta/veia/estratos: esperado "+contract+"/"+bonus
+                                    +", recebido "+received.strataSample()+"/"+received.round().exitBonus());
+                }finally{buffer.release();}
+            }
         }
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_ROUND_WIRE_OK");
     }

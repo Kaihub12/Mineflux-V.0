@@ -164,6 +164,7 @@ public final class MineManager {
         PowerState.send(player, id, chamber.powers());
         // A assinatura é individual, sem tocar novamente ao regenerar o poço.
         MineArrival.play(player, chamber.mine());
+        if (strataSample) StrataSampleService.announceStart(player, round);
     }
 
     private static boolean occupied(Map<UUID, Chamber> active, int x) {
@@ -210,7 +211,6 @@ public final class MineManager {
         Profile.save(player,awarded);
         show(player, false);
         if (result.used() == result.capacity()) {
-            hint(player, "bag_full");
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.8F, 0.9F);
         } else {
             player.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.22F, 1.4F);
@@ -298,7 +298,14 @@ public final class MineManager {
                 var zone = Component.translatable(MineDynamics.zoneNameKey(state.zone()));
                 String mine = br.com.mineflux.core.MineTheme.of(chamber.mine()).key;
                 String phase = state.phase() == MineDynamics.Phase.WARNING ? "warning" : "active";
-                if (vein != null && vein.offered(Profile.of(player).round(), System.currentTimeMillis(), state)) {
+                var round = Profile.of(player).round();
+                boolean guidingVein = vein != null && (vein.phase() == FerroUnstableVein.Phase.STABILIZED
+                        || (vein.phase() == FerroUnstableVein.Phase.STABILIZING && vein.zone() == state.zone()));
+                if (guidingVein) {
+                    // A abertura do pulso não deve apagar progresso ou o aviso da saída física.
+                    if (vein.announcePulse(state) && round.used() < round.capacity())
+                        hint(player, "vein_started", FerroUnstableVein.ORE_BLOCKS, zone);
+                } else if (vein != null && vein.offered(round, System.currentTimeMillis(), state)) {
                     hint(player, "vein_offer", zone, Economy.abbreviated(FerroUnstableVein.BONUS));
                 } else {
                     hint(player, "dynamic." + mine + "." + phase, zone, state.secondsRemaining());
@@ -339,27 +346,41 @@ public final class MineManager {
                 || player.distanceToSqr(target.getX()+.5,target.getY()+.5,target.getZ()+.5)>36
                 || !validLoan(player, player.getMainHandItem())) return false;
         long gameTick = player.serverLevel().getGameTime();
-        if (!chamber.vein().accept(Profile.of(player).round(), System.currentTimeMillis(),
-                gameTick, chamber.dynamics().state(gameTick))) return false;
-        hint(player, "vein_started", FerroUnstableVein.ORE_BLOCKS,
-                Component.translatable(MineDynamics.zoneNameKey(chamber.vein().zone())));
+        var state = chamber.dynamics().state(gameTick);
+        if (!chamber.vein().accept(Profile.of(player).round(), System.currentTimeMillis(), gameTick, state)) return false;
+        var zone = Component.translatable(MineDynamics.zoneNameKey(chamber.vein().zone()));
+        if (state.phase() == MineDynamics.Phase.WARNING) hint(player, "vein_waiting", zone);
+        else hint(player, "vein_started", FerroUnstableVein.ORE_BLOCKS, zone);
+        show(player, false);
         return true;
     }
 
-    static void recordVeinOre(ServerPlayer player, String roundId, BlockPos position, boolean manualOre, int accepted) {
+    static Component recordVeinOre(ServerPlayer player, String roundId, BlockPos position, boolean manualOre, int accepted) {
         Chamber chamber = chamber(player);
-        if (chamber == null || chamber.vein() == null || !manualOre) return;
+        if (chamber == null || chamber.vein() == null || !manualOre) return null;
         long gameTick = player.serverLevel().getGameTime();
         var vein = chamber.vein();
-        if (vein.ore(Profile.of(player).round(), roundId, System.currentTimeMillis(), gameTick,
+        var round = Profile.of(player).round();
+        if (!vein.ore(round, roundId, System.currentTimeMillis(), gameTick,
                 chamber.dynamics().state(gameTick), position.getX() - chamber.x(), position.getZ(),
-                position.asLong(), manualOre, accepted)) {
-            if (vein.phase() == FerroUnstableVein.Phase.STABILIZED) {
-                hint(player, "vein_stable", Economy.abbreviated(FerroUnstableVein.BONUS));
-            } else {
-                hint(player, "vein_progress", vein.progress(), FerroUnstableVein.ORE_BLOCKS);
-            }
-        }
+                position.asLong(), manualOre, accepted)) return null;
+        if (vein.phase() == FerroUnstableVein.Phase.STABILIZED || round.used() >= round.capacity())
+            return fullBagNotice(vein.phase());
+        return Component.translatable("msg.mineflux.vein_progress", vein.progress(), FerroUnstableVein.ORE_BLOCKS,
+                Component.translatable(MineDynamics.zoneNameKey(vein.zone())));
+    }
+
+    private static Component fullBagNotice(FerroUnstableVein.Phase vein) {
+        if (vein == FerroUnstableVein.Phase.STABILIZED)
+            return Component.translatable("msg.mineflux.vein_stable", Economy.abbreviated(FerroUnstableVein.BONUS));
+        if (vein == FerroUnstableVein.Phase.STABILIZING)
+            return Component.translatable("msg.mineflux.vein_bag_full");
+        return Component.translatable("msg.mineflux.bag_full");
+    }
+
+    static Component fullBagNotice(ServerPlayer player) {
+        var chamber = chamber(player);
+        return fullBagNotice(chamber == null || chamber.vein() == null ? null : chamber.vein().phase());
     }
 
     /** Nunca chamado pelo menu: o servidor confirma o ponto físico no instante do fechamento. */
@@ -464,7 +485,7 @@ public final class MineManager {
         }
 
         if (round.used() >= round.capacity()) {
-            hint(player, "bag_full");
+            player.displayClientMessage(fullBagNotice(player), true);
             return;
         }
         if (power == ActivePower.COSMIC_SACRIFICE) {
@@ -604,13 +625,17 @@ public final class MineManager {
             var aspect=chamber.powers().aspect;
             deckBonus="!"+aspect.card.id()+"|"+aspect.remaining(System.currentTimeMillis());
         }
+        boolean inChamber = round.active() && chamber != null && inMines(player) && chamber.contains(player);
+        int veinStatus = !inChamber || chamber.vein() == null ? FerroUnstableVein.HUD_NONE
+                : chamber.vein().hudStatus(round, System.currentTimeMillis(), player.serverLevel().getGameTime(), dynamic);
         PacketDistributor.sendToPlayer(player, new Network.MineState(
                 round, round.secondsLeft(System.currentTimeMillis() + (chamber == null ? 0
                         : chamber.powers().cosmic.freezeRemaining(System.currentTimeMillis()))), reset, profile.tier(),
                 round.exists()?round.capacity():capacity(profile), MiningConfig.upgradeCost(profile.tier()),
                 MiningConfig.prices(), java.util.Arrays.stream(Mine.values()).map(MiningConfig::unlockCost).toList(),
                 deckBonus, dynamic.phase().ordinal(), dynamic.zone(), dynamic.secondsRemaining(), open,
-                StrataSampleService.status(player, round)));
+                StrataSampleService.status(player, round), veinStatus, inChamber ? chamber.x() : Integer.MIN_VALUE,
+                veinStatus >= FerroUnstableVein.HUD_IN_PROGRESS ? chamber.vein().zone() : -1));
     }
 
     static void hint(ServerPlayer player, String key, Object... args) {

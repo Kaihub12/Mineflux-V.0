@@ -1,4 +1,5 @@
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.ProgressionCatalog;
@@ -13,6 +14,20 @@ public final class ReceiptJourneyTest {
         var filled=live.collect(Map.of("minecraft:raw_iron",7),15_000);
         var pending=filled.finish(30_000,Economy.PRICES);
         require(pending.payout()==42&&pending.pending(),"payout de referência mudou");
+        var bonus = filled.finish(30_000, Economy.PRICES, FerroUnstableVein.BONUS);
+        var expired = filled.finish(60_000, Economy.PRICES, FerroUnstableVein.BONUS);
+        require(pending.resources().equals(filled.resources()) && bonus.resources().equals(filled.resources())
+                && expired.resources().equals(filled.resources()),"atalho, saída física e relógio preservam a mesma coleta");
+        require(pending.exitBonus()==0 && expired.exitBonus()==0 && bonus.exitBonus()==FerroUnstableVein.BONUS
+                && expired.payout()==42 && bonus.payout()==66,"somente saída física válida aumenta o recibo de referência");
+        require(ReceiptJourney.finishMatches(live.id(),filled,true),"coleta nova na mesma rodada não trava confirmação");
+        require(!ReceiptJourney.finishMatches("outra",filled,true) && !ReceiptJourney.finishMatches(null,filled,true)
+                && !ReceiptJourney.finishMatches(live.id(),pending,true) && !ReceiptJourney.finishMatches(live.id(),filled,false),
+                "sem atalho para ID trocado, tela sem dados, rodada encerrada ou fora da mina");
+        require(ReceiptJourney.bonusForfeitAcknowledged(false,false)
+                && ReceiptJourney.bonusForfeitAcknowledged(true,true)
+                && !ReceiptJourney.bonusForfeitAcknowledged(false,true),
+                "bônus estabilizado no meio da interação pede escolha explícita");
         int level=ProgressionCatalog.requiredLevelMine(Mine.CRYSTAL.ordinal());
         long price=1739;
         require(ReceiptJourney.showPhysicalExitReminder(live,true),"avisa sobre a saída física na Ferro");
@@ -38,7 +53,7 @@ public final class ReceiptJourneyTest {
         require(ReceiptJourney.destination(sold,true,level,0,price,price)==Destination.CRYSTAL_GALLERY
                 &&ReceiptJourney.destination(sold,true,level,1<<Mine.CRYSTAL.ordinal(),0,price)==Destination.CRYSTAL_GALLERY,
                 "a próxima opção é Galeria do Cristal, nunca compra automática");
-        System.out.println("Fechamento: saída física de Ferro, Doca sem venda, ID/valor do recibo e Galeria do Cristal validados.");
+        System.out.println("Fechamento: coleta intacta por atalho/saída/tempo, bônus da Veia, confirmação e recibo validados.");
     }
     private static void require(boolean okay,String label){if(!okay)throw new AssertionError(label);}
 }

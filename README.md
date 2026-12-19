@@ -1,3 +1,7 @@
+## MineFlux 0.26.0 — Rota de Extração
+
+Na mina, a coleta já feita, o tempo e a saída física passam a orientar a decisão de continuar ou voltar à Doca. Minecraft 1.21.1, NeoForge 21.1 e Java 21. No multiplayer, use 0.26.0 no cliente e no servidor. Veja [como a orientação dentro da mina funciona](docs/ORIENTACAO_DE_MINA.md). Teste primeiro em um mundo novo ou em uma cópia.
+
 ## MineFlux 0.25.0 — Primeira Expedição
 
 A chegada ao Nexus, a primeira rodada e a volta à doca passam a ser explicadas no jogo. A praça, o Pavilhão de Cartas e as oito minas mantêm a geometria da 0.24.0. Consulte o [guia do Nexus](docs/GUIA_DO_NEXUS.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21. Para validar em um mundo antigo, use uma cópia.

@@ -142,13 +142,20 @@ public final class ClientSetup {
         }
         tickFrenzyVisual(mc);
         while (HUB_KEY.consumeClick()) {
-            PacketDistributor.sendToServer(new Network.Action(HubLayout.Sector.PLAZA.ordinal()));
+            if (ExtractionScreen.inMines(mc)) {
+                if (mc.screen == null || mc.screen instanceof MenuScreen || mc.screen instanceof RoundScreen)
+                    ExtractionScreen.open(mc);
+            } else {
+                PacketDistributor.sendToServer(new Network.Action(HubLayout.Sector.PLAZA.ordinal()));
+            }
         }
         while (ROUND_KEY.consumeClick()) {
-            PacketDistributor.sendToServer(new Network.Action(ServerActions.SHOW_ROUND));
+            if (!(mc.screen instanceof ExtractionScreen))
+                PacketDistributor.sendToServer(new Network.Action(ServerActions.SHOW_ROUND));
         }
         while (MENU_KEY.consumeClick()) {
-            mc.setScreen(new MenuScreen(HubLayout.Role.GUIDE));
+            if (!(mc.screen instanceof ExtractionScreen))
+                mc.setScreen(new MenuScreen(HubLayout.Role.GUIDE));
         }
     }
 

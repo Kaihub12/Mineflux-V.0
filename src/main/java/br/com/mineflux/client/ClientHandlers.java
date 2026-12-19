@@ -44,6 +44,9 @@ public final class ClientHandlers {
         mining = next;
         Minecraft mc = Minecraft.getInstance();
         if (next.open()) {
+            // Um pedido antigo de mochila não substitui a confirmação de saída.
+            // Recibos após o encerramento continuam sendo abertos pelo servidor.
+            if (next.round().active() && !started && mc.screen instanceof ExtractionScreen) return;
             openRound = true;
             openRoundWhenReady(mc);
         }

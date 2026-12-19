@@ -1,3 +1,8 @@
+## Rota de Extração — 0.26.0 (2026-12-18)
+
+- Validar em primeira pessoa a decisão de continuar, extrair fisicamente ou encerrar pelo atalho, com a mochila quase cheia e com a Veia ou Amostra ativas.
+- Próximo eixo da atualização cumulativa: deixar comparáveis os benefícios de ferramentas, módulos e Arcanos antes de gastar FluxCoins, sem rebalancear às cegas.
+
 ## Primeira Expedição — 0.25.0 (2026-12-18)
 
 - Validar no cliente o percurso de primeira visita, primeira mineração no Ferro, retorno à doca, venda e decisão de investimento.

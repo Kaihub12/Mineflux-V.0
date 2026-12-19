@@ -8,7 +8,6 @@ import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.core.ReceiptJourney;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MiningConfig;
-import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
 import java.util.Locale;
@@ -27,7 +26,7 @@ final class RoundScreen extends Screen {
     private static final int REMINDER_HEIGHT = 36;
     private int left, top;
     private int actionOffset;
-    private boolean hubAtInit, minesAtInit;
+    private boolean hubAtInit, minesAtInit, activeMiningAtInit;
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
 
@@ -47,6 +46,7 @@ final class RoundScreen extends Screen {
         boolean hub=hubAtInit=inHub();
         minesAtInit=inMines();
         var round=state==null?null:state.round();
+        activeMiningAtInit = minesAtInit && round != null && round.active();
         boolean soldIron=TutorialGuide.postSaleIron(round,hub);
         boolean pending=hub && round!=null && round.pending();
         boolean physicalExit=ReceiptJourney.showPhysicalExitReminder(round,minesAtInit);
@@ -55,7 +55,7 @@ final class RoundScreen extends Screen {
         left=(width-sx(W))/2;top=(height-sx(H+actionOffset))/2;
         if(state==null){addButton(10,210,284,Component.translatable("gui.done"),this::onClose,true);return;}
         if (round.active()) {
-            addButton(10, 162, 284, text("finish"), () -> send(ServerActions.FINISH), true);
+            addButton(10, 162, 284, ExtractionScreen.entryLabel(), () -> ExtractionScreen.open(minecraft), minesAtInit);
         } else if (hub) {
             addButton(10, 162, 138, saleLabel(state),
                     () -> sellShown(state), round.pending());
@@ -84,7 +84,7 @@ final class RoundScreen extends Screen {
             }, true);
             addButton(156, 210, 138, pending?text("next.keep_receipt"):Component.translatable("gui.done"), this::onClose, true);
         } else {
-            addButton(10, 210, 284, physicalExit?text("next.keep_mining"):Component.translatable("gui.done"), this::onClose, true);
+            addButton(10, 210, 284, round.active()&&minesAtInit?text("next.keep_mining"):Component.translatable("gui.done"), this::onClose, true);
         }
     }
 
@@ -122,11 +122,14 @@ final class RoundScreen extends Screen {
     }
 
     private static boolean inMines(){
-        var level=net.minecraft.client.Minecraft.getInstance().level;
-        return level!=null&&level.dimension().equals(MineManager.MINES);
+        return ExtractionScreen.inMines(net.minecraft.client.Minecraft.getInstance());
     }
 
-    void refresh() { rebuildWidgets(); }
+    void refresh() {
+        var state = ClientHandlers.mining;
+        if (activeMiningAtInit && state != null && state.round().active() && inMines()) return;
+        rebuildWidgets();
+    }
 
     @Override public void tick(){
         super.tick();

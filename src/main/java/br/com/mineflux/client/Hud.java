@@ -163,6 +163,11 @@ public final class Hud {
                 g.drawString(font, line.text(), rx + 8, 32 + i * 12, line.color());
             }
         }
+        if(mining&&state!=null&&state.round().active()){
+            int clearBottom=(int)((g.guiHeight()-56)/scale);
+            if(tip!=null)clearBottom=Math.min(clearBottom,(int)(tip.top()/scale)-4);
+            ExtractionHud.render(g,font,mc,state,6,66,rx,clearBottom);
+        }
         // As duas ajudas ficam na coluna esquerda; preserve espaço em GUIs baixas.
         if(!mining&&ImpactEffects.minimap()&&left>=76){
             int bottom=tip==null?logicalHeight:(int)(tip.top()/scale)-4;
