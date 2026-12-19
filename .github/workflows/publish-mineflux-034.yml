@@ -1,0 +1,39 @@
+name: Publicar MineFlux 0.34.0
+on:
+  push:
+    branches: [release/publish-mineflux-034]
+    paths: [.github/workflows/publish-mineflux-034.yml]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-mineflux-034
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Kaihub12/Mineflux-V.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Kaihub12/Mineflux-V.0
+    steps:
+      - name: Verificar artefato e publicar o JAR validado
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.34.0
+          jar=mineflux-0.34.0.jar
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "A release já existe; nada será sobrescrito."
+            exit 0
+          fi
+          gh api repos/Kaihub12/Mineflux-V.0/actions/artifacts/17319691082/zip > validated.zip
+          echo "7da882b04fe7534cef2ff342c9b77b6fbb4a339b6b1b24afe77394d73e74ba71  validated.zip" | sha256sum --check
+          unzip -p validated.zip "$jar" > "$jar"
+          unzip -tq "$jar"
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -Fx 'version="0.34.0"'
+          gh release create "$tag" "$jar#MineFlux 0.34.0 (.jar pronto)" \
+            --target 5af1bbb0e2606051a009c7775c2c1b40ba43057b \
+            --title "MineFlux 0.34.0: Pulso da Ferro" \
+            --notes "Baixe o JAR em Assets e coloque-o na pasta mods. Requer Minecraft Java 1.21.1, NeoForge 21.1 e Java 21. Teste primeiro em mundo novo ou em cópia. O JAR passou pelo build e pelas migrações no GitHub; o cliente gráfico ainda precisa de teste."
