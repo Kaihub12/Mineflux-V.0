@@ -1,7 +1,12 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.NexusNavigation;
+import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
@@ -13,6 +18,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Objects;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -24,11 +31,16 @@ final class GuideScreen extends Screen {
     private final Screen parent;
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
+    private final EnumMap<NexusNavigation.Target,FluxButton> preparationButtons=new EnumMap<>(NexusNavigation.Target.class);
+    private static final List<NexusNavigation.Target> PREPARATIONS=List.of(NexusNavigation.Target.WORKSHOP,
+            NexusNavigation.Target.CURATOR,NexusNavigation.Target.TERMINAL);
+    private static ExpeditionGuide.Preparation markedPreparation;
     private boolean tutorial;
     private ExpeditionGuide.Guidance guidance;
+    private TutorialGuide.CrystalGoal crystalGoal;
     private int page;
     private int pageSize;
-    private int left, top, panelWidth, panelHeight;
+    private int left, top, panelWidth, panelHeight, contentStart;
 
     GuideScreen(Screen parent, boolean tutorial) {
         super(PATCH_NOTES);
@@ -55,22 +67,32 @@ final class GuideScreen extends Screen {
         panelHeight = Math.max(1, Math.min(280, height - 12));
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        pageSize = Math.max(1, (panelHeight - 76) / 11);
         lines.clear();
+        preparationButtons.clear();
         guidance = currentGuidance(minecraft);
-        List<Component> content = tutorial ? List.of(
-                Component.translatable("guide.mineflux.current_route").withColor(0x67E8F9),
-                detail(guidance),
-                Component.empty(),
-                Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey()),
-                Component.empty(),
-                Component.translatable("guide.mineflux.step_portal", ClientSetup.menuKey()),
-                Component.empty(),
-                Component.translatable("guide.mineflux.step_mine", ClientSetup.roundKey()),
-                Component.empty(),
-                Component.translatable("guide.mineflux.step_sell", ClientSetup.roundKey()),
-                Component.empty(),
-                Component.translatable("guide.mineflux.step_upgrade")) : history;
+        var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
+        boolean canMark=tutorial&&canMark(minecraft,round);
+        boolean routeButtons=canMark&&panelWidth>=155&&panelHeight>=110;
+        contentStart=routeButtons?65:44;
+        pageSize=Math.max(1,(panelHeight-contentStart-32)/11);
+        crystalGoal=currentCrystalGoal(minecraft);
+        List<Component> content=new ArrayList<>();
+        if(tutorial){
+            content.add(Component.translatable("guide.mineflux.current_route").withColor(0x67E8F9));
+            content.add(guidanceText(guidance));
+            if(canMark){
+                if(crystalGoal!=null&&(guidance.route()==ExpeditionGuide.Route.AFTER_SALE
+                        ||guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL))content.add(crystalText(crystalGoal));
+                if(routeButtons&&!ImpactEffects.minimap())content.add(Component.translatable("guide.mineflux.prep.map_off"));
+                if(!routeButtons)content.add(Component.translatable("guide.mineflux.prep.compact"));
+            }
+            content.addAll(List.of(Component.empty(),
+                    Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey()),
+                    Component.empty(), Component.translatable("guide.mineflux.step_portal", ClientSetup.menuKey()),
+                    Component.empty(), Component.translatable("guide.mineflux.step_mine", ClientSetup.roundKey()),
+                    Component.empty(), Component.translatable("guide.mineflux.step_sell", ClientSetup.roundKey()),
+                    Component.empty(), Component.translatable("guide.mineflux.step_upgrade")));
+        }else content=history;
         for (Component line : content) {
             if (line.getString().isEmpty()) lines.add(FormattedCharSequence.EMPTY);
             else lines.addAll(font.split(line, Math.max(1,panelWidth - 28)));
@@ -78,6 +100,20 @@ final class GuideScreen extends Screen {
         page = Math.clamp(page, 0, pageCount() - 1);
         button(left + 8, top + 10, Math.max(1,(panelWidth-24)/2), PATCH_NOTES, () -> tab(false), tutorial);
         button(left+panelWidth/2+4, top + 10, Math.max(1,(panelWidth-24)/2), TUTORIAL, () -> tab(true), !tutorial);
+        if(routeButtons){
+            int gap=4, buttonWidth=(panelWidth-24-2*gap)/3;
+            var marked=preparationFor(round);
+            String receiptId=round.id();
+            for(int i=0;i<PREPARATIONS.size();i++){
+                var target=PREPARATIONS.get(i);
+                var name=Component.translatable("guide.mineflux.prep."+target.name().toLowerCase(Locale.ROOT));
+                Component label=marked!=null&&marked.target()==target
+                        ?Component.translatable("guide.mineflux.prep.marked",name):name;
+                var widget=button(left+12+i*(buttonWidth+gap),top+41,buttonWidth,label,
+                        ()->choosePreparation(receiptId,target),true);
+                preparationButtons.put(target,widget);
+            }
+        }
         int footer = top + panelHeight - 27;
         button(left + 12, footer, 26, Component.literal("<"), () -> move(-1), page > 0);
         button(left + 44, footer, 26, Component.literal(">"), () -> move(1), page + 1 < pageCount());
@@ -98,10 +134,65 @@ final class GuideScreen extends Screen {
         if(player==null || level==null)return ExpeditionGuide.resolve(ExpeditionGuide.Place.HUB,null,0,0);
         var place=level.dimension()==HubManager.HUB?ExpeditionGuide.Place.HUB
                 :level.dimension()==MineManager.MINES?ExpeditionGuide.Place.MINE:ExpeditionGuide.Place.OTHER;
-        return ExpeditionGuide.resolve(place,state==null?null:state.round(),player.getBlockX(),player.getBlockZ());
+        var round=state==null?null:state.round();
+        return ExpeditionGuide.resolve(place,round,player.getBlockX(),player.getBlockZ(),
+                canMark(mc,round)?preparationFor(round):null);
     }
 
+    private static boolean canMark(Minecraft mc,MiningRound round){
+        return mc.level!=null&&mc.level.dimension()==HubManager.HUB&&mc.player!=null
+                &&!mc.player.isCreative()&&!mc.player.isSpectator()
+                &&ExpeditionGuide.mayPrepare(ExpeditionGuide.Place.HUB,round);
+    }
+
+    static ExpeditionGuide.Preparation preparationFor(MiningRound round){
+        markedPreparation=ExpeditionGuide.validPreparation(ExpeditionGuide.Place.HUB,round,markedPreparation);
+        return markedPreparation;
+    }
+
+    static void resetPreparation(){markedPreparation=null;}
+
+    private void choosePreparation(String receiptId,NexusNavigation.Target target){
+        var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
+        if(!canMark(minecraft,round))return;
+        markedPreparation=ExpeditionGuide.togglePreparation(ExpeditionGuide.Place.HUB,round,markedPreparation,receiptId,target);
+        page=0;
+        rebuildWidgets();
+        var button=preparationButtons.get(target);
+        if(button!=null)setInitialFocus(button);
+    }
+
+    private static TutorialGuide.CrystalGoal currentCrystalGoal(Minecraft mc){
+        var state=ClientHandlers.mining;
+        int index=MineLayout.Mine.CRYSTAL.ordinal();
+        if(state==null||!canMark(mc,state.round())||state.round().mine()!=MineLayout.Mine.IRON.ordinal()
+                ||state.unlockCosts().size()<=index)return null;
+        return TutorialGuide.crystalGoal(ClientHandlers.level,ClientHandlers.unlocked,ClientHandlers.coins,
+                state.unlockCosts().get(index));
+    }
+
+    private static Component crystalText(TutorialGuide.CrystalGoal goal){
+        String root="guide.mineflux.prep.crystal.";
+        if(goal.readyToEnter())return Component.translatable(root+"open");
+        if(goal.readyToUnlock())return Component.translatable(root+"available");
+        String cost=Economy.abbreviated(goal.missingCoins());
+        if(goal.missingLevels()==0)return Component.translatable(root+"coins",cost);
+        if(goal.missingCoins()==0)return Component.translatable(root+"level",goal.requiredLevel());
+        return Component.translatable(root+"both",goal.requiredLevel(),cost);
+    }
+
+    /** O menu do Guia reserva só duas linhas acima dos botões. */
     static Component detail(ExpeditionGuide.Guidance guidance){
+        return switch(guidance.route()){
+            case AFTER_SALE -> Component.translatable("guide.mineflux.prep.menu");
+            case PREPARE_WORKSHOP,PREPARE_CURATOR,PREPARE_TERMINAL -> Component.translatable(
+                    "guide.mineflux.prep.selected",Component.translatable("guide.mineflux.prep."
+                            +guidance.destination().name().toLowerCase(Locale.ROOT)));
+            default -> guidanceText(guidance);
+        };
+    }
+
+    private static Component guidanceText(ExpeditionGuide.Guidance guidance){
         return Component.translatable("guide.mineflux.route."+guidance.route().name().toLowerCase(Locale.ROOT));
     }
 
@@ -123,7 +214,8 @@ final class GuideScreen extends Screen {
     }
 
     @Override public void tick(){
-        if(tutorial && !currentGuidance(minecraft).equals(guidance))rebuildWidgets();
+        if(tutorial&&(!currentGuidance(minecraft).equals(guidance)
+                ||!Objects.equals(currentCrystalGoal(minecraft),crystalGoal)))rebuildWidgets();
     }
 
     private int pageCount() {
@@ -141,10 +233,11 @@ final class GuideScreen extends Screen {
         rebuildWidgets();
     }
 
-    private void button(int x, int y, int width, Component title, Runnable action, boolean active) {
+    private FluxButton button(int x, int y, int width, Component title, Runnable action, boolean active) {
         var button = new FluxButton(x, y, Math.min(width, Math.max(1, this.width - x - 4)), Math.min(18, Math.max(12, this.height - y - 2)), title, b -> action.run());
         button.active = active;
         addRenderableWidget(button);
+        return button;
     }
 
     @Override
@@ -159,7 +252,7 @@ final class GuideScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int start = page * pageSize;
         for (int row = 0; row < pageSize && start + row < lines.size(); row++) {
-            graphics.drawString(font, lines.get(start + row), left + 14, top + 44 + row * 11, 0xFFE2E8F0);
+            graphics.drawString(font, lines.get(start + row), left + 14, top + contentStart + row * 11, 0xFFE2E8F0);
         }
         graphics.drawString(font, (page + 1) + " / " + pageCount(), left + 80,
                 top + panelHeight - 22, 0xFFCBD5E1);

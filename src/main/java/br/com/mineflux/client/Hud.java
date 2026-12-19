@@ -239,7 +239,9 @@ public final class Hud {
         var state=ClientHandlers.mining;
         boolean inMine=mc.level!=null&&mc.level.dimension()==MineManager.MINES;
         boolean inHub=mc.level!=null&&mc.level.dimension()==HubManager.HUB;
-        var step=mc.player==null||(!inMine&&!inHub)||state==null||!ImpactEffects.tutorial()
+        boolean preparing=inHub&&state!=null&&GuideScreen.preparationFor(state.round())!=null;
+        // Uma parada escolhida substitui a sugestão genérica de repetir Ferro ou comprar mochila.
+        var step=mc.player==null||(!inMine&&!inHub)||state==null||!ImpactEffects.tutorial()||preparing
             ?br.com.mineflux.core.TutorialGuide.Step.COMPLETE
             :br.com.mineflux.core.TutorialGuide.step(state.round(),inMine,ClientHandlers.level,state.tier(),
                     ClientHandlers.coins,state.upgradeCost());
@@ -269,10 +271,15 @@ public final class Hud {
     }
 
     private static NexusNavigation.Target nexusTarget(Minecraft mc,Network.MineState state){
-        if(mc.screen!=null||!ImpactEffects.tutorial()||state==null||mc.player.isCreative()||mc.player.isSpectator())return null;
-        return switch(ExpeditionGuide.destination(ExpeditionGuide.Place.HUB,state.round())){
+        if(mc.screen!=null||state==null||mc.player.isCreative()||mc.player.isSpectator())return null;
+        var selected=GuideScreen.preparationFor(state.round());
+        if(selected==null&&!ImpactEffects.tutorial())return null;
+        return switch(ExpeditionGuide.destination(ExpeditionGuide.Place.HUB,state.round(),selected)){
             case IRON -> NexusNavigation.Target.FIRST_MINE;
             case MARKET -> NexusNavigation.Target.SELL;
+            case WORKSHOP -> NexusNavigation.Target.WORKSHOP;
+            case CURATOR -> NexusNavigation.Target.CURATOR;
+            case TERMINAL -> NexusNavigation.Target.TERMINAL;
             default -> null;
         };
     }
@@ -291,6 +298,9 @@ public final class Hud {
         var caption=target==null||bottom-y<baseHeight+11?null:Component.translatable(switch(target){
             case FIRST_MINE -> "hud.mineflux.route.iron";
             case SELL -> "hud.mineflux.route.market";
+            case WORKSHOP -> "guide.mineflux.prep.workshop";
+            case CURATOR -> "guide.mineflux.prep.curator";
+            case TERMINAL -> "guide.mineflux.prep.terminal";
         });
         if(caption!=null&&mc.font.width(caption)>width-8)caption=null;
         panel(g,x,y,width,baseHeight+(caption==null?0:11));

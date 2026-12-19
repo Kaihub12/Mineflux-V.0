@@ -94,6 +94,9 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
         double margin=SALE_CAP-SALE_FULL_PRODUCT, excess=total-SALE_FULL_PRODUCT;
         return SALE_CAP-margin*margin/(excess+margin);
     }
+    public double capacityFactor() {
+        return Math.min(CAPACITY_CAP, factor(FluxCard.EXPANSION) * (1 + boundedBonus(FluxCard.OVERLOAD, .15)));
+    }
     public long cost(Action action,FluxCard c) {
         return switch(action) {
             case BUY -> c.price(); case PACK -> PACK_COST; case SLOT -> 500L*slots;
@@ -185,10 +188,12 @@ public record CardAlbum(Map<String,Integer> copies, Map<String,Integer> levels, 
         throw new IllegalArgumentException("Sorteio fora do intervalo");
     }
 
-    public boolean proc(FluxCard c,double roll) {
+    public double procChance(FluxCard c) {
         double cap=switch(c){case ECHO->.5;case ALCHEMY->.25;case UNSTABLE->.35;default->1;};
-        return roll < Math.min(cap,1-1/factor(c));
+        return Math.min(cap,1-1/factor(c));
     }
+
+    public boolean proc(FluxCard c,double roll) { return roll < procChance(c); }
 
     public void applyDrops(Map<String,Integer> drops,java.util.function.DoubleSupplier random) {
         if(drops.isEmpty()) return;

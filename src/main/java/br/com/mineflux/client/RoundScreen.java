@@ -245,7 +245,8 @@ final class RoundScreen extends Screen {
         g.fill(left+9,top+162,left+11,top+213,0xFF55E8E4);
         long missing=TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
         Component bag=state.tier()>=MiningConfig.MAX_TIER?text("next.bag_max"):
-                missing>0?text("next.bag_short",missing):text("next.bag_optional");
+                missing>0?text("next.bag_compare_short",state.nextBag(),state.upgradedBag(),missing)
+                :text("next.bag_compare",state.nextBag(),state.upgradedBag(),state.upgradeCost());
         // A grade de minérios termina em y=157. Até duas linhas lógicas aqui
         // e uma por requisito, sem cobrir botões mesmo em escala pequena.
         g.drawWordWrap(font,bag,left+17,top+167,W-34,0xFFE2E8F0);

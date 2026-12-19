@@ -75,6 +75,7 @@ public final class FirstExpeditionTest {
         for(int i=0;i<=TutorialPrompt.DURATION;i++)prompt.tick(Step.REPLAY,true);
         check(prompt.visible()==Step.COMPLETE,"guia curto, sem repetir a mesma dica");
         checkGuide(live,pending,sold,other);
+        checkPreparation(live,pending,sold,other);
         System.out.println("Primeira expedição: "+checks+" verificações aprovadas.");
     }
 
@@ -127,7 +128,32 @@ public final class FirstExpeditionTest {
         var recovered=ExpeditionGuide.resolve(Place.HUB,live.finish(30_000,Economy.PRICES),86,0);
         check(recovered.destination()==Destination.IRON && recovered.action()==Action.NONE,
                 "rodada sem pagamento não manda vender");
-        check(ExpeditionGuide.resolve(Place.HUB,other,86,0).route()==Route.EXPLORE,
-                "rodada de outra mina já liquidada não volta ao guia inicial");
+        check(ExpeditionGuide.resolve(Place.HUB,other,86,0).route()==Route.AFTER_SALE
+                && ExpeditionGuide.destination(Place.HUB,other)==Destination.NONE,
+                "outras minas oferecem a mesma escolha depois da venda sem sugerir Ferro automaticamente");
     }
+    private static void checkPreparation(MiningRound live,MiningRound pending,MiningRound sold,MiningRound other){
+        var target=NexusNavigation.Target.WORKSHOP;
+        check(ExpeditionGuide.destination(Place.HUB,sold)==Destination.NONE,"pós-venda começa sem impor rota");
+        check(ExpeditionGuide.togglePreparation(Place.HUB,pending,null,pending.id(),target)==null
+                && ExpeditionGuide.togglePreparation(Place.HUB,live,null,live.id(),target)==null
+                && ExpeditionGuide.togglePreparation(Place.OTHER,sold,null,sold.id(),target)==null,
+                "marcação apenas no HUB após venda real");
+        check(ExpeditionGuide.togglePreparation(Place.HUB,sold,null,"outro",target)==null
+                && ExpeditionGuide.togglePreparation(Place.HUB,sold,null,sold.id(),NexusNavigation.Target.SELL)==null,
+                "recibo anterior ou destino não previsto não viram marca válidos");
+        var mark=ExpeditionGuide.togglePreparation(Place.HUB,sold,null,sold.id(),target);
+        var guided=ExpeditionGuide.resolve(Place.HUB,sold,43,37,mark);
+        check(guided.route()==Route.PREPARE_WORKSHOP&&guided.destination()==Destination.WORKSHOP
+                && guided.action()==Action.OPEN_RECEIPT && guided.waypoint().equals(NexusNavigation.route(target).getLast()),
+                "Oficina no Guia e minimapa, sem ação de viajar ou comprar");
+        check(ExpeditionGuide.togglePreparation(Place.HUB,sold,mark,sold.id(),target)==null,"mesma escolha remove marca");
+        check(ExpeditionGuide.validPreparation(Place.HUB,other,mark)==null
+                && ExpeditionGuide.destination(Place.HUB,pending,mark)==Destination.MARKET,"recibo novo e venda pendente não herdam marca");
+        mark=ExpeditionGuide.togglePreparation(Place.HUB,sold,mark,sold.id(),NexusNavigation.Target.CURATOR);
+        check(ExpeditionGuide.resolve(Place.HUB,sold,43,37,mark).route()==Route.PREPARE_CURATOR,"altera marca para comparar Arcanos");
+        mark=ExpeditionGuide.togglePreparation(Place.HUB,other,mark,other.id(),NexusNavigation.Target.TERMINAL);
+        check(ExpeditionGuide.resolve(Place.HUB,other,43,37,mark).route()==Route.PREPARE_TERMINAL,"marca Galeria em outra venda");
+    }
+
 }

@@ -5,26 +5,62 @@ import java.util.List;
 /** Próxima orientação do Guia: não trava etapas e não lê nem grava um perfil. */
 public final class ExpeditionGuide {
     public enum Place { OTHER, HUB, MINE }
-    public enum Destination { NONE, NEXUS, IRON, MARKET }
+    public enum Destination { NONE, NEXUS, IRON, MARKET, WORKSHOP, CURATOR, TERMINAL }
     public enum Action { NONE, ENTER_HUB, OPEN_RECEIPT }
 
     public enum Route {
         ENTER_HUB, SYNC, IRON_FROM_PLAZA, IRON_FROM_DOCK, IRON_AT_TERMINAL, MINE,
-        SELL_FROM_TERMINAL, SELL_AT_JUNCTION, SELL_TOWARD_DOCK, SELL_AT_DOCK, SELL_FROM_HUB, AFTER_SALE, EXPLORE
+        SELL_FROM_TERMINAL, SELL_AT_JUNCTION, SELL_TOWARD_DOCK, SELL_AT_DOCK, SELL_FROM_HUB,
+        AFTER_SALE, PREPARE_WORKSHOP, PREPARE_CURATOR, PREPARE_TERMINAL, EXPLORE
     }
 
     public record Guidance(Route route, Destination destination, Action action, NexusPlan.Node waypoint) {}
+
+    /** Escolha local e opcional vinculada somente ao recibo liquidado que estava aberto. */
+    public record Preparation(String receiptId, NexusNavigation.Target target) {}
+
+    public static boolean mayPrepare(Place place,MiningRound round){
+        return place==Place.HUB&&round!=null&&round.exists()&&!round.active()&&round.sold()&&round.payout()>0;
+    }
+
+    public static Preparation validPreparation(Place place,MiningRound round,Preparation selected){
+        if(!mayPrepare(place,round)||selected==null||!round.id().equals(selected.receiptId())
+                ||selected.target()==null||!selected.target().preparation())return null;
+        return selected;
+    }
+
+    public static Preparation togglePreparation(Place place,MiningRound round,Preparation selected,
+                                                 String shownReceiptId,NexusNavigation.Target target){
+        var current=validPreparation(place,round,selected);
+        if(!mayPrepare(place,round)||!round.id().equals(shownReceiptId)||target==null||!target.preparation())return current;
+        return current!=null&&current.target()==target?null:new Preparation(shownReceiptId,target);
+    }
 
     private static final Guidance SYNC = new Guidance(Route.SYNC,Destination.NONE,Action.NONE,null);
 
     /** O minimapa precisa só do destino; não monta um novo passo ou waypoint a cada quadro. */
     public static Destination destination(Place place,MiningRound round){
+        return destination(place,round,null);
+    }
+
+    public static Destination destination(Place place,MiningRound round,Preparation selected){
+        var valid=validPreparation(place,round,selected);
+        if(valid!=null)return switch(valid.target()) {
+            case WORKSHOP -> Destination.WORKSHOP;
+            case CURATOR -> Destination.CURATOR;
+            case TERMINAL -> Destination.TERMINAL;
+            default -> Destination.NONE;
+        };
         if(place==Place.OTHER)return Destination.NEXUS;
         if(place!=Place.HUB || round==null || round.active() || round.sold())return Destination.NONE;
         return round.pending()?Destination.MARKET:Destination.IRON;
     }
 
     public static Guidance resolve(Place place,MiningRound round,int x,int z) {
+        return resolve(place,round,x,z,null);
+    }
+
+    public static Guidance resolve(Place place,MiningRound round,int x,int z,Preparation selected) {
         if(place==Place.OTHER){
             var spawn=HubLayout.SPAWN;
             return new Guidance(Route.ENTER_HUB,Destination.NEXUS,Action.ENTER_HUB,new NexusPlan.Node(spawn.x(),spawn.z()));
@@ -33,11 +69,20 @@ public final class ExpeditionGuide {
         if(place==Place.MINE)
             return new Guidance(Route.MINE,Destination.NONE,Action.OPEN_RECEIPT,null);
 
-        if(destination(place,round)==Destination.MARKET)return sale(x,z);
-        if(round.sold())
-            return round.mine()==MineLayout.Mine.IRON.ordinal()
-                    ?new Guidance(Route.AFTER_SALE,Destination.NONE,Action.OPEN_RECEIPT,null)
-                    :new Guidance(Route.EXPLORE,Destination.NONE,Action.NONE,null);
+        var destination=destination(place,round,selected);
+        if(destination==Destination.MARKET)return sale(x,z);
+        if(round.sold()){
+            if(!mayPrepare(place,round))return new Guidance(Route.EXPLORE,Destination.NONE,Action.NONE,null);
+            var route=switch(destination){
+                case WORKSHOP -> Route.PREPARE_WORKSHOP;
+                case CURATOR -> Route.PREPARE_CURATOR;
+                case TERMINAL -> Route.PREPARE_TERMINAL;
+                default -> Route.AFTER_SALE;
+            };
+            var marker=validPreparation(place,round,selected);
+            var goal=marker==null?null:NexusNavigation.route(marker.target()).getLast();
+            return new Guidance(route,destination,Action.OPEN_RECEIPT,goal);
+        }
         return iron(x,z);
     }
 

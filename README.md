@@ -1,3 +1,7 @@
+## MineFlux 0.27.0 — Escolhas da Oficina
+
+Após vender, compare o espaço da mochila antes de gastar. No Nexus, escolha para onde ir e consulte as opções de equipamento, Arcanos e builds sem aplicá-las por engano. Minecraft 1.21.1, NeoForge 21.1 e Java 21. No multiplayer, atualize cliente e servidor juntos. Teste primeiro em um mundo novo ou em uma cópia.
+
 ## MineFlux 0.26.0 — Rota de Extração
 
 Na mina, a coleta já feita, o tempo e a saída física passam a orientar a decisão de continuar ou voltar à Doca. Minecraft 1.21.1, NeoForge 21.1 e Java 21. No multiplayer, use 0.26.0 no cliente e no servidor. Veja [como a orientação dentro da mina funciona](docs/ORIENTACAO_DE_MINA.md). Teste primeiro em um mundo novo ou em uma cópia.

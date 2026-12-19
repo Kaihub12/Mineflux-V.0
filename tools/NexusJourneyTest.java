@@ -68,6 +68,45 @@ public final class NexusJourneyTest {
         check(outbound>0 && inbound>0,"idas e voltas devem caminhar em vez de apenas instruir teleporte");
         System.out.printf("Percursos guiados: praça → Ferro %d passos planos sem cruzar outras minas; desembarque → Mercador %d sem passar por nenhum portal.%n",outbound,inbound);
     }
+    private static Set<Integer> prepSegment(Set<Long> blocks,NexusPlan.Node from,NexusPlan.Node to,Set<Integer> startY){
+        var open=new ArrayDeque<HubLayout.Point>();
+        var seen=new HashSet<HubLayout.Point>();
+        var endY=new HashSet<Integer>();
+        for(int y:startY){var point=new HubLayout.Point(from.x(),y,from.z(),0);open.add(point);seen.add(point);}
+        while(!open.isEmpty()){
+            var p=open.remove();
+            if(node(p).equals(to))endY.add(p.y());
+            for(var axis:AXES)for(int up=-1;up<=1;up++){
+                var neighbor=new HubLayout.Point(p.x()+axis[0],p.y()+up,p.z()+axis[1],0);
+                if(neighbor.y()<HubLayout.FLOOR+1||neighbor.y()>HubLayout.FLOOR+3
+                        ||!inGuideLane(node(neighbor),from,to)||!seen.add(neighbor)||!stand(blocks,neighbor)
+                        ||MineLayout.hubPortal(neighbor.x(),neighbor.y(),neighbor.z())!=null)continue;
+                if(up!=0){var lower=up>0?p:neighbor;if(blocks.contains(pos(lower.x(),lower.y()+2,lower.z())))continue;}
+                open.add(neighbor);
+            }
+        }
+        check(!endY.isEmpty(),"Preparação sem caminhada nem piso: "+from+" -> "+to);
+        return endY;
+    }
+    private static void verifyPreparation(Set<Long> blocks){
+        var merchant=HubLayout.Role.MERCHANT.pos;
+        for(var target:NexusNavigation.Target.values()){
+            if(!target.preparation())continue;
+            var end=switch(target){
+                case WORKSHOP -> HubLayout.Role.ENGINEER.pos;
+                case CURATOR -> HubLayout.Role.CURATOR.pos;
+                case TERMINAL -> NexusNavigation.MINE_RETURN;
+                default -> throw new IllegalArgumentException("Não é preparação: "+target);
+            };
+            var route=NexusNavigation.route(target);
+            check(route.getFirst().equals(node(merchant))&&route.getLast().equals(node(end)),"extremos "+target);
+            Set<Integer> y=Set.of(merchant.y());
+            for(int i=1;i<route.size();i++)y=prepSegment(blocks,route.get(i-1),route.get(i),y);
+            check(y.contains(end.y()),"preparação não alcança altura do serviço: "+target);
+        }
+        System.out.println("Preparação: Oficina, Curador e Galeria alcançáveis a pé desde o Mercador sem cruzar portais.");
+    }
+
     private static void recoverReceipt(){
         var running=new MiningRound("reentrada",MineLayout.Mine.IRON.ordinal(),0,60_000,20,
                 1,1,Map.of(),-1,0,false,"",0)
@@ -114,6 +153,7 @@ public final class NexusJourneyTest {
             check(MineLayout.hubPortal(p.x(),p.y(),p.z())==null,"a venda passaria sobre um portal");
         }
         verifyGuidedRoutes(blocks);
+        verifyPreparation(blocks);
         recoverReceipt();
         for(int size:new int[]{40,56}){
             var art=NexusNavigation.chart(size);

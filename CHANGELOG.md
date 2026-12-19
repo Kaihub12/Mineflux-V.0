@@ -1,3 +1,10 @@
+## 0.27.0 — Escolhas da Oficina (2026-12-19)
+
+- Depois da venda, o Guia pode marcar Oficina, Curador ou Galeria de Portais no mapa, sem comprar, equipar ou transportar o jogador.
+- O recibo compara o espaço da mochila com e sem a melhoria, usando os atributos e o baralho previstos para a próxima rodada, e mostra custo ou saldo faltante.
+- A Oficina compara a ferramenta e seus módulos antes da compra ou evolução. O Curador apresenta o impacto de cartas e builds sem aplicá-las na prévia. Efeitos condicionais não contam como ganho garantido.
+- Protocolo 26: use a mesma versão no cliente e no servidor. Sem alteração de saldos, receitas, custos, geometria ou formato dos saves.
+
 ## 0.26.0 — Rota de Extração (2026-12-18)
 
 - O HUD avisa quando o tempo de rodada está curto, a mochila efetiva lotou ou a Veia já pode render bônus. Distingue o progresso da Amostra do prêmio da Veia. A margem de 12 segundos é um aviso, não uma estimativa de trajeto.

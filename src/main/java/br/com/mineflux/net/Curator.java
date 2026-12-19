@@ -5,6 +5,9 @@ import br.com.mineflux.client.CardScreen;
 import br.com.mineflux.core.*;
 import br.com.mineflux.player.Profile;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import java.util.List;
+import java.util.stream.IntStream;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,15 +17,53 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class Curator {
+    private static final Codec<Integer> MODULE_ID = Codec.intRange(0, ToolModule.values().length);
+    private static int moduleId(String id) {
+        var module = ToolModule.byId(id);
+        return module == null ? 0 : module.ordinal() + 1;
+    }
+    private static String moduleName(int id) { return id == 0 ? "" : ToolModule.values()[id - 1].id; }
+    private static final Codec<Arsenal.ModuleSet> PREVIEW_MODULES = RecordCodecBuilder.create(i -> i.group(
+            MODULE_ID.fieldOf("h").forGetter(set -> moduleId(set.head())),
+            MODULE_ID.fieldOf("c").forGetter(set -> moduleId(set.core())),
+            MODULE_ID.fieldOf("s").forGetter(set -> moduleId(set.socket()))
+    ).apply(i, (h,c,s) -> new Arsenal.ModuleSet(moduleName(h),moduleName(c),moduleName(s))));
+    private static final Codec<Double> METRIC_NUMBER = Codec.DOUBLE.validate(value ->
+            Double.isFinite(value) && value >= 0 ? DataResult.success(value)
+                    : DataResult.error(() -> "Métrica de prévia inválida"));
+    private static final Codec<PresetComparison.Delta> PREVIEW_DELTA = RecordCodecBuilder.create(i -> i.group(
+            Codec.intRange(0, BuildComparison.Metric.values().length - 1).fieldOf("m")
+                    .forGetter(delta -> delta.metric().ordinal()),
+            METRIC_NUMBER.fieldOf("b").forGetter(PresetComparison.Delta::before),
+            METRIC_NUMBER.fieldOf("a").forGetter(PresetComparison.Delta::after),
+            Codec.BOOL.fieldOf("cap").forGetter(PresetComparison.Delta::afterAtCap)
+    ).apply(i, (m,b,a,cap) -> new PresetComparison.Delta(BuildComparison.Metric.values()[m],b,a,cap)));
+    private static final Codec<PresetComparison.Preview> PREVIEW = RecordCodecBuilder.create(i -> i.group(
+            Codec.intRange(0, FluxBuilds.SLOT_COUNT - 1).fieldOf("slot").forGetter(PresetComparison.Preview::slot),
+            Codec.intRange(0, PresetComparison.Status.values().length - 1).fieldOf("status")
+                    .forGetter(preview -> preview.status().ordinal()),
+            PREVIEW_MODULES.fieldOf("modules").forGetter(PresetComparison.Preview::modules),
+            PREVIEW_DELTA.listOf(0, BuildComparison.Metric.values().length).validate(changes ->
+                    changes.stream().map(PresetComparison.Delta::metric).distinct().count()==changes.size()
+                            ? DataResult.success(changes) : DataResult.error(() -> "Métrica de prévia repetida"))
+                    .fieldOf("changes").forGetter(PresetComparison.Preview::changes)
+    ).apply(i, (slot,status,modules,changes) -> new PresetComparison.Preview(slot,
+            PresetComparison.Status.values()[status],modules,changes)));
+
     public record View(CardAlbum album,long coins,boolean open,int maxSlots,int maxRarity,boolean editable,
-                       String activeSynergy,boolean canShop) implements CustomPacketPayload {
+                       String activeSynergy,boolean canShop,List<PresetComparison.Preview> presets) implements CustomPacketPayload {
+        public View { presets=List.copyOf(presets); }
         static final Type<View> TYPE=new Type<>(MineFlux.id("album"));
-        static final Codec<View> CODEC=RecordCodecBuilder.create(i->i.group(
+        public static final Codec<View> CODEC=RecordCodecBuilder.create(i->i.group(
                 Profile.CARDS.fieldOf("album").forGetter(View::album),Codec.LONG.fieldOf("coins").forGetter(View::coins),
                 Codec.BOOL.fieldOf("open").forGetter(View::open),
                 Codec.intRange(3,12).fieldOf("maxSlots").forGetter(View::maxSlots),Codec.intRange(0,6).fieldOf("maxRarity").forGetter(View::maxRarity),
                 Codec.BOOL.fieldOf("editable").forGetter(View::editable),Codec.STRING.fieldOf("activeSynergy").forGetter(View::activeSynergy),
-                Codec.BOOL.fieldOf("canShop").forGetter(View::canShop)
+                Codec.BOOL.fieldOf("canShop").forGetter(View::canShop),
+                PREVIEW.listOf(0,FluxBuilds.SLOT_COUNT).validate(previews ->
+                        previews.stream().map(PresetComparison.Preview::slot).distinct().count()==previews.size()
+                                ? DataResult.success(previews) : DataResult.error(() -> "Espaço de prévia repetido"))
+                        .fieldOf("presets").forGetter(View::presets)
         ).apply(i,View::new));
         public Type<View> type(){return TYPE;}
     }
@@ -52,9 +93,14 @@ public final class Curator {
     public static void show(ServerPlayer p,boolean open) {
         Profile profile=Profile.of(p);
         var synergy=ProgressionService.activeSynergy(profile);
-        PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,
-                ProgressionService.maximumCardSlots(profile.progression()),ProgressionService.maximumCardRarity(profile.progression().level()),
-                !profile.round().active(),synergy==null?"":synergy.id,ServerActions.near(p,HubLayout.Role.CURATOR)));
+        int maxSlots=ProgressionService.maximumCardSlots(profile.progression());
+        List<PresetComparison.Preview> presets=IntStream.range(0,FluxBuilds.SLOT_COUNT)
+                .mapToObj(slot -> PresetComparison.preview(slot,profile.gear(),profile.cards(),profile.progression(),
+                        maxSlots,gear -> Workshop.meetsRequirements(profile,gear)))
+                .filter(java.util.Objects::nonNull).toList();
+        PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,maxSlots,
+                ProgressionService.maximumCardRarity(profile.progression().level()),
+                !profile.round().active(),synergy==null?"":synergy.id,ServerActions.near(p,HubLayout.Role.CURATOR),presets));
     }
     public record Open() implements CustomPacketPayload {
         static final Type<Open> TYPE=new Type<>(MineFlux.id("album_open"));
