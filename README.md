@@ -1,3 +1,7 @@
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+A candidata **Nexus Vivo** usa nomes de função no jogo: Mestre das Cartas, Comprador de Minérios, Mestra da Oficina, Encarregado das Minas e Mentora de Talentos. PT-BR segue padrão; English continua disponível no menu do mod.
+
 ## MineFlux 0.36.0-living.1 · The Living Nexus
 
 Candidata sobre a Garden 2 (layout 36). A primeira rodada mira a chegada, os distritos e as soleiras das oito expedições, com a Árvore da Vida como referência. A versão jogável do topo continua apontando para a release pública já liberada. Use uma cópia do save e a mesma build em servidores e clientes. [Roteiro de teste](docs/LIVING_NEXUS_QA.md).

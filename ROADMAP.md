@@ -1,3 +1,7 @@
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+Validar os nomes novos em NPCs, placas, menus e dicas no cliente a 720p, e alternar entre português e inglês sem trocar o idioma global do Minecraft.
+
 ## 0.36.0-living.1 · The Living Nexus (19/12/2026)
 
 - Dar uma leitura nova à chegada e às bifurcações sem esconder Cristal, Cartas ou a volta da Doca. Conferir com a mesma câmera e sem shaders.

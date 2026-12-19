@@ -1,3 +1,8 @@
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+- Troca de jargões e nomes vagos em PT-BR: Mestre das Cartas, Pavilhão das Cartas, Baralho, Conjuntos salvos e Preparação da Mina.
+- Chaves identificam o portal; suportes identificam a ferramenta. Inglês, IDs, regras e layout preservados.
+
 ## 0.36.0-living.1 · The Living Nexus (19/12/2026)
 
 - Árvore da Vida na chegada, silhuetas por distrito, portais com amostras de campo e novos detalhes de serviço.

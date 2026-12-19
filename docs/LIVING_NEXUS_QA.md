@@ -1,4 +1,4 @@
-# Living Nexus: o jogador entende o que fazer sem texto?
+# Nexus Vivo: o jogador entende o que fazer sem texto?
 
 A mudança desta frente é pequena de propósito: um desenho físico distingue **um lugar que responde ao clique** de uma lajota ornamental. Não é um novo sistema de menu ou uma nova recompensa. Os textos, a tecla configurada de uso e as consultas em português ou inglês continuam disponíveis. Um clique no selo do Mercado **não vende**: conta para que serve a Doca; a balança de venda continua sendo outro objeto.
 
@@ -9,17 +9,17 @@ Cada selo é um cubo de piso normal, com o mesmo nível de luz 3 da runa anterio
 | Distrito / arquivo de interação: `NexusLore` | Antes | Desenho / depois | Alvo XYZ | Alvo alternativo para não acertar o NPC |
 |---|---|---|---|---|
 | Praça do reator | Ladrilho rúnico genérico (C) | Cristal fendido inclinado (B) | −1,64,23 | — |
-| Mercado | Mesmo ladrilho sob o Mercador (D) | Balança de dois pratos (B) | 43,64,37 | 43,64,35 |
-| Oficina | Ladrilho parecido com o do Arquivo (C) | Bigorna com bico e pé largo (B) | −88,65,10 | — |
-| Arquivo | Ladrilho geométrico no acesso (C) | Duas cartas e um losango (B) | −20,64,15 | — |
-| Galeria | Ladrilho sob o Operador (D) | Dois arcos encaixados (B) | 88,64,0 | 86,64,0 |
+| Mercado | Mesmo ladrilho sob o Comprador de Minérios (D) | Balança de dois pratos (B) | 43,64,37 | 43,64,35 |
+| Oficina | Ladrilho parecido com o do Pavilhão das Cartas (C) | Bigorna com bico e pé largo (B) | −88,65,10 | — |
+| Pavilhão das Cartas | Ladrilho geométrico no acesso (C) | Duas cartas e um losango (B) | −20,64,15 | — |
+| Galeria | Ladrilho sob o Encarregado das Minas (D) | Dois arcos encaixados (B) | 88,64,0 | 86,64,0 |
 | Santuário | Ladrilho sob o NPC de progressão (D) | Copa, tronco e raízes separadas (B) | 61,64,−63 | 61,64,−61 |
 
 *C: genérico; D: leitura prejudicada; B: funcional, ainda sem aceite perceptivo em cliente. Não atribuímos A com base em cor, coordenadas ou um teste automático.* Os três selos adicionais só repetem a consulta do mesmo lugar. A validação do bloco real impede uma pedra colocada ali por um jogador de anunciar uma interação inexistente. Em um mapa migrado, preservar uma construção tem precedência sobre instalar o selo.
 
 ![Comparação gráfica offline com a mesma câmera: Mercado e Oficina; não é uma captura do jogo.](media/living-nexus-selos.png)
 
-A prancha acima isola a contribuição dos selos contra Garden 2. A primeira renderização revelou a balança de ponta-cabeça ao chegar do norte. O mosaico foi girado para esse acesso; os do Arquivo e da Galeria também seguem o sentido de aproximação. Esta evidência vem da grade final e das texturas dos blocos, não de um teste com jogadores.
+A prancha acima isola a contribuição dos selos contra Garden 2. A primeira renderização revelou a balança de ponta-cabeça ao chegar do norte. O mosaico foi girado para esse acesso; os do Pavilhão das Cartas e da Galeria também seguem o sentido de aproximação. Esta evidência vem da grade final e das texturas dos blocos, não de um teste com jogadores.
 
 ## Aceite por tarefa, sem ensinar a resposta
 
@@ -32,8 +32,8 @@ Entregar um mundo de teste e uma tarefa por vez. Não mostrar esta tabela ao par
 | Doca: `atelier_receipt` | “Confira o valor da última viagem.” | Impressora com folha saindo. Ausência de recibo é um estado válido, não erro de rota. |
 | Oficina: `atelier_forge` | “Encontre onde melhorar sua ferramenta.” | Bigorna da bancada, não a placa que explica a Oficina. |
 | Oficina: `atelier_modules` | “Encontre onde instalar um módulo.” | Encaixes e peças; não iniciar compra só para demonstrar que chegou. |
-| Doca/Arquivo: `atelier_album`, Curador | “Abra sua coleção.” | Álbum aberto ou Curador; conferir que nenhum pacote foi consumido. |
-| Arquivo: 3 oráculos | “Ache onde conseguir uma carta.” | Pedestais diante do Curador, não as 22 molduras de consulta; registrar antes de aceitar custo. |
+| Doca/Pavilhão das Cartas: `atelier_album`, Mestre das Cartas | “Abra sua coleção.” | Álbum aberto ou Mestre das Cartas; conferir que nenhum pacote foi consumido. |
+| Pavilhão das Cartas: 3 pedestais de sorteio | “Ache onde conseguir uma carta.” | Pedestais diante do Mestre das Cartas, não as 22 molduras de consulta; registrar antes de aceitar custo. |
 | Santuário: cinco altares / Doca: talentos | “Veja que caminhos de evolução existem.” | Raízes, setores e altares. Abrir a tela não deve gastar pontos. |
 | Galeria: oito portais | “Ache a entrada da Ferro e diga se pode entrar.” | Distinguir chave informativa, passagem e destino bloqueado; símbolo não promete desbloqueio. |
 | Retorno | “Saia da mina pela saída física e volte ao Nexus.” | Distinguir rota real de atalho e de uma moldura cenográfica. |

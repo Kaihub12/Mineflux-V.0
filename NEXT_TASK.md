@@ -1,3 +1,7 @@
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+Em um mundo descartável, confirme que o Mestre das Cartas abre o Álbum, que o pedestal sorteia cartas, e que os mesmos nomes aparecem no Guia e no HUD. Repita em inglês. Não há migração de layout entre as duas candidatas.
+
 ## Próxima tarefa · aceitar 0.36.0-living.1 (19/12/2026)
 
 Abra primeiro um mundo de teste. Do spawn, localize a Árvore da Vida e a Fenda na mesma câmera depois de reduzir a distância. Vá ao Curador, use os pedestais, encontre Ferro e volte à Doca sem usar dica de navegação. Confira o painel e placas com movimento mínimo. Repita numa cópia migrada do Garden 2 e com um segundo cliente, um em cada idioma. Siga [o roteiro](docs/LIVING_NEXUS_QA.md) e registre screenshot ou log se algo falhar.

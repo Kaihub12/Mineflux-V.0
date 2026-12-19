@@ -1,3 +1,7 @@
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+Revisão só de textos em PT-BR: NPCs, setores, estações, chaves, suportes, Guias, HUD e telas. Nenhum ID, protocolo, economia ou geometria alterado. Layout permanece 37. Nomes antigos gravados em displays de versões anteriores não são reescritos.
+
 ## 0.36.0-living.1 · The Living Nexus (19/12/2026)
 
 Base Garden 2 exata: `86871b4b905da488b9ad07c49709b7d0ecc40819`, PR #72. Layout 37, com máscara 36 extraída do commit de origem e validada no JAR. Comparação do mundo tem golden exato para o HUB, conserva hash completo das oito minas e mantém iguais simulações e arquivos de economia, progressão e perfil. As migrações são ensaiadas apenas em mundos descartáveis.
