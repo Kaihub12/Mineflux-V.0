@@ -1,3 +1,9 @@
+## 0.32.0 — Briefing da Mina (2026-12-19)
+
+Oitava etapa cumulativa. Compara a rodada comum com a adesão à Amostra e explica a oportunidade da Veia separadamente. A Amostra registra o selo ao completar as três faixas com minério aceito; não é pagamento ou condição física de saída. A Veia concede bônus somente com as condições da saída física e prazo. Ambas podem ocorrer na mesma Ferro. O fluxo normal permanece disponível.
+
+O [roteiro de teste](docs/BRIEFING_032_QA.md) diferencia casos de núcleo de teste gráfico. Sem alteração no mapa, perfil ou economia. As mudanças não utilizam save pessoal.
+
 ## 0.31.0 — Cartas em Campo (2026-12-19)
 
 Sétima etapa cumulativa. A revelação, a comparação, o Guia, a orientação dentro da mina e o recibo comunicam etapas distintas: item na coleção, cópia no deck, efeito de base, condição/ativação e estimativa. A troca de poder existente ganhou retorno localizado em vez de parecer ativação silenciosa. O recibo conserva total do servidor, fatores e bônus físico registrado e não inventa atribuição de FC por Arcano.

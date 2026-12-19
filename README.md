@@ -1,3 +1,7 @@
+## MineFlux 0.32.0 — Briefing da Mina
+
+Antes de entrar na Ferro, compare a rodada padrão e a Amostra. A Veia ainda pode aparecer em ambas: o selo da Amostra é reconhecimento da coleta manual, enquanto o bônus da Veia exige sair fisicamente a tempo. O Guia, HUD e recibo explicam a próxima ação sem misturar os dois objetivos. Veja [o roteiro de testes](docs/BRIEFING_032_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21; teste primeiro em um mundo novo ou cópia.
+
 ## MineFlux 0.31.0 — Cartas em Campo
 
 Do Pavilhão à mina, fica mais claro o que foi guardado, o que está equipado e quais efeitos dependem de condição ou de ativação. O recibo distingue o fator registrado dos efeitos que não mede. Veja [como conferir os Arcanos em jogo](docs/ARCANOS_031_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21; use a mesma versão no cliente e no servidor. Teste primeiro num mundo novo ou numa cópia.

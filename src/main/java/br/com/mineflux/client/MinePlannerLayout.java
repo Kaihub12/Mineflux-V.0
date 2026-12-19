@@ -19,6 +19,10 @@ public record MinePlannerLayout(int width,int height,int left,int top,float scal
 
     public int px(int n){return Math.round(n*scale);}
     public int footerY(){return height-26;}
+    public int briefingModeY(){return compact?32:47;}
+    public int briefingTextY(){return compact?55:86;}
+    public int briefingStep(){return compact?11:17;}
+    public int briefingStatusY(){return footerY()-12;}
     public Box tile(int mine) {
         if(!compact)return new Box(12+216*(mine%2),49+53*(mine/2),211,47);
         int tabWidth=(width-33)/4;
@@ -38,6 +42,8 @@ public record MinePlannerLayout(int width,int height,int left,int top,float scal
             case 3 -> new Box(21+w0+w1+w2,footerY(),available-w0-w1-w2,18);
             case 4 -> new Box(12,footerY(),(width-30)/2,18);
             case 5 -> new Box(18+(width-30)/2,footerY(),(width-30)/2,18);
+            case 6 -> new Box(12,briefingModeY(),(width-30)/2,18);
+            case 7 -> new Box(18+(width-30)/2,briefingModeY(),(width-30)/2,18);
             default -> throw new IllegalArgumentException("Botão terminal inexistente");
         };
     }

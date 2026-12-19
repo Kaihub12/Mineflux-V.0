@@ -44,6 +44,32 @@ public final class FerroUnstableVein {
         };
     }
 
+    public enum RingCue {
+        NONE, ACCEPT, USE_WHILE_CROUCHED, EQUIP_LOAN, WAIT_FOR_WARNING, NO_SPACE, WINDOW_CLOSED,
+        ACCEPTED_WAITING, ACCEPTED_ACTIVE, ATTEMPT_FULL, EXTRACT, LOST
+    }
+
+    /** Leitura acionada por clique no aro. Não aceita, expira ou estabiliza a tentativa. */
+    public RingCue ringCue(MiningRound round, long now, long gameTick, MineDynamics.State state,
+                           boolean crouching, boolean loan) {
+        if ((!crouching && !loan) || !current(round, now)) return RingCue.NONE;
+        return switch (hudStatus(round, now, gameTick, state)) {
+            case HUD_OFFERED -> !loan ? RingCue.EQUIP_LOAN
+                    : crouching ? RingCue.ACCEPT : RingCue.USE_WHILE_CROUCHED;
+            case HUD_IN_PROGRESS -> round.used() >= round.capacity() ? RingCue.ATTEMPT_FULL
+                    : state.phase() == MineDynamics.Phase.ACTIVE && state.zone() == zone()
+                            ? RingCue.ACCEPTED_ACTIVE : RingCue.ACCEPTED_WAITING;
+            case HUD_STABILIZED -> RingCue.EXTRACT;
+            default -> switch (phase) {
+                case LOST, STABILIZING -> RingCue.LOST;
+                case CLOSED, STABILIZED -> RingCue.NONE;
+                case AVAILABLE -> round.capacity() - round.used() < ORE_BLOCKS ? RingCue.NO_SPACE
+                        : state.phase() == MineDynamics.Phase.WAITING && round.endsAt() - now >= MIN_ROUND_MS
+                                ? RingCue.WAIT_FOR_WARNING : RingCue.WINDOW_CLOSED;
+            };
+        };
+    }
+
     public boolean offered(MiningRound round, long now, MineDynamics.State state) {
         if (phase != Phase.AVAILABLE || !current(round, now)
                 || round.capacity() - round.used() < ORE_BLOCKS || state.zone() < 0 || state.zone() >= 4) return false;

@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Briefing da Mina (2026-12-19)
+
+Use [o roteiro de Briefing](docs/BRIEFING_032_QA.md) em mundo descartável. Abra a prévia no Operador e saia sem iniciar. Faça uma Ferro padrão, outra com Amostra e, se a Veia surgir, compare a saída física com o atalho. Quando os dois estados coexistirem, verifique se as dicas e o recibo mostram cada resultado separadamente. Teste a janela reduzida e teclas remapeadas.
+
 ## Próxima tarefa ativa — Cartas em Campo (2026-12-19)
 
 Siga [o roteiro de Arcanos](docs/ARCANOS_031_QA.md) em mundo de teste. Compare coletar uma carta e realmente equipar a cópia. Antes de minerar, confira a prévia contra o deck atual, com e sem efeito que dependa da mina ou de uma condição. Na rodada, compare o atalho remapeado, a troca sem custo e a ativação com energia. Venda e confira o fator registrado, sem atribuir à carta uma parte do valor que o recibo não mediu.

@@ -1,3 +1,10 @@
+## 0.32.0 — Briefing da Mina (2026-12-19)
+
+- Guia e Operador deixam claro como iniciar a Amostra sem confundi-la com a ida padrão ou com uma oferta de Veia. Consultar a opção não inicia nem gasta.
+- A borda e o HUD indicam a ação pertinente ao estado do desafio. A próxima faixa da Amostra é uma sugestão; a ordem não é obrigatória.
+- Saída e recibo distinguem coleta base, selo da Amostra e bônus físico da Veia. Um objetivo não substitui o outro.
+- Mapa, recompensas, formato dos saves e protocolo 26 permanecem iguais.
+
 ## 0.31.0 — Cartas em Campo (2026-12-19)
 
 - O Guia apresenta os Arcanos da expedição e os atalhos configurados. Pavilhão e Álbum distinguem coleção, cópia equipada, prévia para a próxima rodada e efeito sujeito a condição.

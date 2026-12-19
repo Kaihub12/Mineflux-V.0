@@ -365,20 +365,49 @@ public final class MineManager {
 
     static boolean acceptVein(ServerPlayer player, BlockPos target) {
         Chamber chamber = chamber(player);
-        if (!player.isAlive() || player.isCreative() || player.isSpectator() || !player.isShiftKeyDown()
+        if (!player.isAlive() || player.isCreative() || player.isSpectator()
                 || !inMines(player) || chamber == null || chamber.vein() == null || !chamber.contains(player)) return false;
         int ring = Math.max(Math.abs(target.getX() - chamber.x()), Math.abs(target.getZ()));
         if (target.getY() != MineLayout.FLOOR || ring <= MineLayout.PIT || ring >= MineLayout.ROOM
-                || player.distanceToSqr(target.getX()+.5,target.getY()+.5,target.getZ()+.5)>36
-                || !validLoan(player, player.getMainHandItem())) return false;
+                || player.distanceToSqr(target.getX()+.5,target.getY()+.5,target.getZ()+.5)>36) return false;
+        boolean crouching = player.isShiftKeyDown();
+        boolean loan = validLoan(player, player.getMainHandItem());
+        if (!crouching && !loan) return false;
         long gameTick = player.serverLevel().getGameTime();
+        long now = System.currentTimeMillis();
         var state = chamber.dynamics().state(gameTick);
-        if (!chamber.vein().accept(Profile.of(player).round(), System.currentTimeMillis(), gameTick, state)) return false;
+        var round = Profile.of(player).round();
+        var vein = chamber.vein();
+        var cue = vein.ringCue(round, now, gameTick, state, crouching, loan);
+        if (cue != FerroUnstableVein.RingCue.ACCEPT) {
+            showVeinRingCue(player, cue, vein);
+            return false;
+        }
+        if (!vein.accept(round, now, gameTick, state)) return false;
         var zone = Component.translatable(MineDynamics.zoneNameKey(chamber.vein().zone()));
         if (state.phase() == MineDynamics.Phase.WARNING) hint(player, "vein_waiting", zone);
         else hint(player, "vein_started", FerroUnstableVein.ORE_BLOCKS, zone);
         show(player, false);
         return true;
+    }
+
+    private static void showVeinRingCue(ServerPlayer player, FerroUnstableVein.RingCue cue, FerroUnstableVein vein) {
+        switch (cue) {
+            case USE_WHILE_CROUCHED -> hint(player, "vein_ring_controls", Component.keybind("key.sneak"),
+                    Component.keybind("key.use"));
+            case EQUIP_LOAN -> hint(player, "vein_ring_tool");
+            case WAIT_FOR_WARNING -> hint(player, "vein_ring_wait");
+            case NO_SPACE -> hint(player, "vein_ring_space", FerroUnstableVein.ORE_BLOCKS);
+            case WINDOW_CLOSED -> hint(player, "vein_ring_closed");
+            case ACCEPTED_WAITING -> hint(player, "vein_waiting",
+                    Component.translatable(MineDynamics.zoneNameKey(vein.zone())));
+            case ACCEPTED_ACTIVE -> hint(player, "vein_progress", vein.progress(), FerroUnstableVein.ORE_BLOCKS,
+                    Component.translatable(MineDynamics.zoneNameKey(vein.zone())));
+            case ATTEMPT_FULL -> hint(player, "vein_bag_full");
+            case EXTRACT -> hint(player, "vein_stable", Economy.abbreviated(FerroUnstableVein.BONUS));
+            case LOST -> hint(player, "vein_lost");
+            case NONE, ACCEPT -> { }
+        }
     }
 
     static Component recordVeinOre(ServerPlayer player, String roundId, BlockPos position, boolean manualOre, int accepted) {
