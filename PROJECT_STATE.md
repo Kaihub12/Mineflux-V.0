@@ -2,7 +2,7 @@
 
 Quarta etapa cumulativa. A volta da mina não termina na venda: o recibo propõe uma próxima mina, a Galeria e o Operador traduzem os requisitos, e o caminho pode ser marcado com uma escolha no Guia. O modelo de acesso distingue a recomendação da autorização: abrir uma mina e iniciar uma rodada são ações separadas, e uma venda pendente bloqueia a entrada. As regras de custos, nível e desbloqueio vêm do servidor.
 
-Sem mudança de geometria, preços ou formato de save. Veja [o roteiro de aceite e as regressões](docs/PROXIMA_MINA_028_QA.md). Testes de núcleo e servidor não substituem o aceite gráfico da primeira sessão. Nenhum save pessoal foi lido ou editado.
+A primeira CI detectou um tipo inferido estreito demais na legenda do minimapa. A correção declara Component, sem mudar o comportamento. Sem mudança de geometria, preços ou formato de save. Veja [o roteiro de aceite e as regressões](docs/PROXIMA_MINA_028_QA.md). Testes de núcleo e servidor não substituem o aceite gráfico da primeira sessão. Nenhum save pessoal foi lido ou editado.
 
 ## 0.27.0 — Escolhas da Oficina (2026-12-19)
 

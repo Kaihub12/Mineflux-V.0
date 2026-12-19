@@ -301,7 +301,7 @@ public final class Hud {
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width,int bottom,NexusNavigation.Target target){
         int size=width-12,cx=x+width/2,cy=y+size/2+4,baseHeight=size+8;
         var portal=target==NexusNavigation.Target.TERMINAL?GuideScreen.markedGallery(ClientHandlers.mining):null;
-        var caption=target==null||bottom-y<baseHeight+11?null:Component.translatable(switch(target){
+        Component caption=target==null||bottom-y<baseHeight+11?null:Component.translatable(switch(target){
             case FIRST_MINE -> "hud.mineflux.route.iron";
             case SELL -> "hud.mineflux.route.market";
             case WORKSHOP -> "guide.mineflux.prep.workshop";
