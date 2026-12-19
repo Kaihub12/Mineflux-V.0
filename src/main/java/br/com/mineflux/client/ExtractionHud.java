@@ -23,20 +23,25 @@ final class ExtractionHud {
 
     static boolean render(GuiGraphics g,Font font,Minecraft mc,Network.MineState state,
                        int left,int top,int rightColumn,int safeBottom){
-        if(mc.screen!=null||mc.player==null||mc.player.isSpectator()||mc.player.isCreative())return false;
+        return renderHeight(g,font,mc,state,left,top,rightColumn,safeBottom)>0;
+    }
+
+    static int renderHeight(GuiGraphics g,Font font,Minecraft mc,Network.MineState state,
+                            int left,int top,int rightColumn,int safeBottom){
+        if(mc.screen!=null||mc.player==null||mc.player.isSpectator()||mc.player.isCreative())return 0;
         var view=MineBriefingHint.from(state.round(),state.secondsLeft(),state.veinStatus(),state.veinZone(),
                 MineDynamics.Phase.byId(state.dynamicPhase()),state.dynamicZone(),state.strataSample());
-        if(view.primary()==Cue.NONE)return false;
+        if(view.primary()==Cue.NONE)return 0;
 
         int rowHeight=font.lineHeight+2;
         var fit=ExtractionHudSpace.fit(left,top,rightColumn,safeBottom,rowHeight);
-        if(fit.rowCount()==0)return false;
+        if(fit.rowCount()==0)return 0;
         int width=fit.width()-16,limit=fit.rowCount();
         int accent=view.urgent()?AMBER:color(view.primary());
         var rows=new ArrayList<Row>();
         boolean sampleCombined=view.secondary()==Cue.SAMPLE_READY&&view.showEndHint()&&limit==1
                 &&appendOne(rows,text("strata_exit_short"),accent,font,width,limit);
-        if(!sampleCombined&&!cue(rows,view.primary(),view,accent,font,width,limit))return false;
+        if(!sampleCombined&&!cue(rows,view.primary(),view,accent,font,width,limit))return 0;
 
         // Se houver só duas linhas, não deixe o marcador sobrescrever o selo já confirmado.
         if(view.secondary()==Cue.SAMPLE_READY&&!sampleCombined)
@@ -65,14 +70,14 @@ final class ExtractionHud {
             appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
 
         int h=10+rows.size()*rowHeight,w=fit.width();
-        g.fill(left,top,left+w,top+h,0xE0101725);
+        g.fill(left,top,left+w,top+h,0xEA151D28);
         g.fill(left,top,left+2,top+h,accent);
         int y=top+5;
         for(var row:rows){
             g.drawString(font,row.text(),left+8,y,row.color());
             y+=rowHeight;
         }
-        return true;
+        return h;
     }
 
     private static int color(Cue cue){

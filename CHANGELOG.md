@@ -1,3 +1,11 @@
+## 0.35.0 — Interface em Foco (2026-12-19)
+
+- PT-BR como padrão do MineFlux; menu M alterna para inglês com preferência local independente do Minecraft.
+- Mina: cronômetro e mochila no topo, extração prioritária e poderes/recarga apenas quando úteis, sem Frenesi duplicado.
+- Nexus: cartão único de navegação com minimapa e régua de XP quando couber; interação contextual única. Árvore de talentos e maestria da Oficina mais legíveis.
+- Nomes de cartas, avisos de treino e revelações traduzíveis; separador numérico segue o idioma do mod nas telas revisadas.
+- Sem mudanças de mapa, economia, formato de save ou protocolo 26.
+
 ## 0.34.0 — Pulso da Ferro (2026-12-19)
 
 - Resposta curta à primeira coleta aceita em cada rodada da Ferro.

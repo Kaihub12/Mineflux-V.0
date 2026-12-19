@@ -4,7 +4,6 @@ import br.com.mineflux.core.BuildComparison;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearMastery;
 import br.com.mineflux.core.ProgressionCatalog;
-import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ToolModule;
 import br.com.mineflux.core.WorkshopComparisonLayout;
 import br.com.mineflux.core.WorkshopComparisonLayout.Control;
@@ -131,11 +130,11 @@ final class WorkshopScreen extends Screen {
         }
         if (rank == 0) {
             boolean eligible = (state.eligible() & (1 << viewed.ordinal())) != 0;
-            button(140, 202, W - 150, t("buy", Economy.abbreviated(viewed.price)), () -> request(Workshop.BUY, 0),
+            button(140, 202, W - 150, t("buy", HudNumber.shortValue(viewed.price)), () -> request(Workshop.BUY, 0),
                     eligible && state.coins() >= viewed.price);
         } else {
             button(140, 202, W - 150, t("equip"), () -> request(Workshop.SELECT, rank), viewed != state.loadout().active());
-            button(140, 225, W - 150, rank == Gear.MAX_LEVEL ? t("max") : t("evolve", Economy.abbreviated(viewed.upgradeCost(rank))),
+            button(140, 225, W - 150, rank == Gear.MAX_LEVEL ? t("max") : t("evolve", HudNumber.shortValue(viewed.upgradeCost(rank))),
                     () -> request(Workshop.EVOLVE, rank), rank < Gear.MAX_LEVEL && state.coins() >= viewed.upgradeCost(rank));
         }
         int next = rank + 1;
@@ -143,9 +142,9 @@ final class WorkshopScreen extends Screen {
                 && state.masteryBlocks().getOrDefault(viewed.id, 0L) >= GearMastery.blocksFor(next)
                 && state.masteryOres().getOrDefault(viewed.id, 0L) >= GearMastery.oresFor(next)
                 && state.masteryFlux().getOrDefault(viewed.id, 0L) >= GearMastery.fluxFor(next);
-        button(140, 248, W - 150, t("mastery_confirm"), () -> request(Workshop.CONFIRM_MASTERY, rank), masteryReady);
+        if(rank>0&&rank<Gear.MAX_LEVEL)button(140, 248, W - 150, t("mastery_confirm"), () -> request(Workshop.CONFIRM_MASTERY, rank), masteryReady);
         button(8, 211, 106, t("service"), () -> request(Workshop.SERVICE, 0), state.loadout().active() != null);
-        button(8, 233, 106, Component.translatable("gui.done"), this::onClose, true);
+        button(8, 233, 106, Component.translatable("gui.mineflux.done"), this::onClose, true);
     }
 
     private Component compareLevelLabel(){
@@ -223,7 +222,7 @@ final class WorkshopScreen extends Screen {
                         ? Component.translatable(installed ? "workshop.mineflux.module.equipped"
                                 : "workshop.mineflux.module.owned")
                         : Component.translatable("workshop.mineflux.module.price",
-                                Economy.abbreviated(module.price));
+                                HudNumber.shortValue(module.price));
                 Component label = Component.translatable("workshop.mineflux.module.option",
                         Component.translatable(module.nameKey()), status);
                 button(i == 0 ? 139 : 279, y, 133, label,
@@ -236,7 +235,7 @@ final class WorkshopScreen extends Screen {
             moduleMode = false;
             rebuildWidgets();
         }, true);
-        button(279, 256, 133, Component.translatable("gui.done"), this::onClose, true);
+        button(279, 256, 133, Component.translatable("gui.mineflux.done"), this::onClose, true);
     }
 
     private void requestModule(ToolModule module, int action) {
@@ -288,7 +287,7 @@ final class WorkshopScreen extends Screen {
             return;
         }
         g.drawString(font, title, left + 10, top + 8, ACCENT);
-        Component balance = t("balance", Economy.abbreviated(state.coins()));
+        Component balance = t("balance", HudNumber.shortValue(state.coins()));
         g.drawString(font, balance, left + W - font.width(balance) - 9, top + 8, TEXT);
         for (Gear gear : Gear.values()) {
             int y = top + row(gear);
@@ -488,13 +487,27 @@ final class WorkshopScreen extends Screen {
         } else {
             line(g, 125, t("max"), SUBTLE);
         }
-        int nextRank = Math.min(Gear.MAX_LEVEL, rank + 1);
-        line(g, 166, t("mastery_blocks", state.masteryBlocks().getOrDefault(viewed.id, 0L),
-                GearMastery.blocksFor(nextRank)), SUBTLE);
-        line(g, 178, t("mastery_ores", state.masteryOres().getOrDefault(viewed.id, 0L),
-                GearMastery.oresFor(nextRank)), SUBTLE);
-        line(g, 190, t("mastery_flux", Economy.abbreviated(state.masteryFlux().getOrDefault(viewed.id, 0L)),
-                Economy.abbreviated(GearMastery.fluxFor(nextRank))), SUBTLE);
+        // Maestria só é uma decisão quando há uma ferramenta comprada e uma evolução seguinte.
+        if(rank<=0||rank>=Gear.MAX_LEVEL)return;
+        int nextRank = rank + 1;
+        line(g,146,t("mastery_heading"),ACCENT);
+        long blocks=state.masteryBlocks().getOrDefault(viewed.id,0L);
+        long ores=state.masteryOres().getOrDefault(viewed.id,0L);
+        long flux=state.masteryFlux().getOrDefault(viewed.id,0L);
+        mastery(g,161,t("mastery_blocks",blocks,GearMastery.blocksFor(nextRank)),blocks,GearMastery.blocksFor(nextRank));
+        mastery(g,175,t("mastery_ores",ores,GearMastery.oresFor(nextRank)),ores,GearMastery.oresFor(nextRank));
+        mastery(g,189,t("mastery_flux",HudNumber.shortValue(flux),HudNumber.shortValue(GearMastery.fluxFor(nextRank))),flux,GearMastery.fluxFor(nextRank));
+    }
+
+    private void mastery(GuiGraphics g,int y,Component label,long earned,long goal){
+        int x=left+139,end=left+W-11,available=end-x;
+        String line=font.plainSubstrByWidth(label.getString(),available);
+        g.drawString(font,line,x,top+y,earned>=goal?TEXT:SUBTLE);
+        int bar=Math.min(38,available-font.width(line)-7);
+        if(bar<10)return;
+        g.fill(end-bar,top+y+3,end,top+y+6,0xFF344353);
+        int fill=br.com.mineflux.core.ProgressStrip.fill(earned,goal,bar);
+        if(fill>0)g.fill(end-bar,top+y+3,end-bar+fill,top+y+6,earned>=goal?0xFF8CD8CE:ACCENT);
     }
 
     private void line(GuiGraphics g, int y, Component line, int color) {

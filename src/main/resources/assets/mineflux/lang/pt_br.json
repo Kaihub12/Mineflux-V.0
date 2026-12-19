@@ -21,6 +21,10 @@
   "hud.mineflux.pending_compact": "Pendente: %s FC",
   "gui.mineflux.mineplan.brief.back": "Voltar à lista",
   "gui.mineflux.mineplan.brief.discover": "Compare Normal e Amostra no Briefing Ferro.",
+  "gui.mineflux.locale.pt_br": "Idioma: Português (BR)",
+  "gui.mineflux.locale.en_us": "Idioma: English",
+  "gui.mineflux.locale.error": "Não foi possível salvar o idioma do MineFlux. Confira a permissão de escrita na pasta config.",
+  "gui.mineflux.done": "Concluído",
   "key.mineflux.survey": "Poder da ferramenta",
   "key.mineflux.card_power": "Poder da carta",
   "key.mineflux.card_inventory": "Inventário de cartas",
@@ -1293,5 +1297,16 @@
   "contract.mineflux.strata.details": "Minere manualmente um minério em cada faixa: Y 61–64, 57–60 e 53–56. O selo é cosmético e falhar não reduz sua coleta.",
   "contract.mineflux.strata.progress": "Estratos: %s/3",
   "contract.mineflux.strata.seal": "Selo de estratos",
-  "contract.mineflux.strata.incomplete": "Estratos: %s/3 · incompleto"
+  "contract.mineflux.strata.incomplete": "Estratos: %s/3 · incompleto",
+  "hud.mineflux.field.powers": "Poderes",
+  "hud.mineflux.field.active_time": "Em efeito · %ss",
+  "hud.mineflux.field.shadow_time": "Sombra · %ss",
+  "hud.mineflux.field.activate_key": "Ativar [%s]",
+  "hud.mineflux.progress.level": "Nível %s",
+  "hud.mineflux.progress.points": "Pontos: %s",
+  "hud.mineflux.progress.xp": "XP %s%%",
+  "workshop.mineflux.mastery_heading": "Maestria para evoluir",
+  "hud.mineflux.nexus.destination": "Destino: %s",
+  "card.mineflux.announce.light": "%s · Luz",
+  "card.mineflux.announce.shadow": "%s · Sombra: %s"
 }

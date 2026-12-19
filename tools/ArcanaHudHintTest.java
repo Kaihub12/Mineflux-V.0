@@ -3,6 +3,7 @@ import br.com.mineflux.client.ArcanaHudHint.Action;
 import br.com.mineflux.client.ArcanaHudHint.Kind;
 import br.com.mineflux.client.ArcanaHudHint.Status;
 import br.com.mineflux.core.ActivePower;
+import br.com.mineflux.core.ArcanaHudLayout;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.MiningRound;
 import java.util.Map;
@@ -53,6 +54,22 @@ public final class ArcanaHudHintTest {
         check(live.status()==Status.READY&&ArcanaHudHint.action(live,true,true,false)==Action.PRESS,"convite com custo e requisitos visíveis");
         check(ArcanaHudHint.action(live,false,true,false)==Action.NONE&&ArcanaHudHint.action(live,true,false,false)==Action.NONE
                 &&ArcanaHudHint.action(live,true,true,true)==Action.NONE,"ajuda desligada, sem tecla ou agachado (troca)");
+        for(int rows=0;rows<6;rows++)for(int items=0;items<=4;items++)for(boolean energy:new boolean[]{false,true}) {
+            var plan=ArcanaHudLayout.plan(144,rows,items,energy);
+            int limit=Math.clamp(rows,0,3);
+            check(plan.count()<=items && plan.count()+(plan.header()?1:0)<=limit
+                            &&plan.height()<= (limit==0?0:14+10*(limit-1)),
+                    "altura respeita o painel em todas as combinações de linhas e slots");
+        }
+        check(ArcanaHudLayout.plan(47,3,3,true).height()==0,"sem painel quando não cabe o glifo e um fato");
+        check(!ArcanaHudLayout.plan(96,1,3,true).header()&&ArcanaHudLayout.plan(96,1,3,true).count()==1,
+                "linha única preserva o estado primário, não o título");
+        check(ArcanaHudLayout.plan(144,3,3,true).header()&&ArcanaHudLayout.plan(144,3,3,true).count()==2,
+                "energia e dois estados em altura normal");
+        check(!ArcanaHudLayout.plan(144,3,1,false).header()&&ArcanaHudLayout.plan(144,3,1,false).height()==14,
+                "somente passivo não deixa painel vazio");
+        check(!ArcanaHudLayout.fitsEnergy(70,44,100)&&ArcanaHudLayout.fitsEnergy(140,44,100),
+                "o número nunca empurra a instrução para fora em tela estreita");
         System.out.printf("Arcanos no HUD: %d verificações de efeito e pré-condição.",checks);
     }
 }

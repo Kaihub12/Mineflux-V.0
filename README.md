@@ -11,6 +11,10 @@ O download é público, sem conta do GitHub. Se preferir navegar pelo site, entr
 
 Não use **Code → Download ZIP** nem **Source code**: essas opções baixam o código-fonte. [Instalação e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).
 
+## MineFlux 0.35.0 — Interface em Foco
+
+O MineFlux abre em português brasileiro mesmo se o Minecraft estiver em outro idioma. Abra **M → Idioma / Language** para alternar entre PT-BR e inglês americano sem alterar o idioma do Minecraft. Na mina, leia o cronômetro e a mochila num cartão compacto. No Nexus, encontre rota, interações e XP no mesmo HUD. O download no topo aponta para a última release pública, separada do código da `main`. [Roteiro de teste](docs/INTERFACE_035_QA.md).
+
 ## MineFlux 0.34.0 — Pulso da Ferro
 
 A primeira coleta aceita da Ferro dá um pulso curto. Se estabilizar a Veia e sair fisicamente a tempo, volte à Doca e escolha **Ver achado** no Mercador. A cena dura até 2,25 s, é pulável e só mostra o bônus já registrado; não dá um item nem vende automaticamente. [Instalação e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).

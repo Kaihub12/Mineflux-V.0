@@ -1,3 +1,9 @@
+## 0.35.0 — Interface em Foco (2026-12-19)
+
+A preferência PT-BR/EN é persistida no cliente, independente do mundo, do servidor e de `options.txt`. O catálogo local complementa as chaves MineFlux dos Components do cliente, sem reescrever a linguagem global. Os avisos de carta no treino, pavilhão e revelação usam chaves traduzíveis; nomes antigos gravados em displays já existentes não são reescritos por esta atualização.
+
+O HUD é contextual: a mina prioriza nome, tempo, mochila e saída; depois cabe estado útil e poderes. O Nexus agrupa setor, rota, saldo/recibo, mini-mapa e progresso conforme espaço e preferências; só uma interação aparece junto da mira. Talentos e Oficina destacam o item selecionado e reduzem texto de maestria quando não existe próxima evolução. Nada muda no mapa, nos preços, em saves ou no protocolo 26. [Aceite visual/multiplayer](docs/INTERFACE_035_QA.md) permanece separado da compilação, validação do JAR e testes headless.
+
 ## 0.34.0 — Pulso da Ferro (2026-12-19)
 
 Protótipo Ferro–Doca. Usa a transição de mochila em estado recebido do servidor e o bônus de saída gravado no recibo. Efeito e tela são locais. Os marcos da Doca reutilizam o pórtico e o guindaste sem colocar blocos. Sem mudar probabilidade, loot, pagamentos, XP, protocolo ou saves. A animação respeita a opção de movimento do Nexus. Sem teste gráfico confirmado; veja [aceite](docs/PULSO_DA_FERRO_034_QA.md).

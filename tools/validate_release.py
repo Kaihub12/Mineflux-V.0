@@ -6,6 +6,7 @@ import re
 import zipfile
 import tomllib
 from validate_render_assets import validate as validate_render_assets
+from test_interface_jar import validate as validate_interface_jar
 
 version = re.search(r"(?m)^mod_version=(.+)$", Path("gradle.properties").read_text()).group(1).strip()
 commit = os.environ["GITHUB_SHA"]
@@ -14,6 +15,7 @@ if len(jars) != 1 or jars[0].name != f"mineflux-{version}.jar":
     raise SystemExit(f"JAR inesperado: {jars}")
 with zipfile.ZipFile(jars[0]) as jar:
     validate_render_assets(jar)
+    validate_interface_jar(jar)
     import json
     from validate_block_textures import NAMES, EXTRA
     names=set(jar.namelist())

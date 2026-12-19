@@ -1,6 +1,5 @@
 package br.com.mineflux.client;
 
-import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionCatalog.Node;
 import br.com.mineflux.core.ProgressionCatalog.Path;
@@ -8,7 +7,6 @@ import br.com.mineflux.core.ProgressionCatalog.Synergy;
 import br.com.mineflux.core.ProgressionCatalog.Upgrade;
 import br.com.mineflux.net.Network;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -18,7 +16,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class ProgressionScreen extends Screen {
     private static final int W=560,H=346,TEXT=0xFFE2E8F0,MUTED=0xFF9FB2C2,CYAN=0xFF22D3EE;
     private static final int GRAPH_X=16,GRAPH_X_STEP=128,GRAPH_Y=96,GRAPH_Y_STEP=44;
-    private static final String[] NODE_MARKS={"I","II","III","IV","V","VI","VII","VIII"};
     private static final Path[] BRANCH_ORDER={
             Path.SPEED,Path.DESTRUCTION,Path.TECHNOLOGY,Path.ECONOMY,Path.FORTUNE
     };
@@ -37,7 +34,7 @@ public final class ProgressionScreen extends Screen {
         addButton(8,28,92,t("tab.skills"),()->{tab=0;rebuildWidgets();},tab!=0);
         addButton(106,28,104,t("tab.upgrades"),()->{tab=1;rebuildWidgets();},tab!=1);
         addButton(216,28,104,t("tab.synergies"),()->{tab=2;rebuildWidgets();},tab!=2);
-        addButton(470,28,82,Component.translatable("gui.done"),this::onClose,true);
+        addButton(470,28,82,Component.translatable("gui.mineflux.done"),this::onClose,true);
         if(tab==0) {
             pathIndex=Math.clamp(pathIndex,0,BRANCH_ORDER.length-1);
             Path path=BRANCH_ORDER[pathIndex];
@@ -54,7 +51,7 @@ public final class ProgressionScreen extends Screen {
                 int rank=state.skills().getOrDefault(node.id(),0);
                 boolean available=canBuy(node);
                 String mark=rank>0?"✓":available?"○":"·";
-                Component label=t("node_chip",NODE_MARKS[i],mark);
+                Component label=t("node_chip",mark,t("node."+node.id()+".name"));
                 addButton(GRAPH_X+position[0]*GRAPH_X_STEP,GRAPH_Y+position[1]*GRAPH_Y_STEP,
                         116,32,label,()->{selectedNode=n;rebuildWidgets();},i!=selectedNode);
             }
@@ -64,7 +61,7 @@ public final class ProgressionScreen extends Screen {
             addButton(298,290,244,20,t("buy_skill",node.pointCost()),
                     ()->send(1,node.id(),0),canBuy);
             long resetCost=ProgressionCatalog.resetCost(state.level(),state.skills().size());
-            addButton(12,314,248,20,t("reset",Economy.abbreviated(resetCost)),
+            addButton(12,314,248,20,t("reset",HudNumber.shortValue(resetCost)),
                     ()->send(3,"",0),!state.skills().isEmpty()&&state.coins()>=resetCost);
         } else if(tab==1) {
             List<Upgrade> upgrades=ProgressionCatalog.upgrades();
@@ -78,7 +75,7 @@ public final class ProgressionScreen extends Screen {
             }
             Upgrade upgrade=upgrades.get(selectedUpgrade);int level=state.upgrades().getOrDefault(upgrade.id(),0);
             long cost=upgrade.costAt(level);
-            addButton(298,290,244,20,level>=upgrade.maxLevel()?t("max"):t("buy_upgrade",Economy.abbreviated(cost)),
+            addButton(298,290,244,20,level>=upgrade.maxLevel()?t("max"):t("buy_upgrade",HudNumber.shortValue(cost)),
                     ()->send(2,upgrade.id(),level),level<upgrade.maxLevel()&&state.coins()>=cost);
         } else {
             Synergy[] synergies=Synergy.values();selectedSynergy=Math.clamp(selectedSynergy,0,synergies.length-1);
@@ -142,16 +139,31 @@ public final class ProgressionScreen extends Screen {
         }
         int owned=(int)nodes.stream().filter(node->state.skills().getOrDefault(node.id(),0)>0).count();
         g.drawString(font,t("branch_progress",t("path."+path.id()),owned,nodes.size()),left+14,top+78,path.color);
-        g.fill(left+14,top+287,left+264,top+289,0xFF293746);
+        // Leitura por segmentos: um marco por talento do caminho, sem confundir com XP.
+        for(int i=0;i<nodes.size();i++){
+            int x=left+14+i*31;
+            g.fill(x,top+280,x+28,top+283,state.skills().getOrDefault(nodes.get(i).id(),0)>0?path.color:0xFF334255);
+        }
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float dt) {
         super.render(g,mx,my,dt);
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1.0f);
         g.drawString(font,title,left+10,top+8,CYAN);
-        g.drawString(font,t("level",state.level(),Economy.abbreviated(state.experience()),
-                Economy.abbreviated(state.nextExperience()),state.skillPoints()),left+145,top+8,0xFFFACC15);
-        if(tab==0)renderNode(g);
+        Component profile=t("level",state.level(),HudNumber.shortValue(state.experience()),
+                HudNumber.shortValue(state.nextExperience()),state.skillPoints());
+        int headerEnd=left+W-10, headerStart=Math.max(left+18+font.width(title), headerEnd-font.width(profile));
+        String header=font.plainSubstrByWidth(profile.getString(),Math.max(0,headerEnd-headerStart));
+        g.drawString(font,header,headerStart,top+8,MUTED);
+        int[] tabX={8,106,216},tabW={92,104,104};
+        g.fill(left+tabX[tab]+3,top+47,left+tabX[tab]+tabW[tab]-3,top+49,CYAN);
+        if(tab==0){
+            int[] slot=nodePosition(selectedNode);
+            int xx=left+GRAPH_X+slot[0]*GRAPH_X_STEP, yy=top+GRAPH_Y+slot[1]*GRAPH_Y_STEP;
+            g.renderOutline(xx-2,yy-2,120,36,BRANCH_ORDER[pathIndex].color);
+            g.fill(xx+3,yy+3,xx+5,yy+29,BRANCH_ORDER[pathIndex].color);
+            renderNode(g);
+        }
         else if(tab==1)renderUpgrade(g);
         else renderSynergy(g);
         g.pose().popPose();
@@ -187,9 +199,9 @@ public final class ProgressionScreen extends Screen {
             double current=level*upgrade.amount(),next=(level+1)*upgrade.amount();
             boolean percent=switch(upgrade.effect()) {case SPEED,FORTUNE,SALE,RARE,COOLDOWN->true;default->false;};
             String suffix=percent?"%":"";double scale=percent?100:1;
-            g.drawWordWrap(font,t("preview",String.format(Locale.ROOT,"%.2f%s",current*scale,suffix),
-                    String.format(Locale.ROOT,"%.2f%s",next*scale,suffix)),left+296,top+184,244,0xFF67E8F9);
-            g.drawString(font,t("price",Economy.abbreviated(upgrade.costAt(level))),left+296,top+239,0xFFFACC15);
+            g.drawWordWrap(font,t("preview",String.format(MineFluxLocale.locale(),"%.2f%s",current*scale,suffix),
+                    String.format(MineFluxLocale.locale(),"%.2f%s",next*scale,suffix)),left+296,top+184,244,0xFF67E8F9);
+            g.drawString(font,t("price",HudNumber.shortValue(upgrade.costAt(level))),left+296,top+239,0xFFFACC15);
         } else g.drawString(font,t("max"),left+296,top+239,0xFF4ADE80);
     }
 
@@ -200,7 +212,7 @@ public final class ProgressionScreen extends Screen {
         g.drawWordWrap(font,Component.translatable("synergy.mineflux."+synergy.id+".desc"),
                 left+296,top+108,244,TEXT);
         g.drawWordWrap(font,t("synergy_requirements",Component.translatable("item.mineflux."+synergy.gearId),
-                Component.literal(synergy.card.title),synergy.requiredNodes),left+296,top+177,244,MUTED);
+                ArcanaText.name(synergy.card),synergy.requiredNodes),left+296,top+177,244,MUTED);
         g.drawString(font,active?t("active"):t("inactive"),left+296,top+250,
                 active?0xFF4ADE80:0xFFFACC15);
     }

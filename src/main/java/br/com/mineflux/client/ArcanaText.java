@@ -25,6 +25,6 @@ final class ArcanaText {
         };
         return t("description."+c.id(),n);
     }
-    private static String fmt(double n){return n>=1000||!Double.isFinite(n)?br.com.mineflux.core.Economy.abbreviated(n):String.format(Locale.ROOT,"%.2f",n);}
+    private static String fmt(double n){return n>=1000||!Double.isFinite(n)?HudNumber.shortValue(n):HudNumber.format("%.2f",n);}
     private ArcanaText(){}
 }

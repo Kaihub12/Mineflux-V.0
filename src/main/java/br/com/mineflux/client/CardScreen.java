@@ -102,7 +102,7 @@ public final class CardScreen extends Screen {
             delete.active=view.editable()&&view.canShop()&&view.album().builds().at(selectedBuildSlot).saved();
             addRenderableWidget(delete);
             addRenderableWidget(new FluxButton(left+sx(418),top+sx(305),sx(42),Math.max(12,sx(17)),
-                    Component.translatable("gui.done"),b->onClose()));
+                    Component.translatable("gui.mineflux.done"),b->onClose()));
             addRenderableWidget(new FluxButton(left+sx(357),top+sx(305),sx(57),Math.max(12,sx(17)),
                     Component.translatable("gui.mineflux.build.back"),b->{buildMode=false;rebuildWidgets();}));
             super.init();
@@ -123,7 +123,7 @@ public final class CardScreen extends Screen {
                 ArcanaPreviewText.t("prev_card"),b->stepCard(-1)));
         nextCard=addRenderableWidget(new FluxButton(left+sx(147),top+sx(264),sx(53),browseButtonHeight,
                 ArcanaPreviewText.t("next_card"),b->stepCard(1)));
-        var close=new FluxButton(left+sx(418),top+sx(305),sx(42),Math.max(12,sx(17)),Component.translatable("gui.done"),b->onClose());addRenderableWidget(close);
+        var close=new FluxButton(left+sx(418),top+sx(305),sx(42),Math.max(12,sx(17)),Component.translatable("gui.mineflux.done"),b->onClose());addRenderableWidget(close);
         var buy=buyButton=new FluxButton(left+sx(8),top+sx(305),sx(70),Math.max(12,sx(17)),ArcanaText.t("buy"),b->request(CardAlbum.Action.BUY));
         buy.active=view.editable()&&view.canShop()&&selected()!=null&&selected().rarity<=view.maxRarity()
                 &&view.coins()>=selected().price();addRenderableWidget(buy);
@@ -257,7 +257,7 @@ public final class CardScreen extends Screen {
         }
         return super.keyPressed(key,scan,mods);
     }
-    private static String fmt(double v){return v>=1000||!Double.isFinite(v)?Economy.abbreviated(v):String.format(Locale.ROOT,"%.2f",v);}
+    private static String fmt(double v){return v>=1000||!Double.isFinite(v)?HudNumber.shortValue(v):HudNumber.format("%.2f",v);}
     private static Component kindLabel(int k){return ArcanaText.t("kind."+FluxCard.Kind.values()[k].name().toLowerCase(Locale.ROOT));}
     private void cardTooltip(GuiGraphics g,FluxCard c){
         var a=view.album();int available=a.owned(c)-a.equipped(c);
@@ -305,7 +305,7 @@ public final class CardScreen extends Screen {
         var a=view.album();
         if(buildMode){renderBuilds(g);g.pose().popPose();return;}
         g.drawString(font,ArcanaText.t("title"),left+10,top+9,0xFF75F0D7);
-        g.drawString(font,ArcanaText.t("deck",a.deck().size(),Math.min(a.slots(),view.maxSlots()),fmt(a.sale()),Economy.abbreviated(view.coins())),left+10,top+19,0xFFFFD773);
+        g.drawString(font,ArcanaText.t("deck",a.deck().size(),Math.min(a.slots(),view.maxSlots()),fmt(a.sale()),HudNumber.shortValue(view.coins())),left+10,top+19,0xFFFFD773);
         for(int i=0;i<12;i++){
             int x=left+12+i*STEP,y=top+34;boolean unlocked=i<Math.min(a.slots(),view.maxSlots());
             FluxCard equipped=i<a.deck().size()?FluxCard.byId(a.deck().get(i)):null;
@@ -466,7 +466,7 @@ public final class CardScreen extends Screen {
             buildLine(g,Component.translatable("gui.mineflux.build.tool",gearName),x,top+124,214,0xFF9FE9D5);
             buildLine(g,Component.translatable("gui.mineflux.build.deck",build.deck().size()),x,top+144,214,0xFFFFD773);
             String deckNames=build.deck().stream().map(FluxCard::byId).filter(Objects::nonNull)
-                    .map(card->card.title).reduce((a,b)->a+", "+b).orElse(Component.translatable("gui.mineflux.build.no_cards").getString());
+                    .map(card->ArcanaText.name(card).getString()).reduce((a,b)->a+", "+b).orElse(Component.translatable("gui.mineflux.build.no_cards").getString());
             var names=font.split(Component.literal(deckNames),214);
             for(int i=0;i<Math.min(3,names.size());i++)g.drawString(font,names.get(i),x,top+158+i*11,0xFFD8E5EC);
             if(names.size()>3)g.drawString(font,"…",x,top+190,0xFFD8E5EC);
