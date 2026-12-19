@@ -140,7 +140,7 @@ public final class MigrationSmoke {
                 long bonus=!active && contract==complete?br.com.mineflux.core.FerroUnstableVein.BONUS:0;
                 var snapshot=active?old:old.finish(19_000,prices,bonus);
                 var sample=new br.com.mineflux.net.Network.MineState(snapshot,active?11:0,0,1,64,100,prices,
-                        costs,"",0,0,0,true,contract,vein,active?1024:Integer.MIN_VALUE,vein>=2?3:-1);
+                        costs,"",0,0,0,true,contract,vein,active?1024:Integer.MIN_VALUE,vein>=2?3:-1,72,168);
                 var buffer=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
                 try{
                     br.com.mineflux.net.Network.MineState.CODEC.encode(buffer,sample);
@@ -149,6 +149,7 @@ public final class MigrationSmoke {
                             && received.round().exitBonus()==bonus && received.round().payout()==snapshot.payout()
                             && received.round().active()==active && received.secondsLeft()==(active?11:0)
                             && received.chamberX()==(active?1024:Integer.MIN_VALUE) && received.veinZone()==(vein>=2?3:-1)
+                            && received.nextBag()==72 && received.upgradedBag()==168
                             && received.round().resources().equals(snapshot.resources())
                             && received.open(),"pacote de recibo não preservou coleta/veia/estratos: esperado "+contract+"/"+bonus
                                     +", recebido "+received.strataSample()+"/"+received.round().exitBonus());
@@ -157,6 +158,29 @@ public final class MigrationSmoke {
         }
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_ROUND_WIRE_OK");
     }
+    /** Usa o mesmo stream codec que o registrador envia ao cliente. */
+    private static void checkPresetWire(){
+        var ready=new br.com.mineflux.core.PresetComparison.Preview(1,
+                br.com.mineflux.core.PresetComparison.Status.READY,br.com.mineflux.core.Arsenal.ModuleSet.EMPTY,
+                java.util.List.of(new br.com.mineflux.core.PresetComparison.Delta(
+                        br.com.mineflux.core.BuildComparison.Metric.SPEED,1.0,1.1,false)));
+        var codec=net.minecraft.network.codec.ByteBufCodecs.fromCodec(br.com.mineflux.net.Curator.View.CODEC);
+        for(var presets:java.util.List.of(java.util.List.<br.com.mineflux.core.PresetComparison.Preview>of(),java.util.List.of(ready))){
+            var view=new br.com.mineflux.net.Curator.View(br.com.mineflux.core.CardAlbum.EMPTY,73,false,3,0,true,"",false,presets);
+            var buffer=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            try {
+                codec.encode(buffer,view);
+                var received=codec.decode(buffer);
+                require(buffer.readableBytes()==0 && received.equals(view),"prévia de build mudou no pacote do Curador");
+            } finally { buffer.release(); }
+        }
+        var duplicate=new br.com.mineflux.net.Curator.View(br.com.mineflux.core.CardAlbum.EMPTY,
+                73,false,3,0,true,"",false,java.util.List.of(ready,ready));
+        require(br.com.mineflux.net.Curator.View.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,duplicate)
+                .error().isPresent(),"prévia de build aceitou dois resultados para a mesma posição");
+        System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_PRESET_WIRE_OK");
+    }
+
     /** Lê o formato da 0.24 no codec NeoForge, sem usar ProfileStore nem um save pessoal. */
     private static void checkProfileCompatibility(){
         var fixture=new net.minecraft.nbt.CompoundTag();
@@ -245,7 +269,7 @@ public final class MigrationSmoke {
                 if(previous==34){
                     require(stale.isRemoved()&&!unrelated.isRemoved(),"limpeza tocou o display errado durante a migração");
                     System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MOVED_ANCHORS_OK");
-                    checkMineStates();checkRoundWire();checkProfileCompatibility();
+                    checkMineStates();checkRoundWire();checkPresetWire();checkProfileCompatibility();
                 }
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));

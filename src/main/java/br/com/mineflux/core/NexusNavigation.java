@@ -11,10 +11,14 @@ public final class NexusNavigation {
     public record Ink(int x, int z, int w, int h, int argb) {}
 
     public enum Target {
-        FIRST_MINE(0xFFB9F7FF), SELL(0xFFFFD188);
+        FIRST_MINE(0xFFB9F7FF), SELL(0xFFFFD188),
+        WORKSHOP(0xFFFFB278), CURATOR(0xFFE4C1FF), TERMINAL(0xFF98F8CF);
         private final int color;
         Target(int color) { this.color=color; }
         public int color() { return color; }
+        public boolean preparation() {
+            return switch(this) { case WORKSHOP,CURATOR,TERMINAL -> true; default -> false; };
+        }
     }
 
     /** A saída de uma rodada usa a mesma plataforma, de frente para o ramal de retorno.
@@ -27,12 +31,18 @@ public final class NexusNavigation {
 
     private static final List<NexusPlan.Node> FIRST_MINE_ROUTE = firstMine();
     private static final List<NexusPlan.Node> SELL_ROUTE = sell();
+    private static final List<NexusPlan.Node> WORKSHOP_ROUTE = prepare(NexusPlan.WORKSHOP_APPROACH,HubLayout.Role.ENGINEER.pos);
+    private static final List<NexusPlan.Node> CURATOR_ROUTE = prepare(NexusPlan.ARCHIVE_APPROACH,HubLayout.Role.CURATOR.pos);
+    private static final List<NexusPlan.Node> TERMINAL_ROUTE = List.copyOf(SELL_ROUTE.reversed());
 
     /** Eixos sinalizados, do ponto de chegada ao destino; não tenta recalcular um GPS. */
     public static List<NexusPlan.Node> route(Target target) {
         return switch(target) {
             case FIRST_MINE -> FIRST_MINE_ROUTE;
             case SELL -> SELL_ROUTE;
+            case WORKSHOP -> WORKSHOP_ROUTE;
+            case CURATOR -> CURATOR_ROUTE;
+            case TERMINAL -> TERMINAL_ROUTE;
         };
     }
 
@@ -50,6 +60,15 @@ public final class NexusNavigation {
         // O último nó do corredor já fica depois da recepção; pare diante do Mercador.
         nodes.addAll(NexusPlan.CARGO_RETURN.subList(0,NexusPlan.CARGO_RETURN.size()-1));
         nodes.add(node(HubLayout.Role.MERCHANT.pos));
+        return List.copyOf(nodes);
+    }
+
+    private static List<NexusPlan.Node> prepare(List<NexusPlan.Node> branch,HubLayout.Point host){
+        var nodes=new ArrayList<NexusPlan.Node>();
+        nodes.add(node(HubLayout.Role.MERCHANT.pos));
+        nodes.addAll(NexusPlan.MARKET_APPROACH.reversed());
+        nodes.addAll(branch.subList(1,branch.size())); // não repete a praça
+        nodes.add(node(host));
         return List.copyOf(nodes);
     }
 

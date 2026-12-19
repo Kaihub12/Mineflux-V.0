@@ -42,6 +42,7 @@ public final class ClientHandlers {
         boolean started = next.round().active()
                 && (mining == null || !next.round().id().equals(mining.round().id()));
         mining = next;
+        GuideScreen.preparationFor(next.round());
         Minecraft mc = Minecraft.getInstance();
         if (next.open()) {
             // Um pedido antigo de mochila não substitui a confirmação de saída.
@@ -67,6 +68,7 @@ public final class ClientHandlers {
     static void disconnect() {
         QuantumAnimation.reset();
         Hud.resetTutorial();
+        GuideScreen.resetPreparation();
         combo = null;
         frenzy = null;
         powers = null;

@@ -1,3 +1,8 @@
+## Escolhas da Oficina — 0.27.0 (2026-12-19)
+
+- Testar a volta completa da Doca à Oficina ou ao Curador, a mudança real depois de confirmar e o retorno ao Ferro ou Cristal.
+- Próximo eixo da atualização cumulativa: deixar explícito o que falta para a próxima mina e garantir que a venda, o investimento e o retorno funcionem na mesma jornada, sem substituir a escolha do jogador.
+
 ## Rota de Extração — 0.26.0 (2026-12-18)
 
 - Validar em primeira pessoa a decisão de continuar, extrair fisicamente ou encerrar pelo atalho, com a mochila quase cheia e com a Veia ou Amostra ativas.

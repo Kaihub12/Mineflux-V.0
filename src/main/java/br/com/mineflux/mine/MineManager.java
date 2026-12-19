@@ -591,10 +591,13 @@ public final class MineManager {
 
     private static int capacity(Profile profile) { return capacity(profile,profile.cards()); }
     private static int capacity(Profile profile,CardAlbum deck) {
+        return capacity(profile, deck, profile.tier());
+    }
+    private static int capacity(Profile profile, CardAlbum deck, int tier) {
         var progression=profile.progression();
-        int base=MiningConfig.capacity(profile.tier())+Math.max(0,(int)Math.ceil(
+        int base=MiningConfig.capacity(tier)+Math.max(0,(int)Math.ceil(
                 progression.skillBonus(Effect.CAPACITY)+progression.upgradeBonus(Effect.CAPACITY)));
-        return scaledCapacity(base,Math.min(CardAlbum.CAPACITY_CAP,deck.factor(FluxCard.EXPANSION)*(1+deck.boundedBonus(FluxCard.OVERLOAD,.15))));
+        return scaledCapacity(base,deck.capacityFactor());
     }
 
     public static void show(ServerPlayer player, boolean open) {
@@ -628,6 +631,10 @@ public final class MineManager {
         boolean inChamber = round.active() && chamber != null && inMines(player) && chamber.contains(player);
         int veinStatus = !inChamber || chamber.vein() == null ? FerroUnstableVein.HUD_NONE
                 : chamber.vein().hudStatus(round, System.currentTimeMillis(), player.serverLevel().getGameTime(), dynamic);
+        var nextDeck = profile.cards().withoutBonus(profile.cards().nextShadow());
+        int nextBag = capacity(profile, nextDeck);
+        int upgradedBag = profile.tier() >= MiningConfig.MAX_TIER ? nextBag
+                : capacity(profile, nextDeck, profile.tier() + 1);
         PacketDistributor.sendToPlayer(player, new Network.MineState(
                 round, round.secondsLeft(System.currentTimeMillis() + (chamber == null ? 0
                         : chamber.powers().cosmic.freezeRemaining(System.currentTimeMillis()))), reset, profile.tier(),
@@ -635,7 +642,7 @@ public final class MineManager {
                 MiningConfig.prices(), java.util.Arrays.stream(Mine.values()).map(MiningConfig::unlockCost).toList(),
                 deckBonus, dynamic.phase().ordinal(), dynamic.zone(), dynamic.secondsRemaining(), open,
                 StrataSampleService.status(player, round), veinStatus, inChamber ? chamber.x() : Integer.MIN_VALUE,
-                veinStatus >= FerroUnstableVein.HUD_IN_PROGRESS ? chamber.vein().zone() : -1));
+                veinStatus >= FerroUnstableVein.HUD_IN_PROGRESS ? chamber.vein().zone() : -1, nextBag, upgradedBag));
     }
 
     static void hint(ServerPlayer player, String key, Object... args) {

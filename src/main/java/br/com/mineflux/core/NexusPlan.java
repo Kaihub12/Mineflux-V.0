@@ -26,12 +26,16 @@ public final class NexusPlan {
     static final List<Node> SOUTH_APPROACH=List.of(new Node(0,SPAWN_Z),new Node(9,30),new Node(24,19),new Node(33,0));
     static final List<Node> CARGO_RETURN=List.of(new Node(59,0),new Node(59,24),new Node(43,35),new Node(43,38));
 
+    static final List<Node> ARCHIVE_APPROACH=List.of(new Node(0,SPAWN_Z),new Node(-16,25),new Node(-21,16),new Node(-21,8));
+    static final List<Node> WORKSHOP_APPROACH=List.of(new Node(0,SPAWN_Z),new Node(-35,34),new Node(-68,34),new Node(-74,14),new Node(-74,0));
+    static final List<Node> MARKET_APPROACH=List.of(new Node(0,SPAWN_Z),new Node(22,38),new Node(43,38));
+
     // Cada sequência é identificável no terreno, sem passar por uma estação vizinha.
     static final List<List<Node>> CORRIDORS=List.of(
-            List.of(new Node(0,SPAWN_Z),new Node(-16,25),new Node(-21,16),new Node(-21,8)), // Cartas
-            List.of(new Node(0,SPAWN_Z),new Node(-35,34),new Node(-68,34),new Node(-74,14),new Node(-74,0)), // Oficina, pelo sul
+            ARCHIVE_APPROACH, // Cartas
+            WORKSHOP_APPROACH, // Oficina, pelo sul
             SOUTH_APPROACH, // bifurcação sul do eixo leste
-            List.of(new Node(0,SPAWN_Z),new Node(22,38),new Node(43,38)), // Mercado e serviços
+            MARKET_APPROACH, // Mercado e serviços
             CARGO_RETURN); // carga de volta do terminal
     /** Traçado que o gerador e o mapa de bolso compartilham. */
     public static List<List<Node>> walkingLines(){

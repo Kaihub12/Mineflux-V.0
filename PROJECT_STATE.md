@@ -1,3 +1,9 @@
+## 0.27.0 — Escolhas da Oficina (2026-12-19)
+
+Terceira etapa cumulativa, após Rota de Extração. A comparação de ferramentas explicita quando avalia só a ferramenta e os módulos. No Curador a prévia de preset usa a validação do servidor e não salva, gasta nem equipa por si. Os valores de mochila da próxima rodada não substituem os que constam em um recibo histórico. Não são estimativas de mineração por minuto. O protocolo 26 transporta prévias sem mudar o formato dos dados persistentes. Consulte o [roteiro de investimento](docs/INVESTIMENTO_027_QA.md) e a [orientação após a venda](docs/PREPARACAO_NO_NEXUS.md).
+
+O gate checa código, geo/economia anteriores, pacote e migrações. Legibilidade, navegação, controles e diferenças percebidas em partida continuam dependentes de inspeção no cliente NeoForge gráfico. Nenhum save pessoal foi lido ou editado.
+
 ## 0.26.0 — Rota de Extração (2026-12-18)
 
 Segunda etapa cumulativa, sobre a 0.25.0. A interface usa capacidade real, relógio de rodada e situação da Veia informada pelo servidor. A situação no HUD e as coordenadas da câmara são dados transitórios: o novo protocolo 25 exige versões iguais no cliente e no servidor, mas não modifica o formato do mundo ou do perfil. A tela de saída distingue conservar a coleta de extrair pela saída física; só esta pode conceder o bônus da Veia estabilizada. A Amostra oferece um selo, não um bônus. [Roteiro e limites da validação](docs/EXTRACAO_026_QA.md).

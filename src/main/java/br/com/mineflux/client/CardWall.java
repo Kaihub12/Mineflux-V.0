@@ -4,6 +4,7 @@ import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.ArcanaPavilion;
 import br.com.mineflux.core.ArcanaPedestalFlow;
+import br.com.mineflux.core.ArcanaDeckPreview;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.Curator;
 import java.util.List;
@@ -25,6 +26,8 @@ final class CardWall {
     private static List<String> choices = List.of();
     private static int displayedPacks = -1;
     private static long clientTicks, revealAt;
+    private static int previewSlot = -1;
+    private static Component previewKey, previewHint;
 
     private static ArcanaPedestalFlow.Decision decision(int slot) {
         var mining=ClientHandlers.mining;
@@ -44,8 +47,31 @@ final class CardWall {
             case BUY_DRAW -> Component.translatable("wall.mineflux.buy",key,d.value());
             case SHORT_COINS -> Component.translatable("wall.mineflux.need_coins",d.value());
             case REVEALING -> Component.translatable("wall.mineflux.revealing");
-            case CHOOSE -> Component.translatable("wall.mineflux.choose",key,d.value());
+            case CHOOSE -> choiceHint(slot, key, d.value());
         };
+    }
+
+    private static Component choiceHint(int slot, Component key, long choice) {
+        if(previewSlot==slot&&key.equals(previewKey))return previewHint;
+        var album=view.album();
+        var card=FluxCard.byId(album.pending().get(slot));
+        var p=ArcanaDeckPreview.redeem(album,card,view.maxSlots());
+        if(p.operation()==ArcanaDeckPreview.Operation.UNCHANGED || card==null)
+            return ArcanaPreviewText.t("unavailable");
+        var hint=Component.translatable("wall.mineflux.choose",key,choice)
+                .append(" · ").append(ArcanaText.name(card))
+                .append("\n").append(ArcanaPreviewText.action(p))
+                .append(" · ").append(ArcanaPreviewText.occupancy(p));
+        if(p.changesDeck()){
+            var deltas=ArcanaDeckPreview.compare(p);
+            var delta=deltas.stream().filter(ArcanaDeckPreview.Delta::changes).findFirst();
+            if(delta.isPresent())hint.append("\n").append(ArcanaPreviewText.metric(delta.get()));
+            else if(!deltas.isEmpty())hint.append("\n").append(ArcanaPreviewText.t("same_metrics"));
+        }
+        previewSlot=slot;
+        previewKey=key;
+        previewHint=hint;
+        return hint;
     }
 
     static void click(int slot) {
@@ -59,6 +85,7 @@ final class CardWall {
         // Mudar de câmera, distância ou tela não recomeça a escolha já sincronizada.
         if(view==null || !view.album().pending().equals(next.album().pending()))revealAt=clientTicks;
         view=next;
+        previewSlot=-1;
     }
 
     static void clear() {
@@ -67,6 +94,8 @@ final class CardWall {
         view = null;
         clientTicks=revealAt=0;
         choices=List.of();
+        previewSlot=-1;
+        previewKey=previewHint=null;
     }
 
     private static void removeCards() {

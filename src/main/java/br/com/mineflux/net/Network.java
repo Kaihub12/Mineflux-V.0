@@ -88,7 +88,7 @@ public final class Network {
     public record MineState(MiningRound round, int secondsLeft, int resetLeft, int tier, int capacity,
                             long upgradeCost, Map<String, Long> prices, List<Long> unlockCosts, String deckBonus,
                             int dynamicPhase, int dynamicZone, int dynamicSeconds, boolean open,
-                            int strataSample, int veinStatus, int chamberX, int veinZone) implements CustomPacketPayload {
+                            int strataSample, int veinStatus, int chamberX, int veinZone, int nextBag, int upgradedBag) implements CustomPacketPayload {
         public static final Type<MineState> TYPE = new Type<>(MineFlux.id("mine_state"));
         public static final StreamCodec<FriendlyByteBuf, MineState> CODEC =
                 StreamCodec.of((buf, state) -> state.write(buf), MineState::read);
@@ -136,6 +136,8 @@ public final class Network {
             buf.writeVarInt(veinStatus);
             buf.writeVarInt(chamberX);
             buf.writeVarInt(veinZone);
+            buf.writeVarInt(nextBag);
+            buf.writeVarInt(upgradedBag);
         }
 
         private static MineState read(FriendlyByteBuf buf) {
@@ -166,7 +168,7 @@ public final class Network {
             return new MineState(round, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                     buf.readVarInt(), buf.readVarLong(), prices, costs, buf.readUtf(64),
                     buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt());
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
         }
 
         @Override
@@ -297,7 +299,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("25");
+        PayloadRegistrar registrar = event.registrar("26");
         ComboState.register(registrar);
         PowerState.register(registrar);
         MiningFeedback.register(registrar);

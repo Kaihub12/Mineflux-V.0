@@ -3,7 +3,7 @@ set -e
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java tools/HubRouteQA.java tools/ToolBalanceTest.java tools/MineDynamicsTimingTest.java tools/ProgressionPaceTest.java tools/NexusJourneyTest.java tools/NexusMarketDockTest.java tools/ArcanaPedestalFlowTest.java tools/ReceiptJourneyTest.java tools/ExtractionDecisionTest.java tools/ExtractionJourneyTest.java tools/ExtractionHudSpaceTest.java tools/MineWayfindingTest.java
+javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java tools/HubRouteQA.java tools/ToolBalanceTest.java tools/MineDynamicsTimingTest.java tools/ProgressionPaceTest.java tools/NexusJourneyTest.java tools/NexusMarketDockTest.java tools/ArcanaPedestalFlowTest.java tools/ReceiptJourneyTest.java tools/ExtractionDecisionTest.java tools/ExtractionJourneyTest.java tools/ExtractionHudSpaceTest.java tools/MineWayfindingTest.java src/main/java/br/com/mineflux/client/WorkshopPreview.java tools/WorkshopPreviewTest.java tools/BuildComparisonTest.java tools/InvestmentJourneyTest.java tools/PresetComparisonTest.java tools/ArcanaDeckPreviewTest.java
 mkdir -p "$OUT/mineflux/maps"
 cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34}.b64 "$OUT/mineflux/maps/"
 java -cp "$OUT" CoreTest "$@"
@@ -28,3 +28,8 @@ java -cp "$OUT" ExtractionDecisionTest
 java -cp "$OUT" ExtractionJourneyTest
 java -cp "$OUT" ExtractionHudSpaceTest
 java -cp "$OUT" MineWayfindingTest
+java -cp "$OUT" BuildComparisonTest
+java -cp "$OUT" br.com.mineflux.client.WorkshopPreviewTest
+java -cp "$OUT" PresetComparisonTest
+java -cp "$OUT" br.com.mineflux.client.InvestmentJourneyTest
+java -cp "$OUT" ArcanaDeckPreviewTest

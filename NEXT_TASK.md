@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Escolhas da Oficina (2026-12-19)
+
+Em mundo novo, venda a primeira coleta e compare o ganho de espaço da mochila com o custo. Sem gastar, marque a Oficina no Guia, compare o que está equipado com uma alternativa e cancele. No Curador, compare um Arcano e uma build; cancele e confirme o mesmo saldo e equipamento. Aplique uma opção válida, entre em nova rodada e compare o efeito observado. Repita com build antiga em uma cópia e confira a leitura das telas com mouse, teclado e escala de interface pequena.
+
 ## Próxima tarefa ativa — Rota de Extração (2026-12-18)
 
 No Ferro, entre sem contrato, minere até sobrar pouco espaço e compare o HUD ao chegar perto do prazo. Depois faça uma Veia e uma Amostra em rodadas separadas; compare a saída física e o atalho, sem confundir o valor da coleta com o bônus da Veia ou o selo da Amostra. Veja se as instruções continuam legíveis com escala pequena, sem depender de cor. Só depois leve uma cópia de mundo anterior.
