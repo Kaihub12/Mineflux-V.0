@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Sessão sem aperto (2026-12-19)
+
+Em um mundo novo, siga [a primeira sessão completa](docs/SESSAO_029_QA.md) com Tab, Shift+Tab, Enter e Esc. Passe por Ferro, Doca, Oficina e Galeria; compare a saída física com o atalho usando uma Veia. Diminua o tamanho da janela com Guia, recibo, Oficina e Planejador abertos. Confirme o foco seguro quando mudar preço, estado da rodada ou mina. Faça uma segunda passagem com placar lateral e uma terceira em uma cópia de mundo anterior. Anote a primeira ação que exigiu o mouse ou saiu da tela.
+
 ## Próxima tarefa ativa — Da Doca à Próxima Mina (2026-12-19)
 
 Pise num portal com venda pendente; confira que o recibo não reabre continuamente. Venda na Doca, abra o Guia, marque a Galeria e chegue à faixa de aproximação da próxima mina. Compare textos quando faltarem FC, nível, ambos ou nenhum. Desbloqueie pelo Operador, confira o saldo e entre pela passagem ou pelo botão separado. Volte com a mina já aberta: não deve pagar de novo. Repita com um recibo de outra mina e com os custos definidos pelo servidor.

@@ -1,3 +1,11 @@
+## 0.29.0 — Sessão sem aperto (2026-12-19)
+
+- Guia e menu M paginam conteúdo e destinos em janela pequena; a tecla de página não aciona o destino. O foco continua visível também sem distinguir a cor.
+- O minimapa prioriza o nome e o símbolo do destino e libera espaço para o placar; durante a extração, a orientação vem antes dos detalhes.
+- O Operador separa seleção, desbloqueio e entrada. Ao sair da cotação, o foco retorna à seleção, não ao botão que inicia rodada.
+- Recibo e comparação da Oficina mantêm resumo, custos e detalhes acessíveis em painéis compactos, sem alterar as regras de venda, compra ou equipamento.
+- O verificador de localização impede chaves duplicadas, ausentes ou argumentos incompatíveis entre PT-BR e inglês. Continua no protocolo 26.
+
 ## 0.28.0 — Da Doca à Próxima Mina (2026-12-19)
 
 - O recibo e o Operador distinguem mina aberta, desbloqueio disponível e falta de nível ou saldo. O custo mostrado vem do servidor, e vender, desbloquear e entrar continuam ações separadas.

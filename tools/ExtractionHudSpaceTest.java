@@ -12,10 +12,11 @@ public final class ExtractionHudSpaceTest {
         check(x+compact.width()+6<=136&&y+10+compact.rowCount()*line<=109,"não sobrepõe coluna nem tutorial");
         var shortBox=ExtractionHudSpace.fit(x,y,130,88,line);
         check(shortBox.rowCount()==1,"pode manter a linha curta");
-        check(ExtractionHudSpace.fit(x,y,111,300,line).rowCount()==0,"largura estreita demais não sobrepõe dados");
+        check(ExtractionHudSpace.fit(x,y,111,300,line).width()==99,"permite uma instrução curta em janela pequena");
+        check(ExtractionHudSpace.fit(x,y,86,300,line).rowCount()==0,"largura estreita demais não sobrepõe dados");
         check(ExtractionHudSpace.fit(x,y,240,80,line).width()==0,"sem área acima do hotbar, mantém o HUD original");
         check(ExtractionHudSpace.fit(x,y,240,64,line).width()==0,"limite inferior já alcançado");
         check(ExtractionHudSpace.fit(x,y,240,300,0).rowCount()==0,"font inválida não provoca divisão");
-        System.out.println("Faixa de extração: 8 verificações de largura, escala lógica e convivência com os outros painéis.");
+        System.out.println("Faixa de extração: 9 verificações de largura, escala lógica e convivência com os outros painéis.");
     }
 }
