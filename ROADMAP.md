@@ -1,3 +1,8 @@
+## Sessão sem aperto — 0.29.0 (2026-12-19)
+
+- Aceitar a jornada ponta a ponta no cliente usando mouse e teclado, janelas compactas e placar ativo; priorizar problemas observados em jogo.
+- Depois, reduzir os pontos onde o jogador perde o propósito ao ocultar o HUD ou retomar a sequência e preparar o guia cumulativo. Não ampliar o mapa ou rebalancear sem evidência.
+
 ## Da Doca à Próxima Mina — 0.28.0 (2026-12-19)
 
 - Validar a sessão completa: Ferro, saída física, venda, comparação na Oficina/Curador e volta à Galeria, tanto com Cristal bloqueada quanto já aberta.

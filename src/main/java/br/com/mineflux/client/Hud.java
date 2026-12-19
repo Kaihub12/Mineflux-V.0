@@ -7,6 +7,7 @@ import net.minecraft.client.KeyMapping;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.HudViewport;
 import br.com.mineflux.core.NexusNavigation;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineDynamics;
@@ -47,8 +48,10 @@ public final class Hud {
         boolean mining = mc.level.dimension() == MineManager.MINES;
         if (!mining && mc.level.dimension() != HubManager.HUB) return;
 
+        if(g.guiWidth()<80||g.guiHeight()<80)return;
+        int sidebarLeft=HudSidebar.leftEdge(mc,g.guiWidth());
         var state = ClientHandlers.mining;
-        var tip = tutorialTip(g,mc,state);
+        var tip = tutorialTip(g,mc,state,sidebarLeft);
         List<Line> lines = new ArrayList<>();
         String place = mining
                 ? "mine.mineflux." + MineLayout.Mine.byId(state == null ? 0 : state.round().mine()).name().toLowerCase(Locale.ROOT)
@@ -92,9 +95,9 @@ public final class Hud {
                 addPower(lines, powers.card(), ClientSetup.CARD_POWER_KEY, powers.energy(), powers.cardCost(), charges, powers.cardReadyAt() - tick);
             }
             int s = state.secondsLeft();
-            lines.add(new Line(Component.translatable("hud.mineflux.round", RoundScreen.clock(s)),
+            lines.addFirst(new Line(Component.translatable("hud.mineflux.round", RoundScreen.clock(s)),
                     s <= 10 ? 0xFFF87171 : 0xFF4ADE80));
-            lines.add(new Line(RoundScreen.text("capacity", round.used(), round.capacity()),
+            lines.add(1,new Line(RoundScreen.text("capacity", round.used(), round.capacity()),
                     round.used() >= round.capacity() ? 0xFFF87171 : 0xFFCBD5E1));
             lines.add(new Line(Component.translatable("hud.mineflux.reset", RoundScreen.clock(state.resetLeft())),
                     0xFF94A3B8));
@@ -118,61 +121,71 @@ public final class Hud {
         int right = font.width(coins) + 18;
         for (Line line : lines) right = Math.max(right, font.width(line.text()) + 16);
         int badge = font.width("MINEFLUX") + 34;
-        if(g.guiWidth()<80||g.guiHeight()<80)return;
-        float scale = Math.min(0.76F, (float) (2.38 / mc.getWindow().getGuiScale()));
-        scale = Math.min(scale, (g.guiWidth() - 12F) / (2 * Math.max(left, right) + badge + 12));
+        var view=HudViewport.layout(g.guiWidth(),g.guiHeight(),mc.getWindow().getGuiScale(),left,right,badge,sidebarLeft);
+        float scale=view.scale();
+        int width=view.width(),center=(width-badge)/2,rx=width-right-6;
+        int leftWidth=view.compact()?view.compactWidth():left;
+        int leftTop=66;
+        var target=!mining&&ImpactEffects.minimap()?nexusTarget(mc,state):null;
+        int bottom=(int)((g.guiHeight()-54)/scale);
         g.pose().pushPose();
-        g.pose().scale(scale, scale, 1);
-        int width = (int) (g.guiWidth() / scale);
-        int center = (width - badge) / 2;
-        int rx = width - right - 6;
-        int logicalHeight=(int)(g.guiHeight()/scale);
+        g.pose().scale(scale,scale,1);
+        if(view.compact()){
+            leftTop=compactReadout(g,font,state,location,coins,mining,leftWidth,bottom);
+        }else{
+            panel(g, center, 5, badge, 19);
+            crystal(g, center + 8, 8);
+            g.drawString(font, "MINE", center + 21, 11, 0xFFFFF6FF);
+            g.drawString(font, "FLUX", center + 21 + font.width("MINE"), 11, 0xFFF78BFF);
+            panel(g, 6, 5, left, 30);
+            int themeColor=mining&&state!=null?br.com.mineflux.core.MineTheme.of(MineLayout.Mine.byId(state.round().mine())).color:0xFFEFC4FF;
+            g.fill(6,5,6+left,7,themeColor);
+            g.drawString(font, location, 14, 10, themeColor);
+            g.drawString(font, coords, 14, 22, 0xFFDFD6E9);
+            panel(g, 6, 39, left, 23);
+            g.drawString(font, progress, 14, 44, 0xFFF3EAF9);
+            int track = left - 16;
+            double fraction = Math.clamp(ClientHandlers.experience / (double) Math.max(1, ClientHandlers.nextExperience), 0, 1);
+            g.fill(14, 55, 14 + track, 58, 0xFF48334E);
+            g.fillGradient(14, 55, 14 + (int) (track * fraction), 58, 0xFFFFAAFF, 0xFFAA37E0);
 
-        panel(g, center, 5, badge, 19);
-        crystal(g, center + 8, 8);
-        g.drawString(font, "MINE", center + 21, 11, 0xFFFFF6FF);
-        g.drawString(font, "FLUX", center + 21 + font.width("MINE"), 11, 0xFFF78BFF);
-        panel(g, 6, 5, left, 30);
-        int themeColor=mining&&state!=null?br.com.mineflux.core.MineTheme.of(MineLayout.Mine.byId(state.round().mine())).color:0xFFEFC4FF;
-        g.fill(6,5,6+left,7,themeColor);
-        g.drawString(font, location, 14, 10, themeColor);
-        g.drawString(font, coords, 14, 22, 0xFFDFD6E9);
-        panel(g, 6, 39, left, 23);
-        g.drawString(font, progress, 14, 44, 0xFFF3EAF9);
-        int track = left - 16;
-        double fraction = Math.clamp(ClientHandlers.experience / (double) Math.max(1, ClientHandlers.nextExperience), 0, 1);
-        g.fill(14, 55, 14 + track, 58, 0xFF48334E);
-        g.fillGradient(14, 55, 14 + (int) (track * fraction), 58, 0xFFFFAAFF, 0xFFAA37E0);
-
-        panel(g, rx, 5, right, 18);
-        g.drawString(font, coins, rx + 8, 10, 0xFFFFD773);
-        if (!lines.isEmpty()) {
-            boolean map=mining&&state!=null&&state.round().active()&&state.dynamicZone()>=0&&logicalHeight>lines.size()*12+100;
-            int extra=mining&&state!=null&&state.round().active()?(map?35:8):0;
-            panel(g, rx, 27, right, 8 + lines.size() * 12 + extra);
-            if(extra>0){
-                int y=31+lines.size()*12;
-                int bar=right-16;
-                int fill=(int)(bar*Math.clamp(state.round().used()/(double)Math.max(1,state.round().capacity()),0,1));
-                g.fill(rx+8,y,rx+8+bar,y+4,0xFF292B38);
-                if(fill>0)g.fillGradient(rx+8,y,rx+8+fill,y+4,themeColor,0xFF7A54CA);
-                if(map)zoneMap(g,rx+8,y+8,bar,state,themeColor);
-            }
-            for (int i = 0; i < lines.size(); i++) {
-                Line line = lines.get(i);
-                g.drawString(font, line.text(), rx + 8, 32 + i * 12, line.color());
+            panel(g, rx, 5, right, 18);
+            g.drawString(font, coins, rx + 8, 10, 0xFFFFD773);
+            if (!lines.isEmpty()) {
+                int rowCount=HudViewport.rightRows(lines.size(),bottom);
+                if(rowCount>0){
+                    int margin=bottom-35-rowCount*12;
+                    boolean map=mining&&state!=null&&state.round().active()&&state.dynamicZone()>=0&&margin>=35;
+                    int extra=mining&&state!=null&&state.round().active()&&margin>=8?(map?35:8):0;
+                    panel(g,rx,27,right,8+rowCount*12+extra);
+                    for(int i=0;i<rowCount;i++){
+                        Line line=lines.get(i);
+                        g.drawString(font,line.text(),rx+8,32+i*12,line.color());
+                    }
+                    if(extra>0){
+                        int y=31+rowCount*12,bar=right-16;
+                        int fill=(int)(bar*Math.clamp(state.round().used()/(double)Math.max(1,state.round().capacity()),0,1));
+                        g.fill(rx+8,y,rx+8+bar,y+4,0xFF292B38);
+                        if(fill>0)g.fillGradient(rx+8,y,rx+8+fill,y+4,themeColor,0xFF7A54CA);
+                        if(map)zoneMap(g,rx+8,y+8,bar,state,themeColor);
+                    }
+                }
             }
         }
+        int tipLimit=tip==null?bottom:Math.min(bottom,(int)(tip.top()/scale)-4);
         if(mining&&state!=null&&state.round().active()){
-            int clearBottom=(int)((g.guiHeight()-56)/scale);
-            if(tip!=null)clearBottom=Math.min(clearBottom,(int)(tip.top()/scale)-4);
-            ExtractionHud.render(g,font,mc,state,6,66,rx,clearBottom);
+            int column=view.compact()?leftWidth+12:rx;
+            // Só deprecia a dica temporária quando uma instrução de extração efetivamente a substitui.
+            if(!ExtractionHud.render(g,font,mc,state,6,leftTop,column,tipLimit)&&view.compact()&&tip!=null
+                    &&ExtractionHud.render(g,font,mc,state,6,leftTop,column,bottom))tip=null;
         }
-        // As duas ajudas ficam na coluna esquerda; preserve espaço em GUIs baixas.
-        if(!mining&&ImpactEffects.minimap()&&left>=76){
-            int bottom=tip==null?logicalHeight:(int)(tip.top()/scale)-4;
-            int mapWidth=Math.min(68,bottom-66+4);
-            if(mapWidth>=52)renderNexusMap(g,mc,6,66,mapWidth,bottom,nexusTarget(mc,state));
+        if(!mining&&ImpactEffects.minimap()){
+            var fit=HudViewport.minimap(Math.max(leftWidth,view.compact()?0:68),tipLimit-leftTop,target!=null);
+            if(fit.height()==0&&target!=null&&tip!=null){
+                var named=HudViewport.minimap(leftWidth,bottom-leftTop,true);
+                if(named.height()>0){tip=null;fit=named;}
+            }
+            if(fit.height()>0)renderNexusMap(g,mc,6,leftTop,fit,target);
         }
         g.pose().popPose();
         if(mc.screen==null)ArcanaReveal.render(g);
@@ -247,11 +260,11 @@ public final class Hud {
                     ClientHandlers.coins,state.upgradeCost());
         TUTORIAL.tick(step,mc.screen==null&&!mc.options.hideGui&&!mc.getDebugOverlay().showDebugScreen());
     }
-    private static TutorialTip tutorialTip(GuiGraphics g,Minecraft mc,Network.MineState state){
+    private static TutorialTip tutorialTip(GuiGraphics g,Minecraft mc,Network.MineState state,int sidebarLeft){
         if(mc.screen!=null||!ImpactEffects.tutorial())return null;
         var lesson=TUTORIAL.visible();
         if(lesson==br.com.mineflux.core.TutorialGuide.Step.COMPLETE)return null;
-        int width=Math.min(204,g.guiWidth()/2-8);
+        int width=Math.min(204,Math.min(g.guiWidth()/2-8,sidebarLeft-12));
         if(width<80)return null;
         long missing=state==null?0:br.com.mineflux.core.TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
         var text=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),
@@ -298,34 +311,72 @@ public final class Hud {
         return target==null?chart:ROUTE_CHARTS.computeIfAbsent(target,key->NexusNavigation.chart(size,key));
     }
 
-    private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width,int bottom,NexusNavigation.Target target){
-        int size=width-12,cx=x+width/2,cy=y+size/2+4,baseHeight=size+8;
-        var portal=target==NexusNavigation.Target.TERMINAL?GuideScreen.markedGallery(ClientHandlers.mining):null;
-        Component caption=target==null||bottom-y<baseHeight+11?null:Component.translatable(switch(target){
-            case FIRST_MINE -> "hud.mineflux.route.iron";
-            case SELL -> "hud.mineflux.route.market";
+    private static int compactReadout(GuiGraphics g,Font font,Network.MineState state,Component location,
+                                      Component coins,boolean mining,int width,int bottom){
+        if(width<36||bottom<35)return 5;
+        int h=30;
+        panel(g,6,5,width,h);
+        if(mining&&state!=null&&state.round().active()){
+            var round=state.round();
+            String duration=RoundScreen.clock(Math.max(0,state.secondsLeft()));
+            String bag=Economy.abbreviated(round.used())+" / "+Economy.abbreviated(round.capacity());
+            int c=state.secondsLeft()<=10?0xFFFFD773:0xFFF4F7FA;
+            Component clock=Component.translatable("hud.mineflux.round",duration);
+            drawFitted(g,font,font.width(clock)<=width-16?clock:Component.literal(duration),14,10,width-16,c);
+            var bagTip=RoundScreen.text("capacity",round.used(),round.capacity());
+            if(font.width(bagTip)<=width-16)g.drawString(font,bagTip,14,22,0xFFE2EBF5);
+            else drawFitted(g,font,Component.literal(bag),14,22,width-16,0xFFE2EBF5);
+        }else{
+            drawFitted(g,font,location,14,10,width-16,0xFFF4F7FA);
+            var balance=state!=null&&state.round().pending()
+                    ?Component.translatable("hud.mineflux.pending",state.round().payout()):coins;
+            drawFitted(g,font,balance,14,22,width-16,0xFFFFD773);
+        }
+        return 39;
+    }
+
+    private static void drawFitted(GuiGraphics g,Font font,Component label,int x,int y,int width,int argb){
+        if(width<=0)return;
+        if(font.width(label)<=width){g.drawString(font,label,x,y,argb);return;}
+        int budget=width-font.width("…");
+        if(budget>0)g.drawString(font,font.plainSubstrByWidth(label.getString(),budget)+"…",x,y,argb);
+    }
+
+    private static Component objectiveName(NexusNavigation.Target target){
+        return Component.translatable(switch(target){
+            case FIRST_MINE -> "hud.mineflux.gallery.iron";
+            case SELL -> "hud.mineflux.objective.dock";
             case WORKSHOP -> "guide.mineflux.prep.workshop";
             case CURATOR -> "guide.mineflux.prep.curator";
             case TERMINAL -> "guide.mineflux.prep.terminal";
         });
-        if(portal!=null&&caption!=null){
-            caption=GuideScreen.galleryName(portal.mine(),true);
-            if(mc.font.width(caption)>width-20)caption=GuideScreen.galleryNumber(portal);
-        }
-        if(caption!=null&&mc.font.width(caption)>width-(portal==null?8:20))caption=null;
-        panel(g,x,y,width,baseHeight+(caption==null?0:11));
-        if(caption!=null){
-            if(portal==null)g.drawCenteredString(mc.font,caption,cx,y+baseHeight,target.color());
-            else {
-                // Traço da mesma figura física da baia, em alto contraste e sem animação.
-                int left=cx-(mc.font.width(caption)+11)/2;
-                for(int row=0;row<portal.symbol().size();row++)for(int col=0;col<portal.symbol().get(row).length();col++){
-                    if(portal.symbol().get(row).charAt(col)=='#')
-                        g.fill(left+col,y+baseHeight+2+row,left+col+1,y+baseHeight+3+row,0xFFF1F5F9);
-                }
-                g.drawString(mc.font,caption,left+11,y+baseHeight,target.color());
+    }
+
+    private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,HudViewport.MapFit fit,NexusNavigation.Target target){
+        int width=fit.width(),size=fit.mapSize();
+        var portal=target==NexusNavigation.Target.TERMINAL?GuideScreen.markedGallery(ClientHandlers.mining):null;
+        panel(g,x,y,width,fit.height());
+        if(fit.header()>0){
+            g.fill(x+1,y,width+x,y+fit.header(),0xF0182231);
+            if(size>0)g.fill(x+1,y+fit.header()-1,width+x,y+fit.header(),0x9066789B);
+            var name=portal==null?objectiveName(target):GuideScreen.galleryName(portal.mine(),true);
+            int labelWidth=width-21;
+            if(portal!=null&&mc.font.width(name)>labelWidth)name=GuideScreen.galleryNumber(portal);
+            if(portal==null){
+                // O selo de destino é distinto do cursor quadrado do jogador.
+                g.fill(x+8,y+4,x+9,y+5,0xFFEBF8FF);g.fill(x+5,y+7,x+6,y+8,0xFFEBF8FF);
+                g.fill(x+11,y+7,x+12,y+8,0xFFEBF8FF);g.fill(x+8,y+10,x+9,y+11,0xFFEBF8FF);
+                g.renderOutline(x+6,y+5,5,5,0xFFEBF8FF);
+            }else{
+                var symbol=portal.symbol();
+                for(int row=0;row<symbol.size();row++)for(int col=0;col<symbol.get(row).length();col++)
+                    if(symbol.get(row).charAt(col)=='#')g.fill(x+5+col,y+5+row,x+6+col,y+6+row,0xFFF1F5F9);
             }
+            drawFitted(g,mc.font,name,x+16,y+4,labelWidth,0xFFF4F8FF);
         }
+        if(size==0)return;
+        y+=fit.header();
+        int cx=x+width/2,cy=y+size/2+4;
         for(var ink:nexusChart(size,target,portal))g.fill(cx+ink.x(),cy+ink.z(),cx+ink.x()+ink.w(),cy+ink.z()+ink.h(),ink.argb());
         g.drawString(mc.font,"N",x+3,y+2,0xFFC9CDDC,false);
         int bound=size/2-4;

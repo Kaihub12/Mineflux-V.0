@@ -1,0 +1,26 @@
+# 0.29.0 · Aceite da sessão cumulativa
+
+## O que o teste em Java comprova
+
+`bash tools/test.sh` roda `br.com.mineflux.client.SessionJourneyTest` junto com as suites das etapas anteriores. A mesma fixture percorre chegada ao Nexus → Ferro → Veia → Doca → Oficina → Curador → Cristal. Ela chama os modelos realmente usados pelos callbacks: Guia e rota, acesso ao portal, decisão de extração, ID e fase do recibo, prévias de ferramenta/Arcano e controles dos layouts compactos.
+
+- Coleta de vinte ferros com dois blocos distintos no quadrante do pulso, em poço determinístico. Saída física rende 144 FC; o atalho preserva os 120 FC da coleta. Venda só no Nexus, pelo recibo certo, sem crédito em duplicidade.
+- O roteiro financeiro começa com 500 FC e nível de acesso a Cristal, simulando alguém que já minerou antes. Após a venda física e a compra de 120 FC na Oficina, sobram 524 FC, preço configurado de Cristal nessa fixture. Um FC a menos bloqueia a oferta; olhar a prévia não gasta. Marca na Galeria termina antes da soleira, e desbloqueio confirmado não inicia rodada. Entrada separada usa ferramenta e deck efetivos e não recalcula o recibo anterior.
+- Em GUI lógica de 256×180 e no caso estreito de Guia de 210×145, a fixture confere espaços, paginação e decisão de foco de Recibo e Oficina. O espaço do HUD preserva destino textual quando não cabe planta, e o Planejador separa confirmação de seleção.
+
+A fixture **não** abre Minecraft: dimensão, carteira e cliques são dirigidos no teste; o servidor NeoForge, seu tráfego e a narração de foco não são simulados. As verificações de cliente abaixo permanecem pendentes até uma partida real. A CI verifica à parte a build, o JAR, a compatibilidade de perfil, a igualdade de geometria/economia com a base e seis migrações de Nexus em saves sintéticos (v29–v34, três inicializações de cada). Nenhum desses testes dá garantia sobre um save pessoal.
+
+## O que conferir no cliente NeoForge 1.21.1
+
+Use o mesmo JAR de candidato no cliente e servidor, com Java 21. Comece em mundo descartável, sem comandos. Passe primeiro em pt-BR e depois em English (US). Em cada idioma, percorra com mouse e com Tab, Shift+Tab, Enter/Espaço e Esc; repita com escala padrão e com janela/escala que deixe a área lógica pequena. Anote resolução, escala e versão. Verifique recortes pelo texto e pelo foco, não só pela cor ou pelos contornos.
+
+| Etapa | Passo e resultado esperado |
+| --- | --- |
+| Guia → Ferro | Use H para chegar e M para abrir o Guia (atalhos padrão). Alterne tutorial e recados, passe uma página, volte e reduza a janela. As ações continuam acessíveis, a página não pula do começo para o fim e Ferro continua o destino inicial. Entrar em Ferro passa pelo portal ou ação de entrada, não pela mera seleção. |
+| Rodada → extração | Abra R e H dentro de Ferro. Ao abrir a extração, o foco inicial permite voltar a minerar sem encerrar. Acompanhe tempo, mochila e Veia ao redimensionar. Com Veia estabilizada, compare encerrar pelo atalho com sair pelo piso em duas rodadas: a tela não esconde a condição dos 24 FC e o minério base continua no recibo. Confira separadamente que Amostra é selo, não o bônus da Veia. |
+| Retorno → Doca | Com recibo pendente, fique na soleira de um portal e saia da faixa antes de tentar de novo. A mesma notificação não deve reaparecer continuamente. Ir à Doca não vende. No recibo, alterne resumo/detalhes e confira que Tab e Enter não acionam venda automaticamente após a oferta mudar. Venda uma vez; repetir o clique ou reabrir o mesmo recibo não volta a creditar. |
+| Oficina e Curador | Marque cada destino pelo Guia e alterne minimapa ligado/desligado. Em janela pequena, avance e volte na comparação da Oficina, alterne nível quando disponível e retorne sem comprar. No Curador, compare uma carta e um preset válidos, saia sem aplicar e reabra: saldo, ferramenta, módulos, deck e revisões permanecem como antes. Aplique apenas a opção escolhida e confirme efeitos na próxima rodada. Verifique também ferramenta no teto e deck cheio. |
+| Galeria → Cristal | Com Cristal bloqueada, alterne as oito minas no Planejador. Confirme que aproximação da rota indica a baia/símbolo correto e não atravessa o portal. Verifique falta de nível, falta de FC e ambos. Quando puder comprar, abra a confirmação, mantenha Enter pressionado, cancele com Esc e teste novamente. O foco inicial deve ficar em Cancelar; desbloqueio só após confirmação explícita. Após um desbloqueio, confirme que `Entrar` é outro botão/ato, sem nova cobrança. Use um mundo de teste com preço customizado e outro com mina já aberta. |
+| Reconexão e espaço visual | Na Doca, reconecte com recibo pendente e com recibo vendido, em testes separados. Confirme ID/fase/saldo e nenhuma recomendação velha de uma rodada diferente. Em Ferro, com placar e overlays vanilla, confira se o HUD não cobre barra rápida nem placar e prioriza texto quando a planta não cabe. Compare português/inglês sem chaves de tradução aparentes. |
+
+Registre o primeiro ponto de falha, a tecla usada, o rótulo em foco, o resultado esperado/observado e, se disponível, imagem ou clipe do cliente. Uma build de servidor ou uma planta extraída do código não marca esta tabela como aprovada.

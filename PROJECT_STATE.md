@@ -1,3 +1,9 @@
+## 0.29.0 — Sessão sem aperto (2026-12-19)
+
+Quinta etapa cumulativa. Ajusta os pontos de entrada da sessão para janela pequena e teclado: caminhos no Guia, objetivo ativo no HUD, decisão de extração, venda, comparação na Oficina e próxima mina. A seleção de mina é independente de desbloquear ou entrar; o foco retorna a um controle seguro após confirmação. O HUD mantém texto e símbolo antes do mapa quando falta altura. Sem mudança no mapa, regras econômicas, saves ou protocolo.
+
+Os modelos de layout, foco e os modelos de domínio podem ser testados sem cliente gráfico; veja [limites e roteiro de aceite](docs/SESSAO_029_QA.md). A impressão visual e a navegação real no cliente continuam pendentes. Gradle local não baixou a distribuição; a compilação NeoForge e o teste de migrações dependem da CI. Nenhum save pessoal foi lido ou editado.
+
 ## 0.28.0 — Da Doca à Próxima Mina (2026-12-19)
 
 Quarta etapa cumulativa. A volta da mina não termina na venda: o recibo propõe uma próxima mina, a Galeria e o Operador traduzem os requisitos, e o caminho pode ser marcado com uma escolha no Guia. O modelo de acesso distingue a recomendação da autorização: abrir uma mina e iniciar uma rodada são ações separadas, e uma venda pendente bloqueia a entrada. As regras de custos, nível e desbloqueio vêm do servidor.

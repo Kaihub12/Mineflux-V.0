@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.GuideLayout;
 import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MiningRound;
@@ -21,9 +22,11 @@ import java.util.List;
 import java.util.EnumMap;
 import java.util.Objects;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import org.lwjgl.glfw.GLFW;
 
 final class GuideScreen extends Screen {
     private static final Component PATCH_NOTES = Component.translatable("guide.mineflux.patch_notes");
@@ -31,7 +34,10 @@ final class GuideScreen extends Screen {
     private final Screen parent;
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
-    private final EnumMap<NexusNavigation.Target,FluxButton> preparationButtons=new EnumMap<>(NexusNavigation.Target.class);
+    private enum Control { NOTES, TUTORIAL, WORKSHOP, CURATOR, TERMINAL, ACTION, PREVIOUS, NEXT, DONE }
+    private final EnumMap<Control,FluxButton> controls = new EnumMap<>(Control.class);
+    private Control focusAfterUpdate;
+    private boolean refreshQueued;
     private static final List<NexusNavigation.Target> PREPARATIONS=List.of(NexusNavigation.Target.WORKSHOP,
             NexusNavigation.Target.CURATOR,NexusNavigation.Target.TERMINAL);
     private static ExpeditionGuide.Preparation markedPreparation;
@@ -46,7 +52,7 @@ final class GuideScreen extends Screen {
     private static GalleryAdvice cachedGalleryAdvice;
     private int page;
     private int pageSize;
-    private int left, top, panelWidth, panelHeight, contentStart;
+    private GuideLayout.Help layout;
 
     GuideScreen(Screen parent, boolean tutorial) {
         super(PATCH_NOTES);
@@ -69,18 +75,14 @@ final class GuideScreen extends Screen {
 
     @Override
     protected void init() {
-        panelWidth = Math.max(1, Math.min(430, width - 12));
-        panelHeight = Math.max(1, Math.min(280, height - 12));
-        left = (width - panelWidth) / 2;
-        top = (height - panelHeight) / 2;
         lines.clear();
-        preparationButtons.clear();
+        controls.clear();
         guidance = currentGuidance(minecraft);
         var round=ClientHandlers.mining==null?null:ClientHandlers.mining.round();
         boolean canMark=tutorial&&canMark(minecraft,round);
-        boolean routeButtons=canMark&&panelWidth>=155&&panelHeight>=110;
-        contentStart=routeButtons?65:44;
-        pageSize=Math.max(1,(panelHeight-contentStart-32)/11);
+        boolean hasAction=tutorial&&guidance.action()!=ExpeditionGuide.Action.NONE;
+        layout=GuideLayout.help(width,height,canMark,hasAction);
+        pageSize=layout.pageSize();
         displayedGalleryAdvice=canMark?galleryAdvice(ClientHandlers.mining):null;
         List<Component> content=new ArrayList<>();
         if(tutorial){
@@ -96,8 +98,7 @@ final class GuideScreen extends Screen {
                 if(next!=null&&(guidance.route()==ExpeditionGuide.Route.AFTER_SALE
                         ||(guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL
                         &&!next.equals(displayedGalleryAdvice.suggested()))))content.add(nextStatus(next));
-                if(routeButtons&&!ImpactEffects.minimap())content.add(Component.translatable("guide.mineflux.prep.map_off"));
-                if(!routeButtons)content.add(Component.translatable("guide.mineflux.prep.compact"));
+                if(!ImpactEffects.minimap())content.add(Component.translatable("guide.mineflux.prep.map_off"));
             }
             content.addAll(List.of(Component.empty(),
                     Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey()),
@@ -108,13 +109,12 @@ final class GuideScreen extends Screen {
         }else content=history;
         for (Component line : content) {
             if (line.getString().isEmpty()) lines.add(FormattedCharSequence.EMPTY);
-            else lines.addAll(font.split(line, Math.max(1,panelWidth - 28)));
+            else lines.addAll(font.split(line,layout.textWidth()));
         }
-        page = Math.clamp(page, 0, pageCount() - 1);
-        button(left + 8, top + 10, Math.max(1,(panelWidth-24)/2), PATCH_NOTES, () -> tab(false), tutorial);
-        button(left+panelWidth/2+4, top + 10, Math.max(1,(panelWidth-24)/2), TUTORIAL, () -> tab(true), !tutorial);
-        if(routeButtons){
-            int gap=4, buttonWidth=(panelWidth-24-2*gap)/3;
+        page=GuideLayout.page(page,lines.size(),pageSize);
+        button(Control.NOTES,layout.tab(0),PATCH_NOTES,()->tab(false),true);
+        button(Control.TUTORIAL,layout.tab(1),TUTORIAL,()->tab(true),true);
+        if(canMark){
             var marked=preparationFor(round);
             String receiptId=round.id();
             for(int i=0;i<PREPARATIONS.size();i++){
@@ -122,22 +122,26 @@ final class GuideScreen extends Screen {
                 var name=Component.translatable("guide.mineflux.prep."+target.name().toLowerCase(Locale.ROOT));
                 Component label=marked!=null&&marked.target()==target
                         ?Component.translatable("guide.mineflux.prep.marked",name):name;
-                var widget=button(left+12+i*(buttonWidth+gap),top+41,buttonWidth,label,
-                        ()->choosePreparation(receiptId,target),true);
-                preparationButtons.put(target,widget);
+                button(Control.valueOf(target.name()),layout.auxiliary(i),label,()->choosePreparation(receiptId,target),true)
+                        .setTooltip(Tooltip.create(label));
             }
         }
-        int footer = top + panelHeight - 27;
-        button(left + 12, footer, 26, Component.literal("<"), () -> move(-1), page > 0);
-        button(left + 44, footer, 26, Component.literal(">"), () -> move(1), page + 1 < pageCount());
-        button(left + Math.max(12, panelWidth - 94), footer, Math.min(82, Math.max(1, panelWidth - 24)), Component.translatable("gui.done"), this::onClose, true);
-        if(tutorial && guidance.action()!=ExpeditionGuide.Action.NONE && panelWidth>=228){
+        var footer=layout.footer();
+        if(hasAction){
             var action=guidance.action();
-            int available=panelWidth-204;
-            int actionWidth=Math.min(114,available);
-            button(left+panelWidth-98-actionWidth,footer,actionWidth,
-                    Component.translatable(actionKey(action,actionWidth>=98)), () -> request(action),true);
+            var rect=layout.compact()?layout.auxiliary(layout.auxiliaryCount()-1):footer.action();
+            button(Control.ACTION,rect,Component.translatable(actionKey(action,rect.width()>=98)),()->request(action),true)
+                    .setTooltip(Tooltip.create(Component.translatable(actionKey(action,true))));
         }
+        button(Control.PREVIOUS,footer.previous(),Component.literal("<"),()->move(-1,Control.PREVIOUS),page>0);
+        button(Control.NEXT,footer.next(),Component.literal(">"),()->move(1,Control.NEXT),page+1<pageCount());
+        button(Control.DONE,footer.done(),Component.translatable("gui.done"),this::onClose,true);
+        var keep=focusAfterUpdate==null?null:controls.get(focusAfterUpdate);
+        if(keep!=null&&!keep.active&&(focusAfterUpdate==Control.NEXT||focusAfterUpdate==Control.PREVIOUS))
+            keep=controls.get(focusAfterUpdate==Control.NEXT?Control.PREVIOUS:Control.NEXT);
+        if(keep==null||!keep.active)keep=controls.get(tutorial?Control.TUTORIAL:Control.NOTES);
+        focusAfterUpdate=null;
+        setInitialFocus(keep);
     }
 
     static ExpeditionGuide.Guidance currentGuidance(Minecraft mc){
@@ -174,9 +178,7 @@ final class GuideScreen extends Screen {
         if(!canMark(minecraft,round))return;
         markedPreparation=ExpeditionGuide.togglePreparation(ExpeditionGuide.Place.HUB,round,markedPreparation,receiptId,target);
         page=0;
-        rebuildWidgets();
-        var button=preparationButtons.get(target);
-        if(button!=null)setInitialFocus(button);
+        queueRefresh(Control.valueOf(target.name()));
     }
 
     private static GalleryAdvice galleryAdvice(Network.MineState state){
@@ -260,50 +262,99 @@ final class GuideScreen extends Screen {
     }
 
     @Override public void tick(){
-        if(!tutorial)return;
         var state=ClientHandlers.mining;
-        var hint=state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
-        if(!currentGuidance(minecraft).equals(guidance)||!Objects.equals(hint,displayedGalleryAdvice))rebuildWidgets();
+        var hint=tutorial&&state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
+        if(tutorial&&(!currentGuidance(minecraft).equals(guidance)||!Objects.equals(hint,displayedGalleryAdvice)))
+            queueRefresh(focusedControl());
+        refreshAfterInput();
     }
 
-    private int pageCount() {
-        return Math.max(1, (lines.size() + pageSize - 1) / pageSize);
+    @Override public void resize(Minecraft mc,int w,int h){
+        focusAfterUpdate=focusedControl();
+        super.resize(mc,w,h);
     }
 
-    private void tab(boolean tutorial) {
-        this.tutorial = tutorial;
-        page = 0;
+    private Control focusedControl(){
+        var focus=getFocused();
+        for(var entry:controls.entrySet())if(entry.getValue()==focus)return entry.getKey();
+        return null;
+    }
+
+    private int pageCount(){return GuideLayout.pages(lines.size(),pageSize);}
+
+    private void tab(boolean tutorial){
+        if(this.tutorial==tutorial)return;
+        this.tutorial=tutorial;
+        page=0;
+        queueRefresh(tutorial?Control.TUTORIAL:Control.NOTES);
+    }
+
+    private void move(int delta,Control keep){
+        int next=GuideLayout.page(page+delta,lines.size(),pageSize);
+        if(next==page)return;
+        page=next;
+        queueRefresh(keep);
+    }
+
+    private void queueRefresh(Control keep){focusAfterUpdate=keep;refreshQueued=true;}
+    private void refreshAfterInput(){
+        if(!refreshQueued)return;
+        refreshQueued=false;
         rebuildWidgets();
     }
 
-    private void move(int delta) {
-        page += delta;
-        rebuildWidgets();
-    }
-
-    private FluxButton button(int x, int y, int width, Component title, Runnable action, boolean active) {
-        var button = new FluxButton(x, y, Math.min(width, Math.max(1, this.width - x - 4)), Math.min(18, Math.max(12, this.height - y - 2)), title, b -> action.run());
-        button.active = active;
-        addRenderableWidget(button);
-        return button;
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        FluxUi.backdrop(graphics,width,height);
-        FluxUi.frame(graphics,left,top,panelWidth,panelHeight,0xFF55E8E4);
-        graphics.fill(left + 12, top + 35, left + panelWidth - 12, top + 36, 0xFF22D3EE);
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        int start = page * pageSize;
-        for (int row = 0; row < pageSize && start + row < lines.size(); row++) {
-            graphics.drawString(font, lines.get(start + row), left + 14, top + contentStart + row * 11, 0xFFE2E8F0);
+    @Override public boolean keyPressed(int key,int scan,int modifiers){
+        if(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN){
+            move(key==GLFW.GLFW_KEY_PAGE_UP?-1:1,focusedControl());
+            refreshAfterInput();
+            return true;
         }
-        graphics.drawString(font, (page + 1) + " / " + pageCount(), left + 80,
-                top + panelHeight - 22, 0xFFCBD5E1);
+        boolean handled=super.keyPressed(key,scan,modifiers);
+        refreshAfterInput();
+        return handled;
+    }
+
+    @Override public boolean mouseClicked(double mx,double my,int key){
+        boolean handled=super.mouseClicked(mx,my,key);
+        refreshAfterInput();
+        return handled;
+    }
+
+    private FluxButton button(Control id,GuideLayout.Rect box,Component title,Runnable action,boolean active){
+        var widget=new FluxButton(box.x(),box.y(),box.width(),box.height(),title,b->action.run());
+        widget.active=active;
+        controls.put(id,widget);
+        return addRenderableWidget(widget);
+    }
+
+    @Override public void renderBackground(GuiGraphics g,int mouseX,int mouseY,float partialTick){
+        FluxUi.backdrop(g,width,height);
+        var frame=layout.frame();
+        FluxUi.frame(g,frame.x(),frame.y(),frame.width(),frame.height(),0xFF55E8E4);
+    }
+
+    @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick){
+        super.render(g,mouseX,mouseY,partialTick);
+        var selected=layout.tab(tutorial?1:0);
+        g.fill(selected.x()+2,selected.bottom()-2,selected.right()-2,selected.bottom()-1,0xFF67E8F9);
+        int start=page*pageSize;
+        for(int row=0;row<pageSize&&start+row<lines.size();row++){
+            g.drawString(font,lines.get(start+row),layout.textX(),layout.textY()+row*GuideLayout.LINE_HEIGHT,0xFFE2E8F0);
+        }
+        var footer=layout.footer();
+        int labelEnd=(footer.action()==null?footer.done().x():footer.action().x())-2;
+        String verbose=(page+1)+" / "+pageCount();
+        String shortLabel=(page+1)+"/"+pageCount();
+        int limit=labelEnd-footer.counterX();
+        if(font.width(verbose)<=limit)g.drawString(font,verbose,footer.counterX(),footer.counterY(),0xFFCBD5E1);
+        else if(limit>0){
+            float scale=Math.min(1F,(float)limit/Math.max(1,font.width(shortLabel)));
+            g.pose().pushPose();
+            g.pose().translate(footer.counterX(),footer.counterY(),0);
+            g.pose().scale(scale,1F,1F);
+            g.drawString(font,shortLabel,0,0,0xFFCBD5E1);
+            g.pose().popPose();
+        }
     }
 
     @Override public void onClose() { minecraft.setScreen(parent); }

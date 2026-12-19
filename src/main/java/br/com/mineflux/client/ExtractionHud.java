@@ -23,10 +23,10 @@ final class ExtractionHud {
         return Component.translatable("hud.mineflux.extract."+key,args);
     }
 
-    static void render(GuiGraphics g,Font font,Minecraft mc,Network.MineState state,
+    static boolean render(GuiGraphics g,Font font,Minecraft mc,Network.MineState state,
                        int left,int top,int rightColumn,int safeBottom){
         var round=state.round();
-        if(!round.active()||mc.screen!=null)return;
+        if(!round.active()||mc.screen!=null)return false;
         int veins=state.veinStatus(),strata=state.strataSample();
         boolean ready=veins==FerroUnstableVein.HUD_STABILIZED;
         boolean stabilizing=veins==FerroUnstableVein.HUD_IN_PROGRESS,sample=StrataSample.active(strata);
@@ -39,11 +39,11 @@ final class ExtractionHud {
         int seconds=Math.max(0,state.secondsLeft());
         var rec=ExtractionDecision.evaluate(round,seconds,contract);
         if(rec==ExtractionDecision.Recommendation.UNAVAILABLE
-                ||rec==ExtractionDecision.Recommendation.CONTINUE&&!stabilizing&&!sample)return;
+                ||rec==ExtractionDecision.Recommendation.CONTINUE&&!stabilizing&&!sample)return false;
 
         int rowHeight=font.lineHeight+2;
         var fit=ExtractionHudSpace.fit(left,top,rightColumn,safeBottom,rowHeight);
-        if(fit.rowCount()==0)return;
+        if(fit.rowCount()==0)return false;
         int width=fit.width()-16, rowsMax=fit.rowCount();
         boolean timeOut=seconds==0;
         int accent=rec==ExtractionDecision.Recommendation.EXTRACT_TIME||timeOut?AMBER
@@ -55,31 +55,24 @@ final class ExtractionHud {
                     case EXTRACT_CONTRACT -> text("vein_ready");
                     case CONTINUE,UNAVAILABLE -> stabilizing?veinCue:sampleLabel(strata);
                 };
-        Component stats=text("metrics",RoundScreen.clock(seconds),Math.max(0,round.capacity()-round.used()));
-        // Em GUIs baixas, preserve primeiro a decisão e o objetivo contratado.
-        // O painel padrão já tem relógio/mochila, portanto sua cópia é dispensável.
+        var direction=!timeOut&&ImpactEffects.minimap()?MineNavigationHud.line(mc,state,rec):null;
+        Component compact=ready&&!timeOut?text("physical_short"):timeOut?text("time_out")
+                :stabilizing&&rec==ExtractionDecision.Recommendation.CONTINUE?text(canStabilize?"vein_progress_short":"vein_wait_short")
+                :rec==ExtractionDecision.Recommendation.CONTINUE?sampleLabel(strata):text("leave_short");
+        // O HUD já mostra tempo e mochila. Aqui, preserve a ação e a orientação.
         var rows=new ArrayList<Row>();
-        if(!append(rows,reason,accent,font,width,rowsMax)){
-            Component compact=ready&&!timeOut?text("physical_short"):timeOut?text("time_out")
-                    :stabilizing?text(canStabilize?"vein_progress_short":"vein_wait_short")
-                    :rec==ExtractionDecision.Recommendation.CONTINUE?text("objective_short"):text("leave_short");
-            if(!append(rows,compact,accent,font,width,rowsMax))return;
-        }
+        if(direction!=null&&rowsMax<=3)append(rows,compact,accent,font,width,1);
+        if(rows.isEmpty()&&!append(rows,reason,accent,font,width,rowsMax)
+                &&!append(rows,compact,accent,font,width,rowsMax))return false;
+        if(direction!=null)append(rows,direction,0xFFF4F8FF,font,width,rowsMax);
         if(!timeOut&&ready)append(rows,text("vein_exit",ClientSetup.roundKey()),BLUE,font,width,rowsMax);
         if(!timeOut&&stabilizing&&rec!=ExtractionDecision.Recommendation.CONTINUE
                 &&!append(rows,veinCue,BLUE,font,width,rowsMax))
             append(rows,text(canStabilize?"vein_progress_short":"vein_wait_short"),BLUE,font,width,rowsMax);
         if(!timeOut&&sample&&(stabilizing||rec!=ExtractionDecision.Recommendation.CONTINUE))
             append(rows,sampleLabel(strata),PURPLE,font,width,rowsMax);
-        append(rows,stats,LIGHT,font,width,rowsMax);
-        if(!timeOut){
-            if(!ready&&(rec==ExtractionDecision.Recommendation.EXTRACT_TIME||rec==ExtractionDecision.Recommendation.EXTRACT_CAPACITY))
-                append(rows,text("end_hint",ClientSetup.roundKey()),LIGHT,font,width,rowsMax);
-            if(ImpactEffects.minimap()){
-                var direction=MineNavigationHud.line(mc,state,rec);
-                if(direction!=null)append(rows,direction,BLUE,font,width,rowsMax);
-            }
-        }
+        if(!timeOut&&!ready&&(rec==ExtractionDecision.Recommendation.EXTRACT_TIME||rec==ExtractionDecision.Recommendation.EXTRACT_CAPACITY))
+            append(rows,text("end_hint",ClientSetup.roundKey()),LIGHT,font,width,rowsMax);
         int h=10+rows.size()*rowHeight,w=fit.width();
         g.fill(left,top,left+w,top+h,0xE0101725);
         g.fill(left,top,left+2,top+h,accent);
@@ -88,6 +81,7 @@ final class ExtractionHud {
             g.drawString(font,row.text(),left+8,y,row.color());
             y+=rowHeight;
         }
+        return true;
     }
 
     private static Component sampleLabel(int strata){

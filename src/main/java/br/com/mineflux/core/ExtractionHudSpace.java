@@ -10,6 +10,6 @@ public final class ExtractionHudSpace {
         if(rowHeight<=0)return new Fit(0,0);
         int width=Math.min(206,rightColumn-x-6);
         int rows=Math.min(7,Math.max(0,safeBottom-y-10)/rowHeight);
-        return width<100||rows<1?new Fit(0,0):new Fit(width,rows);
+        return width<76||rows<1?new Fit(0,0):new Fit(width,rows);
     }
 }

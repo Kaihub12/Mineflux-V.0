@@ -1,3 +1,7 @@
+## MineFlux 0.29.0 — Sessão sem aperto
+
+A jornada da chegada ao próximo portal fica mais fácil de ler em janelas pequenas. Use Tab para escolher os controles e Enter para a ação em foco; o planejamento da mina não é uma compra. Veja [como testar a primeira sessão](docs/SESSAO_029_QA.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21; use a mesma versão no cliente e no servidor. Comece com um mundo novo ou uma cópia.
+
 ## MineFlux 0.28.0 — Da Doca à Próxima Mina
 
 Depois de vender, veja a próxima mina, o nível e o saldo que ainda faltam. Planeje o caminho no Guia ou escolha repetir uma expedição. Só uma ação explícita de desbloqueio pode gastar FluxCoins. Minecraft 1.21.1, NeoForge 21.1 e Java 21. Teste primeiro em um mundo novo ou em uma cópia.

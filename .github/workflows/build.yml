@@ -22,6 +22,7 @@ jobs:
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
       - run: python3 tools/validate_arcana.py
+      - run: python3 tools/validate_locales.py
       - run: python3 tools/validate_npc_skins.py
       - run: python3 tools/validate_block_textures.py
       - name: Pré-validar modelos e texturas
