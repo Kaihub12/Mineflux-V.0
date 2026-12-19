@@ -1,3 +1,10 @@
+## 0.25.0 — Primeira Expedição (2026-12-18)
+
+- O Guia mostra a próxima parada conforme a dimensão e o estado da rodada; o minimapa diferencia ida ao Ferro de retorno à doca com traço e marca próprios.
+- Os pedestais indicam onde abrir o pacote, quando aguardar a revelação e qual opção está em foco. O envio de ação usa a mesma regra do servidor.
+- O recibo informa o valor exato da venda e vincula a ação ao recibo mostrado. Ir à Doca não vende. O fim da rodada pela tecla explicita a diferença da saída física para o bônus da Veia.
+- Conserva a planta do Nexus e das oito minas e adiciona regressões de primeira sessão, perfil sintético e economia sem alterar os valores.
+
 ## 0.24.0 — Nexus de Portas Abertas (2026-12-18)
 
 - Recria a planta do Nexus: praça de chegada, setores de uso e percurso de serviço se conectam sem repetir a malha antiga de pontes.

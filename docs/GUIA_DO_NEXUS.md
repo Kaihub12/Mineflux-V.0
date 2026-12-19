@@ -9,6 +9,22 @@ Sem comando e sem depender de cor: use a Fenda, o pavilhão aberto e o guindaste
 
 O minimapa é orientado com o norte para cima. Os pontos coloridos marcam os destinos do menu, o contorno branco mostra o jogador e o ponto branco à frente dele indica para onde está olhando. As linhas vêm do traçado usado pelo gerador.
 
+## Teclado: o que cada atalho faz
+
+- **M** abre o menu. Use **Tab** para percorrer os botões e **Enter** para ativar o que estiver realçado. O atalho **Galeria de Portais** chega ao terminal olhando para a entrada das minas.
+- **H** vai à praça quando você estiver no HUB ou no mundo de origem. **Dentro da mina, H encerra a rodada e leva à Galeria**, olhando para o ramal de retorno. O botão **Encerrar e voltar ao HUB** no menu da mina faz o mesmo. Se estiver fazendo a Veia Instável, use a saída física a tempo: H ou o botão de encerrar não dão o bônus da Veia.
+- **R** abre o estado da mineração ou o recibo; só consultar não encerra a rodada nem vende. Para vender, escolha a ação de venda do recibo ou fale com o Mercador na Doca. O retorno não é uma venda automática. No recibo pendente, **Guardar para depois** fecha a tela sem vender; **Ir à Doca** é um atalho. Para testar a sinalização da volta, guarde o recibo e faça o caminho a pé.
+
+As teclas acima são as padrões. Se você as mudou, use as que aparecem nas opções de controles do Minecraft.
+
+## Teste guiado no cliente
+
+1. Entre em um mundo descartável. Com o rosto voltado para a Fenda, localize a entrada aberta do Arquivo. Ande até o Curador e abra o álbum. Compare também o caminho a pé com **M → Arquivo de Cartas**, navegando com Tab e Enter.
+2. Volte à praça com **H**. Use **M → Galeria de Portais** e confirme que chegou de frente para os portais. Entre na Ferro e abra **R** sem encerrar; depois feche a tela e colete minério.
+3. Saia fisicamente. Na volta, o mesmo desembarque agora está voltado para o caminho do pórtico de carga. Siga até a Doca sem passar sobre outro gatilho de mina. Confira em **R** que o recibo ainda não foi vendido. Venda uma vez e confirme que reabrir **R** não credita a venda outra vez.
+4. Reconecte uma vez no HUB, numa posição com espaço e piso. Depois desconecte durante uma rodada nova e entre de novo. Sem migração e com o piso livre, a posição no HUB deve se manter. Na recuperação da mina, confirme o desembarque voltado para a Doca e que o recibo mantém as quantidades coletadas, sem venda nem bônus da Veia. Não é uma retomada da rodada interrompida.
+5. Repita o trajeto com o esquema visual mais leve e sem olhar o minimapa. Se se perder, anote o último marco que viu. Esse ensaio com jogador não é substituído pela validação dos blocos.
+
 ## Continuidade
 
 No primeiro login em um HUB de versão antiga, a migração já encaminha o jogador para a praça. O jogo também verifica piso/espaço de quem reconecta no HUB e tem resgate de queda. A atualização não troca as coordenadas de retorno ao mundo de origem, os IDs das seis viagens rápidas, os decks ou o valor dos recibos. Teste primeiro numa cópia do mundo. Os testes de geometria não são uma medição de legibilidade em primeira pessoa.

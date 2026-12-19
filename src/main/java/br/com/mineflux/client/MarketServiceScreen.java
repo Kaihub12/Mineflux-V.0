@@ -29,7 +29,7 @@ final class MarketServiceScreen extends Screen {
         left=(width-sx(W))/2;top=(height-sx(H))/2;
         var s=ClientHandlers.mining;if(s==null){button(160,Component.translatable("gui.done"),this::onClose,true);return;}
         var r=s.round();
-        if(service==Kind.SELL)button(112,RoundScreen.text(r.sold()?"sold":"sell"),()->send(ServerActions.SELL),r.pending()&&!r.active());
+        if(service==Kind.SELL)button(112,RoundScreen.saleLabel(s),()->RoundScreen.sellShown(s),r.pending()&&!r.active());
         if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
             ()->send(ServerActions.UPGRADE),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
         if(service==Kind.RECEIPT||service==Kind.SELL) {

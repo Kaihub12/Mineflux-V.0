@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
 import br.com.mineflux.core.ArcanaPavilion;
+import br.com.mineflux.core.ArcanaPedestalFlow;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.Curator;
 import java.util.List;
@@ -23,28 +24,49 @@ final class CardWall {
     private static ClientLevel level;
     private static List<String> choices = List.of();
     private static int displayedPacks = -1;
-    private static long revealTime;
+    private static long clientTicks, revealAt;
 
-    static boolean choosing() {
-        return view != null && !view.album().pending().isEmpty();
+    private static ArcanaPedestalFlow.Decision decision(int slot) {
+        var mining=ClientHandlers.mining;
+        boolean editable=mining!=null?!mining.round().active():view!=null&&view.editable();
+        return ArcanaPedestalFlow.inspect(slot,view==null?null:view.album(),editable,ClientHandlers.coins,clientTicks-revealAt);
+    }
+
+    static Component hint(int slot,Minecraft mc) {
+        var key=mc.options.keyUse.getTranslatedKeyMessage();
+        var d=decision(slot);
+        return switch(d.cue()){
+            case NONE -> null;
+            case SYNCING -> Component.translatable("wall.mineflux.syncing");
+            case ROUND_ACTIVE -> Component.translatable("wall.mineflux.round_active");
+            case CENTER_ONLY -> Component.translatable("wall.mineflux.center_only");
+            case OPEN_PACK -> Component.translatable("wall.mineflux.open",key);
+            case BUY_DRAW -> Component.translatable("wall.mineflux.buy",key,d.value());
+            case SHORT_COINS -> Component.translatable("wall.mineflux.need_coins",d.value());
+            case REVEALING -> Component.translatable("wall.mineflux.revealing");
+            case CHOOSE -> Component.translatable("wall.mineflux.choose",key,d.value());
+        };
     }
 
     static void click(int slot) {
-        if (view == null) return;
-        if (choosing() && level!=null && level.getGameTime()-revealTime<20) { revealTime=level.getGameTime()-40; return; }
-        var action = choosing() ? CardAlbum.Action.CHOOSE : CardAlbum.Action.OPEN;
+        var action=decision(slot).action();
+        if(action==null || view==null)return;
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                new Curator.Request(action.ordinal(), slot, view.album().revision()));
+                new Curator.Request(action.ordinal(),slot,view.album().revision()));
     }
 
     static void receive(Curator.View next) {
-        view = next;
+        // Mudar de câmera, distância ou tela não recomeça a escolha já sincronizada.
+        if(view==null || !view.album().pending().equals(next.album().pending()))revealAt=clientTicks;
+        view=next;
     }
 
     static void clear() {
         removeCards();
         level = null;
         view = null;
+        clientTicks=revealAt=0;
+        choices=List.of();
     }
 
     private static void removeCards() {
@@ -58,6 +80,7 @@ final class CardWall {
     }
 
     static void tick(Minecraft mc) {
+        clientTicks++;
         if (mc.level != level) {
             removeCards();
             level = mc.level;
@@ -73,7 +96,6 @@ final class CardWall {
             removeCards();
             displayedPacks = album.packs();
             choices = album.pending();
-            revealTime = level.getGameTime();
             if (choices.isEmpty()) {
                 add(1, Component.translatable("wall.mineflux.title").withColor(0xD4A9FF)
                         .append(Component.literal("\n"))
@@ -82,13 +104,14 @@ final class CardWall {
             }
         }
         for (int slot = 0; slot < 3; slot++) {
-            long age = level.getGameTime() - revealTime - slot * 5L;
+            long age=clientTicks-revealAt-slot*5L;
             if (!choices.isEmpty() && slot < choices.size() && age >= 0 && CARDS[slot] == null) {
                 FluxCard card = FluxCard.byId(choices.get(slot));
                 if (card != null) {
                     addArt(slot, card);
-                    add(slot, Component.literal(card.numeral+" · "+card.title + "\n" + FluxCard.RARITIES[card.rarity] + " · " + card.ability + " ×"
-                            + RoundScreen.multiplier(card.factor(album.level(card)))).withColor(COLORS[card.rarity]));
+                    add(slot,Component.translatable("wall.mineflux.option_name",slot+1,ArcanaText.name(card))
+                            .append("\n").append(ArcanaText.rarity(card.rarity)).append(" · ")
+                            .append(ArcanaText.ability(card)).withColor(COLORS[card.rarity]));
                 }
             }
             if (CARDS[slot] != null) {

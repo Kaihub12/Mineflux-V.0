@@ -1,4 +1,12 @@
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.ExpeditionGuide.Action;
+import br.com.mineflux.core.ExpeditionGuide.Destination;
+import br.com.mineflux.core.ExpeditionGuide.Place;
+import br.com.mineflux.core.ExpeditionGuide.Route;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.NexusNavigation;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.ProgressionCatalog;
@@ -66,6 +74,60 @@ public final class FirstExpeditionTest {
         check(prompt.visible()==Step.REPLAY,"repete Ferro quando o HUD está disponível");
         for(int i=0;i<=TutorialPrompt.DURATION;i++)prompt.tick(Step.REPLAY,true);
         check(prompt.visible()==Step.COMPLETE,"guia curto, sem repetir a mesma dica");
+        checkGuide(live,pending,sold,other);
         System.out.println("Primeira expedição: "+checks+" verificações aprovadas.");
+    }
+
+    private static void checkGuide(MiningRound live,MiningRound pending,MiningRound sold,MiningRound other){
+        var spawn=HubLayout.SPAWN;
+        var approach=NexusNavigation.route(NexusNavigation.Target.FIRST_MINE);
+        var returnRoute=NexusNavigation.route(NexusNavigation.Target.SELL);
+        var arrival=ExpeditionGuide.resolve(Place.OTHER,null,0,0);
+        check(arrival.route()==Route.ENTER_HUB && arrival.action()==Action.ENTER_HUB
+                && arrival.waypoint().x()==spawn.x() && arrival.waypoint().z()==spawn.z(),"guia leva à chegada existente");
+        check(ExpeditionGuide.resolve(Place.HUB,null,0,0).route()==Route.SYNC
+                && ExpeditionGuide.resolve(Place.HUB,live,0,0).route()==Route.SYNC
+                && ExpeditionGuide.resolve(Place.MINE,sold,0,0).route()==Route.SYNC,"nunca instruir de outro lado da sincronização");
+        var outbound=ExpeditionGuide.resolve(Place.HUB,MiningRound.EMPTY,spawn.x(),spawn.z());
+        check(outbound.destination()==Destination.IRON && outbound.action()==Action.NONE
+                && outbound.waypoint().equals(approach.get(1)),"primeira ida à direita, sem auto-teleporte");
+        var iron=ExpeditionGuide.resolve(Place.HUB,MiningRound.EMPTY,88,0);
+        check(iron.route()==Route.IRON_AT_TERMINAL && iron.waypoint().equals(approach.getLast())
+                && MineLayout.hubPortal(iron.waypoint().x(),HubLayout.FLOOR+1,iron.waypoint().z())==Mine.IRON,
+                "guia no terminal aponta para a soleira real do Ferro");
+        check(ExpeditionGuide.resolve(Place.HUB,MiningRound.EMPTY,43,37).route()==Route.IRON_FROM_DOCK,
+                "ida a partir do mercado usa o ramal reversível");
+        check(ExpeditionGuide.resolve(Place.HUB,MiningRound.EMPTY,45,0).waypoint().equals(approach.get(4)),
+                "no vão leste à frente da praça, não mande voltar ao cruzamento");
+        check(ExpeditionGuide.resolve(Place.HUB,MiningRound.EMPTY,55,25).waypoint().equals(returnRoute.get(2))
+                && ExpeditionGuide.resolve(Place.HUB,MiningRound.EMPTY,59,12).waypoint().equals(returnRoute.get(1)),
+                "volta a pé da Doca não perde o ramal depois da borda do Mercado");
+        check(ExpeditionGuide.destination(Place.HUB,pending)==Destination.MARKET
+                && ExpeditionGuide.destination(Place.HUB,MiningRound.EMPTY)==Destination.IRON
+                && ExpeditionGuide.destination(Place.HUB,sold)==Destination.NONE
+                && ExpeditionGuide.destination(Place.MINE,pending)==Destination.NONE,
+                "minimapa e Guia compartilham a classificação, inclusive venda/sincronização");
+        var mining=ExpeditionGuide.resolve(Place.MINE,live,0,0);
+        check(mining.route()==Route.MINE && mining.action()==Action.OPEN_RECEIPT && mining.destination()==Destination.NONE,
+                "guia na mina oferece o recibo sem abrir outra dimensão");
+        var returned=ExpeditionGuide.resolve(Place.HUB,pending,86,0);
+        check(returned.destination()==Destination.MARKET && returned.action()==Action.OPEN_RECEIPT
+                && returned.route()==Route.SELL_FROM_TERMINAL && returned.waypoint().equals(returnRoute.get(1)),
+                "retorno segue oeste para o primeiro nó do ramal");
+        var junction=ExpeditionGuide.resolve(Place.HUB,pending,59,0);
+        check(junction.route()==Route.SELL_AT_JUNCTION && junction.waypoint().equals(returnRoute.get(2)),
+                "só vira para sul depois de alcançar a bifurcação");
+        check(ExpeditionGuide.resolve(Place.HUB,pending,57,25).route()==Route.SELL_TOWARD_DOCK
+                && ExpeditionGuide.resolve(Place.HUB,pending,43,37).route()==Route.SELL_AT_DOCK,
+                "chegada à Doca atualiza o texto sem perder a ação de recibo");
+        var completed=ExpeditionGuide.resolve(Place.HUB,sold,86,0);
+        check(completed.route()==Route.AFTER_SALE && completed.destination()==Destination.NONE
+                && completed.action()==Action.OPEN_RECEIPT && sold.sold() && sold.payout()==42,
+                "venda confirmada encerra rota e não toca no recibo");
+        var recovered=ExpeditionGuide.resolve(Place.HUB,live.finish(30_000,Economy.PRICES),86,0);
+        check(recovered.destination()==Destination.IRON && recovered.action()==Action.NONE,
+                "rodada sem pagamento não manda vender");
+        check(ExpeditionGuide.resolve(Place.HUB,other,86,0).route()==Route.EXPLORE,
+                "rodada de outra mina já liquidada não volta ao guia inicial");
     }
 }

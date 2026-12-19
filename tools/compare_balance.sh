@@ -8,6 +8,7 @@ mode=${3:-full-hub}
 case "$mode" in
   full-hub) expected=d9d4e0890a2e10b91a699fad7d291b7cc5bd5945; version=0.22.0 ;;
   mines-only) expected=abf83e7849ae54722172e92fdb09919f30e33c9b; version=0.23.0 ;;
+  first-expedition) expected=4b2bd09628651e5be184ad495c78cfb527be5927; version=0.24.0 ;;
   *) echo "Modo de comparação desconhecido: $mode" >&2; exit 2 ;;
 esac
 actual="$(git rev-parse --verify "$base^{tree}")"
@@ -25,7 +26,24 @@ javac -encoding UTF-8 -d "$tmp/classes-base" "$tmp/base/$core/"*.java tools/Bala
 javac -encoding UTF-8 -d "$tmp/classes-atual" "$core/"*.java tools/BalanceMatrix.java tools/BalanceGeometryCompat.java
 java -Xmx384m -cp "$tmp/classes-base" BalanceGeometryCompat > "$tmp/base-layout.sha"
 java -Xmx384m -cp "$tmp/classes-atual" BalanceGeometryCompat > "$tmp/current-layout.sha"
-if [[ "$mode" == mines-only ]]; then
+if [[ "$mode" == first-expedition ]]; then
+  diff -u "$tmp/base-layout.sha" "$tmp/current-layout.sha"
+  printf 'Nexus e oito minas/poços idênticos à 0.24.0 (última escrita por célula, inclusive ar explícito).\n'
+  java -Xmx512m -cp "$tmp/classes-base" BalanceMatrix "$tmp/base/$config" "$trials" > "$tmp/base-balance"
+  java -Xmx512m -cp "$tmp/classes-atual" BalanceMatrix "$config" "$trials" > "$tmp/current-balance"
+  diff -u "$tmp/base-balance" "$tmp/current-balance"
+  printf 'Equilíbrio idêntico em %s amostras por cenário.\n' "$trials"
+  javac -encoding UTF-8 -cp "$tmp/classes-base" -d "$tmp/classes-base" tools/ExpeditionCompatibility.java
+  javac -encoding UTF-8 -cp "$tmp/classes-atual" -d "$tmp/classes-atual" tools/ExpeditionCompatibility.java
+  java -cp "$tmp/classes-base" ExpeditionCompatibility > "$tmp/base-expedition"
+  java -cp "$tmp/classes-atual" ExpeditionCompatibility > "$tmp/current-expedition"
+  diff -u "$tmp/base-expedition" "$tmp/current-expedition"
+  cat "$tmp/current-expedition"
+  # Guia não muda o conteúdo nem a forma de gravar o progresso.
+  git diff --exit-code "$base" -- "$config" "$core/Economy.java" "$core/ProgressionCatalog.java" "$core/ProgressionData.java" \
+      src/main/java/br/com/mineflux/player/{Profile,ProfileStore,FluxBuildPresetCodec}.java
+  printf 'Configuração, saldo e codecs/persistência de perfil inalterados.\n'
+elif [[ "$mode" == mines-only ]]; then
   diff -u <(tail -n +2 "$tmp/base-layout.sha") <(tail -n +2 "$tmp/current-layout.sha")
   printf 'Oito salas/poços idênticos à 0.23.0; o Nexus tem gate separado de circulação e migração.\n'
   java -Xmx512m -cp "$tmp/classes-base" BalanceMatrix "$tmp/base/$config" "$trials" > "$tmp/base-balance"

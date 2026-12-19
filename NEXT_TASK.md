@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — validar a primeira expedição (2026-12-18)
+
+Em mundo novo, abra o Guia sem digitar comandos. Encontre Ferro, complete uma rodada e retorne à doca; confira o recibo antes e depois de vender. Repita com a Veia e compare saída física e atalho. No Pavilhão, confira indicação e estado de cada pedestal em uma primeira visita e após reabrir uma escolha pendente. Teste com teclado, escala de interface pequena e uma cópia de mundo antigo.
+
 ## Próxima tarefa ativa — aceitar a nova planta do Nexus (2026-12-18)
 
 No cliente, use um mundo novo e depois uma cópia de mundo anterior. Ao chegar, tente encontrar o Curador e os três pedestais sem mapa ou guia. Abra o álbum, visite os expositores, faça uma rodada na Ferro e siga o caminho de volta até a doca de venda. Depois confira o minimapa e retorne à Oficina. Registre a bifurcação em que se perdeu, se houver; confira também saldo, desbloqueios, cartas e presets. No mundo antigo, confira mudanças feitas pelo jogador e baús antes de adotar a versão.

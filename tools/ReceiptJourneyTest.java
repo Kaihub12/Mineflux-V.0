@@ -1,0 +1,44 @@
+import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.ProgressionCatalog;
+import br.com.mineflux.core.ReceiptJourney;
+import br.com.mineflux.core.ReceiptJourney.Destination;
+import java.util.Map;
+
+/** Usa o mesmo recibo de produção do servidor, com relógio e produção determinísticos. */
+public final class ReceiptJourneyTest {
+    public static void main(String[] args) {
+        var live=new MiningRound("primeira-ferro",0,0,60_000,20,1,1,Map.of(),-1,0,false,"",0);
+        var filled=live.collect(Map.of("minecraft:raw_iron",7),15_000);
+        var pending=filled.finish(30_000,Economy.PRICES);
+        require(pending.payout()==42&&pending.pending(),"payout de referência mudou");
+        int level=ProgressionCatalog.requiredLevelMine(Mine.CRYSTAL.ordinal());
+        long price=1739;
+        require(ReceiptJourney.showPhysicalExitReminder(live,true),"avisa sobre a saída física na Ferro");
+        require(!ReceiptJourney.showPhysicalExitReminder(pending,true)&&!ReceiptJourney.showPhysicalExitReminder(live,false),
+                "não mostra aviso na transição de dimensão ou no recibo");
+        require(ReceiptJourney.destination(pending,true,level,0,price,price)==Destination.DOCK,"pendência aponta para Doca");
+        require(ReceiptJourney.destination(pending,false,level,0,price,price)==Destination.GALLERY,
+                "fora do Nexus não promete caminho de venda");
+        require(ReceiptJourney.saleMatches(pending,pending,true),"recebe somente o recibo exibido");
+        var other=new MiningRound("outra",0,0,60_000,20,1,1,pending.resources(),30,42,false,"",0);
+        var revised=new MiningRound(pending.id(),0,0,60_000,20,1,1,pending.resources(),30,43,false,"",0);
+        require(!ReceiptJourney.saleMatches(pending,other,true) && !ReceiptJourney.saleMatches(pending,revised,true),
+                "ID ou valor diferente não envia uma venda silenciosa");
+        require(!ReceiptJourney.saleMatches(pending,live,true)&&!ReceiptJourney.saleMatches(pending,pending,false),
+                "não vende em rodada ativa nem fora do Nexus");
+        require(other.sell(pending.id())==other && pending.sell(other.id())==pending,"servidor rejeita ID trocado");
+        var sold=pending.sell(pending.id());
+        require(sold.sold()&&sold.payout()==pending.payout()&&sold.sell(sold.id())==sold,
+                "recebe exatamente uma vez e não recalcula preço");
+        require(!ReceiptJourney.saleMatches(pending,sold,true),"clique repetido após confirmação não reenvia");
+        require(ReceiptJourney.destination(sold,true,level,0,price-1,price)==Destination.GALLERY
+                &&ReceiptJourney.destination(sold,true,level-1,0,price,price)==Destination.GALLERY,"falta nível ou saldo");
+        require(ReceiptJourney.destination(sold,true,level,0,price,price)==Destination.CRYSTAL_GALLERY
+                &&ReceiptJourney.destination(sold,true,level,1<<Mine.CRYSTAL.ordinal(),0,price)==Destination.CRYSTAL_GALLERY,
+                "a próxima opção é Galeria do Cristal, nunca compra automática");
+        System.out.println("Fechamento: saída física de Ferro, Doca sem venda, ID/valor do recibo e Galeria do Cristal validados.");
+    }
+    private static void require(boolean okay,String label){if(!okay)throw new AssertionError(label);}
+}

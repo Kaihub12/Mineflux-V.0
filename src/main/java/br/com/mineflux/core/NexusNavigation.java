@@ -10,12 +10,51 @@ public final class NexusNavigation {
     private static final List<List<NexusPlan.Node>> WALKS = NexusPlan.walkingLines();
     public record Ink(int x, int z, int w, int h, int argb) {}
 
+    public enum Target {
+        FIRST_MINE(0xFFB9F7FF), SELL(0xFFFFD188);
+        private final int color;
+        Target(int color) { this.color=color; }
+        public int color() { return color; }
+    }
+
     /** A saída de uma rodada usa a mesma plataforma, de frente para o ramal de retorno.
      * O atalho normal do menu continua voltado para dentro do Terminal. */
     public static final HubLayout.Point MINE_RETURN = makeReturn();
     private static HubLayout.Point makeReturn() {
         var landing = HubLayout.Sector.PORTALS.pos;
         return new HubLayout.Point(landing.x(), landing.y(), landing.z(), 90.0f);
+    }
+
+    private static final List<NexusPlan.Node> FIRST_MINE_ROUTE = firstMine();
+    private static final List<NexusPlan.Node> SELL_ROUTE = sell();
+
+    /** Eixos sinalizados, do ponto de chegada ao destino; não tenta recalcular um GPS. */
+    public static List<NexusPlan.Node> route(Target target) {
+        return switch(target) {
+            case FIRST_MINE -> FIRST_MINE_ROUTE;
+            case SELL -> SELL_ROUTE;
+        };
+    }
+
+    private static List<NexusPlan.Node> firstMine() {
+        var nodes=new ArrayList<>(NexusPlan.SOUTH_APPROACH);
+        int[] iron=MineLayout.portalCenter(MineLayout.Mine.IRON);
+        nodes.add(new NexusPlan.Node(iron[0],0)); // deixa o eixo do Terminal no portal certo
+        nodes.add(new NexusPlan.Node(iron[0],iron[1]));
+        return List.copyOf(nodes);
+    }
+
+    private static List<NexusPlan.Node> sell() {
+        var nodes=new ArrayList<NexusPlan.Node>();
+        nodes.add(node(MINE_RETURN));
+        // O último nó do corredor já fica depois da recepção; pare diante do Mercador.
+        nodes.addAll(NexusPlan.CARGO_RETURN.subList(0,NexusPlan.CARGO_RETURN.size()-1));
+        nodes.add(node(HubLayout.Role.MERCHANT.pos));
+        return List.copyOf(nodes);
+    }
+
+    private static NexusPlan.Node node(HubLayout.Point p) {
+        return new NexusPlan.Node(p.x(),p.z());
     }
 
     /** Deslocamento, em pixels, desde o centro do mapa. Também usado no ponto do jogador. */
@@ -35,7 +74,9 @@ public final class NexusNavigation {
     }
 
     // Montado apenas quando a largura lógica muda, nunca puxa chunks ou entidades.
-    public static List<Ink> chart(int size) {
+    public static List<Ink> chart(int size) { return chart(size,null); }
+
+    public static List<Ink> chart(int size, Target target) {
         if (size < 16 || size > 128) throw new IllegalArgumentException("Tamanho de planta inválido");
         List<Ink> out = new ArrayList<>();
         int half=size/2;
@@ -54,14 +95,13 @@ public final class NexusNavigation {
                 else if(!floor && open){out.add(new Ink(start,z,x-start,1,0xFF33364A));open=false;}
             }
         }
-        for(var walk:WALKS) for(int i=1;i<walk.size();i++){
-            var a=walk.get(i-1); var b=walk.get(i);
-            int ax=project(a.x(),size),az=project(a.z(),size),bx=project(b.x(),size),bz=project(b.z(),size);
-            int steps=Math.max(1,Math.max(Math.abs(ax-bx),Math.abs(az-bz)));
-            for(int k=0;k<=steps;k++){
-                int x=ax+(int)Math.round((bx-ax)*k/(double)steps), z=az+(int)Math.round((bz-az)*k/(double)steps);
-                out.add(new Ink(x,z,1,1,0xFF9396AE));
-            }
+        for(var walk:WALKS) paintWalk(out,walk,size,0xFF9396AE);
+        if(target!=null) {
+            var active = new ArrayList<Ink>();
+            paintWalk(active,route(target),size,target.color());
+            // A silhueta escura isola o eixo ativo do tabuleiro e das outras linhas.
+            for(var p:active) out.add(new Ink(p.x()-1,p.z()-1,3,3,0xFF111820));
+            out.addAll(active);
         }
         // Marca o destino que o jogador de fato visita, não coordenadas de uma versão anterior.
         for(var sector:sectors){
@@ -70,6 +110,29 @@ public final class NexusNavigation {
             out.add(new Ink(x-2,z-2,5,5,0xFF19152A));
             out.add(new Ink(x-1,z-1,3,3,pinColor(sector)));
         }
+        if(target!=null) {
+            var goal=route(target).getLast();
+            int x=project(goal.x(),size),z=project(goal.z(),size);
+            // Alvo com quatro dentes; não é necessário distinguir as rotas apenas pela cor.
+            out.add(new Ink(x-2,z-2,5,5,0xFF111820));
+            out.add(new Ink(x-1,z-1,3,3,target.color()));
+            out.add(new Ink(x-3,z,1,1,target.color()));
+            out.add(new Ink(x+3,z,1,1,target.color()));
+            out.add(new Ink(x,z-3,1,1,target.color()));
+            out.add(new Ink(x,z+3,1,1,target.color()));
+        }
         return List.copyOf(out);
+    }
+
+    private static void paintWalk(List<Ink> out,List<NexusPlan.Node> walk,int size,int color) {
+        for(int i=1;i<walk.size();i++) {
+            var a=walk.get(i-1); var b=walk.get(i);
+            int ax=project(a.x(),size),az=project(a.z(),size),bx=project(b.x(),size),bz=project(b.z(),size);
+            int steps=Math.max(1,Math.max(Math.abs(ax-bx),Math.abs(az-bz)));
+            for(int k=0;k<=steps;k++) {
+                int x=ax+(int)Math.round((bx-ax)*k/(double)steps),z=az+(int)Math.round((bz-az)*k/(double)steps);
+                out.add(new Ink(x,z,1,1,color));
+            }
+        }
     }
 }

@@ -41,6 +41,7 @@ EOF
       grep -F "MINEFLUX_MOVED_ANCHORS_OK" "$DIR/$phase.log"
       grep -F "MINEFLUX_MINE_STATES_OK " "$DIR/$phase.log"
       grep -F "MINEFLUX_ROUND_WIRE_OK" "$DIR/$phase.log"
+      grep -F "MINEFLUX_PROFILE_COMPAT_OK" "$DIR/$phase.log"
       for mine in IRON CRYSTAL MAGMA GLACIAL RADIOACTIVE ABYSSAL COSMIC FLUX; do
         grep -F "MINEFLUX_MINE_ROOM_OK $mine " "$DIR/$phase.log"
       done
