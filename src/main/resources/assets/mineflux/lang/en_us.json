@@ -21,6 +21,10 @@
   "hud.mineflux.pending_compact": "Pending: %s FC",
   "gui.mineflux.mineplan.brief.back": "Back to mines",
   "gui.mineflux.mineplan.brief.discover": "Compare Standard and Sample in Iron briefing.",
+  "gui.mineflux.locale.pt_br": "Language: Português (BR)",
+  "gui.mineflux.locale.en_us": "Language: English",
+  "gui.mineflux.locale.error": "Could not save the MineFlux language. Check write access to the config folder.",
+  "gui.mineflux.done": "Done",
   "key.mineflux.survey": "Tool power",
   "key.mineflux.card_power": "Card power",
   "key.mineflux.card_inventory": "Card inventory",
@@ -1293,5 +1297,16 @@
   "contract.mineflux.strata.details": "Manually mine ore in each layer: Y 61–64, 57–60 and 53–56. The seal is cosmetic; missing it won't reduce your haul.",
   "contract.mineflux.strata.progress": "Layers: %s/3",
   "contract.mineflux.strata.seal": "Strata seal",
-  "contract.mineflux.strata.incomplete": "Layers: %s/3 · incomplete"
+  "contract.mineflux.strata.incomplete": "Layers: %s/3 · incomplete",
+  "hud.mineflux.field.powers": "Powers",
+  "hud.mineflux.field.active_time": "In effect · %ss",
+  "hud.mineflux.field.shadow_time": "Shadow · %ss",
+  "hud.mineflux.field.activate_key": "Use [%s]",
+  "hud.mineflux.progress.level": "Level %s",
+  "hud.mineflux.progress.points": "Points: %s",
+  "hud.mineflux.progress.xp": "XP %s%%",
+  "workshop.mineflux.mastery_heading": "Mastery for evolution",
+  "hud.mineflux.nexus.destination": "Destination: %s",
+  "card.mineflux.announce.light": "%s · Light",
+  "card.mineflux.announce.shadow": "%s · Shadow: %s"
 }

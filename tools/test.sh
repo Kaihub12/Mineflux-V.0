@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java tools/HubRouteQA.java tools/ToolBalanceTest.java tools/MineDynamicsTimingTest.java tools/ProgressionPaceTest.java tools/NexusJourneyTest.java tools/NexusMarketDockTest.java tools/ArcanaPedestalFlowTest.java tools/ReceiptJourneyTest.java tools/ExtractionDecisionTest.java tools/ExtractionJourneyTest.java tools/ExtractionHudSpaceTest.java tools/MineWayfindingTest.java src/main/java/br/com/mineflux/client/WorkshopPreview.java tools/WorkshopPreviewTest.java tools/BuildComparisonTest.java tools/InvestmentJourneyTest.java tools/PresetComparisonTest.java tools/ArcanaDeckPreviewTest.java tools/MineAccessPlanTest.java tools/MineAdmissionTest.java tools/NextMineJourneyTest.java src/main/java/br/com/mineflux/client/MinePlannerLayout.java tools/MinePlannerLayoutTest.java tools/GuideLayoutTest.java tools/HudViewportTest.java tools/WorkshopComparisonLayoutTest.java src/main/java/br/com/mineflux/client/RoundPanelLayout.java tools/RoundPanelLayoutTest.java tools/SessionJourneyTest.java src/main/java/br/com/mineflux/client/NexusResumeHint.java tools/NexusResumeHintTest.java tools/NexusServiceAdviceTest.java tools/ExpeditionResumeTest.java src/main/java/br/com/mineflux/client/ArcanaHudHint.java tools/ArcanaRevealOutcomeTest.java tools/ArcanaFieldJourneyTest.java tools/ArcanaHudHintTest.java src/main/java/br/com/mineflux/client/MineBriefingHint.java tools/MineBriefingHintTest.java tools/VeinRingBriefingTest.java tools/MineBriefingJourneyTest.java src/main/java/br/com/mineflux/client/MinePlannerInput.java tools/MinePlannerInputTest.java src/main/java/br/com/mineflux/client/HudActionHint.java tools/HudActionHintTest.java tools/ExpeditionOverviewTest.java tools/NexusExpeditionAcceptanceTest.java tools/IronPulseTest.java
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tools/MineRoundViewportTest.java tools/NexusHudSpaceTest.java tools/ProgressStripTest.java
+java -cp "$OUT" InterfaceLanguageTest
 mkdir -p "$OUT/mineflux/maps"
 cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34}.b64 "$OUT/mineflux/maps/"
 java -cp "$OUT" CoreTest "$@"
@@ -56,3 +58,6 @@ java -cp "$OUT" HudActionHintTest
 java -cp "$OUT" ExpeditionOverviewTest
 java -cp "$OUT" NexusExpeditionAcceptanceTest
 java -cp "$OUT" IronPulseTest
+java -cp "$OUT" MineRoundViewportTest
+java -cp "$OUT" NexusHudSpaceTest
+java -cp "$OUT" ProgressStripTest

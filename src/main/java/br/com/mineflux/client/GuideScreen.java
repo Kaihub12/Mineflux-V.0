@@ -2,7 +2,6 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.ActivePower;
-import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
 import br.com.mineflux.core.ExpeditionOverview;
 import br.com.mineflux.core.ExpeditionOverview.Stage;
@@ -390,8 +389,8 @@ final class GuideScreen extends Screen {
             case READY -> Component.translatable(root+"ready",name);
             case CAN_UNLOCK -> Component.translatable(root+"available",name);
             case NEED_LEVEL -> Component.translatable(root+"level",name,entry.requiredLevel());
-            case NEED_COINS -> Component.translatable(root+"coins",name,Economy.abbreviated(entry.coinsMissing()));
-            case NEED_BOTH -> Component.translatable(root+"both",name,entry.requiredLevel(),Economy.abbreviated(entry.coinsMissing()));
+            case NEED_COINS -> Component.translatable(root+"coins",name,HudNumber.shortValue(entry.coinsMissing()));
+            case NEED_BOTH -> Component.translatable(root+"both",name,entry.requiredLevel(),HudNumber.shortValue(entry.coinsMissing()));
             case PENDING_SALE -> Component.empty();
         };
     }

@@ -87,8 +87,8 @@ final class ArcanaPreviewText {
     }
 
     private static String fmt(double n) {
-        if (n == Math.rint(n) && n < 1000) return String.format(Locale.ROOT, "%.0f", n);
-        return n >= 1000 ? br.com.mineflux.core.Economy.abbreviated(n) : String.format(Locale.ROOT, "%.2f", n);
+        if (n == Math.rint(n) && n < 1000) return HudNumber.format("%.0f", n);
+        return n >= 1000 ? HudNumber.shortValue(n) : HudNumber.format("%.2f", n);
     }
 
     static Component behavior(FluxCard card) {

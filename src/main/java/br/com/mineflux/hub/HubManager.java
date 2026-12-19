@@ -197,7 +197,9 @@ public final class HubManager {
                 style.put("item",stack.save(level.registryAccess()));d.load(style);
                 d.setPos(a.x()+.5,a.y()+.5,a.z()+.5+exhibit.side()*.62);
                 d.setYRot(exhibit.side()>0?0f:180f);
-                d.setCustomName(net.minecraft.network.chat.Component.literal(card.numeral+" · "+card.title+" · "+br.com.mineflux.core.FluxCard.RARITIES[card.rarity]));
+                d.setCustomName(net.minecraft.network.chat.Component.literal(card.numeral+" · ")
+                        .append(net.minecraft.network.chat.Component.translatable("gui.mineflux.arcana.name."+card.id()))
+                        .append(" · ").append(net.minecraft.network.chat.Component.translatable("gui.mineflux.arcana.rarity."+card.rarity)));
                 d.addTag("mineflux_nexus_arcana_display");d.setInvulnerable(true);return d;
             }
             case SIGN -> {

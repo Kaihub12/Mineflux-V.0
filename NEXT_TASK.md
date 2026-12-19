@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar Interface em Foco (2026-12-19)
+
+Use [o roteiro](docs/INTERFACE_035_QA.md) no cliente, em mundo descartável. Comece com Minecraft em inglês e MineFlux sem preferência: veja PT-BR no mod, alterne pelo M, feche e reabra. Vá do Nexus à Ferro e retorne à Doca em 720p com mais de uma escala de GUI, F1, placar e atalhos remapeados. Em servidor de teste, repita com dois clientes usando idiomas diferentes.
+
 ## Próxima tarefa ativa — aceitar Pulso da Ferro (2026-12-19)
 
 Siga [o roteiro](docs/PULSO_DA_FERRO_034_QA.md): primeira coleta, saída física com Veia, revelação normal e pulada, venda única, atalho, prazo e movimento reduzido. Faça primeiro em mundo novo, depois numa cópia.

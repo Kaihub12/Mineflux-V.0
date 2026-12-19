@@ -867,6 +867,8 @@ public class CoreTest {
         long first=ProgressionCatalog.upgrade("bag_capacity").costAt(0);
         long second=ProgressionCatalog.upgrade("bag_capacity").costAt(1);
         check(second>first && ProgressionCatalog.upgrade("bag_capacity").costAt(20)==Long.MAX_VALUE,"custos progressivos");
+        check(Economy.abbreviated(1250, java.util.Locale.forLanguageTag("pt-BR")).equals("1,25K")
+                && Economy.abbreviated(1250, java.util.Locale.US).equals("1.25K"),"separador de abreviação por idioma");
         check(Economy.abbreviated(1_000).equals("1.00K") && Economy.abbreviated(1_000_000).equals("1.00M"),"abreviação econômica");
         check(Economy.totalMultiplier(2,2,3)==12 && Economy.totalMultiplier(1e100,1e100)>1e12,"multiplicador sem teto artificial");
         check(Economy.exponentialCost(250,0)==250 && Economy.exponentialCost(250,1)==413

@@ -1,6 +1,5 @@
 package br.com.mineflux.client;
 
-import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.IronPulse;
 import br.com.mineflux.core.NexusStations.Kind;
 import br.com.mineflux.core.MineLayout.Mine;
@@ -45,7 +44,7 @@ final class MarketServiceScreen extends Screen {
             else button(112,RoundScreen.saleLabel(s),()->RoundScreen.sellShown(s),
                     saleAtInit==RoundScreen.SaleView.PENDING || saleAtInit==RoundScreen.SaleView.RETRY);
         }
-        if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",Economy.abbreviated(s.upgradeCost())),
+        if(service==Kind.BAG)button(112,s.tier()>=MiningConfig.MAX_TIER?RoundScreen.text("max_tier"):RoundScreen.text("upgrade",HudNumber.shortValue(s.upgradeCost())),
             ()->upgradeShown(s),!r.active()&&s.tier()<MiningConfig.MAX_TIER&&ClientHandlers.coins>=s.upgradeCost());
         if(service==Kind.RECEIPT||service==Kind.SELL) {
             Component label=Component.translatable("station.mineflux.full_receipt");
@@ -101,7 +100,7 @@ final class MarketServiceScreen extends Screen {
         var s=ClientHandlers.mining;if(s==null)return;var r=s.round();
         g.pose().pushPose();g.pose().translate(left*(1-uiScale),top*(1-uiScale),0);g.pose().scale(uiScale,uiScale,1);
         g.drawCenteredString(font,title,left+W/2,top+9,0xFF76F1E9);
-        g.drawString(font,Component.translatable("station.mineflux.balance.detail",Economy.abbreviated(ClientHandlers.coins),ClientHandlers.level),left+16,top+39,0xFFFFD773);
+        g.drawString(font,Component.translatable("station.mineflux.balance.detail",HudNumber.shortValue(ClientHandlers.coins),ClientHandlers.level),left+16,top+39,0xFFFFD773);
         if(service==Kind.BAG){
             g.drawString(font,Component.translatable("station.mineflux.bag.tier",s.tier(),MiningConfig.MAX_TIER),left+16,top+57,0xFFE2E8F0);
             if(s.tier()<MiningConfig.MAX_TIER){

@@ -32,8 +32,10 @@ final class NexusInteractions {
             case ARCANA -> {
                 var card=FluxCard.values()[s.index()];var album=profile.cards();
                 if(player.isShiftKeyDown()){Curator.show(player,true);focus(player,s);}
-                else message(player,"station.mineflux.arcana.detail",card.numeral+" "+card.title,FluxCard.RARITIES[card.rarity],
-                    card.ability,album.owned(card),album.equipped(card));
+                else message(player,"station.mineflux.arcana.detail",
+                    Component.literal(card.numeral+" ").append(Component.translatable("gui.mineflux.arcana.name."+card.id())),
+                    Component.translatable("gui.mineflux.arcana.rarity."+card.rarity),
+                    Component.translatable("gui.mineflux.arcana.ability."+card.id()),album.owned(card),album.equipped(card));
             }
             case PORTAL -> portalInfo(player,profile,MineLayout.Mine.byId(s.index()));
             case TRAINING, TRAINING_CONTROL -> {return false;}

@@ -120,7 +120,7 @@ final class RoundScreen extends Screen {
             addAction(Control.SELL, 10, 162, 138, saleLabel(state),
                     () -> sellShown(state), saleAtInit == SaleView.PENDING || saleAtInit == SaleView.RETRY);
             if (!round.sold()) addAction(Control.UPGRADE, 156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
-                    text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE,state),
+                    text("upgrade", HudNumber.shortValue(state.upgradeCost())), () -> transact(ServerActions.UPGRADE,state),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
             addReplay(state, 10, 186);
             var destination = pending ? HubLayout.Sector.MARKET : HubLayout.Sector.PORTALS;
@@ -389,7 +389,7 @@ final class RoundScreen extends Screen {
             } else if (!round.active()) {
                 line(g, 51, text("resume.historical_load", round.used(), round.capacity()));
                 Component side = round.exitBonus() > 0 ? text("contracts.vein_credit", round.exitBonus())
-                        : text("summary_balance", Economy.abbreviated(ClientHandlers.coins));
+                        : text("summary_balance", HudNumber.shortValue(ClientHandlers.coins));
                 g.drawString(font, side, left + W - font.width(side) - 10, top + 51,
                         round.exitBonus() > 0 ? 0xFF86EFAC : 0xFFE2E8F0);
             }
@@ -399,10 +399,10 @@ final class RoundScreen extends Screen {
         }
         if (details) {
             Component equipment = round.exists() ? text("resume.historical_load", round.used(), round.capacity())
-                    : text("equipment", state.tier(), state.nextBag(), Economy.abbreviated(ClientHandlers.coins));
+                    : text("equipment", state.tier(), state.nextBag(), HudNumber.shortValue(ClientHandlers.coins));
             line(g, 82, equipment);
             if (round.exists()) {
-                Component liveBalance = text("summary_balance", Economy.abbreviated(ClientHandlers.coins));
+                Component liveBalance = text("summary_balance", HudNumber.shortValue(ClientHandlers.coins));
                 g.drawString(font, liveBalance, left + W - font.width(liveBalance) - 10, top + 82, 0xFFE2E8F0);
             }
             Gear gear = Gear.byId(round.toolId());
@@ -515,7 +515,7 @@ final class RoundScreen extends Screen {
     }
 
     static String multiplier(double value) {
-        return value>=1000||!Double.isFinite(value)?Economy.abbreviated(value):String.format(Locale.ROOT, "%.2f", value);
+        return value>=1000||!Double.isFinite(value)?HudNumber.shortValue(value):HudNumber.format("%.2f", value);
     }
 
     @Override

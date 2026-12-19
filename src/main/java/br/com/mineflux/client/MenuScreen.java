@@ -44,7 +44,7 @@ public class MenuScreen extends Screen {
         left=(width-sx(W))/2;
         top=(height-sx(H))/2;
         addRenderableWidget(new FluxButton(left+sx(80),top+sx(H-26),sx(100),Math.max(12,sx(18)),
-                Component.translatable("gui.done"),b->onClose()));
+                Component.translatable("gui.mineflux.done"),b->onClose()));
     }
 
     private void initGuide(){
@@ -53,6 +53,7 @@ public class MenuScreen extends Screen {
         var items=new ArrayList<MenuItem>();
         String resumeLabel=GuideScreen.RESUME_KEY+(guideLayout.frame().width()<235?"open_short":"open");
         items.add(item("route",resumeLabel,()->openGuideChild("route",new GuideScreen(this,true))));
+        items.add(item("language",MineFluxLocale.optionKey(),this::switchLanguage));
         boolean inHub=minecraft.level!=null&&minecraft.level.dimension()==HubManager.HUB;
         if(inHub){
             for(var sector:HubLayout.Sector.values()){
@@ -82,12 +83,21 @@ public class MenuScreen extends Screen {
         var footer=guideLayout.footer();
         guideButton("previous",footer.previous(),Component.literal("<"),()->moveGuide(-1),guidePage>0);
         guideButton("next",footer.next(),Component.literal(">"),()->moveGuide(1),guidePage+1<guidePages);
-        guideButton("done",footer.done(),Component.translatable("gui.done"),this::onClose,true);
+        guideButton("done",footer.done(),Component.translatable("gui.mineflux.done"),this::onClose,true);
         var keep=guideButtons.get(guideFocus);
         if(keep!=null&&!keep.active)keep=guideButtons.get("next".equals(guideFocus)?"previous":"next");
         if(keep==null||!keep.active)keep=guideButtons.get(items.get(start).id());
         guideFocus=null;
         setInitialFocus(keep);
+    }
+
+    private void switchLanguage(){
+        if(!MineFluxLocale.toggle(minecraft)){
+            if(minecraft.player!=null)minecraft.player.displayClientMessage(Component.translatable("gui.mineflux.locale.error"),true);
+            return;
+        }
+        guideFocus="language";
+        guideRebuild=true;
     }
 
     private void openGuideChild(String id,Screen child){

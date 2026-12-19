@@ -1,3 +1,9 @@
+## Interface em Foco — 0.35.0 (2026-12-19)
+
+- Aceitar a versão graficamente em 720p com GUI automática e ampliada, com F1 e placar. Confirmar textos PT/EN e atalhos remapeados.
+- Validar dois clientes em servidor NeoForge: idiomas distintos ao mesmo tempo, viagem, mineração e venda, sem tocar no save original.
+- Depois de aceitar o HUD, repetir o percurso em PC modesto para medir fluidez; nenhum ganho de FPS foi declarado nesta etapa.
+
 ## Pulso da Ferro — 0.34.0 (2026-12-19)
 
 - Comparar a mesma Ferro com e sem animação, registrar entendimento e atrito no cliente. Avaliar clareza da saída física e visibilidade da Doca.

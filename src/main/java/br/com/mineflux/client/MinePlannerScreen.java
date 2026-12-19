@@ -92,8 +92,7 @@ final class MinePlannerScreen extends Screen {
 
     @Override protected void init(){
         layout=MinePlannerLayout.at(width,height);
-        var language=minecraft.getLanguageManager().getSelected();
-        numbers=NumberFormat.getIntegerInstance(Locale.forLanguageTag(language.replace('_','-')));
+        numbers=NumberFormat.getIntegerInstance(MineFluxLocale.locale());
         selectors.clear();
         for(Mine mine:Mine.values()){
             Component label=layout.compact()?shortName(mine):t("select");
@@ -101,7 +100,7 @@ final class MinePlannerScreen extends Screen {
             b.setTooltip(Tooltip.create(mineName(mine).copy().append(" · ").append(Component.translatable(mineKey(mine)+".info"))));
             selectors.put(mine,b);
         }
-        done=button(layout.button(0),Component.translatable("gui.done"),this::onClose);
+        done=button(layout.button(0),Component.translatable("gui.mineflux.done"),this::onClose);
         receipt=button(layout.button(1),t(layout.compact()?"receipt_short":"receipt"),this::openReceipt);
         briefButton=button(layout.button(2),t(layout.compact()?"brief.open_short":"brief.open"),this::openBriefing);
         briefButton.setTooltip(Tooltip.create(t("brief.tip")));

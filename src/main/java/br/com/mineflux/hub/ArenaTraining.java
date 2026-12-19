@@ -71,7 +71,9 @@ final class ArenaTraining {
     }
     private static void status(ServerPlayer p,State s){
         var session=s.session;
-        var card=s.card<0?Component.translatable("training.mineflux.no_card"):Component.literal(TrainingSession.CARDS.get(s.card).numeral+" "+TrainingSession.CARDS.get(s.card).title);
+        var chosen=s.card<0?null:TrainingSession.CARDS.get(s.card);
+        var card=chosen==null?Component.translatable("training.mineflux.no_card")
+                :Component.literal(chosen.numeral+" ").append(Component.translatable("gui.mineflux.arcana.name."+chosen.id()));
         var slot=s.mode==Mode.CARD?ActivePowers.Slot.CARD:ActivePowers.Slot.TOOL;
         Component mode=Component.translatable("training.mineflux.mode."+s.mode.name().toLowerCase(Locale.ROOT));
         if(s.mode!=Mode.MINE)mode=mode.copy().append(" · ").append(Component.translatable(session.power(slot).nameKey())).append(" · ").append(Component.translatable("training.mineflux.ready."+session.readiness(slot).name().toLowerCase(Locale.ROOT)));

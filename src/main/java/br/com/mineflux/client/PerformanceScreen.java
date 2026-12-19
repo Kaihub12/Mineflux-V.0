@@ -23,7 +23,7 @@ final class PerformanceScreen extends Screen {
                 Component.translatable("performance.mineflux."+p.name().toLowerCase(java.util.Locale.ROOT)),b->apply(p)));
         }
         addRenderableWidget(new FluxButton(x,y+48,w,20,Component.translatable("performance.mineflux.restore"),b->restore()));
-        addRenderableWidget(new FluxButton(x+w+6,y+48,w,20,Component.translatable("gui.done"),b->onClose()));
+        addRenderableWidget(new FluxButton(x+w+6,y+48,w,20,Component.translatable("gui.mineflux.done"),b->onClose()));
     }
     private void apply(PerformanceProfiles.Profile profile) {
         try {
