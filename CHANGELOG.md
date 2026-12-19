@@ -1,3 +1,11 @@
+## 0.33.0 — Expedição do Nexus (2026-12-19)
+
+- O Guia abre com um resumo da etapa atual, mantendo acessíveis a rota detalhada e as abas Mina, Cartas e Notas.
+- O briefing da Ferro facilita voltar à escolha sem atrapalhar a seleção. O HUD usa os atalhos configurados para consultar o recibo e a saída.
+- Depois da venda, o recibo distingue comparar melhorias, voltar à mina e planejar o próximo acesso.
+- Consolida 0.25–0.32: primeira expedição, escolhas de extração, ferramentas e Arcanos, pós-venda, interface compacta, retomada e briefing. A planta aberta da 0.24.0 permanece.
+- O [roteiro cumulativo](docs/EXPEDICAO_NEXUS_033_QA.md) cobre instalação e aceite. Sem alteração de geometria, economia, saves ou protocolo.
+
 ## 0.32.0 — Briefing da Mina (2026-12-19)
 
 - Guia e Operador deixam claro como iniciar a Amostra sem confundi-la com a ida padrão ou com uma oferta de Veia. Consultar a opção não inicia nem gasta.

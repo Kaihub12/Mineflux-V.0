@@ -36,6 +36,13 @@ public final class Hud {
         if(g.guiWidth()<80||g.guiHeight()<80)return;
         int sidebarLeft=HudSidebar.leftEdge(mc,g.guiWidth());
         var state = ClientHandlers.mining;
+        boolean mapVisible=!mining&&ImpactEffects.minimap();
+        var target=!mining&&(mapVisible||ImpactEffects.tutorial())?nexusTarget(mc,state):null;
+        boolean guidance=!mining&&state!=null&&mc.screen==null&&mc.player.isAlive()
+                &&!mc.player.isCreative()&&!mc.player.isSpectator();
+        var pendingAction=HudActionHint.pending(guidance,ImpactEffects.tutorial(),
+                state==null?null:state.round(),ClientSetup.receiptKeyBound());
+        var resume=!mining?resumeCue(state,target,mapVisible,guidance,pendingAction):null;
         var tip = tutorialTip(g,mc,state,sidebarLeft);
         List<Line> lines = new ArrayList<>();
         ArcanaFieldHud.Line compactArcana=null;
@@ -92,6 +99,8 @@ public final class Hud {
                     Component.translatable("synergy.mineflux."+round.activeSynergy()+".name")),0xFF67E8F9));
         } else if (!mining && state != null && state.round().pending()) {
             lines.add(new Line(Component.translatable("hud.mineflux.pending", state.round().payout()), 0xFF75F0D7));
+            if(resume==null&&pendingAction==HudActionHint.Action.RECEIPT)
+                lines.add(new Line(receiptShortcut(),0xFFE2EBF5));
         }
 
         var progress = Component.translatable("hud.mineflux.level", ClientHandlers.level,
@@ -107,14 +116,11 @@ public final class Hud {
         int width=view.width(),center=(width-badge)/2,rx=width-right-6;
         int leftWidth=view.compact()?view.compactWidth():left;
         int leftTop=66;
-        boolean mapVisible=!mining&&ImpactEffects.minimap();
-        var target=!mining&&(mapVisible||ImpactEffects.tutorial())?nexusTarget(mc,state):null;
-        var resume=!mining?resumeCue(mc,state,target,mapVisible):null;
         int bottom=(int)((g.guiHeight()-54)/scale);
         g.pose().pushPose();
         g.pose().scale(scale,scale,1);
         if(view.compact()){
-            leftTop=compactReadout(g,font,state,location,coins,mining,leftWidth,bottom,resume);
+            leftTop=compactReadout(g,font,state,location,coins,mining,leftWidth,bottom,resume,pendingAction);
         }else{
             panel(g, center, 5, badge, 19);
             crystal(g, center + 8, 8);
@@ -289,25 +295,33 @@ public final class Hud {
         };
     }
 
-    private static ResumeCue resumeCue(Minecraft mc,Network.MineState state,NexusNavigation.Target target,boolean minimap){
-        boolean visible=state!=null&&mc.screen==null&&mc.player.isAlive()
-                &&!mc.player.isCreative()&&!mc.player.isSpectator();
+    private static Component receiptShortcut(){
+        return Component.translatable("hud.mineflux.resume.receipt",ClientSetup.roundKey());
+    }
+
+    private static ResumeCue resumeCue(Network.MineState state,NexusNavigation.Target target,boolean minimap,
+                                       boolean visible,HudActionHint.Action pendingAction){
         boolean choice=visible&&ExpeditionGuide.mayPrepare(ExpeditionGuide.Place.HUB,state.round());
         var action=NexusResumeHint.action(visible,minimap,ImpactEffects.tutorial(),target,choice);
         if(action==NexusResumeHint.Action.NONE)return null;
         var portal=target==NexusNavigation.Target.TERMINAL?GuideScreen.markedGallery(state):null;
         Component name=portal!=null?GuideScreen.galleryName(portal.mine(),true)
                 :target!=null?objectiveName(target):Component.translatable("hud.mineflux.resume.plan");
-        var shortcut=action==NexusResumeHint.Action.RECEIPT
-                ?Component.translatable("hud.mineflux.resume.receipt",ClientSetup.roundKey())
-                :Component.translatable("hud.mineflux.resume.guide",ClientSetup.menuKey());
+        Component shortcut=action==NexusResumeHint.Action.RECEIPT
+                ?pendingAction==HudActionHint.Action.RECEIPT?receiptShortcut():null
+                :ClientSetup.menuKeyBound()?Component.translatable("hud.mineflux.resume.guide",ClientSetup.menuKey()):null;
         return new ResumeCue(name,shortcut);
     }
 
+    private static Component resumePair(ResumeCue cue){
+        return cue.shortcut()==null?cue.destination()
+                :Component.empty().append(cue.destination()).append(" · ").append(cue.shortcut());
+    }
+
     private static void renderResumeRows(GuiGraphics g,Font font,int width,Component context,ResumeCue cue){
-        var pair=Component.empty().append(cue.destination()).append(" · ").append(cue.shortcut());
+        var pair=resumePair(cue);
         int max=width-16;
-        if(NexusResumeHint.inlineFits(width,font.width(pair))){
+        if(cue.shortcut()==null||NexusResumeHint.inlineFits(width,font.width(pair))){
             drawFitted(g,font,context,14,10,max,0xFFF4F7FA);
             drawFitted(g,font,pair,14,22,max,0xFFF4F8FF);
         }else {
@@ -331,7 +345,8 @@ public final class Hud {
     }
 
     private static int compactReadout(GuiGraphics g,Font font,Network.MineState state,Component location,
-                                      Component coins,boolean mining,int width,int bottom,ResumeCue resume){
+                                      Component coins,boolean mining,int width,int bottom,ResumeCue resume,
+                                      HudActionHint.Action pendingAction){
         if(width<36||bottom<35)return 5;
         int h=30;
         panel(g,6,5,width,h);
@@ -345,14 +360,25 @@ public final class Hud {
             var bagTip=RoundScreen.text("capacity",round.used(),round.capacity());
             if(font.width(bagTip)<=width-16)g.drawString(font,bagTip,14,22,0xFFE2EBF5);
             else drawFitted(g,font,Component.literal(bag),14,22,width-16,0xFFE2EBF5);
+        }else if(!mining&&state!=null&&state.round().pending()){
+            int max=width-16;
+            var pending=Component.translatable("hud.mineflux.pending",state.round().payout());
+            var compact=Component.translatable("hud.mineflux.pending_compact",Economy.abbreviated(state.round().payout()));
+            if(font.width(pending)>max)
+                pending=font.width(compact)<=max?compact:Component.translatable("hud.mineflux.pending_title");
+            drawFitted(g,font,pending,14,10,max,0xFF75F0D7);
+            Component next=resume==null
+                    ?pendingAction==HudActionHint.Action.RECEIPT?receiptShortcut()
+                    :pendingAction==HudActionHint.Action.DOCK?objectiveName(NexusNavigation.Target.SELL):location
+                    :resumePair(resume);
+            if(resume!=null&&resume.shortcut()!=null&&font.width(next)>max)
+                next=font.width(resume.shortcut())<=max?resume.shortcut():resume.destination();
+            drawFitted(g,font,next,14,22,max,0xFFF4F8FF);
+        }else if(resume!=null){
+            renderResumeRows(g,font,width,coins,resume);
         }else{
-            var balance=state!=null&&state.round().pending()
-                    ?Component.translatable("hud.mineflux.pending",state.round().payout()):coins;
-            if(resume!=null)renderResumeRows(g,font,width,balance,resume);
-            else {
-                drawFitted(g,font,location,14,10,width-16,0xFFF4F7FA);
-                drawFitted(g,font,balance,14,22,width-16,0xFFFFD773);
-            }
+            drawFitted(g,font,location,14,10,width-16,0xFFF4F7FA);
+            drawFitted(g,font,coins,14,22,width-16,0xFFFFD773);
         }
         return 39;
     }

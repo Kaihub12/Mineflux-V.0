@@ -55,6 +55,11 @@ public final class ClientSetup {
     static net.minecraft.network.chat.Component roundKey() { return ROUND_KEY.getTranslatedKeyMessage(); }
     static net.minecraft.network.chat.Component cardPowerKey() { return CARD_POWER_KEY.getTranslatedKeyMessage(); }
 
+    // O HUD não deve exibir uma tecla desligada como se fosse um atalho utilizável.
+    static boolean extractionKeyBound() { return !HUB_KEY.isUnbound(); }
+    static boolean menuKeyBound() { return !MENU_KEY.isUnbound(); }
+    static boolean receiptKeyBound() { return !ROUND_KEY.isUnbound(); }
+
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 ItemProperties.register(ModContent.gearItem(Gear.QUANTUM), MineFlux.id("animation"),

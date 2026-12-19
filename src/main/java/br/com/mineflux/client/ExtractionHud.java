@@ -47,14 +47,22 @@ final class ExtractionHud {
         }
         if(view.primary()==Cue.VEIN_OFFER){
             appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
-        }else if(view.primary()==Cue.VEIN_EXIT){
-            append(rows,text("vein_exit",ClientSetup.roundKey()),BLUE,font,width,limit);
+        }
+        var exit=HudActionHint.exit(view,ImpactEffects.tutorial(),
+                ClientSetup.extractionKeyBound(),ClientSetup.menuKeyBound());
+        if(exit==HudActionHint.Action.PHYSICAL_ONLY)
+            appendShortDetail(rows,text("physical_only"),text("physical_short"),BLUE,font,width,limit);
+        else if(exit==HudActionHint.Action.EXTRACTION){
+            var key=ClientSetup.hubKey(); // A tecla do Nexus abre Extração enquanto estamos na mina.
+            appendShortDetail(rows,text("open_extraction",key),text("open_extraction_short",key),LIGHT,font,width,limit);
+        }else if(exit==HudActionHint.Action.GUIDE_EXTRACTION){
+            var key=ClientSetup.menuKey();
+            appendShortDetail(rows,text("guide_extraction",key),text("guide_extraction_short",key),LIGHT,font,width,limit);
         }
         if(view.secondary()!=Cue.SAMPLE_READY&&view.secondary()!=Cue.NONE
                 &&cue(rows,view.secondary(),view,color(view.secondary()),font,width,limit)
                 &&view.secondary()==Cue.VEIN_OFFER)
             appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
-        if(view.showEndHint())append(rows,text("end_hint",ClientSetup.roundKey()),LIGHT,font,width,limit);
 
         int h=10+rows.size()*rowHeight,w=fit.width();
         g.fill(left,top,left+w,top+h,0xE0101725);
