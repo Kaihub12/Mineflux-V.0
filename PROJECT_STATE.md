@@ -1,3 +1,9 @@
+## 0.26.0 — Rota de Extração (2026-12-18)
+
+Segunda etapa cumulativa, sobre a 0.25.0. A interface usa capacidade real, relógio de rodada e situação da Veia informada pelo servidor. A situação no HUD e as coordenadas da câmara são dados transitórios: o novo protocolo 25 exige versões iguais no cliente e no servidor, mas não modifica o formato do mundo ou do perfil. A tela de saída distingue conservar a coleta de extrair pela saída física; só esta pode conceder o bônus da Veia estabilizada. A Amostra oferece um selo, não um bônus. [Roteiro e limites da validação](docs/EXTRACAO_026_QA.md).
+
+A margem de aviso de 12 segundos não calcula caminho nem garante retorno a tempo. Os testes de núcleo e servidor não substituem uma partida no cliente NeoForge gráfico. Não foi usado um save pessoal.
+
 ## 0.25.0 — Primeira Expedição (2026-12-18)
 
 Base: MineFlux 0.24.0, Nexus v35. Etapa de clareza na primeira sessão: Guia, mapa, revelação das Cartas, recibo e venda, navegação por teclado e verificação de compatibilidade. O gate compara o Nexus e os oito poços com a árvore da 0.24.0, a matriz de economia com as mesmas sementes, e o perfil sintético pela CI. [Aceite da primeira expedição](docs/PRIMEIRA_EXPEDICAO_QA.md). O trabalho foi feito na fonte e em fixtures; não envolve save pessoal. Os testes no cliente gráfico e a percepção do jogador continuam separados dos testes de núcleo e de servidor.

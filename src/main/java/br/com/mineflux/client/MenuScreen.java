@@ -52,8 +52,12 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new FluxButton(left + sx(134), y, sx(106), Math.max(12,sx(19)),
                         RoundScreen.text("title"), b -> action(ServerActions.SHOW_ROUND)));
             } else {
-                boolean inMine=minecraft.level!=null && minecraft.level.dimension()==br.com.mineflux.mine.MineManager.MINES;
-                button(y, inMine?"round.mineflux.finish":"menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
+                if (ExtractionScreen.inMines(minecraft)) {
+                    addRenderableWidget(new FluxButton(left + sx(30), y, sx(W - 60), Math.max(12,sx(19)),
+                            ExtractionScreen.entryLabel(), b -> ExtractionScreen.open(minecraft)));
+                } else {
+                    button(y, "menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
+                }
                 button(y + sx(23), "round.mineflux.title", ServerActions.SHOW_ROUND);
             }
         } else if (role == HubLayout.Role.OPERATOR) {

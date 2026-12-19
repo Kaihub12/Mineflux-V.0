@@ -157,7 +157,7 @@ public final class MineEvents {
             event.setCanceled(true);
         } else if (Profile.of(player).round().used() >= Profile.of(player).round().capacity()) {
             event.setCanceled(true);
-            MineManager.hint(player, "bag_full");
+            player.displayClientMessage(MineManager.fullBagNotice(player), true);
         } else {
             applyResistance(player, event);
         }
@@ -185,6 +185,23 @@ public final class MineEvents {
                     hit.remaining(), maximum);
             player.displayClientMessage(label, true);
         }
+    }
+
+    private static void publishContractFeedback(ServerPlayer player, br.com.mineflux.core.MiningRound round,
+                                                 int strataProgress, net.minecraft.network.chat.Component veinNotice) {
+        boolean strataChanged = br.com.mineflux.core.StrataSample.active(strataProgress);
+        boolean fullBag = round.used() >= round.capacity();
+        if (veinNotice != null && strataChanged)
+            veinNotice = veinNotice.copy().append(" · ").append(StrataSampleService.shortNotice(strataProgress));
+        if (veinNotice != null) player.displayClientMessage(veinNotice, true);
+        else if (strataChanged) {
+            // Mesmo na coleta que enche a mochila, não esconda uma Veia já estabilizada.
+            var notice = fullBag ? MineManager.fullBagNotice(player).copy().append(" · ")
+                    .append(StrataSampleService.shortNotice(strataProgress))
+                    : StrataSampleService.progressNotice(strataProgress);
+            player.displayClientMessage(notice, true);
+        } else if (fullBag) player.displayClientMessage(MineManager.fullBagNotice(player), true);
+        if (veinNotice != null || strataChanged) MineManager.show(player, false);
     }
 
     private static void onDrops(BlockDropsEvent event) {
@@ -233,7 +250,7 @@ public final class MineEvents {
             boolean rare = br.com.mineflux.core.CollectionVisuals.rarity(resource).ordinal()
                     >= br.com.mineflux.core.CollectionVisuals.Rarity.RARE.ordinal();
             var origin = GearMining.derived(player) ? MiningResultEvent.Origin.DERIVED : MiningResultEvent.Origin.MANUAL;
-            StrataSampleService.collect(player, before.id(), event.getPos(), accepted,
+            int strataProgress = StrataSampleService.collect(player, before.id(), event.getPos(), accepted,
                     origin == MiningResultEvent.Origin.MANUAL,
                     BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString());
             NOTIFYING.add(player.getUUID());
@@ -243,10 +260,12 @@ public final class MineEvents {
             } finally {
                 NOTIFYING.remove(player.getUUID());
             }
+            net.minecraft.network.chat.Component veinNotice = null;
             if (origin == MiningResultEvent.Origin.MANUAL && MineManager.validLoan(player, event.getTool())) {
                 String mined = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString();
-                MineManager.recordVeinOre(player, before.id(), event.getPos(), mined.endsWith("_ore"), accepted);
+                veinNotice = MineManager.recordVeinOre(player, before.id(), event.getPos(), mined.endsWith("_ore"), accepted);
             }
+            publishContractFeedback(player, after, strataProgress, veinNotice);
             if (origin == MiningResultEvent.Origin.MANUAL && gear != null) {
                 long minedValue = 0;
                 for (var entry : after.resources().entrySet()) {

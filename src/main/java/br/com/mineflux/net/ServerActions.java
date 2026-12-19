@@ -29,7 +29,8 @@ public final class ServerActions {
         if (action == SHOW_ROUND) {
             MineManager.show(player, true);
         } else if (MineManager.inMines(player)) {
-            if (action == FINISH || action == HubLayout.Sector.PLAZA.ordinal()) MineManager.finishRequested(player);
+            // Acesso/atalho não encerra uma rodada. Só a confirmação vinculada ao ID atual o faz.
+            return;
         } else if (action >= 0 && action < sectors.length) {
             HubManager.travel(player, HubManager.inHub(player) ? sectors[action] : HubLayout.Sector.PLAZA);
         } else if (action == LEAVE) {
@@ -43,6 +44,13 @@ public final class ServerActions {
 
     public static void roundAction(ServerPlayer player, Network.RoundAction request) {
         if (!player.isAlive() || player.isSpectator()) return;
+        if (request.action() == FINISH) {
+            var activeRound = Profile.of(player).round();
+            if (MineManager.inMines(player) && activeRound.active() && activeRound.id().equals(request.roundId())) {
+                MineManager.finishRequested(player);
+            }
+            return;
+        }
         if(request.action()==FRENZY){MineManager.activateFrenzy(player,request.roundId());return;}
         if (request.action() == TOOL_POWER || request.action() == CARD_POWER) {
             var slot = request.action() == TOOL_POWER ? Slot.TOOL : Slot.CARD;

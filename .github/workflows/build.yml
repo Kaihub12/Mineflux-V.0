@@ -27,7 +27,7 @@ jobs:
       - name: Pré-validar modelos e texturas
         run: python3 tools/validate_render_assets.py --source
       - run: bash tools/test.sh
-      - name: Preservar Nexus, oito minas, equilíbrio e progressão da 0.24.0
+      - name: Preservar Nexus, oito minas, equilíbrio e progressão da base 0.24.0
         run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 first-expedition
       - run: bash tools/preview_nexus.sh
       - run: python3 -c 'from pathlib import Path; s=Path("tools/nexus-preview.html").read_text(); Path("/tmp/nexus-preview.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'

@@ -10,6 +10,17 @@ public final class StrataSample {
     public static int count(int state) { return active(state) ? Integer.bitCount(state & ALL_BANDS) : 0; }
     public static boolean complete(int state) { return state == (STARTED | ALL_BANDS); }
 
+    public record Band(int minY, int maxY) {}
+
+    /** Sugere uma faixa ainda não coletada, sem exigir que as faixas sejam feitas em ordem. */
+    public static Band nextMissingBand(int state) {
+        if (!active(state) || complete(state)) return null;
+        int band = Integer.numberOfTrailingZeros(~state & ALL_BANDS);
+        int first = (band * MineLayout.DEPTH + 2) / 3;
+        int last = ((band + 1) * MineLayout.DEPTH + 2) / 3 - 1;
+        return new Band(MineLayout.FLOOR - last, MineLayout.FLOOR - first);
+    }
+
     /** O pacote deve corresponder ao recibo que estava aberto ao escolher o contrato. */
     public static boolean permitsOptIn(MiningRound round, String expectedRoundId) {
         return !round.active() && !round.pending() && round.id().equals(expectedRoundId);
