@@ -52,7 +52,8 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new FluxButton(left + sx(134), y, sx(106), Math.max(12,sx(19)),
                         RoundScreen.text("title"), b -> action(ServerActions.SHOW_ROUND)));
             } else {
-                button(y, "menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
+                boolean inMine=minecraft.level!=null && minecraft.level.dimension()==br.com.mineflux.mine.MineManager.MINES;
+                button(y, inMine?"round.mineflux.finish":"menu.mineflux.go_hub", HubLayout.Sector.PLAZA.ordinal());
                 button(y + sx(23), "round.mineflux.title", ServerActions.SHOW_ROUND);
             }
         } else if (role == HubLayout.Role.OPERATOR) {
@@ -90,6 +91,8 @@ public class MenuScreen extends Screen {
             addRenderableWidget(sample);
         }
         if (role == HubLayout.Role.GUIDE) {
+            addRenderableWidget(new FluxButton(left + sx(18), top + sx(192), sx(132), Math.max(12,sx(19)),
+                    Component.translatable("guide.mineflux.see_route"), b -> minecraft.setScreen(new GuideScreen(this,true))));
             addRenderableWidget(new FluxButton(left + sx(8), top + sx(H - 26), sx(68), Math.max(12,sx(18)),
                     Component.translatable("performance.mineflux.menu"), b -> minecraft.setScreen(new PerformanceScreen(this))));
             addRenderableWidget(new FluxButton(left + sx(190), top + sx(H - 26), sx(76), Math.max(12,sx(18)),
@@ -138,6 +141,7 @@ public class MenuScreen extends Screen {
         g.pose().scale(uiScale, uiScale, 1.0f);
         FluxUi.frame(g,left,top,W,H,0xFF55E8E4);
         g.fill(left, top + 22, left + W, top + 23, 0xFF22D3EE);
+        if (role == HubLayout.Role.GUIDE) FluxUi.tile(g,left+10,top+146,W-20,70,0xFF55E8E4);
         if (role == HubLayout.Role.OPERATOR) {
             for (MineLayout.Mine mine : MineLayout.Mine.values()) {
                 int y = top + 32 + (mine.ordinal()/2) * 46;
@@ -160,6 +164,10 @@ public class MenuScreen extends Screen {
         g.pose().scale(uiScale, uiScale, 1.0f);
         g.drawCenteredString(font, title, left + W / 2, top + 7, 0xFF22D3EE);
         switch (role) {
+            case GUIDE -> {
+                g.drawString(font,Component.translatable("guide.mineflux.current_route"),left+18,top+153,0xFF67E8F9);
+                g.drawWordWrap(font,GuideScreen.detail(GuideScreen.currentGuidance(minecraft)),left+18,top+166,W-40,0xFFE2E8F0);
+            }
             case OPERATOR -> {
                 renderMines(g);
                 g.drawString(font, Component.translatable("contract.mineflux.strata.preview"), left + 20,

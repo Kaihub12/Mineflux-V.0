@@ -1,3 +1,7 @@
+## MineFlux 0.25.0 — Primeira Expedição
+
+A chegada ao Nexus, a primeira rodada e a volta à doca passam a ser explicadas no jogo. A praça, o Pavilhão de Cartas e as oito minas mantêm a geometria da 0.24.0. Consulte o [guia do Nexus](docs/GUIA_DO_NEXUS.md). Minecraft 1.21.1, NeoForge 21.1 e Java 21. Para validar em um mundo antigo, use uma cópia.
+
 ## MineFlux 0.24.0 — Nexus de Portas Abertas
 
 O Nexus ganha uma planta nova: chega-se olhando para a praça, as Cartas ficam em um pavilhão aberto com o Curador no caminho, e a ida às minas se separa da volta à venda. Os três pedestais da revelação e os expositores dos 22 Arcanos não ficam mais numa parede. O Mercado vira uma doca de triagem.

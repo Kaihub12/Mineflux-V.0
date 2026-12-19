@@ -1,3 +1,9 @@
+## Primeira Expedição — 0.25.0 (2026-12-18)
+
+- Validar no cliente o percurso de primeira visita, primeira mineração no Ferro, retorno à doca, venda e decisão de investimento.
+- Verificar com mouse e teclado a escolha de carta e a diferença entre terminar pelo atalho e extrair pela saída física.
+- Priorizar a próxima lacuna que dificulte completar uma jornada de ponta a ponta, sem retomar launcher ou alterar valores com base apenas em impressão.
+
 ## Nexus de Portas Abertas — 0.24.0 (2026-12-18)
 
 - Prioridade explícita: a planta deve deixar a estação de Cartas visível antes da primeira bifurcação; tirar a revelação e a coleção da parede e deixar os controles acessíveis.

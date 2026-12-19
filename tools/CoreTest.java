@@ -15,6 +15,7 @@ import br.com.mineflux.core.MiningPattern;
 import br.com.mineflux.core.MiningPattern.Axis;
 import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusNavigation;
 import br.com.mineflux.core.NexusSnapshots;
 import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.NexusMotion;
@@ -971,6 +972,36 @@ public class CoreTest {
         check(!noPowers.recharge() && !noPowers.spend(card, 1), "rodada sem poder disponível");
     }
 
+    static void testNexusRouteInk() {
+        var iron=NexusNavigation.Target.FIRST_MINE;
+        var sell=NexusNavigation.Target.SELL;
+        for(int size:new int[]{40,47,56}) {
+            var plain=NexusNavigation.chart(size);
+            check(plain.stream().noneMatch(mark->mark.argb()==iron.color()||mark.argb()==sell.color()),
+                    "minimapa neutro sem destaque e sem legenda de rota");
+            for(var target:NexusNavigation.Target.values()) {
+                var drawing=NexusNavigation.chart(size,target);
+                int other=target==iron?sell.color():iron.color();
+                check(drawing.stream().noneMatch(mark->mark.argb()==other),"não mistura dois percursos");
+                for(var mark:drawing)check(mark.x()>=-size/2&&mark.z()>=-size/2
+                        &&mark.x()+mark.w()-1<=size/2&&mark.z()+mark.h()-1<=size/2,"tinta fora do mapa");
+                var route=NexusNavigation.route(target);
+                for(var node:route) {
+                    int x=NexusNavigation.project(node.x(),size),z=NexusNavigation.project(node.z(),size);
+                    check(drawing.stream().anyMatch(mark->mark.x()==x&&mark.z()==z&&mark.w()==1&&mark.h()==1
+                            &&mark.argb()==target.color()),"mudança de direção apagada no mapa");
+                }
+                var goal=route.getLast();
+                int x=NexusNavigation.project(goal.x(),size),z=NexusNavigation.project(goal.z(),size);
+                for(int[] offset:new int[][]{{0,-3},{0,3},{-3,0},{3,0}}) {
+                    var tip=drawing.stream().filter(mark->x+offset[0]>=mark.x()&&x+offset[0]<mark.x()+mark.w()
+                            &&z+offset[1]>=mark.z()&&z+offset[1]<mark.z()+mark.h()).reduce((old,newest)->newest).orElseThrow();
+                    check(tip.argb()==target.color(),"forma de chegada reconhecível por quatro dentes");
+                }
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         check(CollectionVisuals.rarity("minecraft:coal") == CollectionVisuals.Rarity.COMMON, "raridade comum");
         check(CollectionVisuals.rarity("minecraft:prismarine_crystals") == CollectionVisuals.Rarity.UNCOMMON, "raridade incomum");
@@ -981,6 +1012,7 @@ public class CoreTest {
                 "fragmentação visual limitada e escalável");
         testCombo();
         testActivePowers();
+        testNexusRouteInk();
         check(Economy.totalMultiplier(2, 2, 3) == 12.0, "2x2x3 != 12");
         check(Economy.totalMultiplier() == 1.0, "vazio != 1");
         check(Economy.payout(7, 1.5) == 10, "payout");

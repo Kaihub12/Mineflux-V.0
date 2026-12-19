@@ -14,6 +14,74 @@ public final class NexusJourneyTest {
         double yaw=Math.toRadians(p.yaw());
         return (-Math.sin(yaw)*dx+Math.cos(yaw)*dz)/Math.hypot(dx,dz);
     }
+    private static final int[][] AXES={{1,0},{0,1},{-1,0},{0,-1}};
+    private record FlatStep(NexusPlan.Node node,int length){}
+    private static NexusPlan.Node node(HubLayout.Point p){return new NexusPlan.Node(p.x(),p.z());}
+    private static boolean inGuideLane(NexusPlan.Node at,NexusPlan.Node from,NexusPlan.Node to){
+        int vx=to.x()-from.x(),vz=to.z()-from.z();
+        double wx=at.x()-from.x(),wz=at.z()-from.z();
+        double segment=vx*vx+vz*vz;
+        double t=segment==0?0:Math.clamp((wx*vx+wz*vz)/segment,0,1);
+        return Math.hypot(wx-t*vx,wz-t*vz)<=3;
+    }
+    private static int followGuidedSegment(Set<Long> blocks,NexusPlan.Node from,NexusPlan.Node to,NexusPlan.Node iron){
+        final int y=HubLayout.FLOOR+1;
+        var steps=new ArrayDeque<FlatStep>();
+        var seen=new HashSet<NexusPlan.Node>();
+        steps.add(new FlatStep(from,0));
+        seen.add(from);
+        check(stand(blocks,new HubLayout.Point(from.x(),y,from.z(),0)),"origem da indicação sem piso: "+from);
+        while(!steps.isEmpty()){
+            var step=steps.remove();
+            var p=step.node();
+            if(p.equals(to))return step.length();
+            for(var d:AXES){
+                var n=new NexusPlan.Node(p.x()+d[0],p.z()+d[1]);
+                if(!inGuideLane(n,from,to)||!seen.add(n))continue;
+                if(!stand(blocks,new HubLayout.Point(n.x(),y,n.z(),0)))continue;
+                // Em Ferro só aceitamos entrar na faixa final. O retorno jamais pisa em gatilhos.
+                var portal=MineLayout.hubPortal(n.x(),y,n.z());
+                if(portal!=null && !(portal==MineLayout.Mine.IRON && n.equals(iron) && to.equals(iron)))continue;
+                steps.add(new FlatStep(n,step.length()+1));
+            }
+        }
+        throw new AssertionError("indicação sem caminhada plana em 3 blocos de tolerância: "+from+" -> "+to);
+    }
+    private static void verifyGuidedRoutes(Set<Long> blocks){
+        var p=MineLayout.portalCenter(MineLayout.Mine.IRON);
+        var iron=new NexusPlan.Node(p[0],p[1]);
+        var returnPoint=node(NexusNavigation.MINE_RETURN);
+        var spawnPoint=node(HubLayout.SPAWN);
+        var merchant=node(HubLayout.Role.MERCHANT.pos);
+        int outbound=0,inbound=0;
+        for(var target:new NexusNavigation.Target[]{NexusNavigation.Target.FIRST_MINE,NexusNavigation.Target.SELL}){
+            boolean mining=target==NexusNavigation.Target.FIRST_MINE;
+            var route=NexusNavigation.route(target);
+            var start=mining?spawnPoint:returnPoint;
+            check(route!=null && route.size()>=3 && route.getFirst().equals(start)
+                    && route.getLast().equals(mining?iron:merchant),"origem/destino do guia incorreto: "+target+" "+route);
+            int steps=0;
+            for(int i=1;i<route.size();i++)
+                steps+=followGuidedSegment(blocks,route.get(i-1),route.get(i),mining?iron:null);
+            if(mining)outbound=steps;else inbound=steps;
+        }
+        check(outbound>0 && inbound>0,"idas e voltas devem caminhar em vez de apenas instruir teleporte");
+        System.out.printf("Percursos guiados: praça → Ferro %d passos planos sem cruzar outras minas; desembarque → Mercador %d sem passar por nenhum portal.%n",outbound,inbound);
+    }
+    private static void recoverReceipt(){
+        var running=new MiningRound("reentrada",MineLayout.Mine.IRON.ordinal(),0,60_000,20,
+                1,1,Map.of(),-1,0,false,"",0)
+                .collect(Map.of("minecraft:raw_iron",7),6_000);
+        // O logout finaliza sem o bônus da saída física; o login pode chamar finish novamente.
+        var loggedOut=running.finish(12_000,Economy.PRICES);
+        var recovered=loggedOut.finish(40_000,Economy.PRICES);
+        check(recovered.equals(loggedOut) && recovered.pending() && recovered.resources().equals(running.resources())
+                && recovered.payout()==42 && recovered.exitBonus()==0 && recovered.duration()==12,
+                "reentrada recalculou recibo, perdeu lote ou atribuiu bônus de saída física");
+        check(recovered.sell("outro").equals(recovered),"recibo recuperado vendeu com ID alheio");
+        var sold=recovered.sell(recovered.id());
+        check(sold.sold() && sold.sell(sold.id()).equals(sold),"reentrada permitiu venda repetida");
+    }
     public static void main(String[] args){
         var spawn=HubLayout.Sector.PLAZA.pos;
         var archive=HubLayout.Sector.ARCHIVE.pos;
@@ -45,6 +113,8 @@ public final class NexusJourneyTest {
             check(stand(blocks,p),"corredor inicial de retorno obstruído: "+p);
             check(MineLayout.hubPortal(p.x(),p.y(),p.z())==null,"a venda passaria sobre um portal");
         }
+        verifyGuidedRoutes(blocks);
+        recoverReceipt();
         for(int size:new int[]{40,56}){
             var art=NexusNavigation.chart(size);
             var pins=art.stream().filter(i->i.w()==3&&i.h()==3).toList();

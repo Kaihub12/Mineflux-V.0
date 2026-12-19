@@ -5,8 +5,10 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.TutorialGuide;
+import br.com.mineflux.core.ReceiptJourney;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MiningConfig;
+import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
 import java.util.Locale;
@@ -22,8 +24,10 @@ final class RoundScreen extends Screen {
     private static final int W = 304;
     private static final int H = 242;
     private static final int GUIDANCE_HEIGHT = 56;
+    private static final int REMINDER_HEIGHT = 36;
     private int left, top;
     private int actionOffset;
+    private boolean hubAtInit, minesAtInit;
     private float uiScale=1F;
     private int sx(int n){return Math.round(n*uiScale);}
 
@@ -40,24 +44,36 @@ final class RoundScreen extends Screen {
     @Override
     protected void init() {
         var state = ClientHandlers.mining;
-        boolean hub = minecraft.level != null && minecraft.level.dimension().equals(HubManager.HUB);
-        actionOffset=state!=null && TutorialGuide.postSaleIron(state.round(),hub)?GUIDANCE_HEIGHT:0;
+        boolean hub=hubAtInit=inHub();
+        minesAtInit=inMines();
+        var round=state==null?null:state.round();
+        boolean soldIron=TutorialGuide.postSaleIron(round,hub);
+        boolean pending=hub && round!=null && round.pending();
+        boolean physicalExit=ReceiptJourney.showPhysicalExitReminder(round,minesAtInit);
+        actionOffset=soldIron?GUIDANCE_HEIGHT:pending||physicalExit?REMINDER_HEIGHT:0;
         uiScale=Math.max(.1F,Math.min(1F,Math.min((width-12F)/W,(height-12F)/(H+actionOffset))));
         left=(width-sx(W))/2;top=(height-sx(H+actionOffset))/2;
         if(state==null){addButton(10,210,284,Component.translatable("gui.done"),this::onClose,true);return;}
-        var round = state.round();
         if (round.active()) {
             addButton(10, 162, 284, text("finish"), () -> send(ServerActions.FINISH), true);
         } else if (hub) {
-            addButton(10, 162, 138, text(round.sold() ? "sold" : "sell"),
-                    () -> transact(ServerActions.SELL), round.pending());
+            addButton(10, 162, 138, saleLabel(state),
+                    () -> sellShown(state), round.pending());
             addButton(156, 162, 138, state.tier() >= MiningConfig.MAX_TIER ? text("max_tier") :
-                    text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE),
+                    text("upgrade", Economy.abbreviated(state.upgradeCost())), () -> transact(ServerActions.UPGRADE,state),
                     state.tier() < MiningConfig.MAX_TIER && ClientHandlers.coins >= state.upgradeCost());
-            addButton(10, 186, 138, text(actionOffset>0?"next.replay_iron":"replay"), () -> transact(ServerActions.REPLAY),
+            addButton(10, 186, 138, text(soldIron?"next.replay_iron":"replay"), () -> transact(ServerActions.REPLAY,state),
                     round.exists() && !round.pending());
-            addButton(156, 186, 138, text("portals"), () -> {
-                send(HubLayout.Sector.PORTALS.ordinal());
+            var destination=ReceiptJourney.destination(round,hub,ClientHandlers.level,ClientHandlers.unlocked,
+                    ClientHandlers.coins,state.unlockCosts().get(Mine.CRYSTAL.ordinal()));
+            Component label=switch(destination){
+                case DOCK -> text("next.dock");
+                case CRYSTAL_GALLERY -> text("next.crystal_gallery");
+                case GALLERY -> text("portals");
+            };
+            addButton(156, 186, 138, label, () -> {
+                if(!inHub())return;
+                send((destination==ReceiptJourney.Destination.DOCK?HubLayout.Sector.MARKET:HubLayout.Sector.PORTALS).ordinal());
                 onClose();
             }, true);
         }
@@ -66,9 +82,9 @@ final class RoundScreen extends Screen {
                 send(HubLayout.Sector.WORKSHOP.ordinal());
                 onClose();
             }, true);
-            addButton(156, 210, 138, Component.translatable("gui.done"), this::onClose, true);
+            addButton(156, 210, 138, pending?text("next.keep_receipt"):Component.translatable("gui.done"), this::onClose, true);
         } else {
-            addButton(10, 210, 284, Component.translatable("gui.done"), this::onClose, true);
+            addButton(10, 210, 284, physicalExit?text("next.keep_mining"):Component.translatable("gui.done"), this::onClose, true);
         }
     }
 
@@ -82,12 +98,41 @@ final class RoundScreen extends Screen {
         PacketDistributor.sendToServer(new Network.Action(action));
     }
 
-    private void transact(int action) {
-        var state = ClientHandlers.mining;
-        if(state!=null)PacketDistributor.sendToServer(new Network.RoundAction(action, state.round().id(), state.tier()));
+    private void transact(int action, Network.MineState shown) {
+        var current=ClientHandlers.mining;
+        if(inHub() && current!=null && !current.round().active()
+                && shown.round().id().equals(current.round().id()) && shown.tier()==current.tier())
+            PacketDistributor.sendToServer(new Network.RoundAction(action,shown.round().id(),shown.tier()));
+    }
+
+    static Component saleLabel(Network.MineState shown) {
+        var round=shown.round();
+        return round.pending()?text("sell_amount",round.payout()):text(round.sold()?"sold":"sell");
+    }
+
+    static void sellShown(Network.MineState shown) {
+        var current=ClientHandlers.mining;
+        if(current!=null && ReceiptJourney.saleMatches(shown.round(),current.round(),inHub()))
+            PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.SELL,shown.round().id(),shown.tier()));
+    }
+
+    private static boolean inHub(){
+        var level=net.minecraft.client.Minecraft.getInstance().level;
+        return level!=null&&level.dimension().equals(HubManager.HUB);
+    }
+
+    private static boolean inMines(){
+        var level=net.minecraft.client.Minecraft.getInstance().level;
+        return level!=null&&level.dimension().equals(MineManager.MINES);
     }
 
     void refresh() { rebuildWidgets(); }
+
+    @Override public void tick(){
+        super.tick();
+        // O recibo pode chegar na mesma transição que a dimensão. Não depender de outro pacote.
+        if(hubAtInit!=inHub() || minesAtInit!=inMines())refresh();
+    }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -181,7 +226,13 @@ final class RoundScreen extends Screen {
             }
             i++;
         }
-        if(actionOffset>0) renderNextStep(g,state);
+        if(actionOffset==GUIDANCE_HEIGHT)renderNextStep(g,state);
+        else if(actionOffset==REMINDER_HEIGHT){
+            g.fill(left+9,top+162,left+W-9,top+193,0xFF151F31);
+            g.fill(left+9,top+162,left+11,top+193,0xFFFACC15);
+            g.drawWordWrap(font,text(round.active()?"next.physical_exit":"next.pending_dock"),
+                    left+17,top+167,W-34,0xFFE2E8F0);
+        }
         g.pose().popPose();
         if(hovered!=null)g.renderTooltip(font,hovered,physicalX,physicalY);
     }

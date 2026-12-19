@@ -152,6 +152,49 @@ public final class MigrationSmoke {
         }
         System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_ROUND_WIRE_OK");
     }
+    /** Lê o formato da 0.24 no codec NeoForge, sem usar ProfileStore nem um save pessoal. */
+    private static void checkProfileCompatibility(){
+        var fixture=new net.minecraft.nbt.CompoundTag();
+        fixture.putLong("coins",73L);
+        fixture.putBoolean("visited",true);
+        fixture.putInt("tier",2);
+        int crystalMask=1<<br.com.mineflux.core.MineLayout.Mine.CRYSTAL.ordinal();
+        fixture.putInt("unlocked",crystalMask);
+        var progression=new net.minecraft.nbt.CompoundTag();
+        progression.putInt("level",7);
+        progression.putLong("experience",93L);
+        progression.putInt("skillPoints",3);
+        progression.put("skills",new net.minecraft.nbt.CompoundTag());
+        progression.put("upgrades",new net.minecraft.nbt.CompoundTag());
+        fixture.put("progression",progression);
+        var round=new net.minecraft.nbt.CompoundTag();
+        round.putString("id","primeira-024");
+        round.putInt("mine",0);
+        round.putLong("startedAt",0L);
+        round.putLong("endsAt",60_000L);
+        round.putInt("capacity",128);
+        round.putDouble("mineMultiplier",1.0);
+        round.putDouble("equipmentMultiplier",1.0);
+        var resources=new net.minecraft.nbt.CompoundTag();
+        resources.putInt("minecraft:raw_iron",7);
+        round.put("resources",resources);
+        round.putInt("duration",30);
+        round.putLong("payout",42L);
+        round.putBoolean("sold",true);
+        fixture.put("round",round);
+        var codec=br.com.mineflux.player.Profile.CODEC;
+        var ops=net.minecraft.nbt.NbtOps.INSTANCE;
+        var profile=codec.parse(ops,fixture).getOrThrow();
+        require(profile.coins()==73L&&profile.tier()==2&&profile.unlocked()==crystalMask
+                &&profile.progression().level()==7&&profile.progression().experience()==93L
+                &&profile.progression().skillPoints()==3,"saldo, desbloqueio ou progressão da 0.24 alterado");
+        var receipt=profile.round();
+        require(receipt.sold()&&!receipt.pending()&&receipt.id().equals("primeira-024")&&receipt.payout()==42L
+                &&receipt.resources().equals(Map.of("minecraft:raw_iron",7)),"recibo liquidado da 0.24 alterado");
+        var encoded=codec.encodeStart(ops,profile).getOrThrow();
+        require(codec.parse(ops,encoded).getOrThrow().equals(profile),"perfil não preservado no ciclo NBT");
+        System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_PROFILE_COMPAT_OK");
+    }
     private static void started(ServerStartedEvent event){
         var server=event.getServer();
         try {
@@ -197,7 +240,7 @@ public final class MigrationSmoke {
                 if(previous==34){
                     require(stale.isRemoved()&&!unrelated.isRemoved(),"limpeza tocou o display errado durante a migração");
                     System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MOVED_ANCHORS_OK");
-                    checkMineStates();checkRoundWire();
+                    checkMineStates();checkRoundWire();checkProfileCompatibility();
                 }
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));

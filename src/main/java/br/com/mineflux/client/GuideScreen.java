@@ -1,6 +1,15 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.hub.HubManager;
+import br.com.mineflux.mine.MineManager;
+import br.com.mineflux.net.Network;
+import br.com.mineflux.net.ServerActions;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.network.PacketDistributor;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +25,7 @@ final class GuideScreen extends Screen {
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
     private boolean tutorial;
+    private ExpeditionGuide.Guidance guidance;
     private int page;
     private int pageSize;
     private int left, top, panelWidth, panelHeight;
@@ -47,7 +57,11 @@ final class GuideScreen extends Screen {
         top = (height - panelHeight) / 2;
         pageSize = Math.max(1, (panelHeight - 76) / 11);
         lines.clear();
+        guidance = currentGuidance(minecraft);
         List<Component> content = tutorial ? List.of(
+                Component.translatable("guide.mineflux.current_route").withColor(0x67E8F9),
+                detail(guidance),
+                Component.empty(),
                 Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey()),
                 Component.empty(),
                 Component.translatable("guide.mineflux.step_portal", ClientSetup.menuKey()),
@@ -68,6 +82,48 @@ final class GuideScreen extends Screen {
         button(left + 12, footer, 26, Component.literal("<"), () -> move(-1), page > 0);
         button(left + 44, footer, 26, Component.literal(">"), () -> move(1), page + 1 < pageCount());
         button(left + Math.max(12, panelWidth - 94), footer, Math.min(82, Math.max(1, panelWidth - 24)), Component.translatable("gui.done"), this::onClose, true);
+        if(tutorial && guidance.action()!=ExpeditionGuide.Action.NONE && panelWidth>=228){
+            var action=guidance.action();
+            int available=panelWidth-204;
+            int actionWidth=Math.min(114,available);
+            button(left+panelWidth-98-actionWidth,footer,actionWidth,
+                    Component.translatable(actionKey(action,actionWidth>=98)), () -> request(action),true);
+        }
+    }
+
+    static ExpeditionGuide.Guidance currentGuidance(Minecraft mc){
+        var player=mc.player;
+        var level=mc.level;
+        var state=ClientHandlers.mining;
+        if(player==null || level==null)return ExpeditionGuide.resolve(ExpeditionGuide.Place.HUB,null,0,0);
+        var place=level.dimension()==HubManager.HUB?ExpeditionGuide.Place.HUB
+                :level.dimension()==MineManager.MINES?ExpeditionGuide.Place.MINE:ExpeditionGuide.Place.OTHER;
+        return ExpeditionGuide.resolve(place,state==null?null:state.round(),player.getBlockX(),player.getBlockZ());
+    }
+
+    static Component detail(ExpeditionGuide.Guidance guidance){
+        return Component.translatable("guide.mineflux.route."+guidance.route().name().toLowerCase(Locale.ROOT));
+    }
+
+    private static String actionKey(ExpeditionGuide.Action action,boolean wide){
+        return switch(action){
+            case ENTER_HUB -> wide?"guide.mineflux.to_plaza":"guide.mineflux.plaza_short";
+            case OPEN_RECEIPT -> wide?"guide.mineflux.open_receipt":"guide.mineflux.receipt_short";
+            case NONE -> throw new IllegalArgumentException("O passo não oferece botão");
+        };
+    }
+
+    private void request(ExpeditionGuide.Action expected){
+        if(currentGuidance(minecraft).action()!=expected)return;
+        if(expected==ExpeditionGuide.Action.NONE)return;
+        int action=expected==ExpeditionGuide.Action.ENTER_HUB?HubLayout.Sector.PLAZA.ordinal():ServerActions.SHOW_ROUND;
+        // GuideScreen pausa a fila de recibos; feche antes de solicitar a tela autorizada pelo servidor.
+        minecraft.setScreen(null);
+        PacketDistributor.sendToServer(new Network.Action(action));
+    }
+
+    @Override public void tick(){
+        if(tutorial && !currentGuidance(minecraft).equals(guidance))rebuildWidgets();
     }
 
     private int pageCount() {

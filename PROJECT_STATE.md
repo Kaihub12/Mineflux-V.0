@@ -1,3 +1,7 @@
+## 0.25.0 — Primeira Expedição (2026-12-18)
+
+Base: MineFlux 0.24.0, Nexus v35. Etapa de clareza na primeira sessão: Guia, mapa, revelação das Cartas, recibo e venda, navegação por teclado e verificação de compatibilidade. O gate compara o Nexus e os oito poços com a árvore da 0.24.0, a matriz de economia com as mesmas sementes, e o perfil sintético pela CI. [Aceite da primeira expedição](docs/PRIMEIRA_EXPEDICAO_QA.md). O trabalho foi feito na fonte e em fixtures; não envolve save pessoal. Os testes no cliente gráfico e a percepção do jogador continuam separados dos testes de núcleo e de servidor.
+
 ## 0.24.0 — Nexus de Portas Abertas (2026-12-18)
 
 Base: 0.23.0, Nexus v34. O pedido foi reorganizar o mapa, não sobrepor decoração. Seis frentes: planta e acessos, pavilhão das Cartas, doca e percurso de retorno, orientação visual e prévia, minimapa e jornada, migração e QA. O Nexus v35 reorganiza a chegada, a posição dos serviços e a circulação. As minas, os saldos, os IDs de progressão, o conteúdo do álbum e os presets não são redefinidos.

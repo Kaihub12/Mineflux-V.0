@@ -152,27 +152,24 @@ public final class Curator {
         int slot = HubLayout.cardStandSlot(pos.getX(), pos.getY(), pos.getZ());
         if (slot < 0 || slot != request.card()) return;
         long now = player.serverLevel().getGameTime();
-        if (now < player.getPersistentData().getLong("minefluxWallRevealUntil")) return;
-        CardAlbum.Action action;
-        FluxCard card;
-        if (album.pending().isEmpty()) {
-            if (slot != 1) return;
-            action = CardAlbum.Action.OPEN;
-            card = FluxCard.EXPANSION;
-            if (album.packs() == 0 && profile.coins() < CardAlbum.PACK_COST) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("wall.mineflux.need_coins", CardAlbum.PACK_COST), true);
-                return;
-            }
-        } else {
-            if (slot >= album.pending().size()) return;
-            action = CardAlbum.Action.CHOOSE;
-            card = FluxCard.byId(album.pending().get(slot));
-            if (card == null) return;
+        boolean locked=now<player.getPersistentData().getLong("minefluxWallRevealUntil");
+        var pedestal=ArcanaPedestalFlow.inspect(slot,album,true,profile.coins(),
+                locked?0:ArcanaPedestalFlow.REVEAL_TICKS);
+        if(pedestal.cue()==ArcanaPedestalFlow.Cue.REVEALING){
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("wall.mineflux.revealing"),true);
+            return;
         }
-        if (request.action() != action.ordinal()) return;
+        if(locked)return;
+        if(pedestal.cue()==ArcanaPedestalFlow.Cue.SHORT_COINS){
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("wall.mineflux.need_coins",pedestal.value()),true);
+            return;
+        }
+        var action=pedestal.action();
+        if(action==null || request.action()!=action.ordinal())return;
+        FluxCard card=action==CardAlbum.Action.OPEN?FluxCard.EXPANSION:FluxCard.byId(album.pending().get(slot));
         CardAlbum.Change change = change(player, profile, action, card, album.revision());
         if (change.album() != album) {
-            player.getPersistentData().putLong("minefluxWallRevealUntil", now + 20);
+            player.getPersistentData().putLong("minefluxWallRevealUntil", now + ArcanaPedestalFlow.REVEAL_TICKS);
             if (action == CardAlbum.Action.CHOOSE) {
                 boolean equipped = change.album().equipped(card) > album.equipped(card);
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable(

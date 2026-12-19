@@ -5,6 +5,7 @@ import br.com.mineflux.core.ActivePowers;
 import br.com.mineflux.core.FluxCard;
 import net.minecraft.client.KeyMapping;
 import br.com.mineflux.core.Economy;
+import br.com.mineflux.core.ExpeditionGuide;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.NexusNavigation;
 import br.com.mineflux.core.MineLayout;
@@ -13,15 +14,19 @@ import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.Network;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 public final class Hud {
     private record Line(Component text, int color) {}
+    private record TutorialTip(List<FormattedCharSequence> rows,int width,int height,int top) {}
 
     private static void addPower(List<Line> lines, ActivePower power, KeyMapping key, int energy, int cost, int charges, long remainingTicks) {
         if (power == ActivePower.NONE) return;
@@ -43,6 +48,7 @@ public final class Hud {
         if (!mining && mc.level.dimension() != HubManager.HUB) return;
 
         var state = ClientHandlers.mining;
+        var tip = tutorialTip(g,mc,state);
         List<Line> lines = new ArrayList<>();
         String place = mining
                 ? "mine.mineflux." + MineLayout.Mine.byId(state == null ? 0 : state.round().mine()).name().toLowerCase(Locale.ROOT)
@@ -157,8 +163,12 @@ public final class Hud {
                 g.drawString(font, line.text(), rx + 8, 32 + i * 12, line.color());
             }
         }
-        // Map of the actual six Nexus districts, not a decorative mock minimap.
-        if(!mining&&ImpactEffects.minimap()&&logicalHeight>=130&&left>=76)renderNexusMap(g,mc,6,66,68);
+        // As duas ajudas ficam na coluna esquerda; preserve espaço em GUIs baixas.
+        if(!mining&&ImpactEffects.minimap()&&left>=76){
+            int bottom=tip==null?logicalHeight:(int)(tip.top()/scale)-4;
+            int mapWidth=Math.min(68,bottom-66+4);
+            if(mapWidth>=52)renderNexusMap(g,mc,6,66,mapWidth,bottom,nexusTarget(mc,state));
+        }
         g.pose().popPose();
         if(mc.screen==null)ArcanaReveal.render(g);
         if(mining&&state!=null&&state.round().active()){
@@ -179,26 +189,7 @@ public final class Hud {
                 if(font.width(label)<g.guiWidth()-12)g.drawCenteredString(font,label,g.guiWidth()/2,y-6,active?0xFF9AF8FF:0xFFE9C3FF);
             }
         }
-        if(mc.screen==null && ImpactEffects.tutorial()){
-            var lesson=TUTORIAL.visible();
-            if(lesson!=br.com.mineflux.core.TutorialGuide.Step.COMPLETE){
-                long missing=state==null?0:br.com.mineflux.core.TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
-                var tip=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),
-                        ClientSetup.menuKey(),ClientSetup.roundKey(),missing);
-                int ww=Math.min(204,g.guiWidth()/2-8);
-                if(ww>=80){
-                    var wrapped=font.split(tip,ww-14);
-                    int hh=wrapped.size()*10+23,xx=8,yy=g.guiHeight()-54-hh;
-                    if(yy>=8){
-                        g.fill(xx,yy,xx+ww,yy+hh,0xE0101725);g.fill(xx,yy,xx+2,yy+hh,0xFF55E8E4);
-                        g.drawString(font,Component.translatable("hud.mineflux.tutorial"),xx+7,yy+5,0xFF55E8E4);
-                        for(int k=0;k<wrapped.size();k++)g.drawString(font,wrapped.get(k),xx+7,yy+17+k*10,0xFFE1EAF5);
-                        int rem=(ww-2)*TUTORIAL.remaining()/br.com.mineflux.core.TutorialPrompt.DURATION;
-                        if(rem>0)g.fill(xx+2,yy+hh-2,xx+2+rem,yy+hh,0xFF55E8E4);
-                    }
-                }
-            }
-        }
+        if(tip!=null)renderTutorial(g,font,tip);
         if(!mining&&mc.screen==null&&mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult stationHit){
             var pos=stationHit.getBlockPos();
             var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
@@ -223,12 +214,16 @@ public final class Hud {
             g.drawCenteredString(mc.font,Component.translatable("npc.mineflux.function."+npc.role().name().toLowerCase(Locale.ROOT)),g.guiWidth()/2,g.guiHeight()/2+15,0xFFE4EAF4);
             g.drawCenteredString(mc.font, Component.translatable("npc.mineflux.interact",
                     mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 26, 0xFFF5E9D5);
-        } else if (mc.screen == null && CardWall.choosing()
+        } else if (mc.screen == null && mc.level.dimension()==HubManager.HUB
                 && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
-            var pos = hit.getBlockPos();
-            if (HubLayout.cardStandSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
-                g.drawCenteredString(mc.font, Component.translatable("wall.mineflux.choose",
-                        mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
+            var pos=hit.getBlockPos();
+            var hint=CardWall.hint(HubLayout.cardStandSlot(pos.getX(),pos.getY(),pos.getZ()),mc);
+            if(hint!=null){
+                int y=g.guiHeight()/2+13;
+                for(var line:font.split(hint,Math.min(280,Math.max(20,g.guiWidth()-16)))){
+                    g.drawCenteredString(font,line,g.guiWidth()/2,y,0xFFF5E9D5);
+                    y+=font.lineHeight+1;
+                }
             }
         }
     }
@@ -245,14 +240,57 @@ public final class Hud {
                     ClientHandlers.coins,state.upgradeCost());
         TUTORIAL.tick(step,mc.screen==null&&!mc.options.hideGui&&!mc.getDebugOverlay().showDebugScreen());
     }
+    private static TutorialTip tutorialTip(GuiGraphics g,Minecraft mc,Network.MineState state){
+        if(mc.screen!=null||!ImpactEffects.tutorial())return null;
+        var lesson=TUTORIAL.visible();
+        if(lesson==br.com.mineflux.core.TutorialGuide.Step.COMPLETE)return null;
+        int width=Math.min(204,g.guiWidth()/2-8);
+        if(width<80)return null;
+        long missing=state==null?0:br.com.mineflux.core.TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
+        var text=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),
+                ClientSetup.menuKey(),ClientSetup.roundKey(),missing);
+        var rows=mc.font.split(text,width-14);
+        int height=rows.size()*10+23,top=g.guiHeight()-54-height;
+        return top<8?null:new TutorialTip(rows,width,height,top);
+    }
+
+    private static void renderTutorial(GuiGraphics g,Font font,TutorialTip tip){
+        int x=8,y=tip.top(),w=tip.width(),h=tip.height();
+        g.fill(x,y,x+w,y+h,0xE0101725);g.fill(x,y,x+2,y+h,0xFF55E8E4);
+        g.drawString(font,Component.translatable("hud.mineflux.tutorial"),x+7,y+5,0xFF55E8E4);
+        for(int k=0;k<tip.rows().size();k++)g.drawString(font,tip.rows().get(k),x+7,y+17+k*10,0xFFE1EAF5);
+        int rem=(w-2)*TUTORIAL.remaining()/br.com.mineflux.core.TutorialPrompt.DURATION;
+        if(rem>0)g.fill(x+2,y+h-2,x+2+rem,y+h,0xFF55E8E4);
+    }
+
+    private static NexusNavigation.Target nexusTarget(Minecraft mc,Network.MineState state){
+        if(mc.screen!=null||!ImpactEffects.tutorial()||state==null||mc.player.isCreative()||mc.player.isSpectator())return null;
+        return switch(ExpeditionGuide.destination(ExpeditionGuide.Place.HUB,state.round())){
+            case IRON -> NexusNavigation.Target.FIRST_MINE;
+            case MARKET -> NexusNavigation.Target.SELL;
+            default -> null;
+        };
+    }
+
     private static int chartWidth;
     private static List<NexusNavigation.Ink> chart=List.of();
-    private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){
-        int size=Math.min(56,width-12),cx=x+width/2,cy=y+size/2+4;
-        if(size<40)return;
-        if(size!=chartWidth){chart=NexusNavigation.chart(size);chartWidth=size;}
-        panel(g,x,y,width,size+8);
-        for(var ink:chart)g.fill(cx+ink.x(),cy+ink.z(),cx+ink.x()+ink.w(),cy+ink.z()+ink.h(),ink.argb());
+    private static final EnumMap<NexusNavigation.Target,List<NexusNavigation.Ink>> ROUTE_CHARTS=
+            new EnumMap<>(NexusNavigation.Target.class);
+    private static List<NexusNavigation.Ink> nexusChart(int size,NexusNavigation.Target target){
+        if(size!=chartWidth){chart=NexusNavigation.chart(size);chartWidth=size;ROUTE_CHARTS.clear();}
+        return target==null?chart:ROUTE_CHARTS.computeIfAbsent(target,key->NexusNavigation.chart(size,key));
+    }
+
+    private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width,int bottom,NexusNavigation.Target target){
+        int size=width-12,cx=x+width/2,cy=y+size/2+4,baseHeight=size+8;
+        var caption=target==null||bottom-y<baseHeight+11?null:Component.translatable(switch(target){
+            case FIRST_MINE -> "hud.mineflux.route.iron";
+            case SELL -> "hud.mineflux.route.market";
+        });
+        if(caption!=null&&mc.font.width(caption)>width-8)caption=null;
+        panel(g,x,y,width,baseHeight+(caption==null?0:11));
+        if(caption!=null)g.drawCenteredString(mc.font,caption,cx,y+baseHeight,target.color());
+        for(var ink:nexusChart(size,target))g.fill(cx+ink.x(),cy+ink.z(),cx+ink.x()+ink.w(),cy+ink.z()+ink.h(),ink.argb());
         g.drawString(mc.font,"N",x+3,y+2,0xFFC9CDDC,false);
         int bound=size/2-4;
         int px=cx+Math.clamp(NexusNavigation.project(mc.player.getX(),size),-bound,bound);
