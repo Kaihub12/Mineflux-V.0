@@ -1,3 +1,15 @@
+# MineFlux para Minecraft Java
+
+## ⬇️ Baixar a versão jogável
+
+**[Baixar MineFlux 0.34.0 (ZIP com o mod pronto)](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/50511924354/artifacts/17319691082)**
+
+1. Entre na sua conta do GitHub se o download pedir login.
+2. Extraia `mineflux-0.34.0.jar` do ZIP e coloque na pasta `mods` da sua instância **Minecraft 1.21.1 + NeoForge 21.1 + Java 21**. Remova só o JAR antigo do MineFlux.
+3. Abra o jogo pelo seu launcher. Teste primeiro em um mundo novo ou em uma cópia do seu mundo.
+
+Não use **Code → Download ZIP** para instalar: essa opção baixa o código-fonte. [Instruções e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).
+
 ## MineFlux 0.34.0 — Pulso da Ferro
 
 A primeira coleta aceita da Ferro dá um pulso curto. Se estabilizar a Veia e sair fisicamente a tempo, volte à Doca e escolha **Ver achado** no Mercador. A cena dura até 2,25 s, é pulável e só mostra o bônus já registrado; não dá um item nem vende automaticamente. [Instalação e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).
