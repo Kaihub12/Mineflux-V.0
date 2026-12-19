@@ -32,7 +32,10 @@ public final class MinePlannerLayoutTest {
         var normal=new ArrayList<>(selectors);
         for(int i=0;i<4;i++)normal.add(l.button(i));
         overlap(normal,l);
-        overlap(List.of(l.button(4),l.button(5)),l);
+        overlap(List.of(l.button(4),l.button(5),l.button(6),l.button(7)),l);
+        check(l.briefingModeY()+l.button(6).height()+2<=l.briefingTextY(),"modes clear briefing text");
+        check(l.briefingTextY()+5*l.briefingStep()+9<l.briefingStatusY(),"both plans fit before status");
+        check(l.briefingStatusY()+9<l.footerY(),"status clears confirmation buttons");
     }
     private static void overlap(List<Box> boxes,MinePlannerLayout l){
         for(int i=0;i<boxes.size();i++){

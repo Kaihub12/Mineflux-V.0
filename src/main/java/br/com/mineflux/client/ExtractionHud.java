@@ -1,10 +1,8 @@
 package br.com.mineflux.client;
 
-import br.com.mineflux.core.ExtractionDecision;
+import br.com.mineflux.client.MineBriefingHint.Cue;
 import br.com.mineflux.core.ExtractionHudSpace;
-import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.core.MineDynamics;
-import br.com.mineflux.core.StrataSample;
 import br.com.mineflux.net.Network;
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
@@ -25,54 +23,39 @@ final class ExtractionHud {
 
     static boolean render(GuiGraphics g,Font font,Minecraft mc,Network.MineState state,
                        int left,int top,int rightColumn,int safeBottom){
-        var round=state.round();
-        if(!round.active()||mc.screen!=null)return false;
-        int veins=state.veinStatus(),strata=state.strataSample();
-        boolean ready=veins==FerroUnstableVein.HUD_STABILIZED;
-        boolean stabilizing=veins==FerroUnstableVein.HUD_IN_PROGRESS,sample=StrataSample.active(strata);
-        // A oferta (status 1) já tem actionbar e não representa adesão.
-        boolean canStabilize=stabilizing&&state.veinZone()>=0&&state.veinZone()==state.dynamicZone()
-                &&MineDynamics.Phase.byId(state.dynamicPhase())==MineDynamics.Phase.ACTIVE;
-        Component veinCue=text(canStabilize?"vein_progress":"vein_wait");
-        var contract=ready?ExtractionDecision.Contract.CONFIRMED
-                :stabilizing?ExtractionDecision.Contract.IN_PROGRESS:ExtractionDecision.Contract.NONE;
-        int seconds=Math.max(0,state.secondsLeft());
-        var rec=ExtractionDecision.evaluate(round,seconds,contract);
-        if(rec==ExtractionDecision.Recommendation.UNAVAILABLE
-                ||rec==ExtractionDecision.Recommendation.CONTINUE&&!stabilizing&&!sample)return false;
+        if(mc.screen!=null||mc.player==null||mc.player.isSpectator()||mc.player.isCreative())return false;
+        var view=MineBriefingHint.from(state.round(),state.secondsLeft(),state.veinStatus(),state.veinZone(),
+                MineDynamics.Phase.byId(state.dynamicPhase()),state.dynamicZone(),state.strataSample());
+        if(view.primary()==Cue.NONE)return false;
 
         int rowHeight=font.lineHeight+2;
         var fit=ExtractionHudSpace.fit(left,top,rightColumn,safeBottom,rowHeight);
         if(fit.rowCount()==0)return false;
-        int width=fit.width()-16, rowsMax=fit.rowCount();
-        boolean timeOut=seconds==0;
-        int accent=rec==ExtractionDecision.Recommendation.EXTRACT_TIME||timeOut?AMBER
-                :ready||stabilizing?BLUE:sample?PURPLE:AMBER;
-        Component reason=timeOut?text("time_out"):
-                switch(rec){
-                    case EXTRACT_TIME -> text(ready?"time_vein":"time_short");
-                    case EXTRACT_CAPACITY -> text("space_short");
-                    case EXTRACT_CONTRACT -> text("vein_ready");
-                    case CONTINUE,UNAVAILABLE -> stabilizing?veinCue:sampleLabel(strata);
-                };
-        var direction=!timeOut&&ImpactEffects.minimap()?MineNavigationHud.line(mc,state,rec):null;
-        Component compact=ready&&!timeOut?text("physical_short"):timeOut?text("time_out")
-                :stabilizing&&rec==ExtractionDecision.Recommendation.CONTINUE?text(canStabilize?"vein_progress_short":"vein_wait_short")
-                :rec==ExtractionDecision.Recommendation.CONTINUE?sampleLabel(strata):text("leave_short");
-        // O HUD já mostra tempo e mochila. Aqui, preserve a ação e a orientação.
+        int width=fit.width()-16,limit=fit.rowCount();
+        int accent=view.urgent()?AMBER:color(view.primary());
         var rows=new ArrayList<Row>();
-        if(direction!=null&&rowsMax<=3)append(rows,compact,accent,font,width,1);
-        if(rows.isEmpty()&&!append(rows,reason,accent,font,width,rowsMax)
-                &&!append(rows,compact,accent,font,width,rowsMax))return false;
-        if(direction!=null)append(rows,direction,0xFFF4F8FF,font,width,rowsMax);
-        if(!timeOut&&ready)append(rows,text("vein_exit",ClientSetup.roundKey()),BLUE,font,width,rowsMax);
-        if(!timeOut&&stabilizing&&rec!=ExtractionDecision.Recommendation.CONTINUE
-                &&!append(rows,veinCue,BLUE,font,width,rowsMax))
-            append(rows,text(canStabilize?"vein_progress_short":"vein_wait_short"),BLUE,font,width,rowsMax);
-        if(!timeOut&&sample&&(stabilizing||rec!=ExtractionDecision.Recommendation.CONTINUE))
-            append(rows,sampleLabel(strata),PURPLE,font,width,rowsMax);
-        if(!timeOut&&!ready&&(rec==ExtractionDecision.Recommendation.EXTRACT_TIME||rec==ExtractionDecision.Recommendation.EXTRACT_CAPACITY))
-            append(rows,text("end_hint",ClientSetup.roundKey()),LIGHT,font,width,rowsMax);
+        boolean sampleCombined=view.secondary()==Cue.SAMPLE_READY&&view.showEndHint()&&limit==1
+                &&appendOne(rows,text("strata_exit_short"),accent,font,width,limit);
+        if(!sampleCombined&&!cue(rows,view.primary(),view,accent,font,width,limit))return false;
+
+        // Se houver só duas linhas, não deixe o marcador sobrescrever o selo já confirmado.
+        if(view.secondary()==Cue.SAMPLE_READY&&!sampleCombined)
+            cue(rows,view.secondary(),view,PURPLE,font,width,limit);
+        if(view.showDirection()&&ImpactEffects.minimap()){
+            var direction=MineNavigationHud.line(mc,state,view.decision());
+            if(direction!=null)append(rows,direction,LIGHT,font,width,limit);
+        }
+        if(view.primary()==Cue.VEIN_OFFER){
+            appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
+        }else if(view.primary()==Cue.VEIN_EXIT){
+            append(rows,text("vein_exit",ClientSetup.roundKey()),BLUE,font,width,limit);
+        }
+        if(view.secondary()!=Cue.SAMPLE_READY&&view.secondary()!=Cue.NONE
+                &&cue(rows,view.secondary(),view,color(view.secondary()),font,width,limit)
+                &&view.secondary()==Cue.VEIN_OFFER)
+            appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
+        if(view.showEndHint())append(rows,text("end_hint",ClientSetup.roundKey()),LIGHT,font,width,limit);
+
         int h=10+rows.size()*rowHeight,w=fit.width();
         g.fill(left,top,left+w,top+h,0xE0101725);
         g.fill(left,top,left+2,top+h,accent);
@@ -84,13 +67,81 @@ final class ExtractionHud {
         return true;
     }
 
-    private static Component sampleLabel(int strata){
-        return StrataSample.complete(strata)?text("strata_complete"):text("strata",StrataSample.count(strata));
+    private static int color(Cue cue){
+        return switch(cue){
+            case VEIN_OFFER, VEIN_WAIT, VEIN_MINE, VEIN_EXIT, VEIN_INCOMPLETE -> BLUE;
+            case SAMPLE_MINE, SAMPLE_READY, SAMPLE_INCOMPLETE -> PURPLE;
+            default -> AMBER;
+        };
+    }
+
+    private static boolean cue(ArrayList<Row> rows,Cue cue,MineBriefingHint.View view,int color,
+                               Font font,int width,int limit){
+        if(rows.size()>=limit||cue==Cue.NONE)return false;
+        var band=view.band();
+        String base=switch(cue){
+            case TIME_OUT -> "time_out";
+            case EXIT_TIME -> "time_short";
+            case EXIT_FULL -> "space_short";
+            case VEIN_OFFER -> "vein_offer";
+            case VEIN_WAIT -> "vein_wait";
+            case VEIN_MINE -> "vein_progress";
+            case VEIN_EXIT -> view.urgent()?"time_vein":"vein_ready";
+            case VEIN_INCOMPLETE -> "vein_incomplete";
+            case SAMPLE_MINE -> "strata_mine";
+            case SAMPLE_READY -> "strata_complete";
+            case SAMPLE_INCOMPLETE -> "strata_incomplete";
+            default -> throw new IllegalArgumentException("Cue sem texto: "+cue);
+        };
+        Component full=switch(cue){
+            case SAMPLE_MINE -> text(base,view.sampleCount(),band.minY(),band.maxY());
+            case SAMPLE_INCOMPLETE -> text(base,view.sampleCount());
+            default -> text(base);
+        };
+        Component shortText=switch(cue){
+            case TIME_OUT -> text("time_out_short");
+            case EXIT_TIME -> text("time_short_compact");
+            case EXIT_FULL -> text("space_short_compact");
+            case VEIN_OFFER -> text("vein_offer_compact");
+            case VEIN_WAIT -> text("vein_wait_short");
+            case VEIN_MINE -> text("vein_progress_short");
+            case VEIN_EXIT -> text("vein_ready_compact");
+            case VEIN_INCOMPLETE -> text("vein_incomplete_compact");
+            case SAMPLE_MINE -> text("strata_mine_compact",view.sampleCount());
+            case SAMPLE_INCOMPLETE -> text("strata_compact",view.sampleCount());
+            case SAMPLE_READY -> text("strata_compact",3);
+            default -> full;
+        };
+        if(appendOne(rows,full,color,font,width,limit)||appendOne(rows,shortText,color,font,width,limit))return true;
+        // Avisa o que fazer antes de relegar o objetivo à cor. As versões mais curtas não são cortadas.
+        Component tiny=switch(cue){
+            case VEIN_OFFER -> text("vein_offer_tiny");
+            case VEIN_WAIT -> text("vein_wait_tiny");
+            case VEIN_MINE -> text("vein_progress_tiny");
+            case VEIN_EXIT -> text("vein_exit_tiny");
+            case VEIN_INCOMPLETE -> text("vein_incomplete_tiny");
+            case SAMPLE_MINE -> text("strata_compact",view.sampleCount());
+            default -> shortText;
+        };
+        return appendOne(rows,tiny,color,font,width,limit)||append(rows,shortText,color,font,width,limit);
+    }
+
+    private static void appendShortDetail(ArrayList<Row> rows,Component full,Component fallback,int color,
+                                          Font font,int width,int limit){
+        if(!appendOne(rows,full,color,font,width,limit)&&!appendOne(rows,fallback,color,font,width,limit))
+            append(rows,full,color,font,width,limit);
+    }
+
+    private static boolean appendOne(ArrayList<Row> rows,Component text,int color,Font font,int width,int limit){
+        if(rows.size()>=limit||font.width(text)>width)return false;
+        rows.add(new Row(text.getVisualOrderText(),color));
+        return true;
     }
 
     private static boolean append(ArrayList<Row> rows,Component text,int color,Font font,int width,int limit){
+        if(rows.size()>=limit)return false;
         var lines=font.split(text,width);
-        if(lines.size()+rows.size()>limit)return false;
+        if(lines.isEmpty()||lines.size()+rows.size()>limit)return false;
         for(var line:lines)rows.add(new Row(line,color));
         return true;
     }

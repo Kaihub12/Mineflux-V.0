@@ -9,6 +9,7 @@ import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.TutorialGuide;
 import br.com.mineflux.core.ReceiptJourney;
+import br.com.mineflux.core.StrataSample;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MiningConfig;
 import br.com.mineflux.net.Network;
@@ -308,7 +309,7 @@ final class RoundScreen extends Screen {
                 g.drawString(font, saleValue(state), left + 10, top + 39, 0xFFFACC15);
                 // A tabela deste pacote é a cotação atual, não a que fechou o recibo.
                 if (details && round.exitBonus() > 0) {
-                    Component bonus = text("summary_bonus", round.exitBonus());
+                    Component bonus = text("contracts.vein_credit", round.exitBonus());
                     g.drawString(font, bonus, left + W - font.width(bonus) - 10, top + 39, 0xFF86EFAC);
                 }
             } else {
@@ -319,22 +320,22 @@ final class RoundScreen extends Screen {
                     left + 10, top + 50, W - 20, 0xFFE2E8F0);
             Component total = text("total_multiplier", multiplier(round.totalMultiplier()));
             int sample = state.strataSample();
-            if (br.com.mineflux.core.StrataSample.active(sample)) {
-                boolean sealed = !round.active() && br.com.mineflux.core.StrataSample.complete(sample);
-                int bands = br.com.mineflux.core.StrataSample.count(sample);
-                Component mark = Component.translatable(
-                        sealed ? "contract.mineflux.strata.seal" : round.active()
-                                ? "contract.mineflux.strata.progress" : "contract.mineflux.strata.incomplete", bands);
+            if (StrataSample.active(sample)) {
+                boolean complete = StrataSample.complete(sample);
+                int bands = StrataSample.count(sample);
+                String key = round.active() ? (complete ? "sample_ready" : "sample_active")
+                        : complete ? "sample_seal" : "sample_no_seal";
+                Component mark = text("contracts." + key, bands);
                 if (details && font.width(mark) > W - 25 - font.width(total)) {
                     mark = Component.translatable("contract.mineflux.strata.progress", bands);
                 }
-                g.drawString(font, mark, left + 10, top + (details ? 71 : 62), sealed ? 0xFF5EEAD4 : 0xFFB6CBD8);
+                g.drawString(font, mark, left + 10, top + (details ? 71 : 62), complete ? 0xFF5EEAD4 : 0xFFB6CBD8);
             }
             if (details) {
                 g.drawString(font, total, left + W - font.width(total) - 10, top + 71, 0xFFA78BFA);
             } else if (!round.active()) {
                 line(g, 51, text("resume.historical_load", round.used(), round.capacity()));
-                Component side = round.exitBonus() > 0 ? text("summary_bonus", Economy.abbreviated(round.exitBonus()))
+                Component side = round.exitBonus() > 0 ? text("contracts.vein_credit", round.exitBonus())
                         : text("summary_balance", Economy.abbreviated(ClientHandlers.coins));
                 g.drawString(font, side, left + W - font.width(side) - 10, top + 51,
                         round.exitBonus() > 0 ? 0xFF86EFAC : 0xFFE2E8F0);

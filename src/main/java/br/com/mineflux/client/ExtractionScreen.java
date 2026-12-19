@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.ExtractionDecision;
 import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.core.ReceiptJourney;
+import br.com.mineflux.core.StrataSample;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.Network;
 import br.com.mineflux.net.ServerActions;
@@ -15,8 +16,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Entrada única em H, no menu M e na mochila. Abrir a tela não encerra a rodada. */
 final class ExtractionScreen extends Screen {
+    private static final int SAMPLE_BAND = 33;
+    private static final int LOSE_VEIN_BONUS = 1, ABANDON_VEIN = 2, NO_SAMPLE_SEAL = 4;
     private String roundId;
-    private boolean requested, finishShowsBonus, bonusPresented, veinBand;
+    private boolean requested, veinBand, sampleBand;
+    private int shortcutWarnings, presentedWarnings;
     private RoundPanelLayout.Fit panel;
     private int left, top;
     private float scale;
@@ -49,16 +53,24 @@ final class ExtractionScreen extends Screen {
     protected void init() {
         var state = current();
         veinBand = state == null || ReceiptJourney.showPhysicalExitReminder(state.round(), true);
+        sampleBand = hasSample(state);
         panel = RoundPanelLayout.extraction(width, height, veinBand);
+        if (sampleBand) {
+            int logicalHeight = panel.height() + SAMPLE_BAND;
+            float fit = Math.min(panel.scale(), Math.max(1, height - 12) / (float) logicalHeight);
+            panel = new RoundPanelLayout.Fit(panel.width(), logicalHeight,
+                    (width - Math.round(panel.width() * fit)) / 2,
+                    (height - Math.round(logicalHeight * fit)) / 2, fit);
+        }
         scale = panel.scale();
         left = panel.left();
         top = panel.top();
-        int shift = veinBand ? 0 : RoundPanelLayout.VEIN_BAND;
-        keep = button(RoundPanelLayout.EXTRACTION_KEEP - shift, text("keep"), this::onClose);
+        int shift = (sampleBand ? SAMPLE_BAND : 0) - (veinBand ? 0 : RoundPanelLayout.VEIN_BAND);
+        keep = button(RoundPanelLayout.EXTRACTION_KEEP + shift, text("keep"), this::onClose);
         keep.setTooltip(Tooltip.create(text("keep_tip")));
-        finish = button(RoundPanelLayout.EXTRACTION_FINISH - shift, text("finish"), this::requestFinish);
+        finish = button(RoundPanelLayout.EXTRACTION_FINISH + shift, text("finish"), this::requestFinish);
         finish.setTooltip(Tooltip.create(text("finish_tip")));
-        bonusPresented = false;
+        presentedWarnings = 0;
         updateControls();
         setInitialFocus(keep);
     }
@@ -73,28 +85,49 @@ final class ExtractionScreen extends Screen {
         return state != null && ReceiptJourney.finishMatches(roundId, state.round(), inMines(minecraft)) ? state : null;
     }
 
+    private static boolean hasSample(Network.MineState state) {
+        return state != null && StrataSample.active(state.strataSample());
+    }
+
+    private static int warningsFor(Network.MineState state) {
+        if (state == null) return 0;
+        int warnings = switch (state.veinStatus()) {
+            case FerroUnstableVein.HUD_STABILIZED -> LOSE_VEIN_BONUS;
+            case FerroUnstableVein.HUD_IN_PROGRESS -> ABANDON_VEIN;
+            default -> 0;
+        };
+        if (hasSample(state) && !StrataSample.complete(state.strataSample())) warnings |= NO_SAMPLE_SEAL;
+        return warnings;
+    }
+
     private void updateControls() {
         var state = current();
         finish.active = !requested && state != null;
-        boolean warning = state != null && state.veinStatus() == FerroUnstableVein.HUD_STABILIZED;
-        if (warning != finishShowsBonus) {
-            bonusPresented = false;
-            // Um Enter que já estava apontado ao atalho não pode aceitar uma perda recém-sincronizada.
-            if (RoundPanelLayout.returnExtractionFocus(finishShowsBonus, warning, getFocused() == finish))
-                setInitialFocus(keep);
-            finishShowsBonus = warning;
+        int warnings = warningsFor(state);
+        if (warnings != shortcutWarnings) {
+            // Enter não confirma uma perda recém-sincronizada ou herdada do rótulo anterior.
+            if ((warnings & ~shortcutWarnings) != 0 && getFocused() == finish) setInitialFocus(keep);
+            presentedWarnings = 0;
+            shortcutWarnings = warnings;
         }
-        Component label = text(requested ? "sending" : warning ? "finish_without_bonus" : "finish");
+        String key = switch (warnings) {
+            case LOSE_VEIN_BONUS -> "finish_without_bonus";
+            case LOSE_VEIN_BONUS | NO_SAMPLE_SEAL -> "finish_no_bonus_or_seal";
+            case ABANDON_VEIN -> "finish_abandon_vein";
+            case ABANDON_VEIN | NO_SAMPLE_SEAL -> "finish_abandon_both";
+            case NO_SAMPLE_SEAL -> "finish_without_seal";
+            default -> "finish";
+        };
+        Component label = text(requested ? "sending" : key);
         if (!label.equals(finish.getMessage())) finish.setMessage(label);
     }
 
     private void requestFinish() {
         var state = current();
         if (requested || state == null) return;
-        // A Veia pode estabilizar entre a atualização do botão e o clique.
-        // Não encerre até a escolha mostrar a renúncia ao bônus.
-        if (!ReceiptJourney.bonusForfeitAcknowledged(bonusPresented,
-                state.veinStatus() == FerroUnstableVein.HUD_STABILIZED)) {
+        // Outra condição pode aparecer entre o clique e o último quadro desenhado.
+        // Não envie até apresentar as consequências atuais (inclusive para o mouse).
+        if ((warningsFor(state) & ~presentedWarnings) != 0) {
             updateControls();
             setInitialFocus(keep);
             return;
@@ -126,6 +159,10 @@ final class ExtractionScreen extends Screen {
                 onClose();
                 return;
             }
+        }
+        if (sampleBand != hasSample(current())) {
+            rebuildWidgets();
+            return;
         }
         updateControls();
     }
@@ -163,7 +200,7 @@ final class ExtractionScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         // Só aceite a perda depois de a nova opção ter sido desenhada, inclusive no mouse.
-        bonusPresented = finishShowsBonus && finish.active;
+        presentedWarnings = finish.active ? shortcutWarnings : 0;
         var state = current();
         int contentWidth = panel.width() - 24;
         g.pose().pushPose();
@@ -184,12 +221,20 @@ final class ExtractionScreen extends Screen {
             Component vein = switch (state.veinStatus()) {
                 case FerroUnstableVein.HUD_IN_PROGRESS -> text("vein_attempt");
                 case FerroUnstableVein.HUD_STABILIZED -> text("vein_bonus", FerroUnstableVein.BONUS);
-                default -> RoundScreen.text("next.physical_exit");
+                case FerroUnstableVein.HUD_OFFERED -> text("vein_offered_exit");
+                default -> text("vein_no_confirmed_bonus");
             };
             g.drawWordWrap(font, vein, left + 12, top + 92, contentWidth, 0xFFFACC15);
         }
+        int y = top + 116 - (veinBand ? 0 : RoundPanelLayout.VEIN_BAND);
+        if (sampleBand && hasSample(state)) {
+            int status = state.strataSample();
+            boolean sealed = StrataSample.complete(status);
+            g.drawWordWrap(font, text(sealed ? "sample_sealed" : "sample_unfinished", StrataSample.count(status)),
+                    left + 12, y, contentWidth, sealed ? 0xFF86EFAC : 0xFFC4B5FD);
+        }
         g.drawWordWrap(font, text("keeps_collection"), left + 12,
-                top + 116 - (veinBand ? 0 : RoundPanelLayout.VEIN_BAND), contentWidth, 0xFFE2E8F0);
+                y + (sampleBand ? SAMPLE_BAND : 0), contentWidth, 0xFFE2E8F0);
         g.pose().popPose();
     }
 

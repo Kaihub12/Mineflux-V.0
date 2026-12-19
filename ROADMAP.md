@@ -1,3 +1,8 @@
+## Briefing da Mina — 0.32.0 (2026-12-19)
+
+- Conferir em jogo a prévia do Operador, a dica física, as condições simultâneas e o recibo em janela pequena.
+- Próxima etapa: fechamento do pacote cumulativo com correções verificáveis e roteiro único para instalação e aceite. Sem ampliar o mapa ou alterar recompensas sem evidência.
+
 ## Cartas em Campo — 0.31.0 (2026-12-19)
 
 - Aceitar o caminho do Pavilhão à próxima rodada com comparação, ativação real e leitura do recibo, incluindo espaço curto e teclado.

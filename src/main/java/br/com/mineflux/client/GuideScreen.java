@@ -4,11 +4,14 @@ import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.ActivePower;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.ExpeditionGuide;
+import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.core.GuideLayout;
 import br.com.mineflux.core.MineAccessPlan;
+import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.NexusNavigation;
+import br.com.mineflux.core.StrataSample;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.mine.MineManager;
@@ -39,13 +42,16 @@ final class GuideScreen extends Screen {
     private final Screen parent;
     private final List<Component> history;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
-    private enum Control { NOTES, TUTORIAL, CARDS, WORKSHOP, CURATOR, TERMINAL, ACTION, PREVIOUS, NEXT, DONE }
+    private enum Control { NOTES, TUTORIAL, BRIEFING, CARDS, WORKSHOP, CURATOR, TERMINAL, ACTION, PREVIOUS, NEXT, DONE }
     private enum View {
-        NOTES(Control.NOTES), ROUTE(Control.TUTORIAL), CARDS(Control.CARDS);
+        NOTES(Control.NOTES), ROUTE(Control.TUTORIAL), BRIEFING(Control.BRIEFING), CARDS(Control.CARDS);
         final Control control;
         View(Control control){this.control=control;}
     }
+    private static final int TAB_COUNT=View.values().length;
     private record FieldArcana(boolean inMine, ActivePower power) {}
+    private enum BriefContext { OUTSIDE, SYNC, OTHER_MINE, ACTIVE_IRON, ENDING }
+    private record BriefState(BriefContext context,int vein,int zone,int strata) {}
     private final EnumMap<Control,FluxButton> controls = new EnumMap<>(Control.class);
     private Control focusAfterUpdate;
     private boolean refreshQueued;
@@ -54,6 +60,7 @@ final class GuideScreen extends Screen {
     private static ExpeditionGuide.Preparation markedPreparation;
     private View view;
     private FieldArcana shownArcana;
+    private BriefState shownBriefing;
     private ExpeditionGuide.Guidance guidance;
     private ResumeAction shownAction;
     private record GalleryAdvice(MineAccessPlan.Entry next,MineAccessPlan.Entry suggested) {}
@@ -109,6 +116,8 @@ final class GuideScreen extends Screen {
             }
             content.add(guidanceText(guidance));
             var stage=resumeStage(guidance);
+            if(stage==ResumeStage.IRON || stage==ResumeStage.ACTIVE&&round!=null&&round.mine()==MineLayout.Mine.IRON.ordinal())
+                content.add(briefing("route_hint",briefing("tab")));
             if(!ImpactEffects.minimap()&&(stage==ResumeStage.IRON||stage==ResumeStage.PENDING||canMark))
                 content.add(Component.translatable("guide.mineflux.prep.map_off"));
             if(canMark){
@@ -126,16 +135,19 @@ final class GuideScreen extends Screen {
         }else if(view==View.CARDS){
             shownArcana=fieldArcana(minecraft);
             content=arcanaContent(minecraft,shownArcana);
+        }else if(view==View.BRIEFING){
+            shownBriefing=briefState(minecraft);
+            content=briefingContent(minecraft,shownBriefing);
         }else content=history;
         for (Component line : content) {
             if (line.getString().isEmpty()) lines.add(FormattedCharSequence.EMPTY);
             else lines.addAll(font.split(line,layout.textWidth()));
         }
         page=GuideLayout.page(page,lines.size(),pageSize);
-        button(Control.NOTES,tabBox(View.NOTES),PATCH_NOTES,()->tab(View.NOTES),true);
-        button(Control.TUTORIAL,tabBox(View.ROUTE),TUTORIAL,()->tab(View.ROUTE),true);
-        button(Control.CARDS,tabBox(View.CARDS),arcana("tab"),()->tab(View.CARDS),true)
-                .setTooltip(Tooltip.create(arcana("title")));
+        tabButton(View.NOTES,PATCH_NOTES,briefing("tab_notes"),PATCH_NOTES);
+        tabButton(View.ROUTE,TUTORIAL,briefing("tab_route"),TUTORIAL);
+        tabButton(View.BRIEFING,briefing("title"),briefing("tab"),briefing("title"));
+        tabButton(View.CARDS,arcana("tab"),arcana("tab"),arcana("title"));
         if(canMark){
             var marked=preparationFor(round);
             String receiptId=round.id();
@@ -208,12 +220,79 @@ final class GuideScreen extends Screen {
         return content;
     }
 
+    private static Component briefing(String key,Object... args){
+        return Component.translatable("guide.mineflux.briefing."+key,args);
+    }
+
+    /** Veia e Amostra vêm no mesmo snapshot da rodada. Nenhuma oferta é inventada pelo cliente. */
+    private static BriefState briefState(Minecraft mc){
+        var state=ClientHandlers.mining;
+        if(mc.level==null||mc.level.dimension()!=MineManager.MINES)
+            return new BriefState(BriefContext.OUTSIDE,0,-1,0);
+        if(state==null||!state.round().active())return new BriefState(BriefContext.SYNC,0,-1,0);
+        if(state.secondsLeft()<=0)return new BriefState(BriefContext.ENDING,0,-1,0);
+        if(state.round().mine()!=MineLayout.Mine.IRON.ordinal())return new BriefState(BriefContext.OTHER_MINE,0,-1,0);
+        int vein=state.veinStatus();
+        int zone=vein==FerroUnstableVein.HUD_OFFERED?state.dynamicZone()
+                :vein==FerroUnstableVein.HUD_IN_PROGRESS?state.veinZone():-1;
+        return new BriefState(BriefContext.ACTIVE_IRON,vein,zone,state.strataSample());
+    }
+
+    private static List<Component> briefingContent(Minecraft mc,BriefState state){
+        var sneak=mc.options.keyShift.getTranslatedKeyMessage();
+        var use=mc.options.keyUse.getTranslatedKeyMessage();
+        var content=new ArrayList<Component>();
+        content.add(briefing("title").copy().withColor(0x67E8F9));
+        switch(state.context()){
+            case OUTSIDE -> { }
+            case SYNC -> content.add(briefing("sync"));
+            case ENDING -> content.add(briefing("ending"));
+            case OTHER_MINE -> content.add(briefing("other_mine"));
+            case ACTIVE_IRON -> {
+                switch(state.vein()){
+                    case FerroUnstableVein.HUD_OFFERED -> content.add(briefing("live_offer",sneak,use));
+                    case FerroUnstableVein.HUD_IN_PROGRESS -> content.add(briefing("live_in_progress"));
+                    case FerroUnstableVein.HUD_STABILIZED -> content.add(briefing("live_stable"));
+                    default -> content.add(briefing("live_base"));
+                }
+                if(state.zone()>=0&&state.zone()<4)content.add(briefing("live_zone",
+                        Component.translatable(MineDynamics.zoneNameKey(state.zone()))));
+                if(StrataSample.complete(state.strata()))content.add(briefing("live_seal"));
+                else{
+                    var band=StrataSample.nextMissingBand(state.strata());
+                    if(band!=null)content.add(briefing("live_band",StrataSample.count(state.strata()),band.minY(),band.maxY()));
+                }
+            }
+        }
+        content.add(Component.empty());
+        content.add(briefing("common_title").copy().withColor(0x67E8F9));
+        content.add(briefing("common"));
+        content.add(Component.empty());
+        content.add(briefing("vein_title").copy().withColor(0x67E8F9));
+        content.add(briefing("accept",sneak,use));
+        content.add(briefing("mine_vein",FerroUnstableVein.ORE_BLOCKS));
+        content.add(briefing("exit_vein",FerroUnstableVein.BONUS,ClientSetup.hubKey()));
+        content.add(Component.empty());
+        content.add(briefing("sample_title").copy().withColor(0x67E8F9));
+        content.add(briefing("sample",Component.translatable("gui.mineflux.mineplan.brief.open"),
+                Component.translatable("gui.mineflux.mineplan.brief.sample"),
+                Component.translatable("gui.mineflux.mineplan.brief.start_sample")));
+        content.add(briefing("seal"));
+        return content;
+    }
+
+    private void tabButton(View target,Component label,Component shortLabel,Component description){
+        var box=tabBox(target);
+        var visible=font.width(label)>box.width()-4?shortLabel:label;
+        button(target.control,box,visible,()->tab(target),true).setTooltip(Tooltip.create(description));
+    }
+
     private GuideLayout.Rect tabBox(View target){
         var first=layout.tab(0);
         var last=layout.tab(1);
-        int count=View.values().length,gap=4,index=target.ordinal();
-        int width=Math.max(count,last.right()-first.x()-(count-1)*gap);
-        int start=width*index/count,end=width*(index+1)/count;
+        int gap=3,index=target.ordinal();
+        int width=Math.max(TAB_COUNT,last.right()-first.x()-(TAB_COUNT-1)*gap);
+        int start=width*index/TAB_COUNT,end=width*(index+1)/TAB_COUNT;
         return new GuideLayout.Rect(first.x()+index*gap+start,first.y(),end-start,first.height());
     }
 
@@ -362,6 +441,8 @@ final class GuideScreen extends Screen {
         var state=ClientHandlers.mining;
         if(view==View.CARDS){
             if(!fieldArcana(minecraft).equals(shownArcana))queueRefresh(focusedControl());
+        }else if(view==View.BRIEFING){
+            if(!briefState(minecraft).equals(shownBriefing))queueRefresh(focusedControl());
         }else if(view==View.ROUTE){
             var hint=state!=null&&canMark(minecraft,state.round())?galleryAdvice(state):null;
             var live=currentGuidance(minecraft);
