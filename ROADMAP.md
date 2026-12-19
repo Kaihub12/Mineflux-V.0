@@ -1,3 +1,18 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+Testar a chegada à Árvore da Vida a pé em janela 720p, com distância curta de renderização e movimento normal/reduzido. Conferir o mesmo percurso em mundo novo e cópia migrada antes de integrar.
+
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+Validar os nomes novos em NPCs, placas, menus e dicas no cliente a 720p, e alternar entre português e inglês sem trocar o idioma global do Minecraft.
+
+## 0.36.0-living.1 · The Living Nexus (19/12/2026)
+
+- Dar uma leitura nova à chegada e às bifurcações sem esconder Cristal, Cartas ou a volta da Doca. Conferir com a mesma câmera e sem shaders.
+- Validar os oito portais sem depender de cor. A próxima etapa de exploração entra nos interiores das minas separadamente, com testes que protejam o poço e o progresso.
+- Conferir dois clientes ao mesmo tempo, opções mínimas e uso real de seis estações sem ajuda de texto antes de remover qualquer dica.
+- Medir FPS e tempo de tick comparáveis no mesmo PC. Atualizar somente após fechar as lacunas do [roteiro de teste](docs/LIVING_NEXUS_QA.md).
+
 ## 0.35.0-garden.2 · Nexus florido (19/12/2026)
 
 Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.

@@ -6,7 +6,7 @@ from itertools import groupby
 import struct
 from pathlib import Path
 import math
-from nexus_atlas import render,plan_svg
+from nexus_atlas import render,plan_svg,spawn_camera
 
 root=Path("build/nexus-comparison")
 
@@ -19,10 +19,16 @@ def read(name):
 
 before,old=read("before.html")
 after,new=read("after.html")
-assert before["version"]==35 and after["version"]==36,"Comparação exige v35 publicada e v36 candidata."
-assert before["commit"]=="fbde111c8088b4df31e99eed1aaba369bb63ffa8","O antes não é a publicação de referência."
+assert before["version"]==36 and after["version"]==38,"Comparação exige Garden 2 v36 e candidata v38."
+assert before["commit"]=="86871b4b905da488b9ad07c49709b7d0ecc40819","O antes não é a publicação de referência."
 floor=after["floor"]
 assert before["floor"]==floor
+spawn_camera(old,before,root,"antes")
+spawn_camera(new,after,root,"depois")
+spawn_camera(old,before,root,"arvore-antes",33,10)
+spawn_camera(new,after,root,"arvore-depois",33,10)
+for world,data,name in ((old,before,"antes"),(new,after,"depois")):
+    spawn_camera(world,data,root,"aproximacao-"+name,37,18,(8.5,66.62,16.5))
 
 common=old.keys() & new.keys()
 added=new.keys()-old.keys()
@@ -107,8 +113,8 @@ def orthogonal(world,plane):
             +''.join(shapes)+'</svg>')
 
 sections="".join(
-    f'<h3>{title}</h3><section><figure>{orthogonal(old,axis)}<figcaption>v35</figcaption></figure>'
-    f'<figure>{orthogonal(new,axis)}<figcaption>v36</figcaption></figure></section>'
+    f'<h3>{title}</h3><section><figure>{orthogonal(old,axis)}<figcaption>v36</figcaption></figure>'
+    f'<figure>{orthogonal(new,axis)}<figcaption>v38</figcaption></figure></section>'
     for axis,title in (("floor",f"Planta no piso (Y={floor})"),("x0","Corte longitudinal (X=0)"),("z0","Corte transversal (Z=0)"))
 )
 
@@ -124,17 +130,23 @@ rows=[
 stats=f"{len(added):,} posições novas; {len(removed):,} removidas; {len(replaced):,} com material ou estado alterado."
 table="".join("<tr>"+"".join(f"<td>{html.escape(str(c))}</td>" for c in row)+"</tr>" for row in rows)
 (root/"index.html").write_text(f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MineFlux — comparação técnica</title><style>body{{font:15px system-ui;background:#101827;color:#e0eaf4;margin:20px}}a{{color:#80e8ef}}table{{border-collapse:collapse}}td,th{{padding:8px 19px;border-bottom:1px solid #40516a;text-align:left}}section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}}iframe{{width:100%;height:70vh;border:1px solid #40516a}}figure{{margin:0 0 10px}}figure img,figure svg{{width:100%;height:auto}}</style>
-<h1>Nexus v35 → v36</h1><p>Geometria exportada pelo gerador e recursos reais. Não são capturas do Minecraft; cores e iluminação aproximadas. Os números descrevem os blocos, não medem a experiência no cliente.</p>
-<p>{stats}</p><table><thead><tr><th>Métrica</th><th>Publicado (v35)</th><th>Candidato (v36)</th></tr></thead><tbody>{table}</tbody></table>
+<h1>Nexus v36 → v38</h1><p>Geometria exportada pelo gerador e recursos reais. Não são capturas do Minecraft; cores e iluminação aproximadas. Os números descrevem os blocos, não medem a experiência no cliente.</p>
+<p>{stats}</p><table><thead><tr><th>Métrica</th><th>Garden 2 (v36)</th><th>Candidato (v38)</th></tr></thead><tbody>{table}</tbody></table>
 <h2>O que mudou por altura</h2><table><thead><tr><th>Faixa relativa ao piso</th><th>Novos</th><th>Removidos</th><th>Material ou estado alterado</th></tr></thead><tbody>{geometry_table}</tbody></table>
 <h2>Planta e cortes do gerador</h2><p>Escala e limites iguais nos dois lados. Cinza: rocha e blocos comuns; azul: materiais MineFlux; lilás: vidro e cristais; dourado: luzes.</p>{sections}
 <h2>Chegada, cartas e retorno</h2><p>Piso real na altura Y={floor}, na mesma escala, norte para cima. S = spawn · C = Curador · M = Mercado (comerciante) · T = Terminal (operador). As letras marcam coordenadas do código, não personagens visíveis através dos blocos.</p>
-<section><figure>{plan_svg(root,before,"antes")}<figcaption>Piso · 0.35.0</figcaption></figure><figure>{plan_svg(root,after,"depois")}<figcaption>Piso · candidata</figcaption></figure></section>
+<section><figure>{plan_svg(root,before,"antes")}<figcaption>Piso · Garden 2</figcaption></figure><figure>{plan_svg(root,after,"depois")}<figcaption>Piso · candidata</figcaption></figure></section>
+<h2>Chegada na mesma câmera</h2><p>Prévia de voxels do gerador, não screenshot do jogo. Spawn com câmera ao norte e 15° acima da linha do horizonte; mesma posição e lente. Sem entidades, transparência ou iluminação do Minecraft.</p>
+<section><figure><img alt="Voxels visíveis do spawn na Garden 2" src="spawn-antes.png"><figcaption>Garden 2</figcaption></figure><figure><img alt="Voxels visíveis do spawn na candidata" src="spawn-depois.png"><figcaption>Living Nexus</figcaption></figure></section>
+<h2>Giro na direção da árvore</h2><p>Mesmo spawn, 33° a leste do norte e 10° acima do horizonte. A órbita continua na prévia interativa; estas imagens mostram só os blocos estáticos.</p>
+<section><figure><img alt="Voxels na direção da árvore antes" src="spawn-arvore-antes.png"><figcaption>Garden 2</figcaption></figure><figure><img alt="Voxels na direção da árvore depois" src="spawn-arvore-depois.png"><figcaption>Living Nexus</figcaption></figure></section>
+<h2>Aproximação pela praça</h2><p>Mesmo ponto (X=8,5; Y=66,62; Z=16,5), olhando para a borda leste.</p>
+<section><figure><img src="spawn-aproximacao-antes.png" alt="Aproximação Garden 2"><figcaption>Garden 2</figcaption></figure><figure><img src="spawn-aproximacao-depois.png" alt="Aproximação Living Nexus"><figcaption>Living Nexus</figcaption></figure></section>
 <h2>Silhueta no mesmo ângulo</h2><p>Vista oblíqua dos voxels exteriores. Cores aproximadas e cubos opacos; não simula texturas, hitboxes, mobs, iluminação ou a câmera do Minecraft.</p>
-<section><figure><img alt="Silhueta da versão publicada" src="volume-antes.png"><figcaption>0.35.0</figcaption></figure><figure><img alt="Silhueta da candidata" src="volume-depois.png"><figcaption>Candidata</figcaption></figure></section>
+<section><figure><img alt="Silhueta da versão publicada" src="volume-antes.png"><figcaption>Garden 2</figcaption></figure><figure><img alt="Silhueta da candidata" src="volume-depois.png"><figcaption>Candidata</figcaption></figure></section>
 <h2>De perto: o lugar das cartas</h2><p>Recorte da coleção a partir de Y={floor-3}, mesmo tamanho e escala. A câmera acompanha a posição de cada coleção. Mostra suportes físicos, não os sprites das cartas nem o NPC.</p>
 <section><figure><img style="image-rendering:pixelated" alt="Construção antiga da coleção" src="volume-cartas-antes.png"><figcaption>Antes · Arquivo</figcaption></figure><figure><img style="image-rendering:pixelated" alt="Recorte do pavilhão aberto das cartas" src="volume-cartas-depois.png"><figcaption>Depois · pavilhão</figcaption></figure></section>
 <h2>Conferência no cliente</h2><ol><li>Ao aparecer, localize o Curador sem contornar a Fenda. Compare com o marcador no mapa.</li><li>Clique no personagem e nos três suportes; confirme que as cartas ficam visíveis e selecionáveis do piso.</li><li>Vá ao Terminal e volte ao Mercado usando a rota de carga. Confira a leitura antes da bifurcação em 4 e 8 chunks.</li></ol>
-<section><div><h2>Antes · <a href="before.html">abrir</a></h2><iframe title="Nexus v35" src="before.html" loading="lazy"></iframe></div><div><h2>Depois · <a href="after.html">abrir</a></h2><iframe title="Nexus v36" src="after.html" loading="lazy"></iframe></div></section></html>''',encoding="utf-8")
+<section><div><h2>Antes · <a href="before.html">abrir</a></h2><iframe title="Nexus v36" src="before.html" loading="lazy"></iframe></div><div><h2>Depois · <a href="after.html">abrir</a></h2><iframe title="Nexus v38" src="after.html" loading="lazy"></iframe></div></section></html>''',encoding="utf-8")
 print(stats)
 print("Diferenças por faixa acima/abaixo do piso (adições, remoções e trocas):",geometry_rows)

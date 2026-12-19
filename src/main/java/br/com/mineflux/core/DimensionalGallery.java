@@ -74,6 +74,7 @@ public final class DimensionalGallery {
                 b.set(u,8,0,b.lamp);
             }
             wayfinding(b,mine);
+            PortalFieldwork.build(mine,s);
         }
     }
 

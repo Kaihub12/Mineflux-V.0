@@ -22,6 +22,11 @@ public final class ServiceBlock extends Block {
         builder.add(ACTIVE);
     }
 
+    /** Leitura do estado já sincronizado; não agenda ticks nem ativa a estação. */
+    public static boolean isEngaged(BlockState state) {
+        return state.getBlock() instanceof ServiceBlock && state.getValue(ACTIVE);
+    }
+
     public static void engage(ServerLevel level,int x,int y,int z) {
         var pos=new BlockPos(x,y,z);
         var state=level.getBlockState(pos);

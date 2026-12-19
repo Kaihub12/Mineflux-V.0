@@ -1,6 +1,11 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.BloomPulse;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusMotion;
+import br.com.mineflux.core.NexusWorkbeat;
+import br.com.mineflux.core.TreeArrival;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,7 +32,33 @@ final class NexusGarden {
         }
         long tick=level.getGameTime();
         int stride=intensity==1?8:intensity==2?4:2;
+        // Toma o lugar da próxima emissão do jardim: sem tempestade de partículas.
+        int point=TreeArrival.pulseIndex(NexusLiving.treeAge(tick),intensity);
+        if(point>=0){
+            int[] p=TreeArrival.ROOT_PATH[point];
+            var floor=new BlockPos(p[0],64,p[1]);
+            var block=level.getBlockState(floor);
+            if((block.is(net.minecraft.world.level.block.Blocks.DARK_OAK_WOOD)
+                    || block.is(net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_WOOD))
+                    && level.isEmptyBlock(floor.above()))
+                level.addParticle(HONEY,p[0]+.5,65.06,p[1]+.5,0,.014,0);
+            return;
+        }
         if(tick%stride!=0) return;
+        if(player.distanceToSqr(32.5,66,-15.5)<15*15 && tick%80==0){
+            double x=29.5+level.random.nextDouble()*7, z=-12.5+level.random.nextDouble()*4;
+            if(level.isEmptyBlock(BlockPos.containing(x,78,z))){
+                level.addParticle(ParticleTypes.CHERRY_LEAVES,x,78,z,0,0,0);
+                return;
+            }
+        }
+        // Os vaga-lumes do tronco usam o MESMO slot das pétalas, nunca se somam a elas.
+        var seed=NexusMotion.AMBER_SEED;
+        var glow=NexusWorkbeat.glow(tick,intensity,player.distanceToSqr(seed.x(),HubLayout.FLOOR+2,seed.z()));
+        if(glow!=null && level.isEmptyBlock(net.minecraft.core.BlockPos.containing(glow.x(),glow.y(),glow.z()))){
+            level.addParticle(HONEY,glow.x(),glow.y(),glow.z(),0,.006,0);
+            return;
+        }
         var random=level.random;
         int start=random.nextInt(SOURCES.length);
         for(int i=0;i<SOURCES.length;i++) {

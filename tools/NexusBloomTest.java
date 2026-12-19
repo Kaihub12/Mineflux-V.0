@@ -44,11 +44,19 @@ public final class NexusBloomTest {
             check(device!=null && target[index(station.x(),station.y(),station.z())]==id("mineflux:"+device),
                 "Representação ausente em "+station);
         }
-        for(int revision=29;revision<=35;revision++) {
+        for(int pass=29;pass<=39;pass++) {
+            final boolean bloom=pass==38, living=pass==39; // mantém os dois gates históricos
+            int revision=bloom?35:living?36:pass;
+            java.util.function.Consumer<HubLayout.Sink> next=bloom
+                    ? sink->NexusSnapshots.baseline(36,sink) : living
+                    ? sink->NexusSnapshots.baseline(37,sink) : HubLayout::build;
+            if(bloom||living){
+                Arrays.fill(target,(short)0);
+                next.accept((x,y,z,s)->target[index(x,y,z)]=id(s));
+            }
             Arrays.fill(current,(short)0);
             NexusSnapshots.baseline(revision,(x,y,z,s)->current[index(x,y,z)]=id(s));
             int[] summary=new int[3];
-            final boolean bloom=revision==35;
             if(bloom) {
                 for(int x=-128;x<=128;x++) for(int z=-128;z<=128;z++) {
                     if(current[index(x,64,z)]==0) continue;
@@ -59,12 +67,14 @@ public final class NexusBloomTest {
                     }
                 }
             }
-            NexusSnapshots.changes(revision,HubLayout::build,(x,y,z,oldState,newState)->{
+            NexusSnapshots.changes(revision,next,(x,y,z,oldState,newState)->{
                 int pos=index(x,y,z);
                 check(current[pos]==id(oldState),"Origem inesperada ou posição repetida");
                 check(target[pos]==id(newState),"Destino divergente");
                 int type=id(oldState)==0?0:id(newState)==0?1:2;
                 summary[type]++;
+                if(living) check(type!=1,"Living Nexus não deve remover blocos da Garden 2");
+                if(revision==37 && type==1) check(x==29&&y==66&&z==-11,"Remoção fora da nova passagem");
                 if(bloom) {
                     check(type!=1,"O jardim não deve remover blocos existentes");
                     if(newState.startsWith("mineflux:atelier_")) {
@@ -82,9 +92,10 @@ public final class NexusBloomTest {
                 current[pos]=id(newState);
             });
             check(Arrays.equals(current,target),"Resultado incorreto na revisão "+revision);
+            if(revision==36) check(summary[0]>0 && summary[2]>0,"Living Nexus sem alterações verificáveis");
             if(bloom) check(summary[0]>25000 && summary[0]<40000 && summary[2]>1000,"Escala do jardim");
             System.out.printf("Nexus v%d -> v%d: %d adições, %d remoções, %d trocas. Grade equivalente.%n",
-                revision,HubLayout.VERSION,summary[0],summary[1],summary[2]);
+                revision,bloom?36:living?37:HubLayout.VERSION,summary[0],summary[1],summary[2]);
         }
     }
 }

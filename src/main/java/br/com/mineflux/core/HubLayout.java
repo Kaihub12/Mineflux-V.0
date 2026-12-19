@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=36, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
+    public static final int VERSION=38, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
     public record GearDisplay(Gear gear,int x,int y,int z){}
@@ -53,6 +53,8 @@ public final class HubLayout {
         });
         garden.build(s);
         if(materials) NexusDevices.build(s);
+        LivingNexusCanopy.build(s);
+        LivingNexusCanopy.buildCourt(s);
     }
     // Os geradores puros misturam nomes vanilla curtos e IDs próprios completos.
     // O prefixo deve ser aplicado uma única vez, inclusive antes da paleta.
@@ -70,6 +72,7 @@ public final class HubLayout {
         String[] markers={"minecraft:gilded_blackstone","minecraft:amethyst_block","minecraft:gold_block","minecraft:sea_lantern"};
         var sites=secretSites();for(int i=0;i<sites.length;i++){var p=sites[i];s.set(p[0],p[1]-1,p[2],markers[i]);}
         NexusLore.build(s);
+        LivingArchitecture.build(s);
     }
     /** Limpeza restrita ao volume gerado pelo layout anterior; não mexe nas outras dimensões. */
     public static void clearLegacy(Sink s){

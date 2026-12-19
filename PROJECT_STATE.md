@@ -1,3 +1,17 @@
+## 0.36.0-living.3 · Raízes Vivas
+
+A candidata 0.36.0-living.3 registra o layout 37 exato antes de migrar para 38. A geometria muda só na praça da árvore. Reação local, sem blocos atualizados por proximidade, pacotes extras, inimigos ou recompensa. Preserva economia e interiores de minas. Aceite visual e FPS pendentes.
+
+## 0.36.0-living.2 · Nexus Vivo (19/12/2026)
+
+Revisão só de textos em PT-BR: NPCs, setores, estações, chaves, suportes, Guias, HUD e telas. Nenhum ID, protocolo, economia ou geometria alterado. Layout permanece 37. Nomes antigos gravados em displays de versões anteriores não são reescritos.
+
+## 0.36.0-living.1 · The Living Nexus (19/12/2026)
+
+Base Garden 2 exata: `86871b4b905da488b9ad07c49709b7d0ecc40819`, PR #72. Layout 37, com máscara 36 extraída do commit de origem e validada no JAR. Comparação do mundo tem golden exato para o HUB, conserva hash completo das oito minas e mantém iguais simulações e arquivos de economia, progressão e perfil. As migrações são ensaiadas apenas em mundos descartáveis.
+
+A primeira passagem muda os marcos do Nexus e a leitura de estações/portais. Não altera minério, regras, equipamentos possuídos, disposição interna dos poços ou protocolo. Prévia por geometria, não captura do cliente. Aceite visual, multiplayer e FPS não são substituídos por testes headless.
+
 ## 0.35.0-garden.2 · Nexus florido (19/12/2026)
 
 Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.
