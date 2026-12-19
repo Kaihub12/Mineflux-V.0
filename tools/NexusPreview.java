@@ -99,7 +99,7 @@ public final class NexusPreview {
         }
         data=data.substring(0,data.length()-1)+",\"tracks\":["+String.join(",",tracks)+"]}";
         var exhibits=new ArrayList<String>();
-        for(var e:br.com.mineflux.core.ArcanaSanctuary.EXHIBITS){
+        for(var e:br.com.mineflux.core.ArcanaPavilion.EXHIBITS){
             var card=e.card();
             byte[] image=Files.readAllBytes(Path.of("src/main/resources/assets/mineflux/textures/gui/cards",card.id()+".png"));
             require(javax.imageio.ImageIO.read(new ByteArrayInputStream(image))!=null,"arte inválida "+card.id());

@@ -5,7 +5,7 @@ import static br.com.mineflux.core.NexusCandidate.*;
 /** Acabamentos dos distritos e das pontes. A praça e os pilares são gerados só por FluxReactor. */
 public final class NexusArchitecture {
     static void build(Sink s){
-        bridges(s);quarry(s);NexusFoundations.build(s);
+        bridges(s);NexusFoundations.build(s);
     }
     private static void market(Sink s){
         for(int side:new int[]{-1,1})for(int row=0;row<3;row++){

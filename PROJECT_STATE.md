@@ -1,3 +1,11 @@
+## 0.24.0 — Nexus de Portas Abertas (2026-12-18)
+
+Base: 0.23.0, Nexus v34. O pedido foi reorganizar o mapa, não sobrepor decoração. Seis frentes: planta e acessos, pavilhão das Cartas, doca e percurso de retorno, orientação visual e prévia, minimapa e jornada, migração e QA. O Nexus v35 reorganiza a chegada, a posição dos serviços e a circulação. As minas, os saldos, os IDs de progressão, o conteúdo do álbum e os presets não são redefinidos.
+
+No modelo de caminhada dos blocos, chegada→Arquivo caiu de 168 para 48 passos, e retorno→Mercador caiu de 168 para 80. Os oito layouts de mina e a matriz de equilíbrio conferem com a 0.23.0 (64 amostras por cenário). Não são medidas de tempo ou de percepção no jogo.
+
+A migração usa o snapshot do gerador v34 e faz mudanças por posição; os casos de divergência e blocos com entidade são validados separadamente. Nenhum save pessoal foi lido ou editado. As imagens de comparação, quando geradas, vêm do layout e não são capturas do cliente. O [roteiro de aceite](docs/NEXUS_024_ACEITE.md) separa testes automatizados de inspeção no jogo.
+
 ## 0.23.0 — Ritmo do Nexus (2026-12-18)
 
 Base: árvore da 0.22.0. Seis frentes: economia tardia, XP, Arcanos, ferramentas, duração do aviso na Ferro e matriz comparativa. Mantidos os IDs, níveis antigos, portais já abertos, saldos, coleções, presets, mapa Nexus v34 e layout de mina v9. Não foi lido um save pessoal.

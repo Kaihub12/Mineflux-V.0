@@ -2,7 +2,10 @@ package br.com.mineflux.core;
 
 /** Pulso de presença reutilizável, sem dependências do cliente. Altura axial normalizada (0–1). */
 public final class RiftPulse {
-    private static final double START_RADIUS = 27, FADE_RADIUS = 24, END_RADIUS = 34;
+    // A praça mudou, não a largura da faixa de atenuação nem a intensidade dos perfis.
+    public static final double FADE_RADIUS = Math.max(24,Math.hypot(HubLayout.SPAWN.x(),HubLayout.SPAWN.z()));
+    public static final double END_RADIUS = FADE_RADIUS + 10;
+    private static final double START_RADIUS = FADE_RADIUS + 3;
     private static final double START_HEIGHT = 11, END_HEIGHT = 19;
     public static final int PERIOD = 120;
 

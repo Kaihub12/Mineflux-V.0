@@ -82,7 +82,7 @@ public final class ClientSetup {
                     if (!e.getLevel().isClientSide() || e.getLevel().dimension() != br.com.mineflux.hub.HubManager.HUB
                             || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
                     var pos = e.getPos();
-                    int slot = HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ());
+                    int slot = HubLayout.cardStandSlot(pos.getX(), pos.getY(), pos.getZ());
                     if (slot >= 0) CardWall.click(slot);
                 });
         modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(new IClientItemExtensions(){

@@ -1,3 +1,10 @@
+## 0.24.0 — Nexus de Portas Abertas (2026-12-18)
+
+- Recria a planta do Nexus: praça de chegada, setores de uso e percurso de serviço se conectam sem repetir a malha antiga de pontes.
+- Abre um pavilhão para o Curador, três pedestais de revelação e expositores livres para os 22 Arcanos.
+- Cria a doca de triagem do Mercado, com caminho próprio de venda ao voltar da mina. Atualiza a orientação do retorno e o minimapa.
+- Adiciona migração conservadora para o Nexus v35 e validações de circulação, alcance e preservação de alterações no mundo. Não mexe no layout das oito minas.
+
 ## 0.23.0 — Ritmo do Nexus (2026-12-18)
 
 - Melhora o ganho de XP por unidade sem mexer nos limiares nem no XP salvo. Na Magma, o extra de conclusão é proporcional ao tempo válido e não pode ser repetido fechando cedo.

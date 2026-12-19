@@ -16,12 +16,12 @@ public final class NexusStations {
     private static List<Station> build(){
         List<Station> result=new ArrayList<>();int f=HubLayout.FLOOR;
         Kind[] kinds={Kind.SELL,Kind.BAG,Kind.RECEIPT,Kind.BALANCE,Kind.ALBUM,Kind.TALENTS};
-        for(int i=0;i<6;i++){int side=i<3?-1:1,z=81+(i%3)*12;
-            result.add(new Station(kinds[i].name().toLowerCase(Locale.ROOT),kinds[i],i,side*15,f+2,z,side*12,f+1,z));}
+        for(int i=0;i<6;i++){int side=i<3?-1:1,z=NexusMarketDock.row(i%3);
+            result.add(new Station(kinds[i].name().toLowerCase(Locale.ROOT),kinds[i],i,NexusMarketDock.X+side*15,f+2,z,NexusMarketDock.X+side*12,f+1,z));}
         result.add(new Station("forge",Kind.WORKSHOP,0,-96,f+3,2,-96,f+2,0));
         result.add(new Station("modules",Kind.WORKSHOP,1,-80,f+3,2,-80,f+2,0));
         for(var d:HubLayout.gearDisplays())result.add(new Station("gear",Kind.GEAR,d.gear().ordinal(),d.x()-1,f+3,d.z(),d.x()+1,f+2,d.z()));
-        for(var e:ArcanaSanctuary.EXHIBITS)result.add(new Station("arcana",Kind.ARCANA,e.card().ordinal(),e.x(),e.y(),e.z(),e.x()-e.side()*2,f+2,e.z()));
+        for(var e:ArcanaPavilion.EXHIBITS)result.add(new Station("arcana",Kind.ARCANA,e.card().ordinal(),e.x(),e.y(),e.z(),e.x(),f+2,e.approachZ()));
         for(var mine:MineLayout.Mine.values()){
             int[] c=MineLayout.portalCenter(mine);int z=MineLayout.portalPlaneZ(mine),side=mine.ordinal()<4?-1:1;
             result.add(new Station("portal",Kind.PORTAL,mine.ordinal(),c[0]-5,f+4,z,c[0]-3,f+1,z-side*3));
@@ -34,7 +34,7 @@ public final class NexusStations {
     public static Station at(int x,int y,int z){
         for(var s:ALL){
             if(s.x()!=x)continue;
-            if(s.kind()==Kind.ARCANA){if(Math.abs(s.z()-z)<=1&&Math.abs(s.y()-y)<=2)return s;}
+            if(s.kind()==Kind.ARCANA){if(s.z()==z&&y>=s.y()&&y<=s.y()+1)return s;}
             else if(s.kind()==Kind.GEAR){if(s.z()==z&&Math.abs(s.y()-y)<=1)return s;}
             else if(s.kind()==Kind.PORTAL){if(s.z()==z&&y>=HubLayout.FLOOR+2&&y<=HubLayout.FLOOR+7)return s;}
             else if(s.z()==z&&s.y()==y)return s;

@@ -6,6 +6,7 @@ import br.com.mineflux.core.FluxCard;
 import net.minecraft.client.KeyMapping;
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusNavigation;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineDynamics;
 import br.com.mineflux.hub.HubManager;
@@ -225,7 +226,7 @@ public final class Hud {
         } else if (mc.screen == null && CardWall.choosing()
                 && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
             var pos = hit.getBlockPos();
-            if (HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
+            if (HubLayout.cardStandSlot(pos.getX(), pos.getY(), pos.getZ()) >= 0) {
                 g.drawCenteredString(mc.font, Component.translatable("wall.mineflux.choose",
                         mc.options.keyUse.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 13, 0xFFF5E9D5);
             }
@@ -244,28 +245,22 @@ public final class Hud {
                     ClientHandlers.coins,state.upgradeCost());
         TUTORIAL.tick(step,mc.screen==null&&!mc.options.hideGui&&!mc.getDebugOverlay().showDebugScreen());
     }
+    private static int chartWidth;
+    private static List<NexusNavigation.Ink> chart=List.of();
     private static void renderNexusMap(GuiGraphics g,Minecraft mc,int x,int y,int width){
         int size=Math.min(56,width-12),cx=x+width/2,cy=y+size/2+4;
         if(size<40)return;
+        if(size!=chartWidth){chart=NexusNavigation.chart(size);chartWidth=size;}
         panel(g,x,y,width,size+8);
-        int[] xs={0,0,-88,-61,88,61},zs={0,93,0,-77,0,-77};
-        int[] colors={0xFF67E8F9,0xFFFFC96A,0xFFFF9E5B,0xFFC5A1FF,0xFF6BCFF8,0xFF92E9AC};
-        for(int i=1;i<xs.length;i++){
-            int xx=cx+xs[i]*size/240,zz=cy+zs[i]*size/240;
-            int steps=Math.max(Math.abs(xx-cx),Math.abs(zz-cy));
-            for(int k=0;k<=steps;k++){
-                int px=cx+(xx-cx)*k/Math.max(1,steps),pz=cy+(zz-cy)*k/Math.max(1,steps);
-                g.fill(px,pz,px+1,pz+1,0xFF666581);
-            }
-        }
-        for(int i=0;i<xs.length;i++){
-            int xx=cx+xs[i]*size/240,zz=cy+zs[i]*size/240;
-            g.fill(xx-3,zz-3,xx+4,zz+4,0xFF19152A);
-            g.fill(xx-2,zz-2,xx+3,zz+3,colors[i]);
-        }
-        int px=cx+(int)Math.clamp(mc.player.getX()*size/240.,-size/2.+3,size/2.-3);
-        int pz=cy+(int)Math.clamp(mc.player.getZ()*size/240.,-size/2.+3,size/2.-3);
-        g.renderOutline(px-3,pz-3,7,7,0xFFFFFFFF);
+        for(var ink:chart)g.fill(cx+ink.x(),cy+ink.z(),cx+ink.x()+ink.w(),cy+ink.z()+ink.h(),ink.argb());
+        g.drawString(mc.font,"N",x+3,y+2,0xFFC9CDDC,false);
+        int bound=size/2-4;
+        int px=cx+Math.clamp(NexusNavigation.project(mc.player.getX(),size),-bound,bound);
+        int pz=cy+Math.clamp(NexusNavigation.project(mc.player.getZ(),size),-bound,bound);
+        double facing=Math.toRadians(mc.player.getYRot());
+        int tipX=px-(int)Math.round(4*Math.sin(facing)),tipZ=pz+(int)Math.round(4*Math.cos(facing));
+        g.renderOutline(px-2,pz-2,5,5,0xFFFFFFFF);
+        g.fill(tipX,tipZ,tipX+1,tipZ+1,0xFFFFFFFF);
         g.fill(px,pz,px+1,pz+1,0xFFFFFFFF);
     }
 

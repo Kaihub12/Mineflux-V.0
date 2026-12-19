@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — aceitar a nova planta do Nexus (2026-12-18)
+
+No cliente, use um mundo novo e depois uma cópia de mundo anterior. Ao chegar, tente encontrar o Curador e os três pedestais sem mapa ou guia. Abra o álbum, visite os expositores, faça uma rodada na Ferro e siga o caminho de volta até a doca de venda. Depois confira o minimapa e retorne à Oficina. Registre a bifurcação em que se perdeu, se houver; confira também saldo, desbloqueios, cartas e presets. No mundo antigo, confira mudanças feitas pelo jogador e baús antes de adotar a versão.
+
 ## Próxima tarefa ativa — aceitar o Ritmo do Nexus (2026-12-18)
 
 No cliente, compare duas rodadas da Ferro com o mesmo equipamento e uma visita a cada mina final. Registre FC/min efetivo (incluindo retorno/venda), tempo até Cristal, quanto da mochila enche e por que escolheu a rota. Alterne a Cabeça de Varredura e a Lente com dois presets da mesma broca, e confira aviso e saída da Veia e o selo da Amostra. Antes de aceitar uma migração de jogador, faça cópia do save e confirme saldo, nível, portal já aberto, decks e recibo antigo.

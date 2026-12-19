@@ -136,7 +136,7 @@ public final class Curator {
         }
         show(player,false);
     }
-    private static void useWall(ServerPlayer player, Request request) {
+    private static void useStand(ServerPlayer player, Request request) {
         Profile profile = Profile.of(player);
         var album = profile.cards();
         if (profile.round().active() || player.isSpectator()) return;
@@ -149,7 +149,7 @@ public final class Curator {
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
                 || !(hit instanceof net.minecraft.world.phys.BlockHitResult block)) return;
         var pos = block.getBlockPos();
-        int slot = HubLayout.cardWallSlot(pos.getX(), pos.getY(), pos.getZ());
+        int slot = HubLayout.cardStandSlot(pos.getX(), pos.getY(), pos.getZ());
         if (slot < 0 || slot != request.card()) return;
         long now = player.serverLevel().getGameTime();
         if (now < player.getPersistentData().getLong("minefluxWallRevealUntil")) return;
@@ -222,7 +222,7 @@ public final class Curator {
             if(profile.round().active()) return;
             CardAlbum.Action action = CardAlbum.Action.values()[r.action()];
             if (action == CardAlbum.Action.OPEN || action == CardAlbum.Action.CHOOSE) {
-                useWall(p, r);
+                useStand(p, r);
                 return;
             }
             if (!ServerActions.near(p,HubLayout.Role.CURATOR)) return;

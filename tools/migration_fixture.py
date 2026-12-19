@@ -3,13 +3,13 @@ import json, struct, base64, sys
 from pathlib import Path
 root=Path("build/nexus-comparison")
 revision=int(sys.argv[1])
-assert revision in (29, 30, 31, 32, 33)
+assert revision in (29, 30, 31, 32, 33, 34)
 out=Path(f"build/migration-smoke-v{revision}")
 def read(name):
     data=json.JSONDecoder().raw_decode((root/name).read_text(encoding="utf-8").split("const D=",1)[1])[0]
     return data,{(x,y,z):data["palette"][p] for x,y,z,p in struct.iter_unpack(">hhhH",base64.b64decode(data["voxels"]))}
-before,old=read("before.html" if revision==33 else f"before-v{revision}.html");after,new=read("after.html")
-assert before["version"]==revision and after["version"]==34
+before,old=read("before.html" if revision==34 else f"before-v{revision}.html");after,new=read("after.html")
+assert before["version"]==revision and after["version"]==35
 (out/"migration-baseline-version.txt").write_text(str(before["version"]), encoding="utf-8")
 def write(name,items):
     with (out/name).open("w",encoding="utf-8") as f:

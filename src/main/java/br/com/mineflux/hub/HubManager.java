@@ -48,6 +48,11 @@ public final class HubManager {
             if (data.version() > HubLayout.VERSION) throw new IllegalStateException("Nexus de versão posterior; restaure a versão correta do mod.");
             build(level, data.version());
             data.markBuilt(HubLayout.VERSION);
+            // Alguns chunks antigos carregam durante a colocação, antes de a geração avançar.
+            // Não dependa da distância às novas âncoras para retirar projeções e NPCs antigos.
+            List<Entity> obsolete=new java.util.ArrayList<>();
+            for(Entity entity:level.getAllEntities())if(managed(entity)&&!validManaged(level,entity))obsolete.add(entity);
+            obsolete.forEach(Entity::discard);
         }
         // Serviços são reconciliados perto dos jogadores, após o carregamento dos chunks.
         // Flags históricas permanecem no save, mas não impedem reparar entidades ausentes.
@@ -180,7 +185,7 @@ public final class HubManager {
             }
             case ARCANA -> {
                 var card=br.com.mineflux.core.FluxCard.values()[a.index()];
-                var exhibit=br.com.mineflux.core.ArcanaSanctuary.EXHIBITS.get(card.arcanaNumber());
+                var exhibit=br.com.mineflux.core.ArcanaPavilion.EXHIBITS.get(card.arcanaNumber());
                 var stack=new ItemStack(ModContent.CARD_PROJECTION.get());
                 stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(card.ordinal()+1));
                 var d=new Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY,level);
@@ -190,8 +195,8 @@ public final class HubManager {
                 var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(2.2F,2.6F,.12F),null);
                 style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());
                 style.put("item",stack.save(level.registryAccess()));d.load(style);
-                d.setPos(a.x()+.5-exhibit.side()*.62,a.y()+.5,a.z()+.5);
-                d.setYRot(exhibit.side()*90f);
+                d.setPos(a.x()+.5,a.y()+.5,a.z()+.5+exhibit.side()*.62);
+                d.setYRot(exhibit.side()>0?0f:180f);
                 d.setCustomName(net.minecraft.network.chat.Component.literal(card.numeral+" · "+card.title+" · "+br.com.mineflux.core.FluxCard.RARITIES[card.rarity]));
                 d.addTag("mineflux_nexus_arcana_display");d.setInvulnerable(true);return d;
             }
@@ -218,9 +223,17 @@ public final class HubManager {
     }
 
     public static void travel(ServerPlayer player, HubLayout.Sector sector) {
+        travelTo(player,sector.pos);
+    }
+
+    /** A saída da mina encara a via de carga; o atalho da Galeria mantém sua câmera de entrada. */
+    public static void returnFromMine(ServerPlayer player) {
+        travelTo(player,br.com.mineflux.core.NexusNavigation.MINE_RETURN);
+    }
+
+    private static void travelTo(ServerPlayer player,HubLayout.Point p) {
         ServerLevel hub = ensureBuilt(player.server);
         rememberReturn(player);
-        HubLayout.Point p = sector.pos;
         player.stopRiding();
         player.teleportTo(hub, p.x() + 0.5, p.y(), p.z() + 0.5, p.yaw(), 0);
         player.resetFallDistance();

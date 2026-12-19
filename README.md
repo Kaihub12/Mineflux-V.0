@@ -1,3 +1,9 @@
+## MineFlux 0.24.0 — Nexus de Portas Abertas
+
+O Nexus ganha uma planta nova: chega-se olhando para a praça, as Cartas ficam em um pavilhão aberto com o Curador no caminho, e a ida às minas se separa da volta à venda. Os três pedestais da revelação e os expositores dos 22 Arcanos não ficam mais numa parede. O Mercado vira uma doca de triagem.
+
+As oito minas e a progressão permanecem. Minecraft 1.21.1, NeoForge 21.1 e Java 21. [Roteiro de validação](docs/NEXUS_024_ACEITE.md). Teste a atualização primeiro em cópia do mundo; o projeto não inclui launcher.
+
 # MineFlux 0.23.0 — Ritmo do Nexus
 
 Ajustes de ritmo e escolhas em Ferro e nas minas finais, sem refazer o mapa ou a progressão salva. Veja [como foi comparado o equilíbrio](docs/EQUILIBRIO.md). Minecraft 1.21.1, NeoForge 21.1, Java 21. Use o launcher de sempre e teste primeiro numa cópia do mundo.

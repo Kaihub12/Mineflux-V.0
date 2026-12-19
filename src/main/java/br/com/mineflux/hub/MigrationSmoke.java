@@ -46,9 +46,9 @@ public final class MigrationSmoke {
             require(actual.equals(expected),"estado "+c.pos()+": "+actual+" != "+expected);
         }
     }
-    // Sentinelas dentro da mudança (um baú e um bloco no espaço anteriormente livre)
-    // complementam o marcador externo. Usamos só o diretório efêmero autorizado acima.
-    static void seedProtected(net.minecraft.server.level.ServerLevel level,List<Cell> before)throws Exception{
+    // Baú e bloco construído em ar antigo, além de edições sobre sólidos na v34.
+    static void seedProtected(net.minecraft.server.level.ServerLevel level,List<Cell> before,List<Cell> after,
+                              boolean testEdits)throws Exception{
         BlockPos oldSolid=null,oldAir=null;
         var kept=new HashMap<BlockPos,String>();
         for(Cell c:before){
@@ -73,6 +73,26 @@ public final class MigrationSmoke {
         chest.setChanged();
         level.setBlock(oldAir,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
         kept.put(oldSolid,"minecraft:chest");kept.put(oldAir,"minecraft:diamond_block");
+        if(testEdits){
+            var desired=new HashMap<BlockPos,String>();
+            for(Cell c:after)desired.put(c.pos(),id(c.state()));
+            BlockPos placed=null,deleted=null;
+            for(Cell c:before){
+                if(kept.containsKey(c.pos())||id(c.state()).equals("minecraft:air"))continue;
+                if(placed==null&&!id(c.state()).equals("minecraft:emerald_block")
+                        &&!"minecraft:emerald_block".equals(desired.get(c.pos()))){
+                    placed=c.pos();
+                }else if(deleted==null&&!"minecraft:air".equals(desired.get(c.pos()))){
+                    deleted=c.pos();
+                }
+                if(placed!=null&&deleted!=null)break;
+            }
+            require(placed!=null&&deleted!=null,"faltam células para testar alterações em blocos antigos");
+            level.setBlock(placed,Blocks.EMERALD_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            level.setBlock(deleted,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            kept.put(placed,"minecraft:emerald_block");
+            kept.put(deleted,"minecraft:air");
+        }
         StringBuilder out=new StringBuilder();
         kept.forEach((p,state)->out.append(p.getX()).append('\t').append(p.getY()).append('\t').append(p.getZ()).append('\t').append(state).append('\n'));
         Files.writeString(Path.of("migration-kept.tsv"),out);
@@ -140,7 +160,7 @@ public final class MigrationSmoke {
             require(level!=null,"dimensão HUB ausente");
             var data=HubData.get(level);
             int previous=Integer.parseInt(Files.readString(Path.of("migration-baseline-version.txt")).trim());
-            require(previous>=29&&previous<=33,"versão de teste inválida");
+            require(previous>=29&&previous<=34,"versão de teste inválida");
             require(Integer.toString(previous).equals(System.getenv("MINEFLUX_MIGRATION_BASE")),
                     "fixture não corresponde ao diretório de teste");
             if("seed".equals(PHASE)){
@@ -151,14 +171,34 @@ public final class MigrationSmoke {
                 data.markBuilt(previous);
                 level.setBlock(SENTINEL,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
                 checkCells(level,read("migration-before-check.tsv"),List.of());
-                seedProtected(level,read("migration-before-check.tsv"));
+                seedProtected(level,read("migration-before-check.tsv"),
+                        previous==34?read("migration-after-check.tsv"):List.of(),previous==34);
                 checkChest(level);
             }else if("verify".equals(PHASE)){
                 require(data.version()==previous&&data.generation()==1,"save v"+previous+" não persistiu");
                 require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
                 checkCells(level,read("migration-before-check.tsv"),read("migration-kept.tsv"));
+                net.minecraft.world.entity.Display.ItemDisplay stale=null, unrelated=null;
+                if(previous==34){
+                    var anchor=br.com.mineflux.core.NexusMaintenance.ANCHORS.stream()
+                            .filter(a->a.kind()==br.com.mineflux.core.NexusMaintenance.Kind.ARCANA).findFirst().orElseThrow();
+                    // Simula uma projeção antiga já carregada longe do novo pavilhão.
+                    stale=new net.minecraft.world.entity.Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY,level);
+                    stale.setPos(-60.5,68,-77.5);
+                    stale.setUUID(anchor.uuid(data.generation()));
+                    stale.addTag(anchor.tag());
+                    stale.addTag("mineflux_nexus_arcana_display");
+                    require(level.addFreshEntity(stale),"projeção antiga de teste não carregou");
+                    unrelated=new net.minecraft.world.entity.Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY,level);
+                    unrelated.setPos(-60.5,68,-76.5);
+                    require(level.addFreshEntity(unrelated),"projeção sem marca do mod não carregou");
+                }
                 HubManager.ensureBuilt(server);
-                if(previous==33){checkMineStates();checkRoundWire();}
+                if(previous==34){
+                    require(stale.isRemoved()&&!unrelated.isRemoved(),"limpeza tocou o display errado durante a migração");
+                    System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MOVED_ANCHORS_OK");
+                    checkMineStates();checkRoundWire();
+                }
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
                 checkChest(level);

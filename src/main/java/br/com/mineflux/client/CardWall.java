@@ -2,7 +2,7 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.core.CardAlbum;
 import br.com.mineflux.core.FluxCard;
-import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.ArcanaPavilion;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.Curator;
 import java.util.List;
@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 
-/** Private, client-side projections. Right-clicks hit the physical wall behind them. */
+/** Private, client-side projections. Right-clicks hit the three physical pedestals. */
 final class CardWall {
     private static final int[] COLORS = {0xD9ECFF, 0x87F8A9, 0x77CFFF, 0xD4A9FF, 0xFFD787, 0xFF97B8, 0x93F8F9};
     private static final Display.TextDisplay[] CARDS = new Display.TextDisplay[3];
@@ -62,8 +62,9 @@ final class CardWall {
             removeCards();
             level = mc.level;
         }
+        var center=ArcanaPavilion.drawStands().get(1);
         if (view == null || level == null || mc.player == null || level.dimension() != HubManager.HUB
-                || mc.player.distanceToSqr(HubLayout.CARD_WALL_X + 0.5, HubLayout.CARD_WALL_Y, HubLayout.CARD_WALL_Z) > 144) {
+                || mc.player.distanceToSqr(center.x()+.5,center.y(),center.z()+.5) > 144) {
             if (displayedPacks >= 0) removeCards();
             return;
         }
@@ -92,9 +93,9 @@ final class CardWall {
             }
             if (CARDS[slot] != null) {
                 double rise = choices.isEmpty() ? 0 : Math.min(1.0, Math.max(0.0, age / 10.0));
-                double x = HubLayout.CARD_WALL_X + 1.5 * (slot - 1) + 0.5;
-                double y = HubLayout.CARD_WALL_Y - 1 + (choices.isEmpty() ? 1.95 : 1.34) + 0.20 * rise + 0.075 * Mth.sin(level.getGameTime() * 0.12F + slot);
-                double z = HubLayout.CARD_WALL_Z - 0.50;
+                var stand=ArcanaPavilion.drawStands().get(slot);
+                double x=stand.projectionX(),z=stand.projectionZ();
+                double y=stand.y()+(choices.isEmpty()?1.15:.70)+.20*rise+.075*Mth.sin(level.getGameTime()*.12F+slot);
                 CARDS[slot].setPos(x, y, z);
                 if (ART[slot] != null) ART[slot].setPos(x, y + 1.16, z);
             }
@@ -122,7 +123,8 @@ final class CardWall {
         style.putString("item_display", "fixed");
         art.load(style);
         art.setId(-art.getId());
-        art.setPos(HubLayout.CARD_WALL_X + 1.5 * (slot - 1) + 0.5, HubLayout.CARD_WALL_Y + 1.5, HubLayout.CARD_WALL_Z - 0.5);
+        var stand=ArcanaPavilion.drawStands().get(slot);
+        art.setPos(stand.projectionX(),stand.y()+1.5,stand.projectionZ());
         level.addEntity(art);
         ART[slot] = art;
     }
@@ -141,7 +143,8 @@ final class CardWall {
         style.putBoolean("shadow", true);
         card.load(style);
         card.setId(-card.getId());
-        card.setPos(HubLayout.CARD_WALL_X + 1.5 * (slot - 1) + 0.5, HubLayout.CARD_WALL_Y + 1, HubLayout.CARD_WALL_Z - 0.65);
+        var stand=ArcanaPavilion.drawStands().get(slot);
+        card.setPos(stand.projectionX(),stand.y()+1,stand.projectionZ());
         level.addEntity(card);
         CARDS[slot] = card;
     }

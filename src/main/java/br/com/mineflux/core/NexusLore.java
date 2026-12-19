@@ -13,9 +13,9 @@ public final class NexusLore {
     }
     public static final List<Site> SITES=List.of(
         new Site("reactor",-1,64,23),
-        new Site("market",0,64,82),
+        new Site("market",NexusMarketDock.X,64,NexusMarketDock.Z-11),
         new Site("workshop",-88,65,10),
-        new Site("archive",-61,65,-63),
+        new Site("archive",-20,64,15),
         new Site("portal",88,64,0),
         new Site("garden",61,64,-63)
     );
