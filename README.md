@@ -2,13 +2,14 @@
 
 ## ⬇️ Baixar a versão jogável
 
-**[Baixar MineFlux 0.34.0 (ZIP com o mod pronto)](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/50511924354/artifacts/17319691082)**
+**[Baixar MineFlux 0.34.0 (.jar pronto)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)** · [Página da versão](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.34.0)
 
-1. Entre na sua conta do GitHub se o download pedir login.
-2. Extraia `mineflux-0.34.0.jar` do ZIP e coloque na pasta `mods` da sua instância **Minecraft 1.21.1 + NeoForge 21.1 + Java 21**. Remova só o JAR antigo do MineFlux.
-3. Abra o jogo pelo seu launcher. Teste primeiro em um mundo novo ou em uma cópia do seu mundo.
+O download é público, sem conta do GitHub. Se preferir navegar pelo site, entre em **Releases → MineFlux 0.34.0 → Assets** e escolha `mineflux-0.34.0.jar`.
 
-Não use **Code → Download ZIP** para instalar: essa opção baixa o código-fonte. [Instruções e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).
+1. Coloque o `.jar` na pasta `mods` da instância **Minecraft 1.21.1 + NeoForge 21.1 + Java 21**. Remova só o JAR antigo do MineFlux.
+2. Abra o jogo pelo launcher. Teste primeiro em um mundo novo ou em uma cópia do seu mundo.
+
+Não use **Code → Download ZIP** nem **Source code**: essas opções baixam o código-fonte. [Instalação e roteiro de teste](docs/PULSO_DA_FERRO_034_QA.md).
 
 ## MineFlux 0.34.0 — Pulso da Ferro
 
