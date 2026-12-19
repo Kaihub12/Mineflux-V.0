@@ -1,3 +1,9 @@
+## 0.31.0 — Cartas em Campo (2026-12-19)
+
+Sétima etapa cumulativa. A revelação, a comparação, o Guia, a orientação dentro da mina e o recibo comunicam etapas distintas: item na coleção, cópia no deck, efeito de base, condição/ativação e estimativa. A troca de poder existente ganhou retorno localizado em vez de parecer ativação silenciosa. O recibo conserva total do servidor, fatores e bônus físico registrado e não inventa atribuição de FC por Arcano.
+
+O cenário automatizado e os limites estão no [roteiro de Arcanos](docs/ARCANOS_031_QA.md). Sem alteração de economia, mapa, regras de deck, dados persistentes ou protocolo. Os testes puros não substituem renderização, teclas, latência e leitura no cliente NeoForge. Nenhum save pessoal foi acessado.
+
 ## 0.30.0 — Retome a Expedição (2026-12-19)
 
 Sexta etapa cumulativa. A retomada usa o estado existente (dimensão, rodada, recibo e acesso às minas) para explicar o próximo passo. Reconectar com rodada interrompida continua encerrando e levando ao Nexus pelo caminho existente, sem bônus físico; agora sincroniza sem abrir o recibo. As aberturas adiadas são vinculadas a ID e fase. O fluxo mantém sugestão, navegação, venda e entrada como operações distintas.

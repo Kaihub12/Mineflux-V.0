@@ -53,6 +53,7 @@ public final class ClientSetup {
     static net.minecraft.network.chat.Component hubKey() { return HUB_KEY.getTranslatedKeyMessage(); }
     static net.minecraft.network.chat.Component menuKey() { return MENU_KEY.getTranslatedKeyMessage(); }
     static net.minecraft.network.chat.Component roundKey() { return ROUND_KEY.getTranslatedKeyMessage(); }
+    static net.minecraft.network.chat.Component cardPowerKey() { return CARD_POWER_KEY.getTranslatedKeyMessage(); }
 
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
@@ -197,7 +198,9 @@ public final class ClientSetup {
     private static void tryPower(Minecraft mc, int action) {
         var state = ClientHandlers.mining;
         var powers = ClientHandlers.powers;
-        if (mc.screen != null || state == null || powers == null || !state.round().active()
+        if (mc.screen != null || !ExtractionScreen.inMines(mc) || mc.player == null || !mc.player.isAlive()
+                || mc.player.isCreative() || mc.player.isSpectator()
+                || state == null || powers == null || !state.round().active()
                 || !state.round().id().equals(powers.round())) return;
         ActivePower power = action == ServerActions.TOOL_POWER ? powers.tool() : powers.card();
         if (power != ActivePower.NONE) {

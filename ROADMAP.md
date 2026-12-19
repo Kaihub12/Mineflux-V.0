@@ -1,3 +1,8 @@
+## Cartas em Campo — 0.31.0 (2026-12-19)
+
+- Aceitar o caminho do Pavilhão à próxima rodada com comparação, ativação real e leitura do recibo, incluindo espaço curto e teclado.
+- Próximos eixos: eliminar impedimentos verificáveis à jornada e amarrar o pacote cumulativo com um roteiro curto. Sem ampliar mapa, preços ou launcher sem evidência ou pedido.
+
 ## Retome a Expedição — 0.30.0 (2026-12-19)
 
 - Conferir login e retorno pelas quatro etapas da rodada, com minimapa ativo e desligado; revisar leitura das runas sem trocar a planta.

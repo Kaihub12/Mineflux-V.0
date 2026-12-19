@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Cartas em Campo (2026-12-19)
+
+Siga [o roteiro de Arcanos](docs/ARCANOS_031_QA.md) em mundo de teste. Compare coletar uma carta e realmente equipar a cópia. Antes de minerar, confira a prévia contra o deck atual, com e sem efeito que dependa da mina ou de uma condição. Na rodada, compare o atalho remapeado, a troca sem custo e a ativação com energia. Venda e confira o fator registrado, sem atribuir à carta uma parte do valor que o recibo não mediu.
+
 ## Próxima tarefa ativa — Retome a Expedição (2026-12-19)
 
 Teste [a retomada](docs/RETOMADA_030_QA.md) sem minimapa em mundo descartável. Saia do servidor no meio de Ferro com minério coletado, volte e confirme a chegada ao Nexus sem recibo forçado; use R para revisar e Doca para vender uma vez. Na Galeria, descubra o que falta para a meta sem perder a mina selecionada. Repita com recibo vendido e com mundo recém-criado. Abra a Oficina, o Guia e o Planejador em situações de atualização para conferir que a retomada não toma o foco.
