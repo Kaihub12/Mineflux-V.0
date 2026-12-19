@@ -1,0 +1,47 @@
+package br.com.mineflux.client;
+
+import br.com.mineflux.core.BloomPulse;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.player.Player;
+import org.joml.Vector3f;
+
+/** Efeitos locais sem displays adicionais, pacotes ou gravação por tick. */
+final class NexusGarden {
+    private static final int[][] SOURCES={
+        {-18,80,30},{17,81,22},{-12,83,12},{12,80,12},{-16,76,47},{16,76,51},
+        {-17,87,-6},{17,84,5},{-54,89,-56},{-17,95,-64},{18,78,-53},
+        {-75,83,45},{86,89,52},{-35,69,69}
+    };
+    private static final DustParticleOptions LILAC=new DustParticleOptions(new Vector3f(.84f,.45f,1f),.87f);
+    private static final DustParticleOptions HONEY=new DustParticleOptions(new Vector3f(1f,.82f,.41f),.72f);
+
+    static void tick(ClientLevel level,Player player,int intensity,double phase) {
+        if(intensity<=0) return;
+        if(player.distanceToSqr(.5,65,22)<28*28) {
+            BloomPulse.draw(phase,intensity,(x,y,z,gold)->{
+                if(level.isEmptyBlock(net.minecraft.core.BlockPos.containing(x,y,z)))
+                    level.addParticle(gold?HONEY:LILAC,x,y,z,0,.02,0);
+            });
+        }
+        long tick=level.getGameTime();
+        int stride=intensity==1?8:intensity==2?4:2;
+        if(tick%stride!=0) return;
+        var random=level.random;
+        int start=random.nextInt(SOURCES.length);
+        for(int i=0;i<SOURCES.length;i++) {
+            int[] p=SOURCES[(start+i)%SOURCES.length];
+            if(player.distanceToSqr(p[0],p[1],p[2])>30*30) continue;
+            double x=p[0]+random.nextDouble()*10-5, z=p[2]+random.nextDouble()*10-5;
+            boolean leaf=(tick/stride)%2==0;
+            double y=p[1]-(leaf?3:8)+random.nextDouble()*2;
+            if(!level.isEmptyBlock(net.minecraft.core.BlockPos.containing(x,y,z))) continue;
+            if(leaf) level.addParticle(ParticleTypes.CHERRY_LEAVES,x,y,z,0,0,0);
+            else level.addParticle(ParticleTypes.END_ROD,x,y,z,.01,.025,0);
+            return;
+        }
+    }
+
+    private NexusGarden(){}
+}
