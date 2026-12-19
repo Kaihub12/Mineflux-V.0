@@ -41,7 +41,19 @@ final class NexusInteractions {
             case TRAINING, TRAINING_CONTROL -> {return false;}
             case NAVIGATION -> PacketDistributor.sendToPlayer(player,new Network.OpenMenu(HubLayout.Role.GUIDE.ordinal()));
         }
-        player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),SoundSource.PLAYERS,.25F,1.15F);
+        br.com.mineflux.registry.ServiceBlock.engage(player.serverLevel(),s.x(),s.y(),s.z());
+        var sound=switch(s.kind()){
+            case SELL -> SoundEvents.ITEM_PICKUP;
+            case BAG -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+            case RECEIPT,ALBUM,ARCANA -> SoundEvents.BOOK_PAGE_TURN;
+            case BALANCE -> SoundEvents.EXPERIENCE_ORB_PICKUP;
+            case WORKSHOP -> s.index()==0?SoundEvents.ANVIL_USE:SoundEvents.PISTON_EXTEND;
+            case GEAR -> SoundEvents.ITEM_FRAME_ADD_ITEM;
+            case NAVIGATION -> SoundEvents.LODESTONE_COMPASS_LOCK;
+            case PORTAL -> SoundEvents.END_PORTAL_FRAME_FILL;
+            default -> SoundEvents.AMETHYST_BLOCK_CHIME;
+        };
+        player.playNotifySound(sound,SoundSource.PLAYERS,s.kind()==NexusStations.Kind.WORKSHOP?.17F:.30F,1.12F);
         return true;
     }
     private static Component mineName(MineLayout.Mine mine){

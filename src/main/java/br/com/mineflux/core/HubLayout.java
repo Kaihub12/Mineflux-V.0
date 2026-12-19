@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=35, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
+    public static final int VERSION=36, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
     public record GearDisplay(Gear gear,int x,int y,int z){}
@@ -41,7 +41,18 @@ public final class HubLayout {
     public static int cardStandSlot(int x,int y,int z){return ArcanaPavilion.drawSlot(x,y,z);}
     /** Mesma geometria para o jogo e o exportador offline; estados vanilla normalizados. */
     public static void build(Sink s){
-        buildGeometry((x,y,z,b)->s.set(x,y,z,NexusMaterials.at(x,y,z,b)));
+        compose(s,true);
+    }
+
+    private static void compose(Sink s, boolean materials) {
+        var garden = new NexusBloom();
+        buildGeometry((x,y,z,b)->{
+            String material=NexusMaterials.at(x,y,z,b);
+            garden.observe(x,y,z,material);
+            s.set(x,y,z,materials?garden.paving(x,y,z,material):b);
+        });
+        garden.build(s);
+        if(materials) NexusDevices.build(s);
     }
     // Os geradores puros misturam nomes vanilla curtos e IDs próprios completos.
     // O prefixo deve ser aplicado uma única vez, inclusive antes da paleta.
@@ -75,7 +86,7 @@ public final class HubLayout {
     }
     public static int validate(){
         Map<NexusCandidate.P,String> world=new HashMap<>();
-        buildGeometry((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.startsWith("minecraft:")?b.substring("minecraft:".length()):b);});
+        compose((x,y,z,b)->{var p=new NexusCandidate.P(x,y,z);if(b.equals("minecraft:air"))world.remove(p);else world.put(p,b.startsWith("minecraft:")?b.substring("minecraft:".length()):b);},false);
         if(world.keySet().stream().anyMatch(p->Math.abs(p.x())>HALF||Math.abs(p.z())>HALF||p.y()<0||p.y()>=256))throw new IllegalStateException("Bloco fora do Nexus");
         int count=NexusConnections.validate(world);NexusFoundations.validate(world);
         DimensionalGallery.validate(world);NexusArrival.validate(world);

@@ -63,6 +63,13 @@ public final class ModContent {
         block("flux_market_trim", 0);
         block("flux_sanctuary_trim", 0);
         block("flux_garden_stone", 0);
+        for(String id:br.com.mineflux.core.NexusDevices.IDS) {
+            var props=BlockBehaviour.Properties.of().strength(4F,12F).sound(SoundType.METAL).noOcclusion();
+            boolean mobile=br.com.mineflux.core.NexusDevices.moving(id);
+            DeferredBlock<Block> device=BLOCKS.register(id,()->mobile?new ServiceBlock(props):new Block(props));
+            ITEMS.registerSimpleBlockItem(device);
+            HUB_BLOCKS.add(device);
+        }
     }
 
     public static final Supplier<EntityType<HubNpc>> HUB_NPC = ENTITIES.register("hub_npc",

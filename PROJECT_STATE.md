@@ -1,3 +1,7 @@
+## 0.35.0-garden.2 · Nexus florido (19/12/2026)
+
+Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.
+
 ## 0.35.0 — Interface em Foco (2026-12-19)
 
 A preferência PT-BR/EN é persistida no cliente, independente do mundo, do servidor e de `options.txt`. O catálogo local complementa as chaves MineFlux dos Components do cliente, sem reescrever a linguagem global. Os avisos de carta no treino, pavilhão e revelação usam chaves traduzíveis; nomes antigos gravados em displays já existentes não são reescritos por esta atualização.
