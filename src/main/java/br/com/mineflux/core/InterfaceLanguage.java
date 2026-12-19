@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
+import java.text.DecimalFormatSymbols;
 
 /** Preferência da instalação cliente; não vem de options.txt, mundo ou servidor. */
 public enum InterfaceLanguage {
@@ -33,6 +34,11 @@ public enum InterfaceLanguage {
             }
         } finally { Files.deleteIfExists(temp); }
     }
+    /** Só altera o separador decimal da abreviação neutra. O núcleo econômico permanece intacto. */
+    public static String shortValue(double value, Locale locale) {
+        return Economy.abbreviated(value).replace('.', DecimalFormatSymbols.getInstance(locale).getDecimalSeparator());
+    }
+
     /** Chaves do próprio MineFlux, inclusive a categoria especial de atalhos. */
     public static boolean owns(String key) {
         return key.startsWith("mineflux.") || key.contains(".mineflux.") || key.equals("key.categories.mineflux");

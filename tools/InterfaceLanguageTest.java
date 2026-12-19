@@ -27,6 +27,9 @@ public final class InterfaceLanguageTest {
             ok(Files.readString(a).strip().equals("pt_br"));
             ok(NumberFormat.getIntegerInstance(InterfaceLanguage.PT_BR.locale).format(1500).equals("1.500"));
             ok(NumberFormat.getIntegerInstance(InterfaceLanguage.EN_US.locale).format(1500).equals("1,500"));
+            ok(InterfaceLanguage.shortValue(1250, InterfaceLanguage.PT_BR.locale).equals("1,25K"));
+            ok(InterfaceLanguage.shortValue(1250, InterfaceLanguage.EN_US.locale).equals("1.25K"));
+            ok(InterfaceLanguage.shortValue(1e100, InterfaceLanguage.PT_BR.locale).equals("1,00e+100"));
             ok(Locale.getDefault().equals(vanillaLocale));
             for (String key : List.of("gui.mineflux.done","block.mineflux.ore","key.categories.mineflux","msg.mineflux.return","mineflux.example"))
                 ok(InterfaceLanguage.owns(key));

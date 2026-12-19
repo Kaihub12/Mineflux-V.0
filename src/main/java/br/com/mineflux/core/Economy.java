@@ -74,20 +74,15 @@ public final class Economy {
     }
 
     public static String abbreviated(double value) {
-        return abbreviated(value, java.util.Locale.ROOT);
-    }
-
-    /** Formata só a apresentação; não altera o valor nem o cálculo da economia. */
-    public static String abbreviated(double value, java.util.Locale locale) {
         if (!Double.isFinite(value)) return value > 0 ? "∞" : "0";
         double original=value;
         double abs=Math.abs(value);
         String[] suffix={"","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"};
         int unit=0;
         while(abs>=1000 && unit<suffix.length-1){value/=1000;abs/=1000;unit++;}
-        if(unit==0) return String.format(locale,"%.0f",value);
-        if(abs>=1000)return String.format(locale,"%.2e",original);
-        return String.format(locale,abs>=100?"%.0f%s":abs>=10?"%.1f%s":"%.2f%s",value,suffix[unit]);
+        if(unit==0) return String.format(java.util.Locale.ROOT,"%.0f",value);
+        if(abs>=1000)return String.format(java.util.Locale.ROOT,"%.2e",original);
+        return String.format(java.util.Locale.ROOT,abs>=100?"%.0f%s":abs>=10?"%.1f%s":"%.2f%s",value,suffix[unit]);
     }
 
     private Economy() {}
