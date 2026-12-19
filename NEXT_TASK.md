@@ -1,3 +1,7 @@
+## Próxima tarefa ativa — Da Doca à Próxima Mina (2026-12-19)
+
+Pise num portal com venda pendente; confira que o recibo não reabre continuamente. Venda na Doca, abra o Guia, marque a Galeria e chegue à faixa de aproximação da próxima mina. Compare textos quando faltarem FC, nível, ambos ou nenhum. Desbloqueie pelo Operador, confira o saldo e entre pela passagem ou pelo botão separado. Volte com a mina já aberta: não deve pagar de novo. Repita com um recibo de outra mina e com os custos definidos pelo servidor.
+
 ## Próxima tarefa ativa — Escolhas da Oficina (2026-12-19)
 
 Em mundo novo, venda a primeira coleta e compare o ganho de espaço da mochila com o custo. Sem gastar, marque a Oficina no Guia, compare o que está equipado com uma alternativa e cancele. No Curador, compare um Arcano e uma build; cancele e confirme o mesmo saldo e equipamento. Aplique uma opção válida, entre em nova rodada e compare o efeito observado. Repita com build antiga em uma cópia e confira a leitura das telas com mouse, teclado e escala de interface pequena.

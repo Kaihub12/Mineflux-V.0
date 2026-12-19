@@ -118,6 +118,10 @@ public class HubNpc extends PathfinderMob {
             } else if (role() == HubLayout.Role.PROGRESSION) {
                 ProgressionService.showFromNpc(serverPlayer, true);
             } else {
+                if (role() == HubLayout.Role.OPERATOR) {
+                    br.com.mineflux.player.Profile.sync(serverPlayer);
+                    MineManager.show(serverPlayer, false);
+                }
                 PacketDistributor.sendToPlayer(serverPlayer, new Network.OpenMenu(role().ordinal()));
             }
         }

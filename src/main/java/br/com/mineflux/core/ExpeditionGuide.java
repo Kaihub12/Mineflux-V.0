@@ -1,6 +1,7 @@
 package br.com.mineflux.core;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Próxima orientação do Guia: não trava etapas e não lê nem grava um perfil. */
 public final class ExpeditionGuide {
@@ -36,6 +37,13 @@ public final class ExpeditionGuide {
         return current!=null&&current.target()==target?null:new Preparation(shownReceiptId,target);
     }
 
+    /** Objetivo alcançável; uma mina que ainda pode ser liberada não é apresentada como aberta. */
+    public static Optional<MineAccessPlan.Entry> galleryRecommendation(MineAccessPlan plan){
+        if(plan==null||plan.pendingSale())return Optional.empty();
+        return plan.next().filter(entry->entry.readyToEnter()||(!entry.activeRound()&&entry.canUnlock()))
+                .or(plan::highestReady);
+    }
+
     private static final Guidance SYNC = new Guidance(Route.SYNC,Destination.NONE,Action.NONE,null);
 
     /** O minimapa precisa só do destino; não monta um novo passo ou waypoint a cada quadro. */
@@ -61,6 +69,10 @@ public final class ExpeditionGuide {
     }
 
     public static Guidance resolve(Place place,MiningRound round,int x,int z,Preparation selected) {
+        return resolve(place,round,x,z,selected,null);
+    }
+
+    public static Guidance resolve(Place place,MiningRound round,int x,int z,Preparation selected,MineLayout.Mine galleryMine) {
         if(place==Place.OTHER){
             var spawn=HubLayout.SPAWN;
             return new Guidance(Route.ENTER_HUB,Destination.NEXUS,Action.ENTER_HUB,new NexusPlan.Node(spawn.x(),spawn.z()));
@@ -80,7 +92,8 @@ public final class ExpeditionGuide {
                 default -> Route.AFTER_SALE;
             };
             var marker=validPreparation(place,round,selected);
-            var goal=marker==null?null:NexusNavigation.route(marker.target()).getLast();
+            var goal=marker==null?null:destination==Destination.TERMINAL&&galleryMine!=null
+                    ?NexusNavigation.galleryRoute(galleryMine).approach():NexusNavigation.route(marker.target()).getLast();
             return new Guidance(route,destination,Action.OPEN_RECEIPT,goal);
         }
         return iron(x,z);

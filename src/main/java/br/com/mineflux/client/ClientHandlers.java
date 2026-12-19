@@ -112,7 +112,9 @@ public final class ClientHandlers {
     }
 
     public static void openMenu(int role) {
-        Minecraft.getInstance().setScreen(new MenuScreen(HubLayout.Role.byId(role)));
+        var target=HubLayout.Role.byId(role);
+        Minecraft.getInstance().setScreen(target==HubLayout.Role.OPERATOR
+                ?new MinePlannerScreen():new MenuScreen(target));
     }
 
     private ClientHandlers() {}

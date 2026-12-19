@@ -1,0 +1,13 @@
+# Venda, investimento e próxima mina: roteiro de aceite 0.28
+
+`tools/NextMineJourneyTest.java` combina rodada, coleta, XP, recibo, orientação e as regras de acesso, com custos sintéticos fornecidos pela configuração. Prova que concluir uma rodada não equivale a vender, que nível e dinheiro são requisitos distintos, que consultar não desbloqueia e que a venda de Fluxo não inventa outro destino. A fixture não abre Minecraft nem executa cliques, porte de inventário, rede ou persistência de perfil.
+
+## No cliente, use um mundo novo e depois uma cópia
+
+1. Entre no Ferro, colete e conclua. Na volta, com recibo ainda pendente, marque a Doca; confirmar o destino não vende. Tente entrar em outro portal, inclusive um já aberto numa cópia avançada: a venda bloqueia a entrada e aponta para a pendência. Fique parado sobre a faixa para conferir que o aviso não se repete continuamente. Saia e reentre na faixa.
+2. Venda. O recibo deve mostrar Cristal como próximo marco, sem empurrar o jogador para lá. Compare a opção de repetir Ferro com ir à Galeria. No Operador, confira três estados separados: faltam nível e FC; falta apenas nível apesar de saldo suficiente; falta apenas saldo apesar do nível. Abra uma tela com recibo antigo, depois confirme nova venda/rodada: o clique antigo não deve ser usado como novo replay ou deslocamento.
+3. Com uma cópia de configuração, ajuste Cristal para 1.739 FC. Escolha uma melhoria que deixe exatamente 1 FC faltando e compare a tela com o saldo real. No exato custo ou acima, a interface deve oferecer confirmar liberação; só aproximar-se do portal, consultar ou ir à Galeria não deve comprar. Após confirmar, gaste o saldo restante e confirme que Cristal segue aberto. Teste outra cópia com custo 0: entrar ainda exige o nível; não aparece cobrança nem compra.
+4. Na cópia avançada, venda uma rodada da Cósmica e confira Fluxo com o custo vigente da configuração, inclusive com Cristal já aberta. Verifique o aviso com inventário físico cheio num portal cujo acesso já está liberado. Venda uma rodada do Fluxo: não deve aparecer uma mina inventada nem retorno automático para Ferro.
+5. Repita os passos de ida à Galeria e retorno à Doca com teclado e mouse, GUI pequena e português/inglês. Observe alcance do Operador, ordem das mensagens, legibilidade e que o marcador do minimapa não muda o saldo nem substitui o caminho. Teste reconexão só numa cópia; confirme o mesmo saldo e quais minas continuam abertas.
+
+Esses pontos manuais dependem de Minecraft/NeoForge em execução; a prova Java não valida renderização, sincronização ou carregamento de save pessoal.

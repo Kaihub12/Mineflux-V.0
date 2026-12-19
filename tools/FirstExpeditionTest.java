@@ -6,6 +6,7 @@ import br.com.mineflux.core.ExpeditionGuide.Place;
 import br.com.mineflux.core.ExpeditionGuide.Route;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.NexusNavigation;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
@@ -76,6 +77,7 @@ public final class FirstExpeditionTest {
         check(prompt.visible()==Step.COMPLETE,"guia curto, sem repetir a mesma dica");
         checkGuide(live,pending,sold,other);
         checkPreparation(live,pending,sold,other);
+        checkPortalPlan(live,pending,sold);
         System.out.println("Primeira expedição: "+checks+" verificações aprovadas.");
     }
 
@@ -154,6 +156,29 @@ public final class FirstExpeditionTest {
         check(ExpeditionGuide.resolve(Place.HUB,sold,43,37,mark).route()==Route.PREPARE_CURATOR,"altera marca para comparar Arcanos");
         mark=ExpeditionGuide.togglePreparation(Place.HUB,other,mark,other.id(),NexusNavigation.Target.TERMINAL);
         check(ExpeditionGuide.resolve(Place.HUB,other,43,37,mark).route()==Route.PREPARE_TERMINAL,"marca Galeria em outra venda");
+    }
+
+    private static void checkPortalPlan(MiningRound live,MiningRound pending,MiningRound sold){
+        int crystalLevel=ProgressionCatalog.requiredLevelMine(Mine.CRYSTAL.ordinal());
+        var costs=java.util.Arrays.stream(Mine.values()).map(mine->mine==Mine.CRYSTAL?1739L:mine.unlockCost).toList();
+        check(ExpeditionGuide.galleryRecommendation(null).isEmpty(),"sem custos sincronizados não há sinal de portal");
+        check(ExpeditionGuide.galleryRecommendation(MineAccessPlan.of(1,0,50,pending,costs)).isEmpty()
+                &&ExpeditionGuide.galleryRecommendation(MineAccessPlan.of(1,0,50,live,costs)).isEmpty(),"venda/rodada barra sugestão");
+        var iron=ExpeditionGuide.galleryRecommendation(MineAccessPlan.of(1,0,42,sold,costs)).orElseThrow();
+        check(iron.mine()==Mine.IRON&&iron.readyToEnter(),"sem requisito do próximo, aponta ao último que está acessível");
+        int fluxLevel=ProgressionCatalog.requiredLevelMine(Mine.FLUX.ordinal());
+        var flux=ExpeditionGuide.galleryRecommendation(MineAccessPlan.of(fluxLevel,1<<Mine.FLUX.ordinal(),0,sold,costs)).orElseThrow();
+        check(flux.mine()==Mine.FLUX&&flux.readyToEnter(),"respeita desbloqueio avançado após repetir Ferro");
+        var affordable=ExpeditionGuide.galleryRecommendation(MineAccessPlan.of(crystalLevel,0,1739,sold,costs)).orElseThrow();
+        check(affordable.mine()==Mine.CRYSTAL&&affordable.canUnlock()&&!affordable.readyToEnter(),"FC suficientes não abrem automaticamente");
+        var purchased=ExpeditionGuide.galleryRecommendation(MineAccessPlan.of(crystalLevel,1<<Mine.CRYSTAL.ordinal(),0,sold,costs)).orElseThrow();
+        check(purchased.mine()==Mine.CRYSTAL&&purchased.readyToEnter(),"o próximo já liberado pode aparecer sem saldo");
+        var prepared=ExpeditionGuide.togglePreparation(Place.HUB,sold,null,sold.id(),NexusNavigation.Target.TERMINAL);
+        var marked=ExpeditionGuide.resolve(Place.HUB,sold,43,37,prepared,purchased.mine());
+        check(marked.destination()==Destination.TERMINAL&&marked.waypoint().equals(NexusNavigation.galleryRoute(Mine.CRYSTAL).approach())
+                &&marked.action()==Action.OPEN_RECEIPT,"marca refine o ponto sem solicitar entrada");
+        var neutral=ExpeditionGuide.resolve(Place.HUB,sold,43,37,null,purchased.mine());
+        check(neutral.destination()==Destination.NONE&&neutral.waypoint()==null,"sem optar pela Galeria continua neutro");
     }
 
 }

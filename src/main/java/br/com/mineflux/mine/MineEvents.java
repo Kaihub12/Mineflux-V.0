@@ -2,6 +2,7 @@ package br.com.mineflux.mine;
 
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
+import br.com.mineflux.core.MineAdmission;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.player.Profile;
 import br.com.mineflux.core.Economy;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /** Portais, proteção das câmaras, coleta virtual e resgate. */
 public final class MineEvents {
     private static final java.util.Set<java.util.UUID> NOTIFYING = new java.util.HashSet<>();
+    private static final Map<ServerPlayer, MineAdmission.PortalContact> PORTAL_CONTACT = new java.util.WeakHashMap<>();
 
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
@@ -63,18 +65,22 @@ public final class MineEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MineManager.tick(player);
         FrenzyService.tick(player);
-        if (player.isSpectator() || player.tickCount % 5 != 0) return;
+        if (player.isSpectator()) {
+            PORTAL_CONTACT.remove(player);
+            return;
+        }
+        if (player.tickCount % 5 != 0) return;
         BlockPos pos = player.blockPosition();
         if (HubManager.inHub(player)) {
-            MineLayout.Mine portal = MineLayout.hubPortal(pos.getX(), pos.getY(), pos.getZ());
-            Profile profile = Profile.of(player);
-            if (portal != null && (player.tickCount % 40 == 0
-                    || (!profile.round().pending() && MiningConfig.unlocked(portal, profile.unlocked())
-                    && profile.progression().level()>=ProgressionCatalog.requiredLevelMine(portal.ordinal())))) {
-                MineManager.enter(player, portal);
-            }
+            var portal = MineLayout.hubPortal(pos.getX(), pos.getY(), pos.getZ());
+            if (portal == null || player.isCreative()) PORTAL_CONTACT.remove(player);
+            else MineManager.enterFromPortal(player, portal, PORTAL_CONTACT.computeIfAbsent(
+                    player, ignored -> new MineAdmission.PortalContact()));
             if (HubManager.inHub(player)) portalParticles(player);
-        } else if (MineManager.inMines(player)) {
+            return;
+        }
+        PORTAL_CONTACT.remove(player);
+        if (MineManager.inMines(player)) {
             MineManager.Chamber chamber = MineManager.chamber(player);
             if (chamber != null && MineLayout.onExit(chamber.mine(), pos.getX() - chamber.offset(), pos.getY(), pos.getZ())) {
                 MineManager.finishExit(player);
@@ -347,8 +353,9 @@ public final class MineEvents {
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && Profile.of(player).round().active()) {
-            MineManager.finish(player, false);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PORTAL_CONTACT.remove(player);
+            if (Profile.of(player).round().active()) MineManager.finish(player, false);
         }
     }
 

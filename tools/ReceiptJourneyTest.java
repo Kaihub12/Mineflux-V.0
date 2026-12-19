@@ -1,10 +1,12 @@
 import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.FerroUnstableVein;
+import br.com.mineflux.core.MineAccessPlan.Status;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ReceiptJourney;
 import br.com.mineflux.core.ReceiptJourney.Destination;
+import java.util.List;
 import java.util.Map;
 
 /** Usa o mesmo recibo de produção do servidor, com relógio e produção determinísticos. */
@@ -53,7 +55,41 @@ public final class ReceiptJourneyTest {
         require(ReceiptJourney.destination(sold,true,level,0,price,price)==Destination.CRYSTAL_GALLERY
                 &&ReceiptJourney.destination(sold,true,level,1<<Mine.CRYSTAL.ordinal(),0,price)==Destination.CRYSTAL_GALLERY,
                 "a próxima opção é Galeria do Cristal, nunca compra automática");
-        System.out.println("Fechamento: coleta intacta por atalho/saída/tempo, bônus da Veia, confirmação e recibo validados.");
+        List<Long> costs = java.util.Arrays.stream(Mine.values())
+                .map(mine -> mine == Mine.CRYSTAL ? price : mine.unlockCost).toList();
+        require(ReceiptJourney.postSalePlan(pending, true, level, 0, price, costs).isEmpty()
+                && ReceiptJourney.postSalePlan(sold, false, level, 0, price, costs).isEmpty()
+                && ReceiptJourney.postSalePlan(sold, true, level, 0, price, List.of()).isEmpty(),
+                "o plano exige venda, localização e tabela sincronizada");
+        var blocked = ReceiptJourney.postSalePlan(sold, true, level - 1, 0, price - 1, costs)
+                .orElseThrow().next().orElseThrow();
+        require(blocked.mine() == Mine.CRYSTAL && blocked.status() == Status.NEED_BOTH && blocked.requiredLevel() == level
+                && blocked.levelsMissing() == 1 && blocked.unlockCost() == price && blocked.coinsMissing() == 1,
+                "recibo pago usa o saldo atual sem somar o pagamento pela segunda vez");
+        var eligible = ReceiptJourney.postSalePlan(sold, true, level, 0, price, costs).orElseThrow().next().orElseThrow();
+        require(eligible.canUnlock() && !eligible.readyToEnter(), "saldo exato permite obter acesso, não entrar");
+        var open = ReceiptJourney.postSalePlan(sold, true, level, 1 << Mine.CRYSTAL.ordinal(), 0, costs)
+                .orElseThrow().next().orElseThrow();
+        require(open.readyToEnter() && !open.canUnlock(), "acesso já comprado segue válido com saldo zero");
+        require(ReceiptJourney.postSalePlan(soldAt(Mine.CRYSTAL), true, level, 0, 0, costs)
+                .orElseThrow().next().orElseThrow().mine() == Mine.MAGMA, "a sugestão segue a mina do recibo, não é só Ferro");
+        require(ReceiptJourney.postSalePlan(soldAt(Mine.FLUX), true, level, 0, 0, costs)
+                .orElseThrow().next().isEmpty(), "depois de Fluxo não há próxima mina inventada");
+        require(ReceiptJourney.navigationMatches(pending, pending, true)
+                && !ReceiptJourney.navigationMatches(pending, sold, true)
+                && !ReceiptJourney.navigationMatches(sold, sold, false)
+                && !ReceiptJourney.navigationMatches(sold, other, true), "atalho deixa de valer ao mudar ID, fase ou dimensão");
+        require(ReceiptJourney.replayMatches(sold, sold, true)
+                && !ReceiptJourney.replayMatches(pending, pending, true)
+                && !ReceiptJourney.replayMatches(MiningRound.EMPTY, MiningRound.EMPTY, true),
+                "repetir não abre nova rodada durante pendência ou sem histórico");
+        System.out.println("Fechamento: coleta e bônus preservados; plano sincronizado, Galeria e repetição validados.");
     }
+    private static MiningRound soldAt(Mine mine) {
+        var live = new MiningRound("vendida-" + mine, mine.ordinal(), 0, 60_000, 20, 1, 1,
+                Map.of("minecraft:raw_iron", 7), -1, 0, false, "", 0);
+        return live.finish(30_000, Economy.PRICES).sell(live.id());
+    }
+
     private static void require(boolean okay,String label){if(!okay)throw new AssertionError(label);}
 }

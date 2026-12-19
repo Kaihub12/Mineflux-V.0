@@ -1,3 +1,7 @@
+## MineFlux 0.28.0 — Da Doca à Próxima Mina
+
+Depois de vender, veja a próxima mina, o nível e o saldo que ainda faltam. Planeje o caminho no Guia ou escolha repetir uma expedição. Só uma ação explícita de desbloqueio pode gastar FluxCoins. Minecraft 1.21.1, NeoForge 21.1 e Java 21. Teste primeiro em um mundo novo ou em uma cópia.
+
 ## MineFlux 0.27.0 — Escolhas da Oficina
 
 Após vender, compare o espaço da mochila antes de gastar. No Nexus, escolha para onde ir e consulte as opções de equipamento, Arcanos e builds sem aplicá-las por engano. Minecraft 1.21.1, NeoForge 21.1 e Java 21. No multiplayer, atualize cliente e servidor juntos. Teste primeiro em um mundo novo ou em uma cópia.

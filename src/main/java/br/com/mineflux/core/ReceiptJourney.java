@@ -1,5 +1,8 @@
 package br.com.mineflux.core;
 
+import java.util.List;
+import java.util.Optional;
+
 /** Decisões da tela de recibo; o servidor continua sendo a autoridade sobre a transação. */
 public final class ReceiptJourney {
     public enum Destination { DOCK, CRYSTAL_GALLERY, GALLERY }
@@ -12,6 +15,27 @@ public final class ReceiptJourney {
             if (goal.readyToEnter() || goal.readyToUnlock()) return Destination.CRYSTAL_GALLERY;
         }
         return Destination.GALLERY;
+    }
+
+    /** Orienta pelo saldo já sincronizado, nunca soma uma coleta ainda pendente. */
+    public static Optional<MineAccessPlan> postSalePlan(MiningRound shown, boolean inHub, int level, int unlocked,
+                                                        long coins, List<Long> unlockCosts) {
+        if (!inHub || shown == null || !shown.exists() || shown.active() || !shown.sold() || shown.payout() <= 0
+                || unlockCosts == null || unlockCosts.size() != MineLayout.Mine.values().length)
+            return Optional.empty();
+        return Optional.of(MineAccessPlan.of(level, unlocked, coins, shown, unlockCosts));
+    }
+
+    /** Mesma tela e mesma fase; uma proposta antiga de ir à Doca não navega após a venda. */
+    public static boolean navigationMatches(MiningRound shown, MiningRound current, boolean inHub) {
+        return inHub && shown != null && current != null && !shown.active() && !current.active()
+                && shown.id().equals(current.id()) && shown.sold() == current.sold()
+                && shown.pending() == current.pending();
+    }
+
+    /** O atalho repetirá a própria mina do recibo, nunca o destino recomendado. */
+    public static boolean replayMatches(MiningRound shown, MiningRound current, boolean inHub) {
+        return navigationMatches(shown, current, inHub) && shown.exists() && !shown.pending();
     }
 
     /** O botão não deve escolher um recibo diferente se a sincronização mudou o que está em memória. */
