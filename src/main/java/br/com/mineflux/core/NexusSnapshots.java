@@ -15,6 +15,7 @@ public final class NexusSnapshots {
     private static final String SHA31="b1eb5849683cebdacf3dcf1301dfa620d84a28559832947def989da5000fc999";
     private static final String SHA32="d8b3ff4ae0f1693812cb165e606e3c433f7829a6f073588e2c269e8222a294e8";
     private static final String SHA33="b8ccfb153bab8548bba7bb7512246d380bb0c443cf274a392e141fe49eba6bea";
+    private static final String SHA36="2730fbe6d720cc01d44f3ed8f1a19b90db81df0e14f0209c7b85c68121581453";
     private static final String SHA35="28229b2d63883e59d6fe68b5e9c6e0a7933e2bc211b3ca8140f377860b94b41a";
     private static final String SHA34="7934c3d4f3e3726ba3b4670c6129752c1e4147e38c29f8c0f8ba52843f7bf2d6";
     @FunctionalInterface public interface Delta { void change(int x,int y,int z,String before,String after); }
@@ -24,6 +25,7 @@ public final class NexusSnapshots {
     private static final class V31 { static final Grid GRID=load(31,SHA31); }
     private static final class V32 { static final Grid GRID=load(32,SHA32); }
     private static final class V33 { static final Grid GRID=load(33,SHA33); }
+    private static final class V36 { static final Grid GRID=load(36,SHA36); }
     private static final class V35 { static final Grid GRID=load(35,SHA35); }
     private static final class V34 { static final Grid GRID=load(34,SHA34); }
     private static Grid snapshot(int version){
@@ -35,6 +37,7 @@ public final class NexusSnapshots {
             case 33 -> V33.GRID;
             case 34 -> V34.GRID;
             case 35 -> V35.GRID;
+            case 36 -> V36.GRID;
             default -> throw new IllegalArgumentException("Versão sem retrato do Nexus: "+version);
         };
     }

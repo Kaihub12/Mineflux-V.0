@@ -1,3 +1,10 @@
+## 0.36.0-living.1 · The Living Nexus (19/12/2026)
+
+- Árvore da Vida na chegada, silhuetas por distrito, portais com amostras de campo e novos detalhes de serviço.
+- Um único cubo âmbar na árvore nova; ambiente local usa os limites e a opção de movimento reduzido.
+- Placas de história com formas distintas. Preservados textos e gatilhos de estações, preços, progressão, minas e protocolo.
+- Migração do Nexus para layout 37, com máscara exata do Garden 2 (36). Comparação na mesma câmera a partir do gerador.
+
 ## 0.35.0-garden.2 · Nexus florido (19/12/2026)
 
 Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.

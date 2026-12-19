@@ -86,3 +86,44 @@ def plan_svg(root,data,name):
     assert len(markers)==len(FOCUS),'Âncoras de navegação duplicadas ou ausentes'
     return (f'<svg role="img" aria-label="Piso do HUB; norte no alto" viewBox="0 0 {width} {width}" style="image-rendering:pixelated"><image href="planta-{name}.png" width="{width}" height="{width}"/>'+
             ''.join(markers)+'</svg>')
+
+def spawn_camera(world,data,root,name,yaw=0.0,tilt=15.0,eye=None):
+    """Traça o primeiro voxel visível da câmera fixa; não simula o cliente Minecraft."""
+    from math import floor, inf, radians, sin, cos, tan
+    w,h=512,288
+    _,sx,sy,sz=next(m for m in data["markers"] if m[0].lower()=="spawn")
+    ex,ey,ez=eye if eye is not None else (sx+.5,sy+1.62,sz+.5)
+    # O spawn usa yaw 180 (norte); inclinação fixa revela a silhueta alta sem mover o jogador.
+    pitch,heading=radians(tilt),radians(yaw)
+    right=(cos(heading),0,sin(heading))
+    forward=(sin(heading)*cos(pitch),sin(pitch),-cos(heading)*cos(pitch))
+    up=(-sin(heading)*sin(pitch),cos(pitch),cos(heading)*sin(pitch))
+    spread=tan(radians(49))
+    custom=data.get("materialColors",{})
+    palette={s:tone(s,custom) for s in data["palette"]}
+    pix=bytearray(bytes(BG)*(w*h))
+    for v in range(h):
+        dy=(1-(2*v+1)/h)*spread*h/w
+        for u in range(w):
+            dx=(2*u+1)/w*spread
+            direction=tuple(f+dx*r+dy*t for f,r,t in zip(forward,right,up))
+            steps=[1 if d>0 else -1 for d in direction]
+            delta=[abs(1/d) if d!=0 else inf for d in direction]
+            point=[floor(ex),floor(ey),floor(ez)]
+            times=[((p+(1 if d>0 else 0))-e)/d if d!=0 else inf
+                   for p,d,e in zip(point,direction,(ex,ey,ez))]
+            travelled=0
+            face=2
+            while travelled<=94:
+                state=world.get(tuple(point))
+                if state:
+                    shade=(.78,1.0,.89)[face]*(1-.34*min(1,travelled/94))
+                    rgb=palette.get(state,(138,147,152))
+                    i=3*(v*w+u)
+                    pix[i:i+3]=bytes(int(c*shade) for c in rgb)
+                    break
+                face=0 if times[0]<times[1] and times[0]<times[2] else 1 if times[1]<times[2] else 2
+                travelled=times[face]
+                point[face]+=steps[face]
+                times[face]+=delta[face]
+    write_png(root/f'spawn-{name}.png',w,h,pix)

@@ -1043,7 +1043,7 @@ public class CoreTest {
         int reachable=HubLayout.validate();
         check(W.values().stream().noneMatch(s->s.contains("copper")),"Nexus sem cobre");
         for(var site:br.com.mineflux.core.NexusLore.SITES){
-            check(at(site.x(),site.y(),site.z()).equals("mineflux:flux_rune_tile"),"runa de lore "+site.id());
+            check(at(site.x(),site.y(),site.z()).equals("mineflux:district_seal_"+site.id()),"brasão de lore "+site.id());
             check(br.com.mineflux.core.NexusLore.at(site.x(),site.y(),site.z())==site,"identidade da runa");
         }
         check(W.values().stream().anyMatch(s->s.equals("mineflux:flux_steel_tiles")),"piso próprio");
@@ -1105,8 +1105,8 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==36&&MineLayout.VERSION==9,"versões de layout 0.24");
-        for(int version:new int[]{29,30,31,32,33,34,35}) {
+        check(HubLayout.VERSION==37&&MineLayout.VERSION==9,"layout do Nexus 37 e minas 9");
+        for(int version:new int[]{29,30,31,32,33,34,35,36}) {
             boolean requiresCompare=false;
             try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}
             catch(IllegalArgumentException expected){requiresCompare=true;}

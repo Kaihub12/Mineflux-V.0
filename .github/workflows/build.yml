@@ -27,9 +27,11 @@ jobs:
       - run: python3 tools/validate_block_textures.py
       - name: Pré-validar modelos e texturas
         run: python3 tools/validate_render_assets.py --source
+      - run: python3 tools/validate_atelier.py
+      - run: python3 tools/district_seals.py --check
       - run: bash tools/test.sh
-      - name: Preservar Nexus, oito minas, equilíbrio e progressão da base 0.24.0
-        run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 first-expedition
+      - name: Validar geometria Living Nexus e preservar minas, equilíbrio e progresso
+        run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 living-nexus
       - run: bash tools/preview_nexus.sh
       - run: python3 -c 'from pathlib import Path; s=Path("tools/nexus-preview.html").read_text(); Path("/tmp/nexus-preview.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
       - run: node --check /tmp/nexus-preview.js
@@ -61,7 +63,7 @@ jobs:
           path: ${{ steps.release.outputs.jar }}
           if-no-files-found: error
 
-      - name: Testar migrações diretas v29–v35 em saves isolados (três inicializações cada)
+      - name: Testar migrações diretas v29–v36 em saves isolados (três inicializações cada)
         timeout-minutes: 115
         run: bash tools/test_migration_server.sh
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,9 @@
 package br.com.mineflux.client;
 
 import br.com.mineflux.core.BloomPulse;
+import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusMotion;
+import br.com.mineflux.core.NexusWorkbeat;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,6 +31,13 @@ final class NexusGarden {
         long tick=level.getGameTime();
         int stride=intensity==1?8:intensity==2?4:2;
         if(tick%stride!=0) return;
+        // Os vaga-lumes do tronco usam o MESMO slot das pétalas, nunca se somam a elas.
+        var seed=NexusMotion.AMBER_SEED;
+        var glow=NexusWorkbeat.glow(tick,intensity,player.distanceToSqr(seed.x(),HubLayout.FLOOR+2,seed.z()));
+        if(glow!=null && level.isEmptyBlock(net.minecraft.core.BlockPos.containing(glow.x(),glow.y(),glow.z()))){
+            level.addParticle(HONEY,glow.x(),glow.y(),glow.z(),0,.006,0);
+            return;
+        }
         var random=level.random;
         int start=random.nextInt(SOURCES.length);
         for(int i=0;i<SOURCES.length;i++) {

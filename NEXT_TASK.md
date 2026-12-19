@@ -1,3 +1,7 @@
+## Próxima tarefa · aceitar 0.36.0-living.1 (19/12/2026)
+
+Abra primeiro um mundo de teste. Do spawn, localize a Árvore da Vida e a Fenda na mesma câmera depois de reduzir a distância. Vá ao Curador, use os pedestais, encontre Ferro e volte à Doca sem usar dica de navegação. Confira o painel e placas com movimento mínimo. Repita numa cópia migrada do Garden 2 e com um segundo cliente, um em cada idioma. Siga [o roteiro](docs/LIVING_NEXUS_QA.md) e registre screenshot ou log se algo falhar.
+
 ## 0.35.0-garden.2 · Nexus florido (19/12/2026)
 
 Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.

@@ -1,3 +1,7 @@
+## MineFlux 0.36.0-living.1 · The Living Nexus
+
+Candidata sobre a Garden 2 (layout 36). A primeira rodada mira a chegada, os distritos e as soleiras das oito expedições, com a Árvore da Vida como referência. A versão jogável do topo continua apontando para a release pública já liberada. Use uma cópia do save e a mesma build em servidores e clientes. [Roteiro de teste](docs/LIVING_NEXUS_QA.md).
+
 ## 0.35.0-garden.2 · Nexus florido (19/12/2026)
 
 Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações físicas. Próximas entregas em ordem de prioridade — validar migração e multiplayer, medir desempenho, testar serviços sem textos e completar interiores, sinalização, santuário e minas. Consulte a [auditoria por área e o roteiro de testes](docs/NEXUS_FLORIDO.md). Use uma cópia do save. A versão 0.35.0-garden.1 foi um protótipo visual substituído por esta candidata.

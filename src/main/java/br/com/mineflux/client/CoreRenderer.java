@@ -29,18 +29,23 @@ final class CoreRenderer {
         var level=mc.level;
         var player=mc.player;
         if(level==null || player==null || level.dimension()!=HubManager.HUB){
+            if(trackedLevel!=null) NexusWorkshopAmbience.reset();
             trackedLevel=null;
             ARRIVAL.reset();
             return;
         }
         if(level!=trackedLevel){
+            NexusWorkshopAmbience.reset();
             trackedLevel=level;
             ARRIVAL.reset();
         }
         ARRIVAL.update(level.getGameTime(),radialSquared(player.getX(),player.getZ()),
                 player.getY()-HubLayout.FLOOR,intensity(mc),ImpactEffects.nexusMotion());
-        if(ImpactEffects.nexusMotion() && !mc.isPaused())
-            NexusGarden.tick(level,player,intensity(mc),ARRIVAL.phase(level.getGameTime(),0));
+        if(!mc.isPaused()){
+            int intensity=intensity(mc);
+            if(ImpactEffects.nexusMotion()) NexusGarden.tick(level,player,intensity,ARRIVAL.phase(level.getGameTime(),0));
+            NexusWorkshopAmbience.tick(mc,intensity);
+        }
     }
 
     static void render(RenderLevelStageEvent event) {

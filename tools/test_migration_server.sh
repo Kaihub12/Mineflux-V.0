@@ -6,12 +6,12 @@ if [[ ! -s build/nexus-comparison/before.html || ! -s build/nexus-comparison/aft
   bash tools/preview_nexus.sh
   bash tools/compare_overhaul.sh
 fi
-for revision in 29 30 31 32 33 34; do
+for revision in 29 30 31 32 33 34 35; do
   if [[ ! -s "build/nexus-comparison/before-v$revision.html" ]]; then
     bash tools/compare_overhaul.sh "$revision"
   fi
 done
-for revision in 29 30 31 32 33 34 35; do
+for revision in 29 30 31 32 33 34 35 36; do
   DIR="build/migration-smoke-v$revision"
   # Never delete or reuse an existing save.
   if [[ -e "$DIR/world" || -e "$DIR/mineflux-migration-test.guard" ]]; then
