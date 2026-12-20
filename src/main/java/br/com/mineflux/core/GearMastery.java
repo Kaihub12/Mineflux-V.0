@@ -1,5 +1,7 @@
 package br.com.mineflux.core;
 
+import java.util.Map;
+
 /** Metas determinísticas de domínio; progresso só vem de eventos manuais aceitos. */
 public final class GearMastery {
     private static final int[] BLOCKS = {0, 100, 350, 800, 1600};
@@ -11,6 +13,11 @@ public final class GearMastery {
     public static long blocksFor(int nextLevel) { return at(BLOCKS, nextLevel); }
     public static long oresFor(int nextLevel) { return at(ORES, nextLevel); }
     public static long fluxFor(int nextLevel) { return at(FLUX, nextLevel); }
+
+    /** A Varredura exige prática na ferramenta escolhida, inclusive após uma evolução paga. */
+    public static boolean wideHeadReady(Gear gear, Map<String, Long> masteryBlocks) {
+        return gear != null && masteryBlocks.getOrDefault(gear.id, 0L) >= blocksFor(2);
+    }
 
     private static long at(int[] values, int level) {
         return level >= 1 && level <= Gear.MAX_LEVEL ? values[level - 1] : Long.MAX_VALUE;

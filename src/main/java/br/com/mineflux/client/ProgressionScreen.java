@@ -1,5 +1,9 @@
 package br.com.mineflux.client;
 
+import br.com.mineflux.core.Gear;
+import br.com.mineflux.core.MiningAttributes;
+import br.com.mineflux.core.ProgressionData;
+import br.com.mineflux.core.ProgressionPace;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionCatalog.Node;
 import br.com.mineflux.core.ProgressionCatalog.Path;
@@ -20,6 +24,8 @@ public final class ProgressionScreen extends Screen {
             Path.SPEED,Path.DESTRUCTION,Path.TECHNOLOGY,Path.ECONOMY,Path.FORTUNE
     };
     private Network.ProgressionView state;
+    private ProgressionData profile;
+    private ProgressionPace.Report pace;
     private int left,top,tab,pathIndex,selectedNode,selectedUpgrade,selectedSynergy;
     private float uiScale=1.0f;
     private int sx(int value){return Math.round(value*uiScale);}
@@ -28,12 +34,15 @@ public final class ProgressionScreen extends Screen {
     void update(Network.ProgressionView next) { state=next;rebuildWidgets(); }
 
     @Override protected void init() {
+        profile = new ProgressionData(state.level(), state.experience(), state.skillPoints(), state.skills(), state.upgrades());
+        pace = ClientHandlers.pace.report(state.level(), state.experience());
         uiScale=Math.min(1.0f,Math.min((width-12)/(float)W,(height-12)/(float)H));
         uiScale=Math.max(0.1f,uiScale);
         left=(width-sx(W))/2;top=(height-sx(H))/2;
         addButton(8,28,92,t("tab.skills"),()->{tab=0;rebuildWidgets();},tab!=0);
         addButton(106,28,104,t("tab.upgrades"),()->{tab=1;rebuildWidgets();},tab!=1);
         addButton(216,28,104,t("tab.synergies"),()->{tab=2;rebuildWidgets();},tab!=2);
+        addButton(326,28,104,t("tab.pace"),()->{tab=3;rebuildWidgets();},tab!=3);
         addButton(470,28,82,Component.translatable("gui.mineflux.done"),this::onClose,true);
         if(tab==0) {
             pathIndex=Math.clamp(pathIndex,0,BRANCH_ORDER.length-1);
@@ -77,7 +86,7 @@ public final class ProgressionScreen extends Screen {
             long cost=upgrade.costAt(level);
             addButton(298,290,244,20,level>=upgrade.maxLevel()?t("max"):t("buy_upgrade",HudNumber.shortValue(cost)),
                     ()->send(2,upgrade.id(),level),level<upgrade.maxLevel()&&state.coins()>=cost);
-        } else {
+        } else if(tab==2) {
             Synergy[] synergies=Synergy.values();selectedSynergy=Math.clamp(selectedSynergy,0,synergies.length-1);
             for(int i=0;i<synergies.length;i++) {
                 final int n=i;Synergy synergy=synergies[i];
@@ -98,10 +107,7 @@ public final class ProgressionScreen extends Screen {
     }
 
     private boolean canBuy(Node node) {
-        return state.skills().getOrDefault(node.id(),0)==0
-                &&state.level()>=node.requiredLevel()
-                &&state.skillPoints()>=node.pointCost()
-                &&(node.prerequisite().isEmpty()||state.skills().getOrDefault(node.prerequisite(),0)>0);
+        return MiningAttributes.canLearn(profile,node,Gear.byId(state.gearId()));
     }
 
     private static int[] nodePosition(int index) {
@@ -155,7 +161,7 @@ public final class ProgressionScreen extends Screen {
         int headerEnd=left+W-10, headerStart=Math.max(left+18+font.width(title), headerEnd-font.width(profile));
         String header=font.plainSubstrByWidth(profile.getString(),Math.max(0,headerEnd-headerStart));
         g.drawString(font,header,headerStart,top+8,MUTED);
-        int[] tabX={8,106,216},tabW={92,104,104};
+        int[] tabX={8,106,216,326},tabW={92,104,104,104};
         g.fill(left+tabX[tab]+3,top+47,left+tabX[tab]+tabW[tab]-3,top+49,CYAN);
         if(tab==0){
             int[] slot=nodePosition(selectedNode);
@@ -165,7 +171,8 @@ public final class ProgressionScreen extends Screen {
             renderNode(g);
         }
         else if(tab==1)renderUpgrade(g);
-        else renderSynergy(g);
+        else if(tab==2)renderSynergy(g);
+        else PacePanel.render(g,font,left,top,pace,state.experience(),state.nextExperience());
         g.pose().popPose();
     }
 
@@ -177,15 +184,23 @@ public final class ProgressionScreen extends Screen {
         g.drawWordWrap(font,name,left+296,top+81,244,path.color);
         g.drawWordWrap(font,t("node."+node.id()+".desc"),left+296,top+108,244,TEXT);
         g.drawString(font,t("node_rank",rank>0?1:0),left+296,top+157,MUTED);
-        g.drawWordWrap(font,t("node_meta",node.requiredLevel(),node.pointCost()),left+296,top+177,244,MUTED);
+        int level = path == Path.DESTRUCTION ? Math.max(node.requiredLevel(),
+                ProgressionCatalog.requiredLevelGear(Gear.VOLCANIC.id)) : node.requiredLevel();
+        g.drawWordWrap(font,t("node_meta",level,node.pointCost()),left+296,top+177,244,MUTED);
         if(!node.prerequisite().isEmpty()) {
             g.drawWordWrap(font,t("requires",Component.translatable(
                     "progression.mineflux.node."+node.prerequisite()+".name")),left+296,top+201,244,MUTED);
         }
-        Component status=rank>0?t("owned"):state.level()<node.requiredLevel()?t("locked_level"):
+        Gear gear = Gear.byId(state.gearId());
+        boolean power = path == Path.DESTRUCTION;
+        boolean matching = node.effect() == ProgressionCatalog.Effect.AREA ? gear == Gear.VOLCANIC : gear == Gear.ABYSSAL;
+        if (power) g.drawWordWrap(font,t("power_rule"),left+296,top+221,244,0xFFFACC15);
+        Component status=rank>0?(power && !matching?t("power_inactive"):t("owned")):
+                power&&!MiningAttributes.canStudyPower(gear,state.level())?t("power_locked"):
+                state.level()<node.requiredLevel()?t("locked_level"):
                 !node.prerequisite().isEmpty()&&state.skills().getOrDefault(node.prerequisite(),0)==0
                         ?t("locked_path"):t("points",state.skillPoints());
-        g.drawWordWrap(font,status,left+296,top+250,244,rank>0?0xFF4ADE80:TEXT);
+        g.drawWordWrap(font,status,left+296,top+254,244,rank>0&&(!power||matching)?0xFF4ADE80:TEXT);
     }
 
     private void renderUpgrade(GuiGraphics g) {

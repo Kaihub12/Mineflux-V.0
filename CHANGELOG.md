@@ -1,3 +1,11 @@
+## 0.37.0 · Ritmo da Mineração
+
+- Nova aba Ritmo em Talentos com taxas de XP e coleta, histórico da conexão e previsão de níveis.
+- Corrigido o arredondamento que dava nove alvos ao serviço com Fratura I e criava corrente sem Extrator. A trilha Poder agora exige equipamento especializado. Os percentuais dão chance de até dois alvos adicionais.
+- Varredura exige 100 quebras manuais com coleta por ferramenta. Oficina e conjuntos salvos respeitam a regra. Propriedade e maestria anteriores são preservadas.
+- Vulcânica com corte progressivo de cinco a nove alvos, até 13 com bônus. A Torre e Os Enamorados somam até quatro alvos à respectiva ferramenta. Detonação passiva alcança as seis faces. Corte, corrente, detonação e atração dividem o teto de 18 vizinhos únicos.
+- Treino, Álbum e prévias atualizados em PT-BR e inglês. XP por unidade, preços, metas de nível, recibos e protocolo 26 preservados.
+
 ## 0.36.0-living.3 · Raízes Vivas
 
 - Raízes cruzam juntas das lajotas, entram na rocha e descem da borda. Bacia rasa contida e folhas esparsas sob a copa.

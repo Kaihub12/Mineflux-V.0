@@ -59,7 +59,7 @@ public final class BuildComparisonTest {
         check(change(result, Metric.SALE_MULTIPLIER).direction() == Direction.INCREASE
                 && change(result, Metric.SPEED).direction() == Direction.DECREASE, "núcleo de valor troca aceleração por fator de venda");
         var volcano = BuildComparison.toolOnly(Gear.VOLCANIC, 1, arsenal.install(Gear.VOLCANIC, ToolModule.WIDE_HEAD));
-        check(near(change(BuildComparison.compare(b, volcano), Metric.AREA_TARGETS).after(), 25),
+        check(near(change(BuildComparison.compare(b, volcano), Metric.AREA_TARGETS).after(), 7),
                 "na Vulcânica com área existente, amplia o plano");
         var abyss = BuildComparison.toolOnly(Gear.ABYSSAL, 1, Arsenal.EMPTY);
         check(near(change(BuildComparison.compare(b, abyss), Metric.CHAIN_LIMIT).after(), 4),
@@ -89,8 +89,8 @@ public final class BuildComparisonTest {
         Map<String, Integer> active = new HashMap<>();
         for (var node : ProgressionCatalog.nodes(ProgressionCatalog.Path.SPEED)) active.put(node.id(), 1);
         var progression = new ProgressionData(40, 0, 0, active, Map.of("mining_speed", 20));
-        var deck = new CardAlbum(Map.of(FluxCard.SPEED.id(), 1, FluxCard.FRACTURE.id(), 1),
-                Map.of(), List.of(FluxCard.SPEED.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
+        var deck = new CardAlbum(Map.of(FluxCard.SPEED.id(), 1, FluxCard.FRACTURE.id(), 2),
+                Map.of(), List.of(FluxCard.SPEED.id(), FluxCard.FRACTURE.id(), FluxCard.FRACTURE.id()), 3, 0, 0);
         var a = new MiningAttributes(Gear.VOLCANIC, 5, progression, deck, null, Arsenal.EMPTY);
         var b = new MiningAttributes(Gear.VOLCANIC, 5, progression, deck, null, Arsenal.EMPTY.unlock(ToolModule.WIDE_HEAD)
                 .unlock(ToolModule.OVERCLOCK_CORE).install(Gear.VOLCANIC, ToolModule.WIDE_HEAD)
@@ -99,7 +99,7 @@ public final class BuildComparisonTest {
         check(near(a.acceleration(), Balance.ACCELERATION_CAP) && change(result, Metric.SPEED).afterAtCap()
                 && change(result, Metric.SPEED).beforeAtCap() && change(result, Metric.SPEED).delta() == 0,
                 "módulo acelerador não mostra ganho imaginário após o limite");
-        check(near(change(result, Metric.AREA_TARGETS).after(), 49) && change(result, Metric.AREA_TARGETS).afterAtCap()
+        check(near(change(result, Metric.AREA_TARGETS).after(), 13) && change(result, Metric.AREA_TARGETS).afterAtCap()
                 && change(result, Metric.AREA_TARGETS).direction() == Direction.SAME, "área já saturada fica inalterada");
         var faster = new MiningAttributes(Gear.PLASMA, 5, progression, deck, null, Arsenal.EMPTY);
         check(change(BuildComparison.compare(a, faster), Metric.SPEED).direction() == Direction.INCREASE,

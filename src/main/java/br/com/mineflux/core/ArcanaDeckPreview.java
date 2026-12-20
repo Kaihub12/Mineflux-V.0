@@ -93,8 +93,8 @@ public final class ArcanaDeckPreview {
                 case UNSTABLE -> deck.procChance(FluxCard.UNSTABLE) * 100;
                 case COSMIC_YIELD -> deck.boundedBonus(FluxCard.TIME, .40) * 100;
                 case WHEEL -> (ArcanaAspect.wheelSpeed(deck, 0) - 1) * 100;
-                case AREA -> deck.factor(FluxCard.FRACTURE);
-                case CHAIN -> deck.factor(FluxCard.DOMINO);
+                case AREA -> MiningAttributes.cardExtras(deck, FluxCard.FRACTURE);
+                case CHAIN -> MiningAttributes.cardExtras(deck, FluxCard.DOMINO);
                 case ATTRACTION -> (int)Math.min(8, deck.factor(FluxCard.SINGULARITY) - 1);
                 case RECHARGE -> Math.round(5 * deck.boundedBonus(FluxCard.HERMIT, 1));
                 case DISCOUNT -> 40 - new ActivePowers(new MiningAttributes(null, 0, ProgressionData.EMPTY,

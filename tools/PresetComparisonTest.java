@@ -11,7 +11,7 @@ public final class PresetComparisonTest {
     private static int checks;
     private static void check(boolean pass,String note){checks++;if(!pass)throw new AssertionError(note);}
     private static PresetComparison.Preview preview(GearLoadout gear,CardAlbum album){
-        return PresetComparison.preview(0,gear,album,PROGRESSION,album.slots(),g->true);
+        return PresetComparison.preview(0,gear,album,PROGRESSION,album.slots(),Map.of(GEAR.id,100L),g->true);
     }
     private static PresetComparison.Delta find(PresetComparison.Preview preview,BuildComparison.Metric metric){
         return preview.changes().stream().filter(change->change.metric()==metric).findFirst().orElseThrow();
@@ -47,7 +47,7 @@ public final class PresetComparisonTest {
         check(legacyReport.ready() && legacyReport.modules().equals(current.arsenal().equipped(GEAR))
                 && legacyReport.changes().isEmpty(),"preset legado mantém instalações da ferramenta de destino");
         check(preview(current,owned)==null,"slot vazio não fabrica benefíco");
-        check(PresetComparison.preview(0,current,album,PROGRESSION,3,g->false).status()==PresetComparison.Status.LOCKED,
+        check(PresetComparison.preview(0,current,album,PROGRESSION,3,Map.of(GEAR.id,100L),g->false).status()==PresetComparison.Status.LOCKED,
                 "prévia bloqueia a arma se o requisito real não for cumprido");
         var explicitClear=owned.withBuilds(slot(new FluxBuilds.FluxBuild(true,GEAR.id,List.of(),
                 Optional.of(new FluxBuilds.ModuleSnapshot("","","")))));
@@ -59,7 +59,7 @@ public final class PresetComparisonTest {
         var lacking=current.withArsenal(Arsenal.EMPTY.unlock(ToolModule.OVERCLOCK_CORE).install(GEAR,ToolModule.OVERCLOCK_CORE));
         check(preview(lacking,album).status()==PresetComparison.Status.INVALID,"não libera esquema faltante");
         var deck=owned.withBuilds(slot(new FluxBuilds.FluxBuild(true,GEAR.id,List.of(SPEED,SPEED))));
-        check(PresetComparison.preview(0,current,deck,PROGRESSION,1,g->true).status()==PresetComparison.Status.INVALID,
+        check(PresetComparison.preview(0,current,deck,PROGRESSION,1,Map.of(GEAR.id,100L),g->true).status()==PresetComparison.Status.INVALID,
                 "limite atualizado de deck é respeitado");
         check(preview(current,deck).changes().isEmpty(),"Sombra não concede bônus passivo à expedição seguinte");
         check(owned.nextShadow()==FluxCard.SPEED && owned.owned(FluxCard.SPEED)==2,"prever não usa cartas");

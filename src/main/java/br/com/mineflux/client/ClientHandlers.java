@@ -2,12 +2,14 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.RoundViewRequest;
+import br.com.mineflux.core.ProgressionPace;
 import br.com.mineflux.net.Network;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 
 /** Pontos de entrada dos pacotes. Só é executado no cliente. */
 public final class ClientHandlers {
+    static final ProgressionPace pace = new ProgressionPace();
     static long coins;
     static int unlocked;
     static int level=1;
@@ -43,6 +45,7 @@ public final class ClientHandlers {
         boolean started = next.round().active()
                 && (mining == null || !next.round().id().equals(mining.round().id()));
         var previous = mining;
+        pace.observe(next.round(), level, experience);
         mining = next;
         ImpactEffects.firstIron(previous == null ? null : previous.round(), next.round());
         GuideScreen.preparationFor(next.round());
@@ -96,6 +99,7 @@ public final class ClientHandlers {
         CardWall.clear();
         NexusLiving.clear();
         queuedRound = null;
+        pace.clear();
         mining = null;
         progression = null;
         coins = 0;

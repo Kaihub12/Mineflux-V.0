@@ -41,36 +41,15 @@ final class GearMining {
         int broken = 0;
         boolean blast = false;
         try {
-            Point center = point(origin);
-            var deck=chamber.deck();
-            int radius = chamber.attributes().area();
-            int chain = chamber.attributes().chain();
-            if(synergy==ProgressionCatalog.Synergy.ERUPTION) radius=Math.min(3,radius+1);
-            if(synergy==ProgressionCatalog.Synergy.ABYSSAL_COLLAPSE) chain=Math.min(32,chain+synergy.extraChain);
-            var points=new LinkedHashSet<Point>();
-            if(radius>0) {
-                Vec3 look=player.getLookAngle();
-                Axis plane=normal(look);
-                points.addAll(MiningPattern.toolArea(center,plane,across(look,plane),radius,chamber.attributes().wideOnly(),
-                        p -> eligible(player,chamber,position(p),null)));
-            }
-            if(chain>0 && id.endsWith("_ore")) points.addAll(MiningPattern.chain(center,chain,
-                    p -> eligible(player,chamber,position(p),state)));
-            int attraction=(int)Math.min(8,deck.factor(FluxCard.SINGULARITY)-1);
-            blast=deck.proc(FluxCard.UNSTABLE,player.getRandom().nextDouble());
-            if(blast || attraction>0) {
-                for(int distance=1;distance<=3;distance++) {
-                    for(int x=-2;x<=2;x++) for(int y=-2;y<=2;y++) for(int z=-2;z<=2;z++) {
-                        if(Math.abs(x)+Math.abs(y)+Math.abs(z)!=distance) continue;
-                        Point p=new Point(center.x()+x,center.y()+y,center.z()+z);
-                        BlockPos target=position(p);
-                        if(!eligible(player,chamber,target,null)) continue;
-                        if(blast && distance<=2) points.add(p);
-                        else if(attraction>0 && BuiltInRegistries.BLOCK.getKey(player.serverLevel()
-                                .getBlockState(target).getBlock()).getPath().endsWith("_ore") && points.add(p)) attraction--;
-                    }
-                }
-            }
+            var passive = chamber.attributes().passive(id.endsWith("_ore"), synergy, player.getRandom()::nextDouble);
+            blast = passive.blast();
+            Vec3 look = player.getLookAngle();
+            Axis plane = normal(look);
+            var points = passive.points(point(origin), plane, across(look, plane),
+                    p -> eligible(player, chamber, position(p), null),
+                    p -> player.serverLevel().getBlockState(position(p)).is(state.getBlock()),
+                    p -> BuiltInRegistries.BLOCK.getKey(player.serverLevel().getBlockState(position(p))
+                            .getBlock()).getPath().endsWith("_ore"));
             broken = breakPoints(player, chamber, points.stream().map(GearMining::position).toList());
         } finally {
             EXPANDING.remove(player.getUUID());

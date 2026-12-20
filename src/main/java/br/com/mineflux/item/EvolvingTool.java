@@ -57,7 +57,7 @@ public final class EvolvingTool extends ServicePickaxe {
             case INDUSTRIAL, PLASMA -> new Object[] {decimal(stats.speed())};
             case CRYSTAL -> new Object[] {stats.fortune(), Math.round(stats.procChance() * 100)};
             case QUANTUM -> new Object[] {Math.round(stats.procChance() * 100)};
-            case VOLCANIC -> new Object[] {2 * stats.radius() + 1};
+            case VOLCANIC -> new Object[] {br.com.mineflux.core.MiningAttributes.volcanicTargets(level), 2 * stats.radius() + 1};
             case ABYSSAL -> new Object[] {stats.chainLimit()};
         };
         return label(gear.id + ".ability", args);

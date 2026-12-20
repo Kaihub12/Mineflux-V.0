@@ -152,7 +152,7 @@ public final class MineManager {
         FluxCard shadow=profile.cards().nextShadow();
         var effectiveDeck=profile.cards().withoutBonus(shadow);
         var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), effectiveDeck,
-                ProgressionService.activeSynergy(profile), profile.gear().arsenal());
+                ProgressionService.activeSynergy(profile), profile.gear().arsenal().effectiveFor(gear, profile.masteryBlocks()));
         String id = UUID.randomUUID().toString();
         Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
                 0, attributes, new MineralResistance(), new MiningCombo(attributes.comboWindow(MiningConfig.comboWindow())),

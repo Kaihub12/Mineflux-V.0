@@ -32,9 +32,9 @@ final class ArcanaPreviewText {
     static Component metric(ArcanaDeckPreview.Delta d) {
         var m = d.metric();
         String type = switch (m) {
-            case SALE, CAPACITY, SPEED, AREA, CHAIN -> "multiplier";
+            case SALE, CAPACITY, SPEED -> "multiplier";
             case CRITICAL -> "points";
-            case ATTRACTION, RECHARGE, DISCOUNT, RESISTANCE -> "units";
+            case AREA, CHAIN, ATTRACTION, RECHARGE, DISCOUNT, RESISTANCE -> "units";
             default -> "percent";
         };
         return t("delta." + type, t("metric." + m.name().toLowerCase(Locale.ROOT)), fmt(d.before()), fmt(d.after()));

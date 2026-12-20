@@ -5,7 +5,6 @@ import java.util.function.ToDoubleFunction;
 
 /** Compara atributos estáticos já resolvidos, sem comprar, equipar, sortear ou estimar FC/min. */
 public final class BuildComparison {
-    private static final MiningPattern.Point ORIGIN = new MiningPattern.Point(0, 0, 0);
 
     public enum Direction { INCREASE, DECREASE, SAME }
 
@@ -15,8 +14,8 @@ public final class BuildComparison {
         // O mesmo multiplicador de entrada da rodada, mas neutralizando a mina e o nível da mochila.
         SALE_MULTIPLIER(a -> a.start("preview", 0, 0, 1, 1, 1, 1).totalMultiplier()),
         // Teto geométrico elegível: inclui o alvo, mas não a corrente nem poderes temporários.
-        AREA_TARGETS(BuildComparison::areaTargets, MiningAttributes::area, 3),
-        CHAIN_LIMIT(MiningAttributes::chain, MiningAttributes::chain, 32),
+        AREA_TARGETS(MiningAttributes::areaTargets, MiningAttributes::areaTargets, MiningAttributes.MAX_AREA_TARGETS),
+        CHAIN_LIMIT(MiningAttributes::chain, MiningAttributes::chain, MiningAttributes.MAX_EXTRAS),
         POWER(a -> a.power() + (a.deck().equipped(FluxCard.EXPANSION) > 0 ? 1 : 0)),
         CRITICAL_CHANCE(MiningAttributes::criticalChance, MiningAttributes::criticalChance, .50),
         FORTUNE_LEVEL(MiningAttributes::fortuneLevel),
@@ -72,10 +71,6 @@ public final class BuildComparison {
                 .toList();
     }
 
-    private static double areaTargets(MiningAttributes a) {
-        return 1 + MiningPattern.toolArea(ORIGIN, MiningPattern.Axis.Z, MiningPattern.Axis.X,
-                a.area(), a.wideOnly(), p -> true).size();
-    }
 
     private BuildComparison() {}
 }

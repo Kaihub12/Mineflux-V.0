@@ -195,7 +195,7 @@ public final class SessionJourneyTest {
                         && guidance.waypoint().equals(NexusNavigation.route(Target.WORKSHOP).getLast())
                         && ExpeditionGuide.togglePreparation(Place.HUB, sold, null, pending.id() + "-old", Target.CURATOR) == null,
                 "rota de investimento nasceu só da escolha do recibo atual");
-        var quote = WorkshopPreview.of(GearLoadout.EMPTY, Gear.INDUSTRIAL, false, true, wallet);
+        var quote = WorkshopPreview.of(GearLoadout.EMPTY, Gear.INDUSTRIAL, false, true, wallet, Map.of());
         require(quote.quote().offer() == WorkshopPreview.Offer.BUY && quote.quote().cost() == 120L
                         && quote.quote().missingCoins() == 0L && !quote.changes().isEmpty()
                         && GearLoadout.EMPTY.active() == null && wallet == 644L,
@@ -277,7 +277,7 @@ public final class SessionJourneyTest {
                     == RoundPanelLayout.Control.CLOSE,
                 "reconstrução de widgets não transfere Enter da venda antiga ou de um preço atualizado a outra ação");
         var compare = WorkshopComparisonLayout.fit(W, H);
-        var changes = WorkshopPreview.of(GearLoadout.EMPTY, Gear.INDUSTRIAL, false, true, WALLET).changes();
+        var changes = WorkshopPreview.of(GearLoadout.EMPTY, Gear.INDUSTRIAL, false, true, WALLET, Map.of()).changes();
         require(compare.compact() && compare.metricPages(changes.size()) > 1
                         && WorkshopComparisonLayout.focus(WorkshopComparisonLayout.Control.NEXT, true, false, true)
                         == WorkshopComparisonLayout.Control.PREVIOUS,

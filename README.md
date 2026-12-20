@@ -1,3 +1,13 @@
+## MineFlux 0.37.0 · Ritmo da Mineração
+
+No Nexus, abra **M → Árvore e melhorias → Ritmo**. Compare até cinco rodadas da conexão atual por XP/min, itens/min e tempo previsto para o próximo nível e o próximo requisito de mina. A previsão aparece com 30 segundos acumulados e algum ganho de XP.
+
+**Fratura I** deixou de abrir um quadrado de nove blocos com a picareta de serviço. Para aprender Poder, equipe a Picareta Vulcânica (nível 12, Magma e mochila 2) ou o Extrator Abissal (nível 22, Magma e mochila 4). Os talentos melhoram a ferramenta indicada em cada descrição.
+
+Para liberar a **Cabeça de Varredura**, faça 100 quebras manuais com coleta usando a mesma ferramenta. Veja o progresso em **Oficina → Módulos**. Cada ferramenta tem sua própria meta e o esquema custa 900 FC uma única vez. Instalações antigas ficam guardadas e voltam a funcionar na próxima expedição depois da meta.
+
+[Diagnóstico de velocidade, limites de quebra e roteiro de teste](docs/RITMO_DA_MINERACAO.md). Candidata para Minecraft Java 1.21.1, NeoForge 21.1.244 e Java 21. Use a mesma versão no cliente e no servidor e teste em uma cópia do mundo. O link de release anterior abaixo pertence à versão indicada nele.
+
 ## 0.36.0-living.3 · Raízes Vivas
 
 A Árvore da Vida reage à aproximação: um único cubo âmbar desce, um pulso percorre as raízes no piso e uma bacia de água rasa fica sob a copa. Efeitos são locais; use cópia do mundo para testar o layout 38.

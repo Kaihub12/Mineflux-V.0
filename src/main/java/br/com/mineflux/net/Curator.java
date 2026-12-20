@@ -96,7 +96,7 @@ public final class Curator {
         int maxSlots=ProgressionService.maximumCardSlots(profile.progression());
         List<PresetComparison.Preview> presets=IntStream.range(0,FluxBuilds.SLOT_COUNT)
                 .mapToObj(slot -> PresetComparison.preview(slot,profile.gear(),profile.cards(),profile.progression(),
-                        maxSlots,gear -> Workshop.meetsRequirements(profile,gear)))
+                        maxSlots,profile.masteryBlocks(),gear -> Workshop.meetsRequirements(profile,gear)))
                 .filter(java.util.Objects::nonNull).toList();
         PacketDistributor.sendToPlayer(p,new View(profile.cards(),profile.coins(),open,maxSlots,
                 ProgressionService.maximumCardRarity(profile.progression().level()),
@@ -162,6 +162,8 @@ public final class Curator {
                 Gear selected=applied.gear().active();
                 if(selected!=null&&!Workshop.meetsRequirements(profile,selected)) {
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("build.mineflux.locked"),true);
+                } else if(applied.gear().arsenal().wideHeadLocked(selected,profile.masteryBlocks())) {
+                    player.displayClientMessage(Workshop.wideHeadProgress(profile,selected),true);
                 } else if(!applied.gear().equals(profile.gear())||applied.album()!=album) {
                     Profile next=profile.withGear(applied.gear(),0).withCards(applied.album(),0);
                     Profile.save(player,next);

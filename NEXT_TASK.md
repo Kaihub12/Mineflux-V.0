@@ -1,3 +1,7 @@
+## 0.37.0 · Ritmo da Mineração
+
+Verificar CI e identidade do JAR antes da integração. Em cópia do mundo, testar Fratura I antiga, 99 e 100 coletas manuais por ferramenta, módulo guardado e conjuntos do Mestre das Cartas. Conferir Ritmo após promoção e reforço de Magma, venda, reconexão e troca de idioma. Repetir com dois clientes, escalas de interface diferentes e poços simultâneos. [Roteiro e resultados esperados](docs/RITMO_DA_MINERACAO.md).
+
 ## 0.36.0-living.3 · Raízes Vivas
 
 Entre em um mundo de teste, siga a ponte da praça, aproxime-se da árvore a pé e observe o cubo e as raízes. Saia e volte; repetir em movimento reduzido confirma que o cenário permanece legível sem animação. Use cópia de save para verificar a atualização.

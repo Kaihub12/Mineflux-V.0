@@ -258,13 +258,19 @@ public final class CardScreen extends Screen {
         return super.keyPressed(key,scan,mods);
     }
     private static String fmt(double v){return v>=1000||!Double.isFinite(v)?HudNumber.shortValue(v):HudNumber.format("%.2f",v);}
+    private static Component factorLabel(CardAlbum album, FluxCard card, boolean equipped) {
+        double factor = equipped ? album.factor(card) : card.factor(album.level(card));
+        if (card == FluxCard.FRACTURE || card == FluxCard.DOMINO)
+            return ArcanaText.t(equipped ? "equipped_extras" : "single_extras", MiningAttributes.cardExtras(factor));
+        return ArcanaText.t(equipped ? "equipped_factor" : "factor", fmt(factor));
+    }
     private static Component kindLabel(int k){return ArcanaText.t("kind."+FluxCard.Kind.values()[k].name().toLowerCase(Locale.ROOT));}
     private void cardTooltip(GuiGraphics g,FluxCard c){
         var a=view.album();int available=a.owned(c)-a.equipped(c);
         List<Component> lines=List.of(ArcanaText.name(c).copy().append(" · ").append(ArcanaText.rarity(c.rarity)),
                 ArcanaText.t("level",a.level(c),kindLabel(c.kind.ordinal())),
                 ArcanaText.t("copies",available,a.equipped(c)),
-                ArcanaText.t("factor",fmt(c.factor(a.level(c)))),
+                factorLabel(a,c,false),
                 ArcanaText.t("effect",ArcanaText.ability(c)),ArcanaText.description(c,a.level(c)),
                 ArcanaText.t("acquisition"),
                 ArcanaText.shadow(c).copy().withColor(0xE879F9),
@@ -357,7 +363,7 @@ public final class CardScreen extends Screen {
             var synergy=ProgressionCatalog.synergy(view.activeSynergy());
             if(synergy!=null)g.drawString(font,ArcanaText.t("synergy"),d,top+207,0xFF67E8F9);
             g.drawWordWrap(font,ArcanaText.description(c,a.level(c)),x,top+232,198,0xFFE0E9EF);
-            g.drawString(font,ArcanaText.t("equipped_factor",fmt(a.factor(c))),x,top+270,0xFFFFD773);
+            g.drawString(font,factorLabel(a,c,true),x,top+270,0xFFFFD773);
         }
         if(previewMode)g.drawWordWrap(font,ArcanaPreviewText.t("navigation"),left+8,top+281,232,0xFF91A7B6);
         else if(!view.editable())g.drawWordWrap(font,ArcanaText.t("locked"),left+8,top+281,232,0xFFFFC46B);
@@ -524,7 +530,7 @@ public final class CardScreen extends Screen {
         var details=new ArrayList<Component>(List.of(ArcanaText.name(c).copy().append(" · ").append(ArcanaText.rarity(c.rarity)),
             ArcanaText.t("level",a.level(c),kindLabel(c.kind.ordinal())),
             ArcanaText.t("copies",a.owned(c)-a.equipped(c),a.equipped(c)),
-            ArcanaText.t("factor",fmt(c.factor(a.level(c)))),ArcanaText.ability(c),ArcanaText.description(c,a.level(c)),
+            factorLabel(a,c,false),ArcanaText.ability(c),ArcanaText.description(c,a.level(c)),
             ArcanaText.t("acquisition"),ArcanaText.shadow(c).copy().withColor(0xE879F9)));
         if(c.kind==FluxCard.Kind.VENDA)details.add(ArcanaText.t("sale_curve",fmt(CardAlbum.SALE_FULL_PRODUCT)));
         return List.copyOf(details);
