@@ -12,7 +12,6 @@ import br.com.mineflux.core.ProgressionData;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.player.Profile;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,7 +36,8 @@ public final class ProgressionService {
         if(!player.isAlive()||player.isSpectator()||!HubManager.inHub(player)) return;
         Profile p=Profile.of(player);
         var state=p.progression();
-        String active=activeSynergy(p)==null?"":activeSynergy(p).id;
+        Synergy synergy=activeSynergy(p);
+        String active=synergy==null?"":synergy.id;
         PacketDistributor.sendToPlayer(player,new Network.ProgressionView(p.coins(),state.level(),state.experience(),
                 state.experienceForNextLevel(),state.skillPoints(),state.skills(),state.upgrades(),
                 p.gear().active()==null?"":p.gear().active().id,p.cards().deck(),active,open));
@@ -53,7 +53,7 @@ public final class ProgressionService {
         boolean changed=false;
         if(request.action()==BUY_SKILL){
             ProgressionCatalog.Node node=ProgressionCatalog.node(request.id());
-            if(ProgressionCatalog.canBuy(data,node)){
+            if(MiningAttributes.canLearn(data,node,profile.gear().active())){
                 updated=profile.withProgression(data.buySkill(node.id()));
                 changed=updated.progression()!=data;
             }
@@ -108,8 +108,7 @@ public final class ProgressionService {
     }
 
     public static Synergy activeSynergy(Profile profile) {
-        List<Synergy> active=ProgressionCatalog.activeSynergies(profile.progression(),profile.gear(),profile.cards());
-        return active.isEmpty()?null:active.get(0);
+        return MiningAttributes.activeSynergy(profile.progression(),profile.gear(),profile.cards());
     }
 
     public static boolean tryActivateSynergy(ServerPlayer player,Synergy synergy,ProgressionData progression) {

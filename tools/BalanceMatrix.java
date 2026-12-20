@@ -1,5 +1,7 @@
 import br.com.mineflux.core.*;
 import br.com.mineflux.core.MineLayout.Mine;
+import br.com.mineflux.core.MiningPattern.Axis;
+import br.com.mineflux.core.MiningPattern.Point;
 import br.com.mineflux.core.ProgressionCatalog.Effect;
 
 import java.io.IOException;
@@ -107,6 +109,8 @@ public final class BalanceMatrix {
 
     private record Tile(int id, int x, int y, int z, String block) {
         int band() { return (MineLayout.FLOOR-y) * 3 / MineLayout.DEPTH; }
+        Point point() { return new Point(x,y,z); }
+        Random random(long seed) { return new Random(seed^(0x9E3779B97F4A7C15L*(id+1L))); }
     }
     private static final class Pit {
         final List<Tile> tiles = new ArrayList<>();
@@ -126,8 +130,8 @@ public final class BalanceMatrix {
             return null;
         }
     }
-    private record Result(long millis,int breaks,int units,long payout,long xp,long bonus,long levelCoins,
-                          boolean full,boolean acceptedVein,boolean seal) {}
+    record Result(long millis,int breaks,int units,long payout,long xp,long bonus,long levelCoins,
+                  boolean full,boolean acceptedVein,boolean seal) {}
 
     private static int capacity(Defaults defaults, Fixture f) {
         var p=f.attr.progression();
@@ -170,9 +174,24 @@ public final class BalanceMatrix {
         a.deck().applyDrops(drops,random::nextDouble);
     }
 
-    private static Result simulate(Fixture f, Mine mine, Defaults defaults, int pace, long seed, Plan plan, long hubMillis) {
+    /** Ensaio isolado na Ferro. A matriz histórica continua usando um único alvo. */
+    static Result[] serviceCuts(Path config, MiningAttributes service, int pace, int trials, int targets) throws IOException {
+        if(targets!=1&&targets!=3&&targets!=9&&targets!=25)throw new IllegalArgumentException("Formato desconhecido");
+        var defaults=Defaults.from(config);
+        var profile=new Fixture("Serviço",Mine.IRON,0,service);
+        var seeds=new Random(SEED+31L); // mesma sequência do perfil iniciante, mesmo ao modelar o nível 2
+        var samples=new Result[trials];
+        for(int i=0;i<trials;i++)
+            samples[i]=simulate(profile,Mine.IRON,defaults,pace,seeds.nextLong(),Plan.STANDARD,HUB,targets);
+        return samples;
+    }
+
+    private static Result simulate(Fixture f, Mine mine, Defaults defaults, int pace, long seed, Plan plan, long hubMillis,
+                                   int targets) {
         var a=f.attr;
         var pit=new Pit(mine,seed);
+        Map<Point,Tile> positions=targets>1?new HashMap<>():Map.of();
+        if(targets>1)for(Tile t:pit.tiles)positions.put(t.point(),t);
         var dynamic=new MineDynamics(mine,0,(int)(seed>>>32));
         var round=a.start("matrix",mine.ordinal(),0,defaults.seconds,capacity(defaults,f),
                 defaults.mineMultipliers.get(mine.ordinal()),1+f.tier*defaults.bagSale);
@@ -211,7 +230,7 @@ public final class BalanceMatrix {
             Tile tile=pit.take(band,zone,plan==Plan.XP_TARGETED);
             if (tile==null) tile=pit.take(ALL,ALL,false);
             if (tile==null) break;
-            var random=new Random(seed^(0x9E3779B97F4A7C15L*(tile.id+1L)));
+            var random=tile.random(seed);
             int hits=Math.max(1,(int)Math.ceil((double)MineralResistance.integrity(tile.block)/Math.max(1,a.power())));
             double speed=baseSpeed*dynamic.breakSpeedMultiplier(tile.x,tile.z,now/50);
             long spend=Math.max(1,Math.round(60_000.0/pace*resolutionCost(hits,random)/speed));
@@ -228,6 +247,24 @@ public final class BalanceMatrix {
             sample=StrataSample.collect(sample,tile.y,true,accepted,ore);
             tick=now/50;
             vein.ore(round,round.id(),now,tick,dynamic.state(tick),tile.x,tile.z,tile.id,ore,accepted);
+            if(targets>1){
+                // Plano horizontal. Vizinhos não custam outro golpe nem expandem de novo.
+                var center=tile.point();
+                var extras=MiningPattern.area(center,Axis.Y,targets==25?2:1,
+                        p->(targets!=3||p.z()==center.z())&&positions.containsKey(p)&&!pit.taken.get(positions.get(p).id));
+                for(Point point:extras){
+                    if(round.used()>=round.capacity())break;
+                    var extra=positions.get(point);
+                    pit.taken.set(extra.id);
+                    var rng=extra.random(seed);
+                    resolutionCost(1,rng); // mesmo sorteio que precede os drops manuais nessa posição
+                    var resources=drops(extra,rng);
+                    modifyDrops(resources,a,rng);
+                    int prior=round.used();
+                    round=round.collect(resources,now);
+                    xp=Economy.saturatedAdd(xp,miningXp(round.used()-prior,mine.ordinal(),prior,xpFactor));
+                }
+            }
         }
         now=Math.min(end,now+EXIT);
         if(plan==Plan.XP_WINDOW)now=exitDeadline;
@@ -281,7 +318,7 @@ public final class BalanceMatrix {
         var summary=new Summary();
         var seedSource=new Random(SEED+31L*f.attr.progression().level()+mine.ordinal());
         for(int i=0;i<trials;i++) {
-            var result=simulate(f,mine,d,pace,seedSource.nextLong(),plan,hubMillis);
+            var result=simulate(f,mine,d,pace,seedSource.nextLong(),plan,hubMillis,1);
             if(paired!=null && plan==Plan.STANDARD)paired[i]=result;
             summary.add(result,plan==Plan.STANDARD||paired==null?null:paired[i]);
         }

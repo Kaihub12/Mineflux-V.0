@@ -2,6 +2,7 @@ package br.com.mineflux.net;
 
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
+import br.com.mineflux.core.GearMastery;
 import br.com.mineflux.core.ToolModule;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.ProgressionCatalog;
@@ -92,6 +93,12 @@ public final class Workshop {
         }
 
         ToolModule module = ToolModule.byId(request.moduleId());
+        if (module == ToolModule.WIDE_HEAD && request.action() != REMOVE_MODULE
+                && !GearMastery.wideHeadReady(gear, profile.masteryBlocks())) {
+            player.displayClientMessage(wideHeadProgress(profile, gear), true);
+            show(player, false);
+            return;
+        }
         var arsenal = loadout.arsenal();
         var next = arsenal;
         long cost = 0;
@@ -118,6 +125,11 @@ public final class Workshop {
             if (message != null) player.displayClientMessage(Component.translatable(message), true);
         }
         show(player, false);
+    }
+
+    static Component wideHeadProgress(Profile profile, Gear gear) {
+        return Component.translatable("workshop.mineflux.module.wide_progress",
+                profile.masteryBlocks().getOrDefault(gear.id, 0L), GearMastery.blocksFor(2));
     }
 
     static boolean meetsRequirements(Profile profile, Gear gear) {

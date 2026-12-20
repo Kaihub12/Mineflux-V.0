@@ -1,3 +1,7 @@
+## 0.37.0 · Ritmo da Mineração
+
+Comparar o tempo até Cristal com e sem a Industrial e medir quantas expedições levam aos 100 blocos manuais. Usar a aba Ritmo para separar falta de espaço na mochila de baixa coleta por minuto. Depois, testar o trecho de Magma a Glacial com as ferramentas especializadas antes de mudar a XP global. [Diagnóstico e critérios de reprodução](docs/RITMO_DA_MINERACAO.md).
+
 ## 0.36.0-living.3 · Raízes Vivas
 
 Testar a chegada à Árvore da Vida a pé em janela 720p, com distância curta de renderização e movimento normal/reduzido. Conferir o mesmo percurso em mundo novo e cópia migrada antes de integrar.

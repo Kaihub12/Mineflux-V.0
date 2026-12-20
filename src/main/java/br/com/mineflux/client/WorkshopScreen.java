@@ -93,7 +93,7 @@ final class WorkshopScreen extends Screen {
         top = (height - sx(panelHeight())) / 2;
         int rank = state.loadout().level(viewed);
         preview = WorkshopPreview.of(state.loadout(), viewed, compareMode && compareNext,
-                (state.eligible() & (1 << viewed.ordinal())) != 0, state.coins());
+                (state.eligible() & (1 << viewed.ordinal())) != 0, state.coins(), state.masteryBlocks());
         if (compareMode) {
             initComparison();
             return;
@@ -218,17 +218,16 @@ final class WorkshopScreen extends Screen {
                 ToolModule module = options[i];
                 boolean owned = state.loadout().arsenal().owns(module);
                 boolean installed = state.loadout().arsenal().module(viewed, slot) == module;
-                Component status = owned
-                        ? Component.translatable(installed ? "workshop.mineflux.module.equipped"
-                                : "workshop.mineflux.module.owned")
-                        : Component.translatable("workshop.mineflux.module.price",
-                                HudNumber.shortValue(module.price));
-                Component label = Component.translatable("workshop.mineflux.module.option",
-                        Component.translatable(module.nameKey()), status);
+                boolean ready = module != ToolModule.WIDE_HEAD || GearMastery.wideHeadReady(viewed, state.masteryBlocks());
+                Component status;
+                if (installed) status = t(ready ? "module.equipped" : "module.wide_inactive");
+                else if (owned) status = t(ready ? "module.owned" : "module.wide_locked");
+                else status = t("module.price", HudNumber.shortValue(module.price));
+                Component label = t("module.option", Component.translatable(module.nameKey()), status);
                 button(i == 0 ? 139 : 279, y, 133, label,
                         () -> requestModule(module, owned ? installed ? Workshop.REMOVE_MODULE
                                 : Workshop.INSTALL_MODULE : Workshop.BUY_MODULE),
-                        rank > 0 && (owned || state.coins() >= module.price));
+                        rank > 0 && (installed || ready && (owned || state.coins() >= module.price)));
             }
         }
         button(139, 256, 133, t("module.back"), () -> {
@@ -312,7 +311,11 @@ final class WorkshopScreen extends Screen {
                         left + (i == 0 ? 139 : 279), top + y + 22, 132, SUBTLE);
             }
         }
-        line(g, 238, t("module.hint"), ACCENT);
+        long goal = GearMastery.blocksFor(2);
+        long earned = Math.min(goal, state.masteryBlocks().getOrDefault(viewed.id, 0L));
+        mastery(g, 218, t("module.wide_progress", earned, goal), earned, goal);
+        line(g, 230, t("module.wide_rule"), SUBTLE);
+        line(g, 242, t("module.hint"), ACCENT);
     }
 
     private static int moduleRow(ToolModule.Slot slot) {
@@ -500,7 +503,7 @@ final class WorkshopScreen extends Screen {
     }
 
     private void mastery(GuiGraphics g,int y,Component label,long earned,long goal){
-        int x=left+139,end=left+W-11,available=end-x;
+        int x=left+139,end=left+panelWidth()-11,available=end-x;
         String line=font.plainSubstrByWidth(label.getString(),available);
         g.drawString(font,line,x,top+y,earned>=goal?TEXT:SUBTLE);
         int bar=Math.min(38,available-font.width(line)-7);

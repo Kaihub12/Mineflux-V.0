@@ -43,6 +43,16 @@ public record Arsenal(Set<String> blueprints, Map<String, ModuleSet> installed) 
         return gear == null ? ModuleSet.EMPTY : installed.getOrDefault(gear.id, ModuleSet.EMPTY);
     }
 
+    public boolean wideHeadLocked(Gear gear, Map<String, Long> masteryBlocks) {
+        return module(gear, ToolModule.Slot.HEAD) == ToolModule.WIDE_HEAD
+                && !GearMastery.wideHeadReady(gear, masteryBlocks);
+    }
+
+    /** Visão para uma expedição ou prévia. A instalação original continua no perfil. */
+    public Arsenal effectiveFor(Gear gear, Map<String, Long> masteryBlocks) {
+        return wideHeadLocked(gear, masteryBlocks) ? remove(gear, ToolModule.Slot.HEAD) : this;
+    }
+
     /** Substituição atômica de três encaixes; null rejeita sem editar esquemas ou outras ferramentas. */
     Arsenal restore(Gear gear, ModuleSet requested) {
         if (requested == null || !requested.equals(requested.filter(blueprints))) return null;

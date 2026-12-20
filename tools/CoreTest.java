@@ -638,7 +638,7 @@ public class CoreTest {
         check(new HashSet<>(pack.revealed()).size()==3 && pack.album().packs()==0
                 && pack.album().copies().isEmpty(), "três opções distintas sem premiar antes da escolha");
         var base = new br.com.mineflux.core.MiningAttributes(null, 0, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
-        check(base.speed()==1 && base.area()==0 && base.chain()==0 && base.fortuneBonus()==0
+        check(base.speed()==1 && base.areaTargets()==1 && base.chain()==0 && base.fortuneBonus()==0
                 && base.power()==1 && base.criticalChance()==.05 && base.cooldownReduction()==0, "perfil legado neutro");
         for (Gear gear : Gear.values()) {
             var attrs = new br.com.mineflux.core.MiningAttributes(gear, 3, ProgressionData.EMPTY, CardAlbum.EMPTY, null);
@@ -755,7 +755,7 @@ public class CoreTest {
                 null, prospector).luck() == .05, "soquete de prospecção aumenta chance rara");
         var wide = blueprints.install(Gear.INDUSTRIAL, ToolModule.WIDE_HEAD);
         check(new MiningAttributes(Gear.INDUSTRIAL, 1, ProgressionData.EMPTY, CardAlbum.EMPTY,
-                null, wide).area() == 1, "cabeça ampla aumenta raio de área");
+                null, wide).areaTargets() == 3, "cabeça ampla acrescenta dois vizinhos");
     }
 
     static void fluxBuilds() {

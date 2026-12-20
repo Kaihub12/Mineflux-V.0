@@ -58,12 +58,12 @@ public final class InvestmentJourneyTest {
         require(sold.sold()&&wallet==Gear.INDUSTRIAL.price,"venda liquida o preço exato da primeira ferramenta");
         require(wallet-1<Gear.INDUSTRIAL.price&&Gear.INDUSTRIAL.price==120
                 &&Gear.INDUSTRIAL.upgradeCost(1)==120,"limite exato de compra/evolução sem arredondamento");
-        var quote=WorkshopPreview.of(old,Gear.INDUSTRIAL,false,true,wallet);
+        var quote=WorkshopPreview.of(old,Gear.INDUSTRIAL,false,true,wallet, Map.of());
         require(quote.quote().offer()==WorkshopPreview.Offer.BUY&&quote.quote().cost()==Gear.INDUSTRIAL.price
                 &&quote.quote().missingCoins()==0&&quote.quote().meetsRequirements()&&quote.shownLevel()==1,
                 "Oficina usa preço e nível real da primeira compra");
-        require(WorkshopPreview.of(old,Gear.INDUSTRIAL,false,true,wallet-1).quote().missingCoins()==1
-                &&!WorkshopPreview.of(old,Gear.CRYSTAL,false,false,Long.MAX_VALUE).quote().meetsRequirements(),
+        require(WorkshopPreview.of(old,Gear.INDUSTRIAL,false,true,wallet-1, Map.of()).quote().missingCoins()==1
+                &&!WorkshopPreview.of(old,Gear.CRYSTAL,false,false,Long.MAX_VALUE, Map.of()).quote().meetsRequirements(),
                 "saldo e requisitos são independentes; mostrar valores não abre a compra bloqueada");
         var proposed=BuildComparison.toolOnly(Gear.INDUSTRIAL,1,old.arsenal());
         require(equal(row(empty,proposed,Metric.POWER).before(),1)
@@ -75,7 +75,7 @@ public final class InvestmentJourneyTest {
         require(bought.active()==null&&bought.level(Gear.INDUSTRIAL)==1&&remaining==0,
                 "comprar não equivale a equipar; custo cobrado só na compra explícita");
         var equipped=bought.select(Gear.INDUSTRIAL);
-        var evolution=WorkshopPreview.of(equipped,Gear.INDUSTRIAL,true,true,0);
+        var evolution=WorkshopPreview.of(equipped,Gear.INDUSTRIAL,true,true,0, Map.of());
         require(evolution.quote().offer()==WorkshopPreview.Offer.EVOLVE
                 &&evolution.quote().cost()==Gear.INDUSTRIAL.upgradeCost(1)
                 &&evolution.quote().missingCoins()==120&&evolution.shownLevel()==2,
@@ -112,7 +112,7 @@ public final class InvestmentJourneyTest {
         var arsenal=Arsenal.EMPTY.unlock(ToolModule.FOCUSED_HEAD).unlock(ToolModule.OVERCLOCK_CORE)
                 .unlock(ToolModule.VALUE_CORE).install(gear,ToolModule.FOCUSED_HEAD).install(gear,ToolModule.OVERCLOCK_CORE);
         var before=new GearLoadout(gear.id,Map.of(gear.id,Gear.MAX_LEVEL),arsenal);
-        var capped=WorkshopPreview.of(before,gear,true,true,Long.MAX_VALUE);
+        var capped=WorkshopPreview.of(before,gear,true,true,Long.MAX_VALUE, Map.of());
         require(before.advance(gear,Gear.MAX_LEVEL)==before&&gear.upgradeCost(Gear.MAX_LEVEL)==Long.MAX_VALUE
                 &&!capped.canPreviewNext()&&capped.quote().offer()==WorkshopPreview.Offer.OWNED
                 &&capped.shownLevel()==Gear.MAX_LEVEL&&capped.quote().cost()==0,
@@ -126,9 +126,9 @@ public final class InvestmentJourneyTest {
         require(equal(a.acceleration(),Balance.ACCELERATION_CAP)&&equal(b.acceleration(),Balance.ACCELERATION_CAP)
                 &&row(a,b,Metric.SPEED).afterAtCap()&&equal(row(a,b,Metric.SPEED).delta(),0),
                 "troca de núcleo no teto não inventa ganho/perda de aceleração");
-        require(a.chain()==32&&row(a,b,Metric.CHAIN_LIMIT).afterAtCap()
+        require(a.chain()==16&&!row(a,b,Metric.CHAIN_LIMIT).afterAtCap()
                 &&equal(b.criticalChance(),.45)&&!row(a,b,Metric.CRITICAL_CHANCE).afterAtCap(),
-                "corrente atinge o teto; crítico de 45% não deve ser rotulado como 50%");
+                "crítico e corrente mantêm margem para bônus temporários; crítico de 45% não deve ser rotulado como 50%");
         var one=receipt(a,Mine.ABYSSAL,"avancada-a",8);
         var two=receipt(b,Mine.ABYSSAL,"avancada-b",8);
         var sale=row(a,b,Metric.SALE_MULTIPLIER);
@@ -187,7 +187,7 @@ public final class InvestmentJourneyTest {
         var points=new HashMap<String,Integer>();
         ProgressionCatalog.nodes(ProgressionCatalog.Path.SPEED).stream().limit(2).forEach(n->points.put(n.id(),1));
         var progression=new ProgressionData(55,183,4,points,Map.of());
-        var compare=PresetComparison.preview(0,current,live,progression,3,g->g==gear);
+        var compare=PresetComparison.preview(0,current,live,progression,3,Map.of(),g->g==gear);
         var apply=builds.apply(0,current,live,3,builds.revision());
         require(compare!=null&&compare.ready()&&apply!=null&&compare.modules().equals(apply.gear().arsenal().equipped(gear)),
                 "preset prevê módulos exatamente como a aplicação de produção");
@@ -202,8 +202,8 @@ public final class InvestmentJourneyTest {
                 &&live.revision()==10&&live.builds().revision()==1&&live.copies().equals(desired.copies())
                 &&arsenal.module(gear,ToolModule.Slot.CORE)==ToolModule.OVERCLOCK_CORE,
                 "a prévia preserva equipamento, instalações, cartas, cópias e revisões do perfil");
-        require(PresetComparison.preview(0,current,live,progression,3,g->false).status()==PresetComparison.Status.LOCKED
-                &&PresetComparison.preview(0,current,live,progression,2,g->true).status()==PresetComparison.Status.INVALID
+        require(PresetComparison.preview(0,current,live,progression,3,Map.of(),g->false).status()==PresetComparison.Status.LOCKED
+                &&PresetComparison.preview(0,current,live,progression,2,Map.of(),g->true).status()==PresetComparison.Status.INVALID
                 &&builds.apply(0,current,live,3,0)==null,"preset bloqueado, cap menor ou revisão velha não aplicam mudanças");
     }
 

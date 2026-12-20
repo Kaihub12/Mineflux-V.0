@@ -69,3 +69,7 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/TreeArrivalTest.java
 java -cp "$OUT" TreeArrivalTest
 java -cp "$OUT" br.com.mineflux.core.LivingArchitectureTest
 java -cp "$OUT" br.com.mineflux.core.PortalFieldworkTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/WideMasteryTest.java tools/PaceHistoryTest.java tools/BalanceMatrix.java tools/CutPace.java
+java -cp "$OUT" br.com.mineflux.client.WideMasteryTest
+java -cp "$OUT" PaceHistoryTest
+java -Xmx384m -cp "$OUT" CutPace 16

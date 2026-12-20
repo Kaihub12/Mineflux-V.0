@@ -5,6 +5,7 @@ import br.com.mineflux.core.BuildComparison;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.GearLoadout;
 import java.util.List;
+import java.util.Map;
 
 /** Prévia imutável: lê a configuração da Oficina, sem enviar ações ou simular o inventário. */
 record WorkshopPreview(Gear equipped, int equippedLevel, Gear candidate, int ownedLevel, int shownLevel,
@@ -13,7 +14,7 @@ record WorkshopPreview(Gear equipped, int equippedLevel, Gear candidate, int own
     record Quote(Offer offer, long cost, long missingCoins, boolean meetsRequirements) {}
 
     static WorkshopPreview of(GearLoadout loadout, Gear candidate, boolean showNext,
-                              boolean eligible, long coins) {
+                              boolean eligible, long coins, Map<String, Long> masteryBlocks) {
         Gear equipped = loadout.active();
         int equippedLevel = equipped == null ? 0 : Math.clamp(loadout.level(equipped), 0, Gear.MAX_LEVEL);
         if (equippedLevel == 0) equipped = null;
@@ -30,8 +31,10 @@ record WorkshopPreview(Gear equipped, int equippedLevel, Gear candidate, int own
             case OWNED -> 0;
         };
         var quote = new Quote(offer, cost, Math.max(0, cost - Math.max(0, coins)), offer != Offer.BUY || eligible);
-        var before = BuildComparison.toolOnly(equipped, equippedLevel, loadout.arsenal());
-        var after = BuildComparison.toolOnly(candidate, shown, owned == 0 ? Arsenal.EMPTY : loadout.arsenal());
+        var arsenal = loadout.arsenal();
+        var before = BuildComparison.toolOnly(equipped, equippedLevel, arsenal.effectiveFor(equipped, masteryBlocks));
+        var after = BuildComparison.toolOnly(candidate, shown,
+                owned == 0 ? Arsenal.EMPTY : arsenal.effectiveFor(candidate, masteryBlocks));
         return new WorkshopPreview(equipped, equippedLevel, candidate, owned, shown, quote,
                 BuildComparison.compare(before, after));
     }

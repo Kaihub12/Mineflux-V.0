@@ -1,3 +1,13 @@
+## 0.37.0 · Ritmo da Mineração
+
+Candidata sobre `6c7c8c9` (0.36.0-living.3). Layout 38 e protocolo 26. O erro estava no arredondamento do raio e da corrente a partir de zero. `MiningAttributes` agora resolve os bônus sobre fontes reais, e `MiningPattern.Passive` limita os vizinhos distintos. O servidor exige uma ferramenta especializada na compra de Poder. A Varredura usa a maestria existente da ferramenta na Oficina, no Curador e ao entrar na câmara. Dados legados continuam no perfil.
+
+O painel Ritmo compara a XP sincronizada com a da entrada da mesma rodada e usa a duração do recibo. A janela de cinco rodadas é local e descartada ao desconectar. No cenário de Ferro a 45 tentativas/min de referência, a Fratura antiga elevava a taxa de 63,2 para 346,4 XP/min. [Método e limites](docs/RITMO_DA_MINERACAO.md).
+
+Verificação local com JDK 21, `tools/test.sh`, `CutPace 256`, comparação `living-nexus` com 64 amostras, validadores de recursos e traduções, Gradle e validação do JAR. O ambiente tinha só o JRE e a primeira conexão direta do wrapper foi recusada. Um JDK isolado e o proxy do ambiente resolveram a compilação sem alteração no wrapper. A matriz histórica de alvo único, as oito minas e as verificações de persistência permaneceram estáveis. O Gradle ainda emite avisos de APIs obsoletas.
+
+Pendentes na preparação da candidata, a CI remota do commit, os testes de migração de servidor, o cliente gráfico e o multiplayer. As simulações não medem o tempo de jogadores em sessão real.
+
 ## 0.36.0-living.3 · Raízes Vivas
 
 A candidata 0.36.0-living.3 registra o layout 37 exato antes de migrar para 38. A geometria muda só na praça da árvore. Reação local, sem blocos atualizados por proximidade, pacotes extras, inimigos ou recompensa. Preserva economia e interiores de minas. Aceite visual e FPS pendentes.
