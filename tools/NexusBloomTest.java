@@ -44,8 +44,8 @@ public final class NexusBloomTest {
             check(device!=null && target[index(station.x(),station.y(),station.z())]==id("mineflux:"+device),
                 "Representação ausente em "+station);
         }
-        for(int pass=29;pass<=39;pass++) {
-            final boolean bloom=pass==38, living=pass==39; // mantém os dois gates históricos
+        for(int pass=29;pass<=40;pass++) {
+            final boolean bloom=pass==39, living=pass==40; // mantém os dois gates históricos
             int revision=bloom?35:living?36:pass;
             java.util.function.Consumer<HubLayout.Sink> next=bloom
                     ? sink->NexusSnapshots.baseline(36,sink) : living

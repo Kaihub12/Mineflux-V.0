@@ -31,6 +31,7 @@ with zipfile.ZipFile(jars[0]) as jar:
         34: "7934c3d4f3e3726ba3b4670c6129752c1e4147e38c29f8c0f8ba52843f7bf2d6",
         35: "28229b2d63883e59d6fe68b5e9c6e0a7933e2bc211b3ca8140f377860b94b41a",
         37: "60d2fa6fb0b70981d5fc78da328e40bd17a43e6a59fee93365796c5abfca7b45",
+        38: "7aa2fb9fb96539ad39d4c369dc6fe39ffab7e643a55e76352b21bc0cfa8b9753",
         36: "2730fbe6d720cc01d44f3ed8f1a19b90db81df0e14f0209c7b85c68121581453",
     }.items():
         mask=gzip.decompress(base64.b64decode(jar.read(f"mineflux/maps/nexus-v{revision}.b64")))
