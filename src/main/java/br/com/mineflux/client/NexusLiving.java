@@ -14,7 +14,7 @@ final class NexusLiving {
     private static ClientLevel level;
     private static final TreeArrival arrival=new TreeArrival();
     static int treeAge(long tick){return arrival.age(tick);}
-    private static final Map<String,List<Display.BlockDisplay>> active=new HashMap<>();
+    private static final Map<String,List<Display>> active=new HashMap<>();
     private static final Map<String,Display.ItemDisplay> rotors=new HashMap<>();
     static void clear(){arrival.reset();for(var d:rotors.values())d.discard();rotors.clear();for(var list:active.values())for(var d:list)d.discard();active.clear();level=null;}
     static void tick(Minecraft mc){
@@ -54,16 +54,26 @@ final class NexusLiving {
             var list=active.get(t.name());
             if(list!=null&&list.stream().anyMatch(d->d.isRemoved())){for(var d:list)d.discard();active.remove(t.name());list=null;}
             if(list==null){list=new ArrayList<>();for(int i=0;i<t.count();i++){
-                var d=new Display.BlockDisplay(EntityType.BLOCK_DISPLAY,level);
+                boolean amber=t==NexusMotion.AMBER_SEED;
+                Display d=amber?new Display.ItemDisplay(EntityType.ITEM_DISPLAY,level)
+                        :new Display.BlockDisplay(EntityType.BLOCK_DISPLAY,level);
                 CompoundTag tag=new CompoundTag(),state=new CompoundTag(),brightness=new CompoundTag();
-                state.putString("Name","minecraft:"+t.material());tag.put("block_state",state);
+                if(amber){
+                    var stack=new net.minecraft.world.item.ItemStack(br.com.mineflux.registry.ModContent.PORTAL_PROJECTION.get());
+                    stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(13));
+                    tag.putString("item_display","fixed");
+                    tag.put("item",stack.save(level.registryAccess()));
+                }else{
+                    state.putString("Name","minecraft:"+t.material());tag.put("block_state",state);
+                }
                 brightness.putInt("sky",15);brightness.putInt("block",15);tag.put("brightness",brightness);tag.putFloat("view_range",t==NexusMotion.AMBER_SEED?1.2F:1.0F);
                 float s=(float)t.size();
-                var tr=new com.mojang.math.Transformation(new org.joml.Vector3f(-s/2,-s/2,-s/2),null,new org.joml.Vector3f(s,s,s),null);
+                var tr=new com.mojang.math.Transformation(amber?null:new org.joml.Vector3f(-s/2,-s/2,-s/2),null,new org.joml.Vector3f(s,s,s),null);
                 tag.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,tr).getOrThrow());
                 d.load(tag);d.setId(-d.getId());var p=t==NexusMotion.AMBER_SEED?TreeArrival.seed(tick,arrival.age(tick)):NexusMotion.pose(t,i,tick);d.setPos(p.x(),p.y(),p.z());level.addEntity(d);list.add(d);
             }active.put(t.name(),list);}
-            for(int i=0;i<list.size();i++){var p=t==NexusMotion.AMBER_SEED?TreeArrival.seed(tick,arrival.age(tick)):NexusMotion.pose(t,i,tick);list.get(i).setPos(p.x(),p.y(),p.z());}
+            for(int i=0;i<list.size();i++){var p=t==NexusMotion.AMBER_SEED?TreeArrival.seed(tick,arrival.age(tick)):NexusMotion.pose(t,i,tick);list.get(i).setPos(p.x(),p.y(),p.z());
+                if(t==NexusMotion.AMBER_SEED)list.get(i).setYRot((tick%480)*.75f);}
         }
     }
     private NexusLiving(){}
