@@ -1,3 +1,7 @@
+## 0.38.0 · Estratos
+
+Antes de integrar, conferir CI, identidade do JAR e migração em cópia. Medir a primeira viagem com dois clientes e comparar o tempo em Magma com o ensaio sem mira dirigida. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 Verificar CI e identidade do JAR antes da integração. Em cópia do mundo, testar Fratura I antiga, 99 e 100 coletas manuais por ferramenta, módulo guardado e conjuntos do Mestre das Cartas. Conferir Ritmo após promoção e reforço de Magma, venda, reconexão e troca de idioma. Repetir com dois clientes, escalas de interface diferentes e poços simultâneos. [Roteiro e resultados esperados](docs/RITMO_DA_MINERACAO.md).

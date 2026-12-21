@@ -53,3 +53,7 @@ Por tarefa: anotar origem, primeira escolha, cliques no alvo errado, conclusão 
 ## Limites da prévia
 
 A grade usada na prancha acima vem do exportador `NexusPreview`, o mesmo gerador usado pelo servidor. Os dois lados usam exatamente a mesma câmera; o Mercado foi amostrado desde (43,5; 66,62; 32,35) mirando (43,5; 64,94; 35,7), e a Oficina de (−88,5; 67,62; 12,6) mirando (−87,5; 65,95; 10,5). As faces superiores mostram as texturas reais do mod; cores vanilla são aproximadas. Volumes de cubo não provam a silhueta de um modelo recortado, transparência, animação, nomes, NPCs, colisão fina, iluminação ou compreensão humana. Uma prévia sobre alterações ainda não integradas não deve ser divulgada como captura da atualização final.
+
+## Estratos 0.38.0
+
+Repetir o roteiro acima com a vista do galho leste, letreiros sob as novas luminárias e saída física de cada sala. [Matriz de aceite e limites](ESTRATOS.md).

@@ -1,3 +1,7 @@
+## 0.38.0 · Estratos
+
+Nexus 39, salas privadas 10, rede 26. Candidata local sobre f67911f. O primeiro arranjo tocava a margem dos letreiros. A luminária foi elevada e o cobre vanilla foi retirado. Aceite em cliente e CI pendentes. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 Candidata sobre `6c7c8c9` (0.36.0-living.3). Layout 38 e protocolo 26. O erro estava no arredondamento do raio e da corrente a partir de zero. `MiningAttributes` agora resolve os bônus sobre fontes reais, e `MiningPattern.Passive` limita os vizinhos distintos. O servidor exige uma ferramenta especializada na compra de Poder. A Varredura usa a maestria existente da ferramenta na Oficina, no Curador e ao entrar na câmara. Dados legados continuam no perfil.

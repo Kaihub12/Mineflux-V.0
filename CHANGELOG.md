@@ -1,3 +1,7 @@
+## 0.38.0 · Estratos
+
+Acrescenta 350 posições ao Nexus, semente local, relevos cenográficos nas oito minas, 13 texturas de serviço, acessórios, luzes e verificação de maestria simulada. Mantém protocolo e custos. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 - Nova aba Ritmo em Talentos com taxas de XP e coleta, histórico da conexão e previsão de níveis.

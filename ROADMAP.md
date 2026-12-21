@@ -1,3 +1,7 @@
+## 0.38.0 · Estratos
+
+Validar a leitura das cornijas e interiores com HUD oculto e movimentos reduzidos. Repetir a progressão em sessões reais. Nenhuma mudança econômica foi aplicada. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 Comparar o tempo até Cristal com e sem a Industrial e medir quantas expedições levam aos 100 blocos manuais. Usar a aba Ritmo para separar falta de espaço na mochila de baixa coleta por minuto. Depois, testar o trecho de Magma a Glacial com as ferramentas especializadas antes de mudar a XP global. [Diagnóstico e critérios de reprodução](docs/RITMO_DA_MINERACAO.md).

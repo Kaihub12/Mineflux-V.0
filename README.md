@@ -1,3 +1,7 @@
+## 0.38.0 · Estratos
+
+Confira as coifas da Oficina, a semente âmbar e os relevos das oito minas em uma cópia do mundo. [Escopo e testes](docs/ESTRATOS.md).
+
 ## MineFlux 0.37.0 · Ritmo da Mineração
 
 No Nexus, abra **M → Árvore e melhorias → Ritmo**. Compare até cinco rodadas da conexão atual por XP/min, itens/min e tempo previsto para o próximo nível e o próximo requisito de mina. A previsão aparece com 30 segundos acumulados e algum ganho de XP.
