@@ -73,3 +73,6 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/WideMasteryTest.java tools/Pace
 java -cp "$OUT" br.com.mineflux.client.WideMasteryTest
 java -cp "$OUT" PaceHistoryTest
 java -Xmx384m -cp "$OUT" CutPace 16
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/HeritageTest.java tools/RoutePace.java
+java -Xmx512m -cp "$OUT" HeritageTest
+java -Xmx384m -cp "$OUT" RoutePace 16
