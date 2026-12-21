@@ -1105,7 +1105,7 @@ public class CoreTest {
         }
         migration.clear();NexusMaintenance.migration(HubLayout.VERSION,(x,y,z,state)->migration.put(key(x,y,z),state));
         check(migration.isEmpty(),"não reconstruir versão atual");
-        check(HubLayout.VERSION==39&&MineLayout.VERSION==9,"layout do Nexus 39 e minas 9");
+        check(HubLayout.VERSION==39&&MineLayout.VERSION==10,"layout do Nexus 39 e minas 10");
         for(int version:new int[]{29,30,31,32,33,34,35,36,37,38}) {
             boolean requiresCompare=false;
             try{NexusMaintenance.migration(version,(x,y,z,b)->{throw new AssertionError("v"+version+" sem leitura do mundo");});}

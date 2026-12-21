@@ -28,11 +28,14 @@ java -Xmx384m -cp "$tmp/classes-base" BalanceGeometryCompat > "$tmp/base-layout.
 java -Xmx384m -cp "$tmp/classes-atual" BalanceGeometryCompat > "$tmp/current-layout.sha"
 if [[ "$mode" == first-expedition || "$mode" == living-nexus ]]; then
   if [[ "$mode" == living-nexus ]]; then
-    # Apenas o HUB muda por decisão de design. Integridade do HUB segue validada pelo
-    # teste de circulação e pela migração no servidor, além de uma impressão exata.
-    diff -u <(tail -n +2 "$tmp/base-layout.sha") <(tail -n +2 "$tmp/current-layout.sha")
-    diff -u tools/living-nexus.geometry.sha <(head -n 1 "$tmp/current-layout.sha")
-    printf 'Oito minas/poços idênticos à 0.24.0 e Nexus igual à geometria candidata revisada.\n'
+    # Toda a grade fora do friso norte continua idêntica. A impressão integral
+    # também cobre as oito novas faixas, de modo que nenhum voxel fique sem teste.
+    for version in base atual; do
+      java -Xmx384m -cp "$tmp/classes-$version" BalanceGeometryCompat protected > "$tmp/$version-protected"
+    done
+    diff -u <(tail -n +2 "$tmp/base-protected") <(tail -n +2 "$tmp/atual-protected")
+    diff -u tools/living-nexus.geometry.sha "$tmp/current-layout.sha"
+    printf 'Geometria integral conferida e poços/circulação inalterados.\n'
   else
     diff -u "$tmp/base-layout.sha" "$tmp/current-layout.sha"
     printf 'Nexus e oito minas/poços idênticos à 0.24.0.\n'

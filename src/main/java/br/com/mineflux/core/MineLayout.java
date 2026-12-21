@@ -8,7 +8,7 @@ import java.util.Random;
  */
 public final class MineLayout {
     /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 9;
+    public static final int VERSION = 10;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
@@ -157,6 +157,7 @@ public final class MineLayout {
             s.set(ox, y, PIT, "minecraft:ladder[facing=north]");
         }
         scenicEnvelope(mine,s);
+        MineRelief.build(mine,s);
         MineGeology.build(mine,s);
         // Seção e marco acima da área de jogo, depois da rocha de fundo.
         MineSections.build(mine,s);

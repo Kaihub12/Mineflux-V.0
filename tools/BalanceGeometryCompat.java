@@ -30,7 +30,10 @@ public final class BalanceGeometryCompat {
         for(var mine:MineLayout.Mine.values()){
             int origin=mine.originX();
             var h=digest(sink->{
-                HubLayout.Sink local=(x,y,z,state)->sink.set(x-origin,y,z,state);
+                HubLayout.Sink local=(x,y,z,state)->{
+                    if(args.length==0 || z!=-19 || y<69 || y>98 || Math.abs(x-origin)>18)
+                        sink.set(x-origin,y,z,state);
+                };
                 MineLayout.buildRoom(mine,local);
                 MineLayout.fillPit(mine,42L,local);
             });
