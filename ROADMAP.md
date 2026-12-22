@@ -1,3 +1,23 @@
+## 0.43.0 · Impacto da manopla
+
+Ajustar a origem do disparo conforme os testes de campo de visão e a posição da mão.
+
+## 0.42.0 · Gestos
+
+Próxima etapa prevista para os gestos é avaliar a leitura em terceira pessoa depois dos testes em primeira pessoa.
+
+## 0.41.0 · Dominação Mental
+
+Avaliar o custo de cinco modelos com Mesa3D e a leitura das linhas em campo de visão estreito. As projeções são locais ao dono.
+
+## 0.40.0 · Ascensão Infinita
+
+Validar a curva com o Estalo, expandir a Prova Infinita para um ambiente próprio e estudar guardiões físicos e especializações cósmicas.
+
+## 0.39.0 · Aurora
+
+Primeira etapa de Aurora com ferramentas V3.2, horário e materiais claros. Planejar uma segunda etapa de arquitetura, copa e jardins após avaliar a leitura do spawn e os oito ambientes no cliente.
+
 ## 0.38.0 · Estratos
 
 Validar a leitura das cornijas e interiores com HUD oculto e movimentos reduzidos. Repetir a progressão em sessões reais. Nenhuma mudança econômica foi aplicada. [Escopo e testes](docs/ESTRATOS.md).

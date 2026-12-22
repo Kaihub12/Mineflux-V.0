@@ -1,0 +1,73 @@
+package br.com.mineflux.net;
+
+import br.com.mineflux.MineFlux;
+import br.com.mineflux.core.MindFlight;
+import net.minecraft.core.BlockPos;
+import java.util.List;
+import java.util.ArrayList;
+import br.com.mineflux.mine.InfinityService;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+public final class InfinityNet {
+    public record Request(int action,String round) implements CustomPacketPayload {
+        public static final Type<Request> TYPE=new Type<>(MineFlux.id("infinity_action"));
+        public Type<Request> type(){return TYPE;}
+        static final StreamCodec<FriendlyByteBuf,Request> CODEC=StreamCodec.of(
+            (b,p)->{b.writeVarInt(p.action);b.writeUtf(p.round,36);},
+            b->new Request(b.readVarInt(),b.readUtf(36)));
+    }
+    public record View(int[] counts,int mask,int waitSeconds,int prestige,int path,boolean open,boolean pulse,int gesture) implements CustomPacketPayload {
+        public static final Type<View> TYPE=new Type<>(MineFlux.id("infinity_view"));
+        public Type<View> type(){return TYPE;}
+        static final StreamCodec<FriendlyByteBuf,View> CODEC=StreamCodec.of((b,p)->{
+            for(int i=0;i<6;i++)b.writeVarInt(p.counts[i]);
+            b.writeVarInt(p.mask);b.writeVarInt(p.waitSeconds);b.writeVarInt(p.prestige);b.writeVarInt(p.path);
+            b.writeBoolean(p.open);b.writeBoolean(p.pulse);b.writeByte(p.gesture);
+        },b->{
+            int[] counts=new int[6];
+            for(int i=0;i<6;i++)counts[i]=b.readVarInt();
+            return new View(counts,b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readBoolean(),b.readUnsignedByte());
+        });
+    }
+    public record Flight(String round,List<String> tools,List<BlockPos> targets) implements CustomPacketPayload {
+        public static final Type<Flight> TYPE=new Type<>(MineFlux.id("mind_flight"));
+        public Type<Flight> type(){return TYPE;}
+        static final StreamCodec<FriendlyByteBuf,Flight> CODEC=StreamCodec.of((b,p)->{
+            b.writeUtf(p.round,36);
+            b.writeByte(p.tools.size());
+            for(String tool:p.tools)b.writeUtf(tool,32);
+            b.writeByte(p.targets.size());
+            for(BlockPos pos:p.targets)b.writeBlockPos(pos);
+        },b->{
+            String id=b.readUtf(36);
+            int count=b.readUnsignedByte();
+            if(count>MindFlight.LIMIT)throw new IllegalArgumentException("tools");
+            var tools=new ArrayList<String>();
+            for(int i=0;i<count;i++)tools.add(b.readUtf(32));
+            int hits=b.readUnsignedByte();
+            if(hits>count)throw new IllegalArgumentException("targets");
+            var targets=new ArrayList<BlockPos>();
+            for(int i=0;i<hits;i++)targets.add(b.readBlockPos());
+            return new Flight(id,List.copyOf(tools),List.copyOf(targets));
+        });
+    }
+    public record Trace(String round, BlockPos pos, net.minecraft.core.Direction face, int gem, int delay) implements CustomPacketPayload {
+        public static final Type<Trace> TYPE=new Type<>(MineFlux.id("gem_trace"));
+        public Type<Trace> type(){return TYPE;}
+        static final StreamCodec<FriendlyByteBuf,Trace> CODEC=StreamCodec.of((b,p)->{
+            b.writeUtf(p.round,36);b.writeBlockPos(p.pos);b.writeEnum(p.face);b.writeByte(p.gem);b.writeByte(p.delay);
+        },b->new Trace(b.readUtf(36),b.readBlockPos(),b.readEnum(net.minecraft.core.Direction.class),b.readUnsignedByte(),b.readUnsignedByte()));
+    }
+    static void register(PayloadRegistrar registrar){
+        registrar.playToServer(Request.TYPE,Request.CODEC,(p,ctx)->{
+            if(ctx.player() instanceof ServerPlayer player)InfinityService.handle(player,p);
+        });
+        registrar.playToClient(Trace.TYPE,Trace.CODEC,(v,ctx)->br.com.mineflux.client.GemTrace.receive(v));
+        registrar.playToClient(Flight.TYPE,Flight.CODEC,(v,ctx)->br.com.mineflux.client.MindProjection.receive(v));
+        registrar.playToClient(View.TYPE,View.CODEC,(v,ctx)->br.com.mineflux.client.InfinityScreen.receive(v));
+    }
+}

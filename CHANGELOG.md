@@ -1,3 +1,23 @@
+## 0.43.0 · Impacto da manopla
+
+Poder e Estalo têm carga e disparo antes da onda. A Mente lança as projeções da mão. Coletas manuais sem joias, com Alma ou Realidade geram trilhas de retorno. Protocolo 30.
+
+## 0.42.0 · Gestos
+
+Adicionamos dedos articulados, gestos por joia, rotor de plasma e mandíbulas móveis. A rede passa ao protocolo 29.
+
+## 0.41.0 · Dominação Mental
+
+Substitui a indicação de coordenadas por Dominação Mental. Níveis 1 a 5 invocam uma a cinco projeções. Inclui gesto de dois dedos, fios e faíscas douradas e seleção do arsenal adquirido.
+
+## 0.40.0 · Ascensão Infinita
+
+Adiciona Ascensão Infinita, seis selos de minério, cinco níveis por joia, menu 3D, 41 seleções, Estalo e prestígio. Ondas limitadas a seis alvos por tick. Registro do canhão e demais ferramentas preservado.
+
+## 0.39.0 · Aurora
+
+Integra 875 cubos, seis atlas e oito amostras por ferramenta. Clareia 33 arquivos de texturas de bloco, muda o horário fixo do Nexus e centraliza a câmera da prévia. Sem troca de IDs ou alterações na economia.
+
 ## 0.38.0 · Estratos
 
 Acrescenta 350 posições ao Nexus, semente local, relevos cenográficos nas oito minas, 13 texturas de serviço, acessórios, luzes e verificação de maestria simulada. Mantém protocolo e custos. [Escopo e testes](docs/ESTRATOS.md).

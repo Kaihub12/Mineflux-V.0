@@ -21,6 +21,35 @@ with zipfile.ZipFile(jars[0]) as jar:
     import json
     from validate_block_textures import NAMES, EXTRA
     names=set(jar.namelist())
+    item='assets/mineflux/models/item/infinity_gauntlet'
+    assert jar.read('assets/mineflux/textures/item/infinity.png').startswith(b'\x89PNG')
+    for stage in range(8):
+        path=item+('_'+str(stage) if stage else '')+'.json'
+        glove=json.loads(jar.read(path))
+        assert glove['textures']['metal']=='mineflux:item/infinity'
+        if not stage:
+            assert glove['overrides']==[dict(predicate=dict(custom_model_data=i),
+                model='mineflux:item/infinity_gauntlet_'+str(i)) for i in range(1,40)]
+        for cube in glove['elements']:
+            assert all(-16<=lo<hi<=32 for lo,hi in zip(cube['from'],cube['to']))
+            assert cube.get('rotation',{}).get('angle',0) in (0,-45,-22.5,22.5,45)
+            assert len(cube['faces'])==6
+            assert all(f['texture']=='#metal' and all(0<=v<=16 for v in f['uv']) for f in cube['faces'].values())
+        assert sum(e.get('shade',True)==False for e in glove['elements'])==min(stage,6)*5
+    moving=[]
+    for i in range(8,40):
+        piece=json.loads(jar.read(item+'_'+str(i)+'.json'))
+        assert piece['elements']
+        for cube in piece['elements']:
+            assert all(-16<=a<b<=32 for a,b in zip(cube['from'],cube['to']))
+            assert cube.get('rotation',{}).get('angle',0) in (0,-45,-22.5,22.5,45)
+            for face in cube['faces'].values():
+                tex=piece['textures'][face['texture'][1:]].split(':')[1]
+                assert 'assets/mineflux/textures/'+tex+'.png' in names
+        moving.append(len(piece['elements']))
+    assert sum(moving[20:22])==181 and sum(moving[22:26])==157
+    assert all(moving[i+1]-moving[i]==5 for i in range(6))
+    print('OK: luva, 32 peças de animação e 338 cubos das duas máquinas no JAR')
     assert "br/com/mineflux/core/NexusSnapshots.class" in names, "Migração ausente no JAR"
     for revision, expected in {
         29: "9e6adaf66580ac24588734c3ab0383916ce28337e63e243e2275a86788784807",

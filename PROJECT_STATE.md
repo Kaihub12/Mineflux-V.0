@@ -1,3 +1,23 @@
+## 0.43.0 · Impacto da manopla
+
+O servidor agenda ondas de seis alvos por tick após a carga. GemTrace usa a face atingida e eventos de quebra. A origem na mão é aproximada. Falta conferir em jogo.
+
+## 0.42.0 · Gestos
+
+A luva tem sete estados visuais e o servidor confirma a combinação usada. A broca e a abissal têm movimentos independentes em primeira pessoa e nas projeções. Falta validar no cliente gráfico.
+
+## 0.41.0 · Dominação Mental
+
+Base 93aa1d6, protocolo 28. A Joia da Mente agora invoca ecos por 200 ticks. Remove o rastreamento de minério. Dados persistentes e níveis mantidos. Pendente conferir o gesto e a trajetória em cliente real.
+
+## 0.40.0 · Ascensão Infinita
+
+Base 2d921b8, protocolo 27. Luva em dados persistentes separados com seis etapas e seleção de até três poderes. As seis ferramentas seguem ativas. Prova em Flux, sem mapa extra. O teste do núcleo cobre níveis, seleções e espaços adicionais. Conferência em jogo pendente.
+
+## 0.39.0 · Aurora
+
+Base c5748ab. Layout 39, salas 10 e protocolo 26 mantidos. A 0.38.0 ainda apontava para equipamentos antigos. Os modelos ativos agora vêm dos seis projetos em models/aurora. Falta teste no cliente Windows e no Mesa3D.
+
 ## 0.38.0 · Estratos
 
 Nexus 39, salas privadas 10, rede 26. Candidata local sobre f67911f. O primeiro arranjo tocava a margem dos letreiros. A luminária foi elevada e o cobre vanilla foi retirado. Aceite em cliente e CI pendentes. [Escopo e testes](docs/ESTRATOS.md).

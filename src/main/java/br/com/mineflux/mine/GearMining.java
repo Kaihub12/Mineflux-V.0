@@ -50,7 +50,7 @@ final class GearMining {
                     p -> player.serverLevel().getBlockState(position(p)).is(state.getBlock()),
                     p -> BuiltInRegistries.BLOCK.getKey(player.serverLevel().getBlockState(position(p))
                             .getBlock()).getPath().endsWith("_ore"));
-            broken = breakPoints(player, chamber, points.stream().map(GearMining::position).toList());
+            broken = breakPoints(player, chamber, points.stream().map(GearMining::position).toList(),0);
         } finally {
             EXPANDING.remove(player.getUUID());
         }
@@ -140,25 +140,32 @@ final class GearMining {
     }
 
     static void breakActive(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points) {
+        breakActive(player,chamber,points,0);
+    }
+
+    static void breakActive(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points,int gem) {
         if (!EXPANDING.add(player.getUUID())) return;
         try {
-            breakPoints(player, chamber, points);
+            breakPoints(player, chamber, points,gem);
         } finally {
             EXPANDING.remove(player.getUUID());
         }
     }
 
-    private static int breakPoints(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points) {
+    private static int breakPoints(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points,int gem) {
         int broken = 0;
         for (BlockPos target : points) {
             var round = Profile.of(player).round();
             if (round.used() >= round.capacity() || !MineManager.validLoan(player, player.getMainHandItem())) break;
-            if (eligible(player, chamber, target, null) && player.gameMode.destroyBlock(target)) broken++;
+            if (eligible(player, chamber, target, null) && player.gameMode.destroyBlock(target)) {
+                broken++;
+                if(gem!=0)InfinityService.impact(player,round.id(),target,gem);
+            }
         }
         return broken;
     }
 
-    private static boolean eligible(ServerPlayer player, MineManager.Chamber chamber, BlockPos pos, BlockState match) {
+    static boolean eligible(ServerPlayer player, MineManager.Chamber chamber, BlockPos pos, BlockState match) {
         if (!MineEvents.allowed(player, pos)) return false;
         BlockState target = player.serverLevel().getBlockState(pos);
         return (match == null || target.is(match.getBlock()))

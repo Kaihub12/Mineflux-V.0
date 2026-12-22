@@ -1,3 +1,23 @@
+## 0.43.0 · Impacto da manopla
+
+Selecione Poder em J, segure a ferramenta da rodada, mire no poço e aperte X. [Veja a sequência](docs/ASCENSAO.md#impacto). Atualize cliente e servidor juntos para o protocolo 30.
+
+## 0.42.0 · Gestos
+
+Abra J e passe o cursor sobre uma joia desbloqueada para ver o gesto. Use X na mina. [Guia de animações](docs/ASCENSAO.md#gestos). Atualize cliente e servidor juntos para o protocolo 29.
+
+## 0.41.0 · Dominação Mental
+
+Selecione Mente em J e use X perto do poço. [Funcionamento e limites](docs/ASCENSAO.md). Atualize servidor e cliente juntos.
+
+## 0.40.0 · Ascensão Infinita
+
+Use J para ver a luva, X para ativar e agachar + X para o Estalo. Comece em Magma. [Guia de joias, combinações e prestígio](docs/ASCENSAO.md). Atualize cliente e servidor juntos.
+
+## 0.39.0 · Aurora
+
+O Nexus amanhece com painéis perolados e piso prateado. As seis ferramentas usam a geometria V3.2. Execute o cliente com JDK 21 e NeoForge 21.1.244 em uma cópia do mundo. [Prévias e conversão](docs/AURORA.md).
+
 ## 0.38.0 · Estratos
 
 Confira as coifas da Oficina, a semente âmbar e os relevos das oito minas em uma cópia do mundo. [Escopo e testes](docs/ESTRATOS.md).

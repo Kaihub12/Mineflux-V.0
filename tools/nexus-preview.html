@@ -288,7 +288,7 @@ function draw(){
  const aw=Math.max(1,Math.round(active.clientWidth*dpr)),ah=Math.max(1,Math.round(active.clientHeight*dpr));if(active.width!==aw)active.width=aw;if(active.height!==ah)active.height=ah;
  if(mode==="gallery"||mode==="living"){if(mode==="gallery")drawGallery();else drawLiving2D();$("labels").replaceChildren();return;}
  if(mode==="map"){drawMap();labels();return;}
- gl.useProgram(program);gl.uniform1f(gl.getUniformLocation(program,"perspective"),mode==="walk"?1:0);if(dirty){rebuild();dirty=false;}gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [name,off] of [["pos",0],["col",12]]){let loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,off);}projection();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.055,.067,.106,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(program);gl.uniform1f(gl.getUniformLocation(program,"perspective"),mode==="walk"?1:0);if(dirty){rebuild();dirty=false;}gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [name,off] of [["pos",0],["col",12]]){let loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,off);}projection();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...(D.daylight?[.57,.81,.98,1]:[.055,.067,.106,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  for(const [name,val] of [["u",camU],["v",camV],["n",camN]])gl.uniform3fv(gl.getUniformLocation(program,name),val);
  // Em detalhe, a projeção ortográfica recorta os distritos que encobririam a praça.
  gl.uniform1f(gl.getUniformLocation(program,"depth"),reactor?40:400);

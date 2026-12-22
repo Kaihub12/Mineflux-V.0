@@ -33,6 +33,9 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
     private static final String CATEGORY = "key.categories.mineflux";
+    private static final KeyMapping INFINITY_MENU=new KeyMapping("key.mineflux.infinity",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_J,CATEGORY);
+    private static final KeyMapping INFINITY_CAST=new KeyMapping("key.mineflux.cast",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_X,CATEGORY);
+    static net.minecraft.network.chat.Component infinityKey(){return INFINITY_CAST.getTranslatedKeyMessage();}
     private static final KeyMapping HUB_KEY =
             new KeyMapping("key.mineflux.hub", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
     private static final KeyMapping MENU_KEY =
@@ -100,6 +103,8 @@ public final class ClientSetup {
             }
         },ModContent.gearItem(Gear.PLASMA),ModContent.gearItem(Gear.ABYSSAL),ModContent.gearItem(Gear.QUANTUM)));
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
+            e.register(INFINITY_MENU);
+            e.register(INFINITY_CAST);
             e.register(HUB_KEY);
             e.register(MENU_KEY);
             e.register(ROUND_KEY);
@@ -121,10 +126,13 @@ public final class ClientSetup {
         });
         NeoForge.EVENT_BUS.addListener(ImpactEffects::camera);
         NeoForge.EVENT_BUS.addListener(CoreRenderer::render);
+        NeoForge.EVENT_BUS.addListener(MindProjection::render);
+        NeoForge.EVENT_BUS.addListener(GemTrace::render);
+        NeoForge.EVENT_BUS.addListener(InfinityScreen::hand);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientHandlers.disconnect());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
@@ -138,6 +146,8 @@ public final class ClientSetup {
         Hud.tickTutorial(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
+        while(INFINITY_MENU.consumeClick())if(mc.screen==null)InfinityScreen.request(0);
+        while(INFINITY_CAST.consumeClick())if(mc.screen==null)InfinityScreen.request(mc.player.isShiftKeyDown()?8:7);
         while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);
         while (CARD_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.CARD_POWER);
         while(CARD_INVENTORY_KEY.consumeClick()){

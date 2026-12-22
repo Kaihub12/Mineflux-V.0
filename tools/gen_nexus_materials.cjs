@@ -22,9 +22,9 @@ function png(size, pixel) {
         chunk('IDAT',deflateSync(data,{level:9})),chunk('IEND',Buffer.alloc(0))]);
 }
 
-const iron=[65,74,86], slate=[45,51,63], carbon=[32,37,46], black=[15,20,28];
-const brass=[181,122,64], copper=[142,73,46], patina=[42,92,91];
-const cyan=[39,203,220], ice=[175,249,255], violet=[121,82,178];
+const iron=[216,230,231], slate=[148,197,211], carbon=[74,133,158], black=[43,79,104];
+const brass=[255,185,58], copper=[234,117,73], patina=[53,192,163];
+const cyan=[21,211,248], ice=[225,255,251], violet=[181,132,252];
 const shade=(c,n)=>c.map(v=>Math.min(255,Math.max(0,v+n)));
 const mod=(n,m)=>(n%m+m)%m;
 const bulk=['dark_bricks','dark_panels','steel_block','steel_tiles','reactor_shell','machine_casing'];
@@ -43,7 +43,7 @@ function face(name, variant, x, y) {
     }
     const brushed=grain(x>>3,y)+grain(x>>2,y>>2);
     const glint=[-12,-6,0,7,18,7,0,0][mod((x>>2)+(y>>3)+variant,8)];
-    const bronze=[78,45,37], honey=[246,185,98], silver=[134,157,164];
+    const bronze=[163,83,60], honey=[255,225,125], silver=[250,248,223];
     // O selo do Fluxo usa duas garras de latão em torno de um losango fendido.
     function seal(base,scale,light) {
         const q=a+Math.floor(b*.75);
@@ -66,7 +66,7 @@ function face(name, variant, x, y) {
     case 'dark_bricks':
     case 'garden_stone': {
         const row=y>>3, i=mod(x+row*12+variant*8,16), j=y%8;
-        const base=name==='garden_stone'?[52,77,75]:slate;
+        const base=name==='garden_stone'?[156,215,153]:[238,180,127];
         const tone=grain((x+row*12+variant*8)>>4,row);
         c=bevel(shade(base,tone*2),i,j,16,8,15);
         if(i+j<2 || i-j>13 || j-i>5)c=carbon;
@@ -91,7 +91,7 @@ function face(name, variant, x, y) {
     case 'dark_panels':
     case 'machine_casing':
     case 'reactor_shell': {
-        const base={steel_block:iron,dark_panels:slate,machine_casing:[58,57,60],reactor_shell:carbon}[name];
+        const base={steel_block:iron,dark_panels:slate,machine_casing:[251,228,177],reactor_shell:carbon}[name];
         c=shade(base,[0,-3,3][variant]+(mod(x+y*2+variant*11,32)<9?2:0));
         if(name==='reactor_shell'){
             // Nervuras contínuas nas colunas. Sem linhas de junta horizontais.
@@ -110,7 +110,11 @@ function face(name, variant, x, y) {
             if(variant===2 && a<5 && b<4)c=b>2?black:a<2?patina:slate;
             if(!variant && v>8 && v<11 && u>1 && u<10)c=u<4?copper:carbon;
         } else if(name==='dark_panels'){
-            c=bevel(c,1,y,3,32,10);
+            // Esmalte perolado com junta turquesa e rebites de latão.
+            c=bevel(shade([227,238,222],brushed>>1),x,y,32,32,14);
+            if(a>13)c=a>14?patina:ice;
+            if(a===12.5 && b===12.5)c=brass;
+            if(variant===1 && a+b<5)c=a+b<3?ice:patina;
             if(b===13.5 && a<10)c=v<0?shade(slate,8):carbon;
             if(variant===2 && b<8 && a<11 && b>4)c=(x+y)%5<2?carbon:iron;
         } else {
@@ -158,7 +162,7 @@ function face(name, variant, x, y) {
         break;
     }
     case 'hazard_panel':
-        c=b<6?(mod(x+y,16)<8?[211,145,46]:carbon):b<7?black:slate;
+        c=b<6?(mod(x+y,16)<8?[255,197,47]:carbon):b<7?black:slate;
         c=stud(12.5,10.5)||c;
         break;
     case 'core_glass':
@@ -194,16 +198,16 @@ function face(name, variant, x, y) {
         break;
     case 'library_panel': {
         const book=mod(x+(y>>4)*2,4), k=grain(x>>2,y>>4)+4;
-        c=[copper,patina,[78,47,69],slate][k%4];
+        c=[copper,patina,[203,117,174],slate][k%4];
         if(book===0)c=carbon;
         if(y%16===12 && book>0)c=brass;
         if(y%16<2 || y%16<3+k%4)c=black;
-        if(y%16>13)c=y%16===14?copper:[75,45,38];
+        if(y%16>13)c=y%16===14?copper:[159,93,66];
         break;
     }
     case 'market_trim':
     case 'sanctuary_trim':
-        c=b>12?carbon:b>10?brass:b>8?black:name==='market_trim'?copper:[62,45,84];
+        c=b>12?carbon:b>10?brass:b>8?black:name==='market_trim'?copper:[152,111,210];
         if(name==='sanctuary_trim'){
             if(b<1 && a>=7)c=brass;
             if(b<8)c=seal(c,4,violet);
