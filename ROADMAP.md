@@ -1,3 +1,7 @@
+## 0.47.0 · Dupla privada e administração
+
+Validar o fluxo de convite e os comandos com um servidor de teste e contas com permissões distintas.
+
 ## 0.46.0 · Fundição
 
 Conferir primeiro o modo de dupla aberta com duas contas e o orçamento de renderização na chegada. Avaliar depois convites por nome.

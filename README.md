@@ -1,3 +1,7 @@
+## 0.47.0 · Dupla privada e administração
+
+Pressione K no Nexus para formar uma dupla privada. Operadores podem usar /mf para administrar a progressão. [Comandos e convites](docs/CONVITES.md). Atualize servidor e clientes juntos.
+
 ## 0.46.0 · Fundição
 
 [Fundição e dupla aberta](docs/FUNDICAO.md) • Entre de pé para solo ou fique agachado com outro jogador na mesma faixa do portal. Use a versão 0.46.0 nos dois clientes e no servidor.

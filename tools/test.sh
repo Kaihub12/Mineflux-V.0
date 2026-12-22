@@ -48,6 +48,8 @@ java -cp "$OUT" MineAccessPlanTest
 java -cp "$OUT" MineAdmissionTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/FoundryTest.java
 java -cp "$OUT" FoundryTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/DuoProgressTest.java
+java -cp "$OUT" DuoProgressTest
 java -cp "$OUT" NextMineJourneyTest
 java -cp "$OUT" MinePlannerLayoutTest
 java -cp "$OUT" GuideLayoutTest

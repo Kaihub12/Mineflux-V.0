@@ -1,3 +1,7 @@
+## 0.47.0 · Dupla privada e administração
+
+Protocolo 32. Propostas temporárias por UUID e acesso revalidado antes da entrada. Administração por /mf exige permissão 2. Falta exercício real dos comandos e da sessão com dois clientes.
+
 ## 0.46.0 · Fundição
 
 Duplas compartilham coordenada, resistência, dinâmica e reset. Recibos individuais. O cliente renderiza as máquinas e a nova picareta de serviço. Protocolo 31. A simulação não substitui o teste em rede.

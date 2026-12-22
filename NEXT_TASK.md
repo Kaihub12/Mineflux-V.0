@@ -1,3 +1,7 @@
+## 0.47.0 · Dupla privada e administração
+
+Seguir o roteiro de [convites e comandos](docs/CONVITES.md), incluindo remetente desconectado, limite da mochila e persistência após reconectar.
+
 ## 0.46.0 · Fundição
 
 Executar o roteiro de [Fundição](docs/FUNDICAO.md) com dois clientes. Conferir a regeneração, a venda independente e o retorno solo após desconexão. Registrar FPS com e sem movimento.

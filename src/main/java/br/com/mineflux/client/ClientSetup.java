@@ -33,6 +33,8 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
     private static final String CATEGORY = "key.categories.mineflux";
+    private static final KeyMapping DUO=new KeyMapping("key.mineflux.duo",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_K,CATEGORY);
+    static net.minecraft.network.chat.Component duoKey(){return DUO.getTranslatedKeyMessage();}
     private static final KeyMapping INFINITY_MENU=new KeyMapping("key.mineflux.infinity",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_J,CATEGORY);
     private static final KeyMapping INFINITY_CAST=new KeyMapping("key.mineflux.cast",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_X,CATEGORY);
     static net.minecraft.network.chat.Component infinityKey(){return INFINITY_CAST.getTranslatedKeyMessage();}
@@ -106,6 +108,7 @@ public final class ClientSetup {
             e.register(INFINITY_MENU);
             e.register(INFINITY_CAST);
             e.register(HUB_KEY);
+            e.register(DUO);
             e.register(MENU_KEY);
             e.register(ROUND_KEY);
             e.register(TOOL_POWER_KEY);
@@ -135,7 +138,7 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
@@ -149,6 +152,7 @@ public final class ClientSetup {
         Hud.tickTutorial(mc);
         if (mc.player == null) return;
         ClientHandlers.openRoundWhenReady(mc);
+        while(DUO.consumeClick())if(mc.screen==null && mc.level!=null && mc.level.dimension()==br.com.mineflux.hub.HubManager.HUB)mc.setScreen(new DuoScreen());
         while(INFINITY_MENU.consumeClick())if(mc.screen==null)InfinityScreen.request(0);
         while(INFINITY_CAST.consumeClick())if(mc.screen==null)InfinityScreen.request(mc.player.isShiftKeyDown()?8:7);
         while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);

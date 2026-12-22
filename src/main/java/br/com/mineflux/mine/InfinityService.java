@@ -87,6 +87,16 @@ public final class InfinityService {
         if(!keep.contains(KEY))keep.put(KEY,new CompoundTag());
         return keep.getCompound(KEY);
     }
+    static boolean grantGems(ServerPlayer player,int target){
+        var d=data(player);
+        var values=counts(d);
+        boolean first=stage(values)==0;
+        if(!br.com.mineflux.core.AdminProgress.gems(values,target))return false;
+        d.putIntArray("manual",values);
+        if(first)d.putInt("mask",POWER);
+        sync(player,false,true);
+        return true;
+    }
     private static int[] counts(CompoundTag d){return Arrays.copyOf(d.getIntArray("manual"),6);}
     private static void tell(ServerPlayer p,String key,Object... args){
         p.displayClientMessage(Component.translatable("infinity.mineflux."+key,args),true);

@@ -125,16 +125,20 @@ public final class MineManager {
             var pos=other.blockPosition();
             if(MineLayout.hubPortal(pos.getX(),pos.getY(),pos.getZ())!=mine || !readyForDuo(other,mine,null))continue;
             // Ambas as admissões são verificadas no mesmo tick da thread do servidor.
-            start(player,mine,false,null);
-            start(other,mine,false,chamber(player));
-            hint(player,"duo_start",other.getName());
-            hint(other,"duo_start",player.getName());
+            startPair(player,other,mine);
             return;
         }
         if(contact.remind(player.tickCount))hint(player,"duo_wait");
     }
 
-    private static boolean readyForDuo(ServerPlayer p,Mine mine,MineAdmission.PortalContact contact){
+    static void startPair(ServerPlayer player,ServerPlayer other,Mine mine){
+        start(player,mine,false,null);
+        start(other,mine,false,chamber(player));
+        hint(player,"duo_start",other.getName());
+        hint(other,"duo_start",player.getName());
+    }
+
+    static boolean readyForDuo(ServerPlayer p,Mine mine,MineAdmission.PortalContact contact){
         if(!p.isAlive() || p.isRemoved() || p.isCreative() || p.isSpectator() || chamber(p)!=null)return false;
         var plan=access(Profile.of(p),mine);
         var reason=MineAdmission.entrance(plan,true);
@@ -188,6 +192,7 @@ public final class MineManager {
     }
 
     private static void start(ServerPlayer player,Mine mine,boolean strataSample,Chamber shared) {
+        DuoService.cancel(player);
         clearLoans(player);
         Profile profile=Profile.of(player);
         ServerLevel level = player.server.getLevel(MINES);

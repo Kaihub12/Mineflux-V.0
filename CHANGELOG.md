@@ -1,3 +1,7 @@
+## 0.47.0 · Dupla privada e administração
+
+Convites por nome no Guia e em K com aceite, recusa, cancelamento e expiração. Comandos administrativos para nível, XP, mochila, arsenal, saldo, minas, joias e consulta.
+
 ## 0.46.0 · Fundição
 
 Entrada opcional de dois jogadores nas oito minas, proteção contra dano entre jogadores, régua de mochila em Ferro, prensas, transporte do Nexus, picareta tridimensional e fragmentos.
