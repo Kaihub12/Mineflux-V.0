@@ -38,6 +38,11 @@ public final class MineEvents {
 
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
+        bus.addListener(MineCommands::register);
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e)->{
+            if(e.getEntity() instanceof ServerPlayer target && MineManager.inMines(target)
+                    && e.getSource().getEntity() instanceof ServerPlayer source && source!=target)e.setCanceled(true);
+        });
         bus.addListener(br.com.mineflux.net.MiningFeedback::send);
         bus.addListener(MineEvents::onCollectCombo);
         bus.addListener(FrenzyService::collect);
@@ -49,6 +54,7 @@ public final class MineEvents {
         bus.addListener(MineEvents::onToss);
         bus.addListener(MineEvents::onDeath);
         bus.addListener(MineEvents::onLogout);
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p) InfinityService.sync(p,false,false);});
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level
                     && level.dimension().equals(MineManager.MINES)) e.setCanceled(true);
@@ -64,7 +70,10 @@ public final class MineEvents {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MineManager.tick(player);
+        DuoService.tick(player);
         FrenzyService.tick(player);
+        InfinityService.advance(player);
+        ResonanceService.tick(player);
         if (player.isSpectator()) {
             PORTAL_CONTACT.remove(player);
             return;
@@ -82,6 +91,7 @@ public final class MineEvents {
         PORTAL_CONTACT.remove(player);
         if (MineManager.inMines(player)) {
             MineManager.Chamber chamber = MineManager.chamber(player);
+            if(chamber!=null && player.tickCount%20==0)InfinityService.tick(player);
             if (chamber != null && MineLayout.onExit(chamber.mine(), pos.getX() - chamber.offset(), pos.getY(), pos.getZ())) {
                 MineManager.finishExit(player);
             } else if (player.tickCount % 100 == 0) {
@@ -122,7 +132,7 @@ public final class MineEvents {
         MineManager.Chamber chamber = MineManager.chamber(player);
         var round = Profile.of(player).round();
         return !NOTIFYING.contains(player.getUUID()) && !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
-                && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt()
+                && chamber.mineable(pos) && !MineManager.supportsPartner(player,chamber,pos) && round.active() && System.currentTimeMillis() < round.endsAt()
                 && !chamber.powers().cosmic.blocked(System.currentTimeMillis())
                 && !(GearMining.derived(player)&&chamber.powers().aspect.suppressDerived(System.currentTimeMillis()));
     }
@@ -247,6 +257,7 @@ public final class MineEvents {
             synergyEffect(player,event.getPos(),synergy);
         }
         var before = Profile.of(player).round();
+        boolean transmuted=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool()) && InfinityService.transmute(player,before,drops);
         int accepted = MineManager.collect(player, drops);
         if (accepted > 0) {
             var after = Profile.of(player).round();
@@ -269,6 +280,7 @@ public final class MineEvents {
             net.minecraft.network.chat.Component veinNotice = null;
             if (origin == MiningResultEvent.Origin.MANUAL && MineManager.validLoan(player, event.getTool())) {
                 String mined = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString();
+                InfinityService.collect(player,after,mined,event.getPos(),transmuted);
                 veinNotice = MineManager.recordVeinOre(player, before.id(), event.getPos(), mined.endsWith("_ore"), accepted);
             }
             publishContractFeedback(player, after, strataProgress, veinNotice);
@@ -285,10 +297,13 @@ public final class MineEvents {
         }
         if (MineManager.validLoan(player,event.getTool()) && !chamber.powers().aspect.suppressExpansion(System.currentTimeMillis())) {
             GearMining.expand(player, chamber, event.getPos(), event.getState(),synergyActivated?synergy:null);
+            if (accepted>0 && !GearMining.derived(player))
+                ResonanceService.manual(player,chamber,event.getPos(),
+                        BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getPath());
         }
     }
 
-    private static void addRareDrop(Map<String,Integer> drops,int mine) {
+    static void addRareDrop(Map<String,Integer> drops,int mine) {
         String item=switch (mine) {
             case 3 -> "minecraft:lapis_lazuli"; case 4 -> "minecraft:redstone";
             case 5 -> "minecraft:echo_shard"; case 6 -> "minecraft:quartz";
@@ -355,6 +370,8 @@ public final class MineEvents {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PORTAL_CONTACT.remove(player);
+            InfinityService.forget(player);
+            DuoService.cancel(player);
             if (Profile.of(player).round().active()) MineManager.finish(player, false);
         }
     }

@@ -51,7 +51,7 @@ public final class TreeArrivalTest {
             check(!blocks.getOrDefault(new Cell(x,64,z),"minecraft:air").equals("minecraft:air"),"Acesso sem piso");
         }
         final int[] changed={0},water={0};
-        NexusSnapshots.changes(37,HubLayout::build,(x,y,z,b,a)->{
+        NexusSnapshots.changes(37,sink->NexusSnapshots.baseline(38,sink),(x,y,z,b,a)->{
             check(x>=20&&x<=42&&y>=56&&y<=66&&z>=-22&&z<=-7,"Migração fora da praça: "+x+","+y+","+z);
             check(!a.equals("minecraft:air") || x==29&&y==66&&z==-11&&b.equals("mineflux:flux_conduit"),"Removeu geometria fora da abertura");
             if(a.contains("waterlogged=true"))water[0]++;

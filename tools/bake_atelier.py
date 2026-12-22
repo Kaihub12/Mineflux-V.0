@@ -15,6 +15,10 @@ palette=dict(iron='414053',steel='9294a3',shadow='211c32',walnut='634130',oak='a
              paper='efdcab',ink='39274f',citrine='ff964c',leather='a44535',jade='39c6a8',mint='86f4ce',arcane='9950d8',
              lilac='dfaffc',ember='ef5226',ice='8cdaff',blush='ff9bb5',pearl='fffce8',leaf='628947',lime='b1e03f',
              cobalt='4466bd',auburn='854739')
+# Materiais de 16px: marchetaria de raiz, pátina, cerâmica e amostras do veio local.
+strata=['ore','geode','caldera','frost','cask','abyss','star','vein']
+palette.update(enamel='215666',verdigris='458e82',sap='ef9e32',codex='ffe5ad',clamp='535366')
+palette.update(zip(strata,['88634e','715ab1','502337','7aaece','5b6831','20345f','422967','1c867f']))
 def bake():
     for name,h in palette.items():
         c=rgb(h);rng=random.Random(name)
@@ -45,6 +49,40 @@ def bake():
             for x,y in ((3,4),(8,10),(13,6)):
                 d.line((x,y,x+1,y-1),fill=tint(c,22))
                 d.point((x,y+1),fill=tint(c,-17))
+        if name in strata:
+            idx=strata.index(name)
+            accent=['#edc39b','#dfaffc','#ff8728','#d4ffff','#ddff68','#5f92ec','#ffb7ed','#79ffd9'][idx]
+            folds=[(0,4),(3,5),(7,4),(10,7),(15,6)]
+            if idx in (0,2,5):
+                for offset in (-2,3,7):
+                    d.line([(x,y+offset) for x,y in folds],tint(c,-21),2)
+                d.line([(1,14),(5,9),(5,7),(11,3),(11,0)],accent)
+            elif idx in (1,3,6):
+                for x,y in [(1,6),(7,8),(11,3),(12,12)]:
+                    d.polygon([(x,y),(x+2,y-3),(x+3,y),(x+1,y+3)],fill=tint(c,35))
+                    d.line((x,y,x+2,y-3),accent)
+            else:
+                for x in (2,10):
+                    d.line([(x,15),(x,11),(x+3,8),(x+3,2)],accent)
+                    d.rectangle((x+2,1,x+4,3),fill=tint(c,34),outline=accent)
+        elif name=='sap':
+            for r,col in [(7,'#553824'),(6,'#f9c961'),(4,'#bd5322'),(3,'#ffec99'),(1,'#fffce2')]:
+                d.polygon([(7,7-r),(7+r,7),(7,7+r),(7-r,7)],fill=col)
+        elif name in ('verdigris','clamp','enamel'):
+            d.rectangle((1,1,14,14),outline=tint(c,-25))
+            for x in (2,12):
+                for y in (2,12):
+                    d.rectangle((x,y,x+1,y+1),fill='#382f32')
+                    d.point((x,y),'#f8d491')
+            if name=='verdigris':
+                d.line([(0,12),(4,11),(9,12),(15,8)],'#98613c',2)
+                d.line([(3,15),(4,12),(10,14)],'#69ad91',2)
+            if name=='enamel':
+                d.line([(2,7),(6,7),(8,5),(12,5)],'#73dfde')
+        elif name=='codex':
+            d.rectangle((1,1,14,14),outline='#ac7648')
+            d.rectangle((3,3,6,6),fill='#952f53')
+            for y in (4,6,9,11):d.line((8 if y<7 else 3,y,12,y),'#654055')
         path=ROOT/f'textures/block/atelier_{name}.png'
         # A Pillow/zlib upgrade must not churn byte-identical pixel art in git.
         if path.exists():
@@ -325,10 +363,10 @@ def special(s,a):
         col=['citrine','lilac','ember','ice','lime','cobalt','blush','jade'][j]
         # Recessed cassette: heavy rim at the rear, individually cut ward at the front.
         # The different shape and its negative space remain legible in monochrome.
-        box('iron',0,0,1.6,16,16,16)
+        box(strata[j],0,0,1.6,16,16,16)
         for x in (1,13):band('steel',x,1,.65,2,14,1.3)
         for x,z in ((2,1),(12,1)):band('brass',x,12,z-.8,1.4,1.4,.7)
-        band('brass',2.5,1,-.5,11,1.6,2.25)
+        band('verdigris',2.5,1,-.5,11,1.6,2.25)
         band('shadow',3.0,2.5,.45,10,11,1.2)
         # Iron clevis, crystal spear, magma caldera, glacial flake, reactor trefoil,
         # abyssal anchor, orbital star, bifurcated flux path. Rows coalesce into prisms.
@@ -414,6 +452,18 @@ for id in ids:
     for a in range(1+moving):
         parts=[]
         special(s,a)
+        if s=='sell':
+            band('verdigris',6.2,19,6.5,3.6,2,0.5)
+            band('gold',7.6+a*.5,19.25,6.1,.7,1.5,.4)
+        elif s=='forge':
+            for x in (1,13):band('clamp',x,2,-.7,2,11,.7)
+        elif s=='modules':
+            band('enamel',2,13,-.75,12,2,.75)
+        elif s=='album':
+            for x in (2,9):band('codex',x,18.95,6.25,4.65,.1,3.45)
+        elif s.startswith('oracle_'):
+            band('verdigris',3,11,-.7,10,2,.7)
+            band('sap',7,11,-1.1,2,2,.4)
         # Keep the controls inside the target block. No phantom second click volume.
         if s in labels and s!='compass' or s.startswith(('oracle_','supply_')):
             worktop={'talents':6.5,'album':8.5,'sell':8.0,'receipt':8.5,'bag':8.5}.get(s,10.0)
@@ -440,3 +490,27 @@ for i,locale in enumerate(('pt_br','en_us')):
             text=text.rstrip()[:-1].rstrip()+',\n  '+json.dumps(k)+': '+json.dumps(v,ensure_ascii=False)+'\n}\n'
     f.write_bytes(text.encode())
 print(len(ids),'modelos de serviço')
+
+# Semente âmbar. A casca deixa os seis losangos expostos à luz.
+parts=[]
+box('sap',2,2,2,14,14,14)
+for x in (1,12):
+    for z in (1,12):
+        band('verdigris',x,1,z,3,14,3)
+for y in (1,13):
+    for u in (1,13):
+        band('brass',4,y,u,8,2,2)
+        band('brass',u,y,4,2,2,8)
+for z in (0,14):
+    band('mint',6,6,z,4,4,2)
+seed='nexus_rotors/amber_seed'
+save('models/item/'+seed+'.json',{'ambientocclusion':False,
+    'textures':{k:'mineflux:block/atelier_'+k for k in ('sap','mint','brass','verdigris')}|
+               {'particle':'mineflux:block/atelier_sap'},'elements':cut_hidden(parts)})
+path=ROOT/'models/item/portal_projection.json'
+projection=json.loads(path.read_text())
+entry={'predicate':{'mineflux:portal':13},'model':'mineflux:item/'+seed}
+if entry not in projection['overrides']:
+    assert len(projection['overrides'])==12
+    projection['overrides'].append(entry)
+    path.write_text(json.dumps(projection,indent=2)+'\n')

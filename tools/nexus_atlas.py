@@ -12,6 +12,8 @@ def tone(state,custom):
     if name.startswith('mineflux:'):
         h=custom.get(name.split(':',1)[1])
         if h: return tuple(int(h[i:i+2],16) for i in (1,3,5))
+    if 'cherry_leaves' in name: return (252,169,199)
+    if 'flowering_azalea_leaves' in name: return (135,167,78)
     families=(
         (('sea_lantern','end_rod','ice'),(163,221,234)),
         (('light','glow','lantern','magma','torch','shroom','gold'),(244,184,91)),
@@ -101,11 +103,11 @@ def spawn_camera(world,data,root,name,yaw=0.0,tilt=15.0,eye=None):
     spread=tan(radians(49))
     custom=data.get("materialColors",{})
     palette={s:tone(s,custom) for s in data["palette"]}
-    pix=bytearray(bytes(BG)*(w*h))
+    pix=bytearray(bytes((145,207,250) if data.get("daylight",False) else BG)*(w*h))
     for v in range(h):
         dy=(1-(2*v+1)/h)*spread*h/w
         for u in range(w):
-            dx=(2*u+1)/w*spread
+            dx=((2*u+1)/w-1)*spread
             direction=tuple(f+dx*r+dy*t for f,r,t in zip(forward,right,up))
             steps=[1 if d>0 else -1 for d in direction]
             delta=[abs(1/d) if d!=0 else inf for d in direction]

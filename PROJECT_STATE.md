@@ -1,3 +1,43 @@
+## 0.47.0 · Dupla privada e administração
+
+Protocolo 32. Propostas temporárias por UUID e acesso revalidado antes da entrada. Administração por /mf exige permissão 2. Falta exercício real dos comandos e da sessão com dois clientes.
+
+## 0.46.0 · Fundição
+
+Duplas compartilham coordenada, resistência, dinâmica e reset. Recibos individuais. O cliente renderiza as máquinas e a nova picareta de serviço. Protocolo 31. A simulação não substitui o teste em rede.
+
+## 0.45.0 · Primeiro pulso
+
+Nos níveis 1 a 4, o primeiro pulso de Ferro é automático na terceira coleta elegível. Nos níveis 5 a 40 o pulso é manual. Duplas exigem nível 41. O progresso da descoberta fica na rodada. Protocolo 31 e saves mantidos. A validação encontrou uma chave de tradução duplicada. As novas dicas usam agora o prefixo firstcrystal.
+
+## 0.44.0 · Ressonância
+
+Reações por material e dupla adquirida com alvo individual, onda limitada e projeção local. Mantém a ferramenta da rodada e o save. Suíte local passou. Falta teste gráfico e multiplayer.
+
+## 0.43.0 · Impacto da manopla
+
+O servidor agenda ondas de seis alvos por tick após a carga. GemTrace usa a face atingida e eventos de quebra. A origem na mão é aproximada. Falta conferir em jogo.
+
+## 0.42.0 · Gestos
+
+A luva tem sete estados visuais e o servidor confirma a combinação usada. A broca e a abissal têm movimentos independentes em primeira pessoa e nas projeções. Falta validar no cliente gráfico.
+
+## 0.41.0 · Dominação Mental
+
+Base 93aa1d6, protocolo 28. A Joia da Mente agora invoca ecos por 200 ticks. Remove o rastreamento de minério. Dados persistentes e níveis mantidos. Pendente conferir o gesto e a trajetória em cliente real.
+
+## 0.40.0 · Ascensão Infinita
+
+Base 2d921b8, protocolo 27. Luva em dados persistentes separados com seis etapas e seleção de até três poderes. As seis ferramentas seguem ativas. Prova em Flux, sem mapa extra. O teste do núcleo cobre níveis, seleções e espaços adicionais. Conferência em jogo pendente.
+
+## 0.39.0 · Aurora
+
+Base c5748ab. Layout 39, salas 10 e protocolo 26 mantidos. A 0.38.0 ainda apontava para equipamentos antigos. Os modelos ativos agora vêm dos seis projetos em models/aurora. Falta teste no cliente Windows e no Mesa3D.
+
+## 0.38.0 · Estratos
+
+Nexus 39, salas privadas 10, rede 26. Candidata local sobre f67911f. O primeiro arranjo tocava a margem dos letreiros. A luminária foi elevada e o cobre vanilla foi retirado. Aceite em cliente e CI pendentes. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 Candidata sobre `6c7c8c9` (0.36.0-living.3). Layout 38 e protocolo 26. O erro estava no arredondamento do raio e da corrente a partir de zero. `MiningAttributes` agora resolve os bônus sobre fontes reais, e `MiningPattern.Passive` limita os vizinhos distintos. O servidor exige uma ferramenta especializada na compra de Poder. A Varredura usa a maestria existente da ferramenta na Oficina, no Curador e ao entrar na câmara. Dados legados continuam no perfil.

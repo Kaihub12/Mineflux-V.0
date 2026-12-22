@@ -131,7 +131,7 @@ public final class BalanceMatrix {
         }
     }
     record Result(long millis,int breaks,int units,long payout,long xp,long bonus,long levelCoins,
-                  boolean full,boolean acceptedVein,boolean seal) {}
+                  boolean full,boolean acceptedVein,boolean seal,int manual) {}
 
     private static int capacity(Defaults defaults, Fixture f) {
         var p=f.attr.progression();
@@ -175,6 +175,16 @@ public final class BalanceMatrix {
     }
 
     /** Ensaio isolado na Ferro. A matriz histórica continua usando um único alvo. */
+    // Mesmo poço e mesma sequência para controles com e sem equipamento.
+    static Result[] route(Path config,Mine mine,int tier,MiningAttributes attributes,int pace,int trials,int targets) throws IOException {
+        var d=Defaults.from(config);
+        var f=new Fixture("Percurso",mine,tier,attributes);
+        var seeds=new Random(SEED+31L);
+        var samples=new Result[trials];
+        for(int i=0;i<trials;i++) samples[i]=simulate(f,mine,d,pace,seeds.nextLong(),Plan.STANDARD,HUB,targets);
+        return samples;
+    }
+
     static Result[] serviceCuts(Path config, MiningAttributes service, int pace, int trials, int targets) throws IOException {
         if(targets!=1&&targets!=3&&targets!=9&&targets!=25)throw new IllegalArgumentException("Formato desconhecido");
         var defaults=Defaults.from(config);
@@ -199,7 +209,7 @@ public final class BalanceMatrix {
         int sample=plan==Plan.SAMPLE?StrataSample.STARTED:StrataSample.NONE;
         boolean acceptedVein=false;
         long now=ENTRY, xp=0;
-        int blocks=0;
+        int blocks=0,manual=0;
         long end=round.endsAt();
         double baseSpeed=Balance.BREAK_SPEED_SCALE*a.speed();
         double xpFactor=1+a.deck().boundedBonus(FluxCard.HIEROPHANT,.50);
@@ -241,7 +251,7 @@ public final class BalanceMatrix {
             int used=round.used();
             round=round.collect(drops,now);
             int accepted=round.used()-used;
-            blocks++;
+            blocks++; if(accepted>0)manual++;
             xp=Economy.saturatedAdd(xp,miningXp(accepted,mine.ordinal(),used,xpFactor));
             boolean ore=StrataSample.isNativeOre(tile.block);
             sample=StrataSample.collect(sample,tile.y,true,accepted,ore);
@@ -290,7 +300,7 @@ public final class BalanceMatrix {
             throw new AssertionError("arrecadação padrão alterada por um contrato sem prêmio");
         return new Result(now+hubMillis, blocks,finish.used(),finish.payout(),xp,bonus,
                 a.progression().gainExperience(xp).rewardCoins(),
-                finish.used()==finish.capacity(),acceptedVein,seal);
+                finish.used()==finish.capacity(),acceptedVein,seal,manual);
     }
 
     private static double resolutionCost(int hits,Random random) { return hits*(.90+.20*random.nextDouble()); }

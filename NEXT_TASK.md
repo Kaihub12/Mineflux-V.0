@@ -1,3 +1,43 @@
+## 0.47.0 · Dupla privada e administração
+
+Seguir o roteiro de [convites e comandos](docs/CONVITES.md), incluindo remetente desconectado, limite da mochila e persistência após reconectar.
+
+## 0.46.0 · Fundição
+
+Executar o roteiro de [Fundição](docs/FUNDICAO.md) com dois clientes. Conferir a regeneração, a venda independente e o retorno solo após desconexão. Registrar FPS com e sem movimento.
+
+## 0.45.0 · Primeiro pulso
+
+Testar uma conta nova em Ferro até a primeira venda. Conferir falha e nova tentativa, marca no chão, mochila cheia e Veia em estabilização. Validar a passagem do nível 40 ao 41 e o HUD em Mesa3D.
+
+## 0.44.0 · Ressonância
+
+Testar a [Ressonância](docs/RESSONANCIA.md) em paredes, teto e piso com duas contas. Checar uma coleta após expansão passiva, troca de ferramenta, mochila cheia, gasto de combo, latência, movimento reduzido e Mesa3D.
+
+## 0.43.0 · Impacto da manopla
+
+Testar o disparo em paredes, chão e teto, com latência, resistência e mochila quase cheia. Conferir canhotos, partículas mínimas, troca de ferramenta e saída durante a carga.
+
+## 0.42.0 · Gestos
+
+Testar no NeoForge com as duas mãos dominantes, com e sem movimento do Nexus. Conferir a transição entre a luva e as ferramentas de duas mãos e o desempenho durante a Dominação Mental.
+
+## 0.41.0 · Dominação Mental
+
+Conferir com duas contas o raio de cinco blocos, alvo esgotado, recarga, troca de ferramenta, cancelamento e Estalo. Medir a sincronização dos golpes com latência.
+
+## 0.40.0 · Ascensão Infinita
+
+Validar duas contas e Mesa3D, visual em primeira pessoa, controles remapeados, recarga ao reconectar, morte e limite de mochila. Medir gravações por onda e conferir a CI antes da integração.
+
+## 0.39.0 · Aurora
+
+Validar as duas mãos e o inventário a 16 e 32 pixels. Medir custo da broca e das poses no Mesa3D. Testar manhã em mundo reaberto, multiplayer, reconexão e brilho das minas. Conferir CI antes de integrar.
+
+## 0.38.0 · Estratos
+
+Antes de integrar, conferir CI, identidade do JAR e migração em cópia. Medir a primeira viagem com dois clientes e comparar o tempo em Magma com o ensaio sem mira dirigida. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 Verificar CI e identidade do JAR antes da integração. Em cópia do mundo, testar Fratura I antiga, 99 e 100 coletas manuais por ferramenta, módulo guardado e conjuntos do Mestre das Cartas. Conferir Ritmo após promoção e reforço de Magma, venda, reconexão e troca de idioma. Repetir com dois clientes, escalas de interface diferentes e poços simultâneos. [Roteiro e resultados esperados](docs/RITMO_DA_MINERACAO.md).

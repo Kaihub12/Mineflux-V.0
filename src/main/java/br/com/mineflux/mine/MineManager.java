@@ -50,7 +50,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Sessões individuais no servidor. Cada entrada prepara um poço exclusivo. */
+/** Rodadas individuais. Uma dupla compartilha o poço, a resistência e o relógio de regeneração. */
 public final class MineManager {
     public static final ResourceKey<Level> MINES = ResourceKey.create(Registries.DIMENSION, MineFlux.id("mines"));
     private static final Map<MinecraftServer, Map<UUID, Chamber>> CHAMBERS = new WeakHashMap<>();
@@ -86,6 +86,16 @@ public final class MineManager {
         return chambers(player.server).get(player.getUUID());
     }
 
+    static boolean supportsPartner(ServerPlayer player,Chamber room,BlockPos pos){
+        for(var other:player.serverLevel().players()){
+            if(other==player || other.isSpectator() || other.getBlockX()!=pos.getX()
+                    || other.getBlockZ()!=pos.getZ() || other.getBlockY()!=pos.getY()+1)continue;
+            var mate=chamber(other);
+            if(mate!=null && room.x()==mate.x())return true;
+        }
+        return false;
+    }
+
     public static boolean inMines(ServerPlayer player) {
         return player.level().dimension().equals(MINES);
     }
@@ -100,7 +110,44 @@ public final class MineManager {
 
     /** Pisar no portal só tenta entrar; a compra é outra ação, no Operador. */
     static void enterFromPortal(ServerPlayer player, Mine mine, MineAdmission.PortalContact contact) {
-        enter(player, mine, false, contact);
+        if(!contact.duo(mine,player.isShiftKeyDown())){
+            enter(player,mine,false,contact);
+            return;
+        }
+        if(!player.isShiftKeyDown()){
+            if(contact.remind(player.tickCount))hint(player,"duo_cancel");
+            return;
+        }
+        if(!readyForDuo(player,mine,contact))return;
+        for(var other:player.serverLevel().players()){
+            if(other==player || !other.isShiftKeyDown() || !other.isAlive() || other.isRemoved()
+                    || other.isCreative() || other.isSpectator() || !HubManager.inHub(other))continue;
+            var pos=other.blockPosition();
+            if(MineLayout.hubPortal(pos.getX(),pos.getY(),pos.getZ())!=mine || !readyForDuo(other,mine,null))continue;
+            // Ambas as admissões são verificadas no mesmo tick da thread do servidor.
+            startPair(player,other,mine);
+            return;
+        }
+        if(contact.remind(player.tickCount))hint(player,"duo_wait");
+    }
+
+    static void startPair(ServerPlayer player,ServerPlayer other,Mine mine){
+        start(player,mine,false,null);
+        start(other,mine,false,chamber(player));
+        hint(player,"duo_start",other.getName());
+        hint(other,"duo_start",player.getName());
+    }
+
+    static boolean readyForDuo(ServerPlayer p,Mine mine,MineAdmission.PortalContact contact){
+        if(!p.isAlive() || p.isRemoved() || p.isCreative() || p.isSpectator() || chamber(p)!=null)return false;
+        var plan=access(Profile.of(p),mine);
+        var reason=MineAdmission.entrance(plan,true);
+        if(reason==MineAdmission.Block.READY && p.getInventory().getFreeSlot()<0){
+            clearLoans(p);
+            reason=MineAdmission.entrance(plan,p.getInventory().getFreeSlot()>=0);
+        }
+        if(reason!=MineAdmission.Block.READY && contact!=null)entryBlocked(p,plan,reason,contact);
+        return reason==MineAdmission.Block.READY;
     }
 
     private static MineAccessPlan.Entry access(Profile profile, Mine mine) {
@@ -141,12 +188,19 @@ public final class MineManager {
             return;
         }
         if (contact != null) contact.notice(mine, MineAdmission.Block.READY);
+        start(player,mine,strataSample,null);
+    }
+
+    private static void start(ServerPlayer player,Mine mine,boolean strataSample,Chamber shared) {
+        DuoService.cancel(player);
+        clearLoans(player);
+        Profile profile=Profile.of(player);
         ServerLevel level = player.server.getLevel(MINES);
         if (level == null) throw new IllegalStateException("Dimensão mineflux:mines não carregada");
 
         Map<UUID, Chamber> active = chambers(player.server);
-        int x = FIRST_PRIVATE_X;
-        while (occupied(active, x)) x += MineLayout.SPACING;
+        int x = shared==null?FIRST_PRIVATE_X:shared.x();
+        while (shared==null && occupied(active, x)) x += MineLayout.SPACING;
         Gear gear = profile.gear().active();
         int gearLevel = gear == null ? 0 : profile.gear().level(gear);
         FluxCard shadow=profile.cards().nextShadow();
@@ -154,12 +208,14 @@ public final class MineManager {
         var attributes = new MiningAttributes(gear, gearLevel, profile.progression(), effectiveDeck,
                 ProgressionService.activeSynergy(profile), profile.gear().arsenal().effectiveFor(gear, profile.masteryBlocks()));
         String id = UUID.randomUUID().toString();
-        Chamber chamber = new Chamber(mine, x, level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
-                0, attributes, new MineralResistance(), new MiningCombo(attributes.comboWindow(MiningConfig.comboWindow())),
-                new ActivePowers(attributes,shadow), new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1,
+        Chamber chamber = new Chamber(mine, x, shared!=null?shared.resetAt():level.getGameTime() + 20L * MiningConfig.resetSeconds(mine),
+                0, attributes, shared!=null?shared.resistance():new MineralResistance(), new MiningCombo(attributes.comboWindow(MiningConfig.comboWindow())),
+                new ActivePowers(attributes,shadow), shared!=null?shared.dynamics():new MineDynamics(mine, level.getGameTime(), id.hashCode()), -1,
                 mine == Mine.IRON ? new FerroUnstableVein(id) : null);
-        HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
-        fill(level, chamber, id);
+        if(shared==null){
+            HubManager.place(level, sink -> MineLayout.buildRoom(mine, translated(chamber, sink)));
+            fill(level, chamber, id);
+        }
         long now = System.currentTimeMillis();
         MiningRound round = attributes.start(id, mine.ordinal(), now, MiningConfig.roundSeconds(mine),
                 capacity(profile,effectiveDeck), MiningConfig.mineMultiplier(mine), MiningConfig.equipmentMultiplier(profile.tier()));
@@ -169,7 +225,7 @@ public final class MineManager {
         FrenzyService.begin(player,id);
         active.put(player.getUUID(), chamber);
         player.stopRiding();
-        spawn(player, level, chamber);
+        spawn(player,level,chamber,shared==null?0:2);
         ItemStack tool = gear == null ? new ItemStack(ModContent.SERVICE_PICKAXE.get())
                 : EvolvingTool.display(gear, gearLevel);
         var component = net.minecraft.core.component.DataComponents.TOOL;
@@ -208,9 +264,9 @@ public final class MineManager {
                 translated(chamber, sink)));
     }
 
-    private static void spawn(ServerPlayer player, ServerLevel level, Chamber chamber) {
+    private static void spawn(ServerPlayer player,ServerLevel level,Chamber chamber,int side){
         HubLayout.Point p = chamber.mine().spawn();
-        player.teleportTo(level, p.x() + chamber.offset() + 0.5, p.y(), p.z() + 0.5, p.yaw(), 0);
+        player.teleportTo(level, p.x() + chamber.offset() + 0.5 + side, p.y(), p.z() + 0.5, p.yaw(), 0);
         player.resetFallDistance();
     }
 
@@ -267,20 +323,27 @@ public final class MineManager {
         PowerState.send(player,round.id(),chamber.powers());
         ServerLevel level = player.serverLevel();
         if (level.getGameTime() >= chamber.resetAt()) {
-            if (MineLayout.inPit(chamber.mine(), player.getBlockX() - chamber.offset(),
-                    Math.min(player.getBlockY(), MineLayout.FLOOR), player.getBlockZ())
-                    && player.getY() < MineLayout.FLOOR + 1) {
-                spawn(player, level, chamber);
+            var active=chambers(player.server);
+            var resistance=new MineralResistance();
+            long deadline=level.getGameTime()+20L*MiningConfig.resetSeconds(chamber.mine());
+            int slot=0;
+            for(var entry:active.entrySet()){
+                var old=entry.getValue();
+                if(old.x()!=chamber.x())continue;
+                var member=player.server.getPlayerList().getPlayer(entry.getKey());
+                if(member!=null && inMines(member)){
+                    if(MineLayout.inPit(old.mine(),member.getBlockX()-old.offset(),
+                            Math.min(member.getBlockY(),MineLayout.FLOOR),member.getBlockZ())
+                            && member.getY()<MineLayout.FLOOR+1)spawn(member,level,old,2*slot);
+                    hint(member,"regenerated");
+                    member.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.BLOCKS,.6f,1.4f);
+                }
+                slot++;
+                entry.setValue(new Chamber(old.mine(),old.x(),deadline,old.cycle()+1,old.attributes(),resistance,
+                        old.combo(),old.powers(),old.dynamics(),old.lastDynamicSignal(),old.vein()));
             }
-            Chamber reset = new Chamber(chamber.mine(), chamber.x(),
-                    level.getGameTime() + 20L * MiningConfig.resetSeconds(chamber.mine()), chamber.cycle() + 1,
-                    chamber.attributes(), new MineralResistance(), chamber.combo(), chamber.powers(),
-                    chamber.dynamics(), chamber.lastDynamicSignal(), chamber.vein());
-            fill(level, reset, round.id());
-            chambers(player.server).put(player.getUUID(), reset);
-            chamber = reset;
-            hint(player, "regenerated");
-            player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.6F, 1.4F);
+            chamber=active.get(player.getUUID());
+            fill(level,chamber,round.id());
         } else if ((chamber.resetAt() - level.getGameTime() + 19) / 20 == 10) {
             hint(player, "reset_soon", 10);
         }

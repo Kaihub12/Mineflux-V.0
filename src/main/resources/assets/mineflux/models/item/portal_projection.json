@@ -72,6 +72,12 @@
         "mineflux:portal": 12
       },
       "model": "mineflux:item/nexus_rotors/forge_small"
+    },
+    {
+      "predicate": {
+        "mineflux:portal": 13
+      },
+      "model": "mineflux:item/nexus_rotors/amber_seed"
     }
   ]
 }

@@ -1,3 +1,43 @@
+## 0.47.0 · Dupla privada e administração
+
+Convites por nome no Guia e em K com aceite, recusa, cancelamento e expiração. Comandos administrativos para nível, XP, mochila, arsenal, saldo, minas, joias e consulta.
+
+## 0.46.0 · Fundição
+
+Entrada opcional de dois jogadores nas oito minas, proteção contra dano entre jogadores, régua de mochila em Ferro, prensas, transporte do Nexus, picareta tridimensional e fragmentos.
+
+## 0.45.0 · Primeiro pulso
+
+Indicador de tempo para o primeiro cristal e comparação de capacidade e preço na dica de melhoria. As duplas ficam bloqueadas até o nível 41, inclusive em perfis antigos. Nenhum equipamento é removido.
+
+## 0.44.0 · Ressonância
+
+Pulso inicial, Choque térmico, Colapso gravitacional, Prisma e Erupção de pressão. Adicionamos marcador 3D, eco do parceiro, fragmentos, recuo do canhão e traduções PT/EN. Protocolo 31.
+
+## 0.43.0 · Impacto da manopla
+
+Poder e Estalo têm carga e disparo antes da onda. A Mente lança as projeções da mão. Coletas manuais sem joias, com Alma ou Realidade geram trilhas de retorno. Protocolo 30.
+
+## 0.42.0 · Gestos
+
+Adicionamos dedos articulados, gestos por joia, rotor de plasma e mandíbulas móveis. A rede passa ao protocolo 29.
+
+## 0.41.0 · Dominação Mental
+
+Substitui a indicação de coordenadas por Dominação Mental. Níveis 1 a 5 invocam uma a cinco projeções. Inclui gesto de dois dedos, fios e faíscas douradas e seleção do arsenal adquirido.
+
+## 0.40.0 · Ascensão Infinita
+
+Adiciona Ascensão Infinita, seis selos de minério, cinco níveis por joia, menu 3D, 41 seleções, Estalo e prestígio. Ondas limitadas a seis alvos por tick. Registro do canhão e demais ferramentas preservado.
+
+## 0.39.0 · Aurora
+
+Integra 875 cubos, seis atlas e oito amostras por ferramenta. Clareia 33 arquivos de texturas de bloco, muda o horário fixo do Nexus e centraliza a câmera da prévia. Sem troca de IDs ou alterações na economia.
+
+## 0.38.0 · Estratos
+
+Acrescenta 350 posições ao Nexus, semente local, relevos cenográficos nas oito minas, 13 texturas de serviço, acessórios, luzes e verificação de maestria simulada. Mantém protocolo e custos. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 - Nova aba Ritmo em Talentos com taxas de XP e coleta, histórico da conexão e previsão de níveis.

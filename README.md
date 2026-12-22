@@ -1,3 +1,43 @@
+## 0.47.0 · Dupla privada e administração
+
+Pressione K no Nexus para formar uma dupla privada. Operadores podem usar /mf para administrar a progressão. [Comandos e convites](docs/CONVITES.md). Atualize servidor e clientes juntos.
+
+## 0.46.0 · Fundição
+
+[Fundição e dupla aberta](docs/FUNDICAO.md) • Entre de pé para solo ou fique agachado com outro jogador na mesma faixa do portal. Use a versão 0.46.0 nos dois clientes e no servidor.
+
+## 0.45.0 · Primeiro pulso
+
+Na mina de Ferro, colete três blocos manualmente e procure o cristal. [Como funciona a descoberta e quando as duplas entram em jogo](docs/RESSONANCIA.md). Use a versão 0.45.0 no cliente e no servidor.
+
+## 0.44.0 · Ressonância
+
+Agache e minere. Quebre o bloco marcado em seis segundos para liberar uma onda. [Veja os quatro padrões e o pulso inicial](docs/RESSONANCIA.md). Cliente e servidor usam o protocolo 31.
+
+## 0.43.0 · Impacto da manopla
+
+Selecione Poder em J, segure a ferramenta da rodada, mire no poço e aperte X. [Veja a sequência](docs/ASCENSAO.md#impacto). Atualize cliente e servidor juntos para o protocolo 30.
+
+## 0.42.0 · Gestos
+
+Abra J e passe o cursor sobre uma joia desbloqueada para ver o gesto. Use X na mina. [Guia de animações](docs/ASCENSAO.md#gestos). Atualize cliente e servidor juntos para o protocolo 29.
+
+## 0.41.0 · Dominação Mental
+
+Selecione Mente em J e use X perto do poço. [Funcionamento e limites](docs/ASCENSAO.md). Atualize servidor e cliente juntos.
+
+## 0.40.0 · Ascensão Infinita
+
+Use J para ver a luva, X para ativar e agachar + X para o Estalo. Comece em Magma. [Guia de joias, combinações e prestígio](docs/ASCENSAO.md). Atualize cliente e servidor juntos.
+
+## 0.39.0 · Aurora
+
+O Nexus amanhece com painéis perolados e piso prateado. As seis ferramentas usam a geometria V3.2. Execute o cliente com JDK 21 e NeoForge 21.1.244 em uma cópia do mundo. [Prévias e conversão](docs/AURORA.md).
+
+## 0.38.0 · Estratos
+
+Confira as coifas da Oficina, a semente âmbar e os relevos das oito minas em uma cópia do mundo. [Escopo e testes](docs/ESTRATOS.md).
+
 ## MineFlux 0.37.0 · Ritmo da Mineração
 
 No Nexus, abra **M → Árvore e melhorias → Ritmo**. Compare até cinco rodadas da conexão atual por XP/min, itens/min e tempo previsto para o próximo nível e o próximo requisito de mina. A previsão aparece com 30 segundos acumulados e algum ganho de XP.

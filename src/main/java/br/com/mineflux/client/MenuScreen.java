@@ -56,6 +56,7 @@ public class MenuScreen extends Screen {
         items.add(item("language",MineFluxLocale.optionKey(),this::switchLanguage));
         boolean inHub=minecraft.level!=null&&minecraft.level.dimension()==HubManager.HUB;
         if(inHub){
+            items.add(item("duo","duo.mineflux.title",()->openGuideChild("duo",new DuoScreen())));
             for(var sector:HubLayout.Sector.values()){
                 String key=sector.name().toLowerCase(Locale.ROOT);
                 items.add(item("sector."+key,"sector.mineflux."+key,()->action(sector.ordinal())));

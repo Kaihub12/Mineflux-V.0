@@ -114,6 +114,7 @@ public final class ImpactEffects {
         var rarity = CollectionVisuals.rarity(p.resource().toString());
         int intensity = p.derived() ? Math.min(INTENSITY.get(), 1) : INTENSITY.get();
         if(mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL)intensity=0;
+        if(!p.derived())FoundryRenderer.strike(pos,intensity);
         int count = CollectionVisuals.fragments(p.quantity(), intensity);
         DustParticleOptions glint = glint(rarity);
         for (int i = 0; i < count; i++) {

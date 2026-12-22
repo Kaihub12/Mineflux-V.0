@@ -55,6 +55,13 @@ public record MiningRound(String id, int mine, long startedAt, long endsAt, int 
         return (int) Math.max(0, (endsAt - now + 999) / 1000);
     }
 
+    public MiningRound dimensionalStorage(int slots) {
+        if (!active() || slots<=0) return this;
+        return new MiningRound(id,mine,startedAt,endsAt,Math.clamp((long)capacity+slots,0,Integer.MAX_VALUE),
+                mineMultiplier,equipmentMultiplier,resources,duration,payout,sold,toolId,toolLevel,
+                cardMultiplier,progressionMultiplier,synergyMultiplier,activeSynergy);
+    }
+
     public MiningRound extend(long milliseconds) {
         if (!active() || milliseconds <= 0) return this;
         return new MiningRound(id, mine, startedAt, Economy.saturatedAdd(endsAt, milliseconds), capacity,

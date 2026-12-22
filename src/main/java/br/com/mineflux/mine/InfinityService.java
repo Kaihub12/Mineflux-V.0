@@ -1,0 +1,257 @@
+package br.com.mineflux.mine;
+
+import br.com.mineflux.core.Infinity;
+import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.net.InfinityNet;
+import br.com.mineflux.net.PowerState;
+import br.com.mineflux.player.Profile;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.network.PacketDistributor;
+import static br.com.mineflux.core.Infinity.*;
+
+/** Uma luva vinculada ao jogador. A tela só solicita ações, nunca fornece alvos ou níveis. */
+public final class InfinityService {
+    private static final String KEY="mineflux_infinity_v1";
+    private static final Map<ServerPlayer,Integer> LAST=new WeakHashMap<>();
+    private record Wave(String round,ArrayDeque<BlockPos> blocks,int due,int gem){}
+    static void impact(ServerPlayer p,String round,BlockPos pos,int gem){
+        PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round,pos,net.minecraft.core.Direction.UP,gem,0));
+    }
+    private static final Map<ServerPlayer,Wave> WAVES=new WeakHashMap<>();
+    private static final Map<ServerPlayer,net.minecraft.server.level.ServerBossEvent> BARS=new WeakHashMap<>();
+    static void forget(ServerPlayer p){
+        MindSwarm.stop(p);
+        var bar=BARS.remove(p);
+        if(bar!=null)bar.removeAllPlayers();
+        WAVES.remove(p);
+    }
+    static void advance(ServerPlayer p){
+        MindSwarm.tick(p);
+        if(!MineManager.inMines(p)){if(BARS.containsKey(p)||WAVES.containsKey(p))forget(p);return;}
+        var c=MineManager.chamber(p);
+        if(c==null || !p.isAlive() || !c.contains(p)){forget(p);return;}
+        var wave=WAVES.get(p);
+        if(wave!=null){
+            var r=Profile.of(p).round();
+            if(p.isSpectator() || p.isCreative() || c.powers().cosmic.blocked(System.currentTimeMillis()) || !r.active() || !r.id().equals(wave.round()) || !MineManager.validLoan(p,p.getMainHandItem())
+                    ||r.used()>=r.capacity() || System.currentTimeMillis()>=r.endsAt()
+                    ||c.powers().aspect.suppressDerived(System.currentTimeMillis()))WAVES.remove(p);
+            else if(p.tickCount>=wave.due()){
+                List<BlockPos> batch=new ArrayList<>(6);
+                while(batch.size()<6&&!wave.blocks().isEmpty())batch.add(wave.blocks().removeFirst());
+                if(wave.blocks().isEmpty())WAVES.remove(p);
+                GearMining.breakActive(p,c,batch,wave.gem());
+            }
+        }
+        if(p.tickCount%20!=0)return;
+        var d=data(p);
+        var n=counts(d);
+        int i=stage(n);
+        boolean trial=d.getInt("trial")>0 && d.getLong("deadline")>System.currentTimeMillis()
+                && Profile.of(p).round().id().equals(d.getString("activeRound"));
+        if(!trial && (i==6 || c.mine().ordinal()!=i+2)){
+            var bar=BARS.remove(p);
+            if(bar!=null)bar.removeAllPlayers();
+            return;
+        }
+        var bar=BARS.computeIfAbsent(p,player->{
+            var b=new net.minecraft.server.level.ServerBossEvent(Component.empty(),
+                    net.minecraft.world.BossEvent.BossBarColor.YELLOW,net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+            b.addPlayer(player);
+            return b;
+        });
+        if(trial){
+            bar.setName(Component.translatable("infinity.mineflux.clock",d.getInt("trial"),
+                    Math.max(0,(d.getLong("deadline")-System.currentTimeMillis()+999)/1000)));
+            bar.setProgress(d.getInt("trial")/30f);
+        }else{
+            bar.setName(n[i]==39?Component.translatable("infinity.mineflux.seal",seal(i)):
+                    Component.translatable("infinity.mineflux.guardian",Component.translatable("infinity.mineflux.guard"+i),40-n[i]));
+            bar.setProgress((40-n[i])/40f);
+        }
+    }
+    private static CompoundTag data(ServerPlayer p){
+        var root=p.getPersistentData();
+        if(!root.contains(Player.PERSISTED_NBT_TAG))root.put(Player.PERSISTED_NBT_TAG,new CompoundTag());
+        var keep=root.getCompound(Player.PERSISTED_NBT_TAG);
+        if(!keep.contains(KEY))keep.put(KEY,new CompoundTag());
+        return keep.getCompound(KEY);
+    }
+    static boolean grantGems(ServerPlayer player,int target){
+        var d=data(player);
+        var values=counts(d);
+        boolean first=stage(values)==0;
+        if(!br.com.mineflux.core.AdminProgress.gems(values,target))return false;
+        d.putIntArray("manual",values);
+        if(first)d.putInt("mask",POWER);
+        sync(player,false,true);
+        return true;
+    }
+    private static int[] counts(CompoundTag d){return Arrays.copyOf(d.getIntArray("manual"),6);}
+    private static void tell(ServerPlayer p,String key,Object... args){
+        p.displayClientMessage(Component.translatable("infinity.mineflux."+key,args),true);
+    }
+    public static void sync(ServerPlayer p,boolean open,boolean pulse){
+        sync(p,open,pulse,0);
+    }
+    private static void sync(ServerPlayer p,boolean open,boolean pulse,int gesture){
+        var d=data(p);
+        int wait=(int)Math.clamp((d.getLong("until")-System.currentTimeMillis()+999)/1000,0,180);
+        PacketDistributor.sendToPlayer(p,new InfinityNet.View(counts(d),d.getInt("mask"),wait,d.getInt("prestige"),d.getInt("path"),open,pulse,gesture));
+    }
+    private static Component seal(int i){return Component.translatable("block.minecraft."+Infinity.seal(i));}
+    static void tick(ServerPlayer p){
+        var d=data(p);
+        if(d.getInt("trial")<=0 || !Profile.of(p).round().id().equals(d.getString("activeRound")))return;
+        long left=d.getLong("deadline")-System.currentTimeMillis();
+        if(left<=0){d.putInt("trial",0);tell(p,"failed");return;}
+
+    }
+    static void collect(ServerPlayer p,MiningRound r,String block,BlockPos pos,boolean transmuted){
+        var d=data(p);
+        var counts=counts(d);
+        int i=Infinity.next(counts,r.mine());
+        if(i>=0 && accepts(i,counts[i],block)){
+            int previous=rank(counts[i]);
+            counts[i]++;
+            d.putIntArray("manual",counts);
+            if(counts[i]==39)tell(p,"seal",seal(i));
+            else if(counts[i]<39 && counts[i]%10==0)tell(p,"guardian",Component.translatable("infinity.mineflux.guard"+i),40-counts[i]);
+            if(rank(counts[i])!=previous){
+                if(stage(counts)==1 && i==0 && previous==0)d.putInt("mask",POWER);
+                tell(p,"evolved",Component.translatable("infinity.mineflux.gem"+i),rank(counts[i]));
+                sync(p,false,true);
+                p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,1,1.3f);
+            }
+        }
+        if(stage(counts)==0)impact(p,r.id(),pos,0);
+        if(!r.id().equals(d.getString("activeRound")))return;
+        if(transmuted)impact(p,r.id(),pos,REALITY);
+        if(d.getInt("soul")>0){
+            impact(p,r.id(),pos,SOUL);
+            d.putInt("soul",d.getInt("soul")-1);
+            var c=MineManager.chamber(p);
+            if(c!=null && c.powers().recharge(System.currentTimeMillis()))PowerState.send(p,r.id(),c.powers());
+        }
+        if(r.mine()==7 && stage(counts)==6 && d.getInt("trial")>0 && d.getLong("deadline")>=System.currentTimeMillis()){
+            int left=d.getInt("trial")-1;
+            d.putInt("trial",left);
+            if(left==0){
+                if(!d.contains("path"))d.putInt("path",1);
+                d.putInt("prestige",Math.min(99999,d.getInt("prestige")+1));
+                sync(p,false,true);
+                tell(p,"won",d.getInt("prestige"));
+            }else if(left%5==0)tell(p,"left",left);
+        }
+    }
+    static boolean transmute(ServerPlayer p,MiningRound r,Map<String,Integer> drops){
+        var d=data(p);
+        if(!r.id().equals(d.getString("activeRound")) || d.getInt("reality")<=0 || drops.isEmpty())return false;
+        d.putInt("reality",d.getInt("reality")-1);
+        MineEvents.addRareDrop(drops,r.mine());
+        return true;
+    }
+    public static void handle(ServerPlayer p,InfinityNet.Request request){
+        int tick=p.tickCount;
+        Integer last=LAST.get(p);
+        if(last!=null && tick-last<3)return;
+        LAST.put(p,tick);
+        int action=request.action();
+        if(action==0){sync(p,true,false);return;}
+        var d=data(p);
+        int[] n=counts(d);
+        if(action>=1 && action<=6){
+            int mask=d.getInt("mask")^(1<<(action-1));
+            if(mask==0 || valid(mask,n))d.putInt("mask",mask);
+            sync(p,true,false);
+            return;
+        }
+        if(action==10 && d.getInt("prestige")>0 && !Profile.of(p).round().active()){
+            d.putInt("path",d.getInt("path")%3+1);
+            sync(p,true,false);
+            return;
+        }
+        if(action<7 || action>9)return;
+        var profile=Profile.of(p);
+        var round=profile.round();
+        var c=MineManager.chamber(p);
+        long now=System.currentTimeMillis();
+        if(!MineManager.inMines(p)||!p.isAlive()||p.isCreative()||p.isSpectator()||c==null||!c.contains(p)
+                ||!round.active()||!round.id().equals(request.round())||now>=round.endsAt()
+                ||!MineManager.validLoan(p,p.getMainHandItem())||c.powers().cosmic.blocked(now)
+                ||c.powers().aspect.suppressPower(now)||c.powers().aspect.suppressDerived(now)){
+            tell(p,"mine");return;
+        }
+        if(!round.id().equals(d.getString("activeRound"))){
+            d.putString("activeRound",round.id());
+            for(String key:List.of("trial","deadline","used","soul","reality"))d.remove(key);
+        }
+        if(action==9){
+            if(stage(n)<6||round.mine()!=7||d.contains("deadline")){tell(p,"trial_rule");return;}
+            d.putLong("deadline",now+90000);
+            d.putInt("trial",30);
+            tell(p,"start");return;
+        }
+        boolean snap=action==8;
+        int mask=snap?ALL:d.getInt("mask");
+        if(snap?stage(n)!=6:!valid(mask,n)){tell(p,"select");return;}
+        if(now<d.getLong("until")){tell(p,"wait",(d.getLong("until")-now+999)/1000);return;}
+        int effects=mask & ~d.getInt("used");
+        if(effects==0){tell(p,"spent");return;}
+        List<BlockPos> targets=List.of();
+        net.minecraft.core.Direction face=net.minecraft.core.Direction.UP;
+        if((effects&POWER)!=0){
+            if(!(p.pick(p.blockInteractionRange(),1,false) instanceof BlockHitResult hit)
+                    || hit.getType()!=HitResult.Type.BLOCK || !GearMining.eligible(p,c,hit.getBlockPos(),null)){
+                MineManager.hint(p,"power_invalid_target");return;
+            }
+            var center=hit.getBlockPos();
+            face=hit.getDirection();
+            int blast=radius(rank(n[0]));
+            if((effects&(SPACE|TIME))!=0)blast++;
+            int radius=snap?5:blast;
+            var blocks=new ArrayList<BlockPos>();
+            for(var pos:BlockPos.betweenClosed(center.offset(-radius,-radius,-radius),center.offset(radius,radius,radius))){
+                if(c.mineable(pos)&&GearMining.eligible(p,c,pos,null))blocks.add(pos.immutable());
+            }
+            blocks.sort(Comparator.comparingInt(center::distManhattan));
+            int side=2*radius(rank(n[0]))+1;
+            int limit=snap?172:side*side*side;
+            if(!snap && pair(effects,POWER,SPACE))limit+=8;
+            if(!snap && pair(effects,POWER,TIME))limit+=6;
+            targets=blocks.stream().limit(limit).toList();
+        }
+        if((effects&SPACE)!=0)round=round.dimensionalStorage(storage(rank(n[1]))+(d.getInt("path")==2?Math.min(5,d.getInt("prestige"))*4:0)+(pair(effects,SPACE,SOUL)?10:0));
+        if((effects&TIME)!=0)round=round.extend(1000L*(seconds(rank(n[4]))+(d.getInt("path")==3?Math.min(5,d.getInt("prestige")):0)+(pair(effects,TIME,REALITY)?3:0)));
+        if(round!=profile.round())Profile.save(p,profile.withRound(round));
+        if((effects&REALITY)!=0)d.putInt("reality",2+rank(n[2])+(pair(effects,REALITY,MIND)?2:0));
+        if((effects&SOUL)!=0)d.putInt("soul",3+rank(n[3])*2+(pair(effects,SOUL,MIND)?4:0));
+        d.putInt("used",d.getInt("used")|(effects&(SPACE|TIME)));
+        int wait=cooldown(mask)-(snap && d.getInt("path")==1?Math.min(5,d.getInt("prestige"))*5:0);
+        d.putLong("until",now+1000L*wait);
+        if((effects&MIND)!=0)MindSwarm.summon(p,rank(n[5]));
+        if(!targets.isEmpty()){
+            int delay=Infinity.travelTicks(mask);
+            int gem=snap?ALL:POWER;
+            WAVES.put(p,new Wave(round.id(),new ArrayDeque<>(targets),tick+delay,gem));
+            PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round.id(),targets.getFirst(),face,gem,delay));
+        }
+        p.serverLevel().sendParticles(p,ParticleTypes.END_ROD,false,p.getX(),p.getY()+1,p.getZ(),snap?36:10,.45,.5,.45,.04);
+        p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.8f,snap?.65f:1.55f);
+        if((effects&MIND)!=0 && !snap)tell(p,"domination",rank(n[5]),wait);
+        else tell(p,snap?"snap":"cast",wait);
+        sync(p,false,true,snap?ALL:effects);
+        MineManager.show(p,false);
+    }
+    private InfinityService(){}
+}

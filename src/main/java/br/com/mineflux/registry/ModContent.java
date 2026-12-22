@@ -93,6 +93,7 @@ public final class ModContent {
     public static final Supplier<net.minecraft.world.item.Item> CARD_PROJECTION = ITEMS.registerSimpleItem("card_projection");
     public static final Supplier<net.minecraft.world.item.Item> PORTAL_PROJECTION = ITEMS.registerSimpleItem("portal_projection");
     public static final Supplier<net.minecraft.world.item.Item> FRAGMENT_PROJECTION = ITEMS.registerSimpleItem("fragment_projection");
+    public static final Supplier<net.minecraft.world.item.Item> GAUNTLET = ITEMS.registerSimpleItem("infinity_gauntlet");
 
     private static final Map<Gear, Supplier<EvolvingTool>> GEAR = new EnumMap<>(Gear.class);
     static {

@@ -134,6 +134,10 @@ public final class NexusPreview {
             if(w>0)materialColors.add(json(name)+":"+json(String.format(Locale.ROOT,"#%02x%02x%02x",r/w,g/w,b/w)));
         }
         data=data.substring(0,data.length()-1)+",\"materialColors\":{"+String.join(",",materialColors)+"}}";
+        String sky=Files.readString(Path.of("src/main/resources/data/mineflux/dimension_type/hub.json"));
+        var clock=java.util.regex.Pattern.compile("\"fixed_time\"\\s*:\\s*(\\d+)").matcher(sky);
+        boolean daylight=clock.find() && Integer.parseInt(clock.group(1))<12000;
+        data=data.substring(0,data.length()-1)+",\"daylight\":"+daylight+"}";
         String html=Files.readString(template,StandardCharsets.UTF_8);
         require(html.indexOf("/*__NEXUS_DATA__*/null")>=0,"template inválido");
         Files.createDirectories(output.toAbsolutePath().getParent());

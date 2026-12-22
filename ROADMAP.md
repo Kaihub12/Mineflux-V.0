@@ -1,3 +1,43 @@
+## 0.47.0 · Dupla privada e administração
+
+Validar o fluxo de convite e os comandos com um servidor de teste e contas com permissões distintas.
+
+## 0.46.0 · Fundição
+
+Conferir primeiro o modo de dupla aberta com duas contas e o orçamento de renderização na chegada. Avaliar depois convites por nome.
+
+## 0.45.0 · Primeiro pulso
+
+Observar a primeira meia hora em Ferro antes de ajustar a frequência de descoberta e o nível de entrada das duplas.
+
+## 0.44.0 · Ressonância
+
+Validar as reações nas oito minas e ajustar sua leitura antes de ampliar as formações minerais. A manopla segue independente.
+
+## 0.43.0 · Impacto da manopla
+
+Ajustar a origem do disparo conforme os testes de campo de visão e a posição da mão.
+
+## 0.42.0 · Gestos
+
+Próxima etapa prevista para os gestos é avaliar a leitura em terceira pessoa depois dos testes em primeira pessoa.
+
+## 0.41.0 · Dominação Mental
+
+Avaliar o custo de cinco modelos com Mesa3D e a leitura das linhas em campo de visão estreito. As projeções são locais ao dono.
+
+## 0.40.0 · Ascensão Infinita
+
+Validar a curva com o Estalo, expandir a Prova Infinita para um ambiente próprio e estudar guardiões físicos e especializações cósmicas.
+
+## 0.39.0 · Aurora
+
+Primeira etapa de Aurora com ferramentas V3.2, horário e materiais claros. Planejar uma segunda etapa de arquitetura, copa e jardins após avaliar a leitura do spawn e os oito ambientes no cliente.
+
+## 0.38.0 · Estratos
+
+Validar a leitura das cornijas e interiores com HUD oculto e movimentos reduzidos. Repetir a progressão em sessões reais. Nenhuma mudança econômica foi aplicada. [Escopo e testes](docs/ESTRATOS.md).
+
 ## 0.37.0 · Ritmo da Mineração
 
 Comparar o tempo até Cristal com e sem a Industrial e medir quantas expedições levam aos 100 blocos manuais. Usar a aba Ritmo para separar falta de espaço na mochila de baixa coleta por minuto. Depois, testar o trecho de Magma a Glacial com as ferramentas especializadas antes de mudar a XP global. [Diagnóstico e critérios de reprodução](docs/RITMO_DA_MINERACAO.md).

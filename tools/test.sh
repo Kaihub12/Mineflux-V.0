@@ -5,9 +5,17 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/NexusBloomTest.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java tools/HubRouteQA.java tools/ToolBalanceTest.java tools/MineDynamicsTimingTest.java tools/ProgressionPaceTest.java tools/NexusJourneyTest.java tools/NexusMarketDockTest.java tools/ArcanaPedestalFlowTest.java tools/ReceiptJourneyTest.java tools/ExtractionDecisionTest.java tools/ExtractionJourneyTest.java tools/ExtractionHudSpaceTest.java tools/MineWayfindingTest.java src/main/java/br/com/mineflux/client/WorkshopPreview.java tools/WorkshopPreviewTest.java tools/BuildComparisonTest.java tools/InvestmentJourneyTest.java tools/PresetComparisonTest.java tools/ArcanaDeckPreviewTest.java tools/MineAccessPlanTest.java tools/MineAdmissionTest.java tools/NextMineJourneyTest.java src/main/java/br/com/mineflux/client/MinePlannerLayout.java tools/MinePlannerLayoutTest.java tools/GuideLayoutTest.java tools/HudViewportTest.java tools/WorkshopComparisonLayoutTest.java src/main/java/br/com/mineflux/client/RoundPanelLayout.java tools/RoundPanelLayoutTest.java tools/SessionJourneyTest.java src/main/java/br/com/mineflux/client/NexusResumeHint.java tools/NexusResumeHintTest.java tools/NexusServiceAdviceTest.java tools/ExpeditionResumeTest.java src/main/java/br/com/mineflux/client/ArcanaHudHint.java tools/ArcanaRevealOutcomeTest.java tools/ArcanaFieldJourneyTest.java tools/ArcanaHudHintTest.java src/main/java/br/com/mineflux/client/MineBriefingHint.java tools/MineBriefingHintTest.java tools/VeinRingBriefingTest.java tools/MineBriefingJourneyTest.java src/main/java/br/com/mineflux/client/MinePlannerInput.java tools/MinePlannerInputTest.java src/main/java/br/com/mineflux/client/HudActionHint.java tools/HudActionHintTest.java tools/ExpeditionOverviewTest.java tools/NexusExpeditionAcceptanceTest.java tools/IronPulseTest.java
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tools/MineRoundViewportTest.java tools/NexusHudSpaceTest.java tools/ProgressStripTest.java tools/LivingNexusSignsTest.java tools/LivingNexusCanopyTest.java tools/LivingNexusMotionTest.java tools/LivingArchitectureTest.java tools/PortalFieldworkTest.java
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java
+java -cp "$OUT" InfinityTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ResonanceTest.java
+java -cp "$OUT" ResonanceTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/FirstPulseTest.java
+java -cp "$OUT" FirstPulseTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ArsenalMotionTest.java
+java -cp "$OUT" ArsenalMotionTest
 java -cp "$OUT" InterfaceLanguageTest
 mkdir -p "$OUT/mineflux/maps"
-cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34,35,36,37}.b64 "$OUT/mineflux/maps/"
+cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34,35,36,37,38}.b64 "$OUT/mineflux/maps/"
 java -cp "$OUT" CoreTest "$@"
 java -cp "$OUT" NexusBloomTest
 java -cp "$OUT" ArcanaSim
@@ -38,6 +46,10 @@ java -cp "$OUT" br.com.mineflux.client.InvestmentJourneyTest
 java -cp "$OUT" ArcanaDeckPreviewTest
 java -cp "$OUT" MineAccessPlanTest
 java -cp "$OUT" MineAdmissionTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/FoundryTest.java
+java -cp "$OUT" FoundryTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/DuoProgressTest.java
+java -cp "$OUT" DuoProgressTest
 java -cp "$OUT" NextMineJourneyTest
 java -cp "$OUT" MinePlannerLayoutTest
 java -cp "$OUT" GuideLayoutTest
@@ -73,3 +85,6 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/WideMasteryTest.java tools/Pace
 java -cp "$OUT" br.com.mineflux.client.WideMasteryTest
 java -cp "$OUT" PaceHistoryTest
 java -Xmx384m -cp "$OUT" CutPace 16
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/HeritageTest.java tools/RoutePace.java
+java -Xmx512m -cp "$OUT" HeritageTest
+java -Xmx384m -cp "$OUT" RoutePace 16

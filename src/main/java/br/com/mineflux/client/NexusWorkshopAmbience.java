@@ -53,6 +53,18 @@ final class NexusWorkshopAmbience {
         if(approach.update(level.getGameTime(),dist) && ImpactEffects.sounds() && MiningConfig.hubAmbientSound())
             level.playLocalSound(seed.x(),HubLayout.FLOOR+2,seed.z(),SoundEvents.AMETHYST_BLOCK_CHIME,
                     SoundSource.AMBIENT,.18F,.86F,false);
+        // Duas saídas de ventilação, alternadas. Sem busca de blocos fora dos pontos conhecidos.
+        long tick=level.getGameTime();
+        for(int x=-96;x<=-80;x+=16){
+            if(viewer.distanceToSqr(x+.5,71,-4.5)>16*16 || !level.hasChunk(x>>4,-1)) continue;
+            long phase=Math.floorMod(tick+(x+96)*11L,452L);
+            if(phase==0 && ImpactEffects.sounds() && MiningConfig.hubAmbientSound())
+                level.playLocalSound(x+.5,71,-4.5,SoundEvents.ANVIL_USE,SoundSource.AMBIENT,.09F,.62F,false);
+            if(phase<12 && MiningConfig.hubParticleIntensity()>0 &&
+                    mc.options.particles().get()!=net.minecraft.client.ParticleStatus.MINIMAL &&
+                    level.isEmptyBlock(new BlockPos(x,72,-3)))
+                level.addParticle(ParticleTypes.CLOUD,x+.5,72.1,-2.6,0,.024,.012);
+        }
         if(MiningConfig.hubParticleIntensity()==0) return;
         long mask=0;
         for(int i=0;i<SOURCES.size();i++){
