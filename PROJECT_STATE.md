@@ -1,3 +1,7 @@
+## 0.48.0 · Correções após teste do responsável (candidata)
+
+Capturas no jogo revelaram Manopla vazia equipada antes da primeira Joia, transporte na praça sem apoios visuais e máquinas da Ferro fora de escala/contexto. Corrigir essas regressões separadamente da futura auditoria total do mapa. Nenhuma alteração do save ou das regras de progressão. CI deve ser executada novamente sobre a candidata corrigida antes da main.
+
 ## 0.48.0 · Atualização pelo menu inicial (candidata em integração)
 
 Pedido adicional antes do push: detectar release recente ao abrir Minecraft; perguntar antes de baixar, verificar integridade, fechar e substituir a instalação local sem tocar em mundos. Reabertura automática apenas por launcher e instância reconhecidos, sem reaproveitar tokens. Validação da candidata ainda pendente.

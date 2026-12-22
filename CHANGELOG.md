@@ -1,3 +1,9 @@
+## 0.48.0 · Correções de apresentação após teste do responsável
+
+- Não equipar visualmente a Manopla em estágio zero, inclusive em minas e observadores. A vitrine J e aquisição real permanecem.
+- Substituir o transporte decorativo suspenso da praça por uma talha compacta vinculada à viga real da Doca do Mercado; reposicionar e reduzir a Fundição da Ferro em nicho da parede, com régua preservada. Culling acompanha as novas posições e usa luz local.
+- Correções de visual, sem alteração de save, economia ou regras do mundo. Auditoria mais abrangente do mapa continua pendente.
+
 ## 0.48.0 · Atualizador do MineFlux (candidata em integração)
 
 - Detecta releases oficiais no menu inicial e apresenta confirmação explícita; o download só começa depois de Sim.

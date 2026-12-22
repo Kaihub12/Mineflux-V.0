@@ -20,7 +20,13 @@ public record GauntletAppearance(int stage, boolean armed, int gesture, long sta
     /** Sempre entre 0 e LENGTH-1, inclusive para um instantâneo em repouso. */
     public int elapsed(long tick){return activeGesture(tick)!=0?(int)(tick-started):0;}
 
-    public boolean visible(long tick, boolean inMine, boolean twoHandIdle){
-        return activeGesture(tick)!=0 || (!twoHandIdle && (armed || (stage==0 && inMine)));
+    /** Só se veste uma Manopla conquistada; dimensão e nível do personagem não a concedem. */
+    public static boolean shouldWear(int stage, boolean prepared, boolean performing, boolean twoHands){
+        return stage>0 && (performing || (prepared && !twoHands));
+    }
+
+    /** A inserção é privada do dono; um observador tem apenas o gesto público confirmado. */
+    public boolean wornAt(long tick, boolean seating, boolean twoHands){
+        return shouldWear(stage,armed,seating || activeGesture(tick)!=0,twoHands);
     }
 }

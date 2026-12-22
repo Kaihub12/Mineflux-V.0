@@ -15,6 +15,8 @@ Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em
 
 ### Frentes paralelas preservadas
 
+- Diagnóstico de mapa solicitado após teste de partida: auditar Nexus e oito minas, especialmente os dois momentos das minas, escala, coerência da arquitetura, rotas, objetivos e transições. Priorizar defeitos reproduzíveis; não declarar remodelagem geral concluída com correções pontuais.
+
 - Atualizador do cliente: consulta automática com confirmação explícita, somente release oficial verificável, troca após fechar jogo e backup. Validar cliente/launcher antes de divulgar reabertura automática.
 
 - Multiplayer: validar convites privados, permissões administrativas, duplas nas oito minas, desconexão, venda independente e persistência.

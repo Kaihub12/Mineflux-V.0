@@ -1,3 +1,7 @@
+## 0.48.0 · Validar correções da partida
+
+Conferir jogador de nível inicial, zero Joias dentro/fora das minas, dono/observador e a primeira aquisição real. Conferir visual da praça e Doca do Mercado, nicho norte da Ferro, prensas, régua de mochila e percurso, de várias posições. Testar compatibilidade de save e regressões. Preparar auditoria geral das duas etapas de cada uma das oito minas e Nexus, sem alterar o save do responsável.
+
 ## 0.48.0 · Atualizador — validar antes do push
 
 Conferir: ausência de download antes de consentimento, recusa, API indisponível, hash faltante/adulterado, versão antiga, instalação ambígua, download incompleto, sequência de substituição e backup/rollback em cópia, compatibilidade com Minecraft 1.21.1 e NeoForge 21.1, launcher Prism reconhecido e fallback manual. Executar suite/Gradle/JAR e CI. Nunca fingir uma reinicialização em ambiente sem cliente gráfico.

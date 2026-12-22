@@ -37,12 +37,35 @@ public final class GauntletAppearanceTest {
                 "gestos simultâneos em instantes diferentes");
         check(amber.activeGesture(started + 48) == 0 && blue.activeGesture(started + 48) == Infinity.ALL,
                 "uma expiração não cancela a outra");
-        check(new GauntletAppearance(0, false, 0, 0).visible(started, true, false),
-                "primeira visita à mina mostra a estrutura vazia");
-        check(!new GauntletAppearance(0, false, 0, 0).visible(started, false, false),
-                "não inserir item fantasma no Nexus");
-        check(!new GauntletAppearance(2, true, 0, 0).visible(started, true, true),
-                "ferramenta bimanual ociosa preservada");
+        // Entrar numa mina (inclusive Ferro) não muda manual[] nem concede a primeira Joia.
+        int[] manual = new int[6];
+        check(Infinity.next(manual,0)==-1,"Ferro não concede progresso de Poder");
+        for(int mined:new int[]{0,1,39}){
+            manual[0]=mined;
+            int locked=Infinity.stage(manual);
+            check(locked==0,"antes do selo");
+            for(boolean armed:new boolean[]{false,true})for(boolean busy:new boolean[]{false,true})
+                for(boolean twoHands:new boolean[]{false,true}){
+                    check(!GauntletAppearance.shouldWear(locked,armed,busy,twoHands),
+                            "dono sem Joia, mesmo com estado cosmético residual");
+                    var observer=new GauntletAppearance(locked,armed,busy?Infinity.ALL:0,started);
+                    check(!observer.wornAt(started,false,twoHands),"observador sem Joia não veste");
+                    check(!observer.wornAt(started,busy,twoHands),"F5 sem Joia, mesmo na inserção");
+                }
+        }
+        check(Infinity.next(manual,2)==0 && Infinity.accepts(0,39,"minecraft:"+Infinity.seal(0)),
+                "selo da primeira Joia na terceira mina");
+        manual[0]++;
+        int first=Infinity.stage(manual);
+        check(first==1 && Infinity.valid(Infinity.POWER,manual),"primeira Joia realmente conquistada");
+        check(GauntletAppearance.shouldWear(first,true,false,false),"dono após primeiro desbloqueio");
+        var unlocked=new GauntletAppearance(first,true,0,0);
+        check(unlocked.wornAt(started,false,false),"observador vê a primeira Joia preparada");
+        check(!unlocked.wornAt(started,false,true),"repouso não interfere na ferramenta bimanual");
+        check(unlocked.wornAt(started,true,true),"primeira inserção confirmada tem prioridade no F5 do dono");
+        var casting=new GauntletAppearance(first,false,Infinity.POWER,started);
+        check(casting.wornAt(started,false,true),"gesto confirmado e temporário com as duas mãos");
+        check(!casting.wornAt(started+ArsenalMotion.LENGTH,false,false),"sem Joia preparada após gesto");
         System.out.println("Manopla: estágios, gestos cosméticos isolados e expiração dos observadores.");
     }
 }

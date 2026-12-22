@@ -10,7 +10,7 @@ import java.lang.ref.WeakReference;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import br.com.mineflux.core.ArsenalMotion;
-import br.com.mineflux.mine.MineManager;
+import br.com.mineflux.core.GauntletAppearance;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.net.InfinityNet;
 import com.mojang.math.Axis;
@@ -92,11 +92,11 @@ public final class InfinityScreen extends Screen {
         var p=mc.player;
         if(state==null || p==null || mc.level==null || p.isInvisible() || p.isSpectator()
                 || !p.getOffhandItem().isEmpty() || p.isUsingItem())return false;
-        boolean blank=Infinity.stage(state.counts())==0 && mc.level.dimension()==MineManager.MINES;
         long age=mc.level.getGameTime()-castTick;
         boolean busy=MindProjection.active() || (ImpactEffects.nexusMotion()&&GloveEnergy.seating()) || (mc.level==castLevel.get() && (Util.getMillis()<transformed
                 || (gesture!=0 && age>=0 && age<ArsenalMotion.LENGTH)));
-        return busy || ((blank||state.mask()!=0) && !(ImpactEffects.twoHandView()&&TwoHandView.advanced(p.getMainHandItem())));
+        return GauntletAppearance.shouldWear(stage,prepared!=0,busy,
+                ImpactEffects.twoHandView() && TwoHandView.advanced(p.getMainHandItem()));
     }
     static void hand(RenderHandEvent e){
         if(e.getHand()!=InteractionHand.OFF_HAND || !showHand())return;

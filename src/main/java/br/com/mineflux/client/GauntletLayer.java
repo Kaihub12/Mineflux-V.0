@@ -2,7 +2,6 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.core.ArsenalMotion;
 import br.com.mineflux.core.GauntletAppearance;
-import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.net.InfinityNet;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -63,7 +62,7 @@ public final class GauntletLayer extends RenderLayer<AbstractClientPlayer,Player
         // Only the owner confirms a newly seated stone. No unlock inventory goes to observers.
         boolean local=actor==mc.player;
         boolean seating=local && ImpactEffects.nexusMotion() && GloveEnergy.seating();
-        if(!seating && !view.visible(now,world.dimension().equals(MineManager.MINES),twoHands))return;
+        if(!view.wornAt(now,seating,twoHands))return;
         int active=view.activeGesture(now);
         var arm=actor.getMainArm().getOpposite();
         int side=arm==HumanoidArm.LEFT?1:-1;
