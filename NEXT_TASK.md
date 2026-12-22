@@ -1,3 +1,11 @@
+## 0.48.0 · Atualizador — validar antes do push
+
+Conferir: ausência de download antes de consentimento, recusa, API indisponível, hash faltante/adulterado, versão antiga, instalação ambígua, download incompleto, sequência de substituição e backup/rollback em cópia, compatibilidade com Minecraft 1.21.1 e NeoForge 21.1, launcher Prism reconhecido e fallback manual. Executar suite/Gradle/JAR e CI. Nunca fingir uma reinicialização em ambiente sem cliente gráfico.
+
+## 0.48.0 · Renascimento da Manopla — validar a candidata R5
+
+Rever o vídeo R5 com Manopla original, identidade cinematográfica e efeitos das Joias em contexto espacial; estúdio não é captura do jogo; aguardar aprovação do responsável. Revisar o diff e as seis frentes; executar a suíte completa, validar traduções/modelos/JAR e CI com migração em cópia de save. Conferir J, X, estágio 0/1/3/6, cada joia, preparação/recarga/Estalo, mão ocupada, lateralidade, 720p e movimento reduzido em duas contas. Não promover a estável se houver P0/P1 ou critério obrigatório pendente. Consulte [Legado do Infinito](docs/LEGADO_DO_INFINITO.md). Somente após a integração validada, avançar à 0.49.0; não apagar os roteiros anteriores.
+
 ## 0.47.0 · Dupla privada e administração
 
 Seguir o roteiro de [convites e comandos](docs/CONVITES.md), incluindo remetente desconectado, limite da mochila e persistência após reconectar.

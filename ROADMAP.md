@@ -1,6 +1,6 @@
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. As versões abaixo são planejadas, não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.55.0 continuam planejadas e não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|
@@ -14,6 +14,8 @@ Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. As versões abaix
 | 0.55.0 | Ascensão Suprema | Integrar a progressão de endgame, especializações, acabamento, balanceamento e regressões cumulativas. |
 
 ### Frentes paralelas preservadas
+
+- Atualizador do cliente: consulta automática com confirmação explícita, somente release oficial verificável, troca após fechar jogo e backup. Validar cliente/launcher antes de divulgar reabertura automática.
 
 - Multiplayer: validar convites privados, permissões administrativas, duplas nas oito minas, desconexão, venda independente e persistência.
 - Aurora: segunda etapa de arquitetura, copas e jardins após aceite visual; manter interiores, sinalização e santuário do Nexus.

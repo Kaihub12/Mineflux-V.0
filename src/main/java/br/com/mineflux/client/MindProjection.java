@@ -7,10 +7,10 @@ import br.com.mineflux.net.InfinityNet;
 import br.com.mineflux.registry.ModContent;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import java.lang.ref.WeakReference;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -20,18 +20,17 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class MindProjection {
     private static InfinityNet.Flight flight;
     private static ItemStack[] echoes;
-    private static long beat,started,lastSpark=-1;
-    private static final net.minecraft.core.particles.DustParticleOptions GOLD=
-            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f,.76f,.12f),.68f);
+    private static long beat,started;
+    private static WeakReference<ClientLevel> world=new WeakReference<>(null);
 
-    public static void reset(){flight=null;echoes=null;}
+    public static void reset(){flight=null;echoes=null;world.clear();}
     public static void receive(InfinityNet.Flight msg){
         var level=Minecraft.getInstance().level;
         if(level==null||msg.tools().isEmpty()){reset();return;}
         long now=level.getGameTime();
-        if(flight==null || !flight.round().equals(msg.round()) || !flight.tools().equals(msg.tools())
+        if(world.get()!=level || now<beat || flight==null || !flight.round().equals(msg.round()) || !flight.tools().equals(msg.tools())
                 || now-beat>MindFlight.PERIOD+5){
-            started=now;
+            started=now;world=new WeakReference<>(level);
             echoes=new ItemStack[msg.tools().size()];
             for(int i=0;i<echoes.length;i++){
                 var gear=Gear.byId(msg.tools().get(i));
@@ -44,9 +43,48 @@ public final class MindProjection {
     static boolean active(){
         var mc=Minecraft.getInstance();
         return flight!=null && mc.player!=null && mc.level!=null && mc.level.dimension()==MineManager.MINES
-                && mc.level.getGameTime()-beat<MindFlight.PERIOD+5 && mc.player.isAlive()
+                && mc.level==world.get() && mc.level.getGameTime()>=beat && mc.level.getGameTime()-beat<MindFlight.PERIOD+5
+                && mc.player.isAlive() && !mc.player.isSpectator()
                 && ClientHandlers.mining!=null && ClientHandlers.mining.round().active()
                 && flight.round().equals(ClientHandlers.mining.round().id());
+    }
+    private record EchoFrame(Vec3 center,Vec3 forward,Vec3 side,Vec3 wrist,double age,double fromBeat,boolean motion){
+        Vec3 position(int i,double dive){
+            double a=(i-(echoes.length-1)*.5)*.64+.18*Math.sin(age*.07);
+            Vec3 spot=center.add(0,1.55+.17*Math.sin(age*.14+i),0)
+                    .add(forward.scale(1.72*Math.cos(a))).add(side.scale(1.72*Math.sin(a)));
+            if(i<flight.targets().size())spot=spot.lerp(Vec3.atCenterOf(flight.targets().get(i)).add(0,.83,0),dive);
+            return motion?wrist.lerp(spot,Math.clamp(age/5,0,1)):spot;
+        }
+        double dive(int i){return i>=flight.targets().size()?0:motion?MindFlight.dive(fromBeat):.75;}
+    }
+    private static EchoFrame frame(RenderLevelStageEvent e,double tick,float partial){
+        var p=Minecraft.getInstance().player;
+        var forward=Vec3.directionFromRotation(0,p.getYRot());
+        boolean motion=ImpactEffects.nexusMotion();
+        return new EchoFrame(p.getPosition(partial),forward,forward.cross(new Vec3(0,1,0)),GemTrace.wrist(e.getCamera()),
+                motion?tick-started:0,tick-beat,motion);
+    }
+    /**
+     * Somente depois de um recibo real. A mera previsão de alvo do Flight não comprova
+     * uma quebra. Se houve replanejamento desde a confirmação, não invente um vínculo.
+     */
+    static InfinityNet.Flight planFor(InfinityNet.Trace hit){
+        return hit.delay()==0 && hit.gem()==br.com.mineflux.core.Infinity.MIND && active()
+                && flight.round().equals(hit.round()) && flight.targets().contains(hit.pos())?flight:null;
+    }
+    static Vec3 contactSource(RenderLevelStageEvent e,InfinityNet.Trace hit,long confirmedAt,InfinityNet.Flight original){
+        // A identidade (não igualdade estrutural) impede ligar o impacto a um novo
+        // plano, mesmo quando ambos chegam no mesmo tick com as mesmas coordenadas.
+        if(original==null || original!=flight || !active() || beat>confirmedAt ||
+                Minecraft.getInstance().level.getGameTime()-confirmedAt>1)return null;
+        int i=flight.targets().indexOf(hit.pos());
+        if(i<0 || i>=echoes.length)return null;
+        // Registra a posição do eco neste plano, e não a posição de outro
+        // personagem ou de um alvo avaliado por raycast no cliente.
+        float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        var f=frame(e,confirmedAt+partial,partial);
+        return f.position(i,f.dive(i));
     }
     static void render(RenderLevelStageEvent event){
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || !active())return;
@@ -57,29 +95,10 @@ public final class MindProjection {
         var buffers=mc.renderBuffers().bufferSource();
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double tick=mc.level.getGameTime()+partial;
-        boolean motion=ImpactEffects.nexusMotion();
-        double t=motion?tick-started:0;
-        var center=p.getPosition(partial);
-        var forward=Vec3.directionFromRotation(0,p.getYRot());
-        var side=forward.cross(new Vec3(0,1,0));
-        var wrist=GemTrace.wrist(event.getCamera());
-        boolean sparkle=motion && mc.level.getGameTime()!=lastSpark && mc.level.getGameTime()%5==0
-                && mc.options.particles().get()!=net.minecraft.client.ParticleStatus.MINIMAL;
-        if(sparkle)lastSpark=mc.level.getGameTime();
-        var spots=new Vec3[echoes.length];
+        var f=frame(event,tick,partial);
         for(int i=0;i<echoes.length;i++){
-            double a=(i-(echoes.length-1)*.5)*.64+.18*Math.sin(t*.07);
-            Vec3 spot=center.add(0,1.55+.17*Math.sin(t*.14+i),0)
-                    .add(forward.scale(1.72*Math.cos(a))).add(side.scale(1.72*Math.sin(a)));
-            double dive=0;
-            if(i<flight.targets().size()){
-                var end=Vec3.atCenterOf(flight.targets().get(i)).add(0,.83,0);
-                dive=motion?MindFlight.dive(tick-beat):.75;
-                spot=spot.lerp(end,dive);
-            }
-            if(motion)spot=wrist.lerp(spot,Math.clamp(t/5,0,1));
-            spots[i]=spot;
-            if(sparkle)mc.level.addParticle(GOLD,spot.x+.18*Math.cos(t+i),spot.y,spot.z+.18*Math.sin(t+i),0,.02,0);
+            double dive=f.dive(i);
+            Vec3 spot=f.position(i,dive);
             pose.pushPose();
             try{
                 pose.translate(spot.x-eye.x,spot.y-eye.y,spot.z-eye.z);
@@ -92,22 +111,8 @@ public final class MindProjection {
                         OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,i);
             }finally{pose.popPose();}
         }
-        if(!motion)return;
-        var type=RenderType.debugQuads();
-        var out=buffers.getBuffer(type);
-        var matrix=pose.last().pose();
-        for(var spot:spots){
-            var offset=spot.subtract(wrist).cross(eye.subtract(wrist)).normalize().scale(.009);
-            for(int j=0;j<8;j++){
-                double u=j/8.0,v=(j+1)/8.0;
-                var a=wrist.lerp(spot,u).add(0,.22*Math.sin(u*Math.PI),0).subtract(eye);
-                var b=wrist.lerp(spot,v).add(0,.22*Math.sin(v*Math.PI),0).subtract(eye);
-                int color=(j+(int)t/2)%4==0?0xfffffac1:0xffffc439;
-                for(var point:new Vec3[]{a.add(offset),b.add(offset),b.subtract(offset),a.subtract(offset)})
-                    out.addVertex(matrix,(float)point.x,(float)point.y,(float)point.z).setColor(color);
-            }
-        }
-        buffers.endBatch(type);
+        // As linhas e a poeira contínuas foram substituídas pelo foco dourado de
+        // StoneReceipt: só aparece no bloco realmente extraído, sob a cota de GemTrace.
     }
     private MindProjection(){}
 }

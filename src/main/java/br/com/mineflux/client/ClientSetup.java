@@ -37,6 +37,7 @@ public final class ClientSetup {
     static net.minecraft.network.chat.Component duoKey(){return DUO.getTranslatedKeyMessage();}
     private static final KeyMapping INFINITY_MENU=new KeyMapping("key.mineflux.infinity",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_J,CATEGORY);
     private static final KeyMapping INFINITY_CAST=new KeyMapping("key.mineflux.cast",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_X,CATEGORY);
+    static boolean infinityCastBound(){return !INFINITY_CAST.isUnbound();}
     static net.minecraft.network.chat.Component infinityKey(){return INFINITY_CAST.getTranslatedKeyMessage();}
     private static final KeyMapping HUB_KEY =
             new KeyMapping("key.mineflux.hub", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
@@ -116,6 +117,9 @@ public final class ClientSetup {
             e.register(CARD_INVENTORY_KEY);
             e.register(FRENZY_KEY);
         });
+        modBus.addListener((EntityRenderersEvent.AddLayers e)->GauntletLayer.register(e));
+        NeoForge.EVENT_BUS.addListener(GauntletLayer::leave);
+        NeoForge.EVENT_BUS.addListener(GauntletLayer::unload);
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(HubNpcModel.LAYER, HubNpcModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
@@ -138,11 +142,15 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        MineFluxUpdater.tick(mc);
+        // Process every simulation tick, not just drawn frames (e.g. a 12-FPS machine).
+        if(GloveEnergy.active())GloveEnergy.maintain(mc,GemTrace.limit(mc));
+        CastFieldView.tick(mc);
         ImpactEffects.tick();
         ImpactEffects.dockPulse(mc);
         CardWall.tick(mc);

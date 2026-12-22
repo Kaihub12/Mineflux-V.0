@@ -8,6 +8,8 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -23,8 +25,13 @@ final class Articulated implements ArsenalMotion.Draw {
     private final Minecraft mc=Minecraft.getInstance();
 
     Articulated(PoseStack poses,MultiBufferSource buffers,int light){
+        this(poses,buffers,light,false);
+    }
+    Articulated(PoseStack poses,MultiBufferSource buffers,int light,boolean mirrored){
         this.poses=poses;
-        this.buffers=buffers;
+        // Single-axis reflection reverses triangle winding. Parts are opaque block-atlas assets;
+        // use a shared no-cull layer on the mirrored arm, not a global render-state toggle.
+        this.buffers=mirrored?ignored->buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)):buffers;
         this.light=light;
     }
     static boolean machine(ItemStack stack){
