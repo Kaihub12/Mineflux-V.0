@@ -1,3 +1,7 @@
+## 0.44.0 · Ressonância
+
+Validar as reações nas oito minas e ajustar sua leitura antes de ampliar as formações minerais. A manopla segue independente.
+
 ## 0.43.0 · Impacto da manopla
 
 Ajustar a origem do disparo conforme os testes de campo de visão e a posição da mão.

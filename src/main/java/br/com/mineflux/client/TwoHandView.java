@@ -31,7 +31,7 @@ final class TwoHandView {
         if(p==null||mc.level==null||p.isInvisible()||p.isUsingItem()||!advanced(p.getMainHandItem()))return;
         boolean machine=Articulated.machine(p.getMainHandItem());
         boolean both=ImpactEffects.twoHandView()&&p.getOffhandItem().isEmpty();
-        if(!machine&&!both)return;
+        if(!machine&&!both&&!ImpactEffects.nexusMotion())return;
         if(event.getHand()!=InteractionHand.MAIN_HAND||!advanced(event.getItemStack())
                 ||!event.getItemStack().is(p.getMainHandItem().getItem()))return;
         if(!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer renderer))return;
@@ -46,6 +46,11 @@ final class TwoHandView {
             pose.translate(side*(both?.18F:.32F)+(float)Math.sin(tick*.085F)*.012F,-.40F-event.getEquipProgress()*.65F+vibration,-.86F);
             pose.mulPose(Axis.YP.rotationDegrees(side*8F));
             pose.mulPose(Axis.XP.rotationDegrees(working&&!machine?-3F:1F));
+            if(!machine && ImpactEffects.nexusMotion()){
+                float recoil=(float)Math.sin(Math.PI*event.getSwingProgress());
+                pose.translate(0,.035f*recoil,.14f*recoil);
+                pose.mulPose(Axis.XP.rotationDegrees(10*recoil));
+            }
             pose.pushPose();
             try{
                 pose.mulPose(Axis.YP.rotationDegrees(90));pose.scale(.87F,.87F,.87F);

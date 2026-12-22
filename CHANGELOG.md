@@ -1,3 +1,7 @@
+## 0.44.0 · Ressonância
+
+Pulso inicial, Choque térmico, Colapso gravitacional, Prisma e Erupção de pressão. Adicionamos marcador 3D, eco do parceiro, fragmentos, recuo do canhão e traduções PT/EN. Protocolo 31.
+
 ## 0.43.0 · Impacto da manopla
 
 Poder e Estalo têm carga e disparo antes da onda. A Mente lança as projeções da mão. Coletas manuais sem joias, com Alma ou Realidade geram trilhas de retorno. Protocolo 30.

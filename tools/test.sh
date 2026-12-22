@@ -7,6 +7,8 @@ javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tools/MineRoundViewportTest.java tools/NexusHudSpaceTest.java tools/ProgressStripTest.java tools/LivingNexusSignsTest.java tools/LivingNexusCanopyTest.java tools/LivingNexusMotionTest.java tools/LivingArchitectureTest.java tools/PortalFieldworkTest.java
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java
 java -cp "$OUT" InfinityTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ResonanceTest.java
+java -cp "$OUT" ResonanceTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ArsenalMotionTest.java
 java -cp "$OUT" ArsenalMotionTest
 java -cp "$OUT" InterfaceLanguageTest

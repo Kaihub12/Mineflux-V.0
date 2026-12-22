@@ -1,3 +1,7 @@
+## 0.44.0 · Ressonância
+
+Reações por material e dupla adquirida com alvo individual, onda limitada e projeção local. Mantém a ferramenta da rodada e o save. Suíte local passou. Falta teste gráfico e multiplayer.
+
 ## 0.43.0 · Impacto da manopla
 
 O servidor agenda ondas de seis alvos por tick após a carga. GemTrace usa a face atingida e eventos de quebra. A origem na mão é aproximada. Falta conferir em jogo.

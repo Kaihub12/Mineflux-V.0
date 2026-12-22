@@ -128,11 +128,12 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(CoreRenderer::render);
         NeoForge.EVENT_BUS.addListener(MindProjection::render);
         NeoForge.EVENT_BUS.addListener(GemTrace::render);
+        NeoForge.EVENT_BUS.addListener(ResonanceView::render);
         NeoForge.EVENT_BUS.addListener(InfinityScreen::hand);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {

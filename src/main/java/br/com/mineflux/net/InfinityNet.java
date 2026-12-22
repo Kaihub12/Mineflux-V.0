@@ -62,7 +62,16 @@ public final class InfinityNet {
             b.writeUtf(p.round,36);b.writeBlockPos(p.pos);b.writeEnum(p.face);b.writeByte(p.gem);b.writeByte(p.delay);
         },b->new Trace(b.readUtf(36),b.readBlockPos(),b.readEnum(net.minecraft.core.Direction.class),b.readUnsignedByte(),b.readUnsignedByte()));
     }
+    public record Mark(String round,BlockPos pos,net.minecraft.core.Direction face,br.com.mineflux.core.Resonance kind,int phase) implements CustomPacketPayload {
+        public static final Type<Mark> TYPE=new Type<>(MineFlux.id("resonance"));
+        public Type<Mark> type(){return TYPE;}
+        static final StreamCodec<FriendlyByteBuf,Mark> CODEC=StreamCodec.of((b,v)->{
+            b.writeUtf(v.round,36);b.writeBlockPos(v.pos);b.writeEnum(v.face);b.writeEnum(v.kind);b.writeByte(v.phase);
+        },b->new Mark(b.readUtf(36),b.readBlockPos(),b.readEnum(net.minecraft.core.Direction.class),
+                b.readEnum(br.com.mineflux.core.Resonance.class),b.readUnsignedByte()));
+    }
     static void register(PayloadRegistrar registrar){
+        registrar.playToClient(Mark.TYPE,Mark.CODEC,(v,ctx)->br.com.mineflux.client.ResonanceView.receive(v));
         registrar.playToServer(Request.TYPE,Request.CODEC,(p,ctx)->{
             if(ctx.player() instanceof ServerPlayer player)InfinityService.handle(player,p);
         });

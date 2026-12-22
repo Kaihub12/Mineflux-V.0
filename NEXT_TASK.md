@@ -1,3 +1,7 @@
+## 0.44.0 · Ressonância
+
+Testar a [Ressonância](docs/RESSONANCIA.md) em paredes, teto e piso com duas contas. Checar uma coleta após expansão passiva, troca de ferramenta, mochila cheia, gasto de combo, latência, movimento reduzido e Mesa3D.
+
 ## 0.43.0 · Impacto da manopla
 
 Testar o disparo em paredes, chão e teto, com latência, resistência e mochila quase cheia. Conferir canhotos, partículas mínimas, troca de ferramenta e saída durante a carga.

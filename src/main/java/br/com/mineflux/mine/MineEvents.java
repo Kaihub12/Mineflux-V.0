@@ -67,6 +67,7 @@ public final class MineEvents {
         MineManager.tick(player);
         FrenzyService.tick(player);
         InfinityService.advance(player);
+        ResonanceService.tick(player);
         if (player.isSpectator()) {
             PORTAL_CONTACT.remove(player);
             return;
@@ -290,6 +291,9 @@ public final class MineEvents {
         }
         if (MineManager.validLoan(player,event.getTool()) && !chamber.powers().aspect.suppressExpansion(System.currentTimeMillis())) {
             GearMining.expand(player, chamber, event.getPos(), event.getState(),synergyActivated?synergy:null);
+            if (accepted>0 && !GearMining.derived(player))
+                ResonanceService.manual(player,chamber,event.getPos(),
+                        BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getPath());
         }
     }
 

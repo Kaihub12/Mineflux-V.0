@@ -50,7 +50,7 @@ final class GearMining {
                     p -> player.serverLevel().getBlockState(position(p)).is(state.getBlock()),
                     p -> BuiltInRegistries.BLOCK.getKey(player.serverLevel().getBlockState(position(p))
                             .getBlock()).getPath().endsWith("_ore"));
-            broken = breakPoints(player, chamber, points.stream().map(GearMining::position).toList(),0);
+            broken = breakPoints(player, chamber, points.stream().map(GearMining::position).toList(),0,null);
         } finally {
             EXPANDING.remove(player.getUUID());
         }
@@ -144,21 +144,27 @@ final class GearMining {
     }
 
     static void breakActive(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points,int gem) {
+        breakActive(player,chamber,points,gem,null);
+    }
+
+    static void breakActive(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points,int gem,
+                            java.util.function.Consumer<BlockPos> confirmed) {
         if (!EXPANDING.add(player.getUUID())) return;
         try {
-            breakPoints(player, chamber, points,gem);
+            breakPoints(player, chamber, points,gem,confirmed);
         } finally {
             EXPANDING.remove(player.getUUID());
         }
     }
 
-    private static int breakPoints(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points,int gem) {
+    private static int breakPoints(ServerPlayer player, MineManager.Chamber chamber, List<BlockPos> points,int gem,java.util.function.Consumer<BlockPos> confirmed) {
         int broken = 0;
         for (BlockPos target : points) {
             var round = Profile.of(player).round();
             if (round.used() >= round.capacity() || !MineManager.validLoan(player, player.getMainHandItem())) break;
             if (eligible(player, chamber, target, null) && player.gameMode.destroyBlock(target)) {
                 broken++;
+                if(confirmed!=null)confirmed.accept(target);
                 if(gem!=0)InfinityService.impact(player,round.id(),target,gem);
             }
         }

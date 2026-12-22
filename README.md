@@ -1,3 +1,7 @@
+## 0.44.0 · Ressonância
+
+Agache e minere. Quebre o bloco marcado em seis segundos para liberar uma onda. [Veja os quatro padrões e o pulso inicial](docs/RESSONANCIA.md). Cliente e servidor usam o protocolo 31.
+
 ## 0.43.0 · Impacto da manopla
 
 Selecione Poder em J, segure a ferramenta da rodada, mire no poço e aperte X. [Veja a sequência](docs/ASCENSAO.md#impacto). Atualize cliente e servidor juntos para o protocolo 30.
