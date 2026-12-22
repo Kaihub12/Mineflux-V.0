@@ -1,4 +1,10 @@
 {
+  "pulse.mineflux.upgrade": "Compare backpacks at the Dock. Go from %s to %s slots for %s coins.",
+  "pulse.mineflux.title": "First pulse",
+  "pulse.mineflux.tip": "Break the crystal-marked block within %s s. The pulse hits nearby blocks.",
+  "pulse.mineflux.target": "A crystal appeared! Break the marked block.",
+  "pulse.mineflux.found": "Pulse released! Keep filling your backpack.",
+  "pulse.mineflux.basic": "Sneak and mine to mark a block. Break it to release a pulse.",
   "resonance.mineflux.pulse": "Pulse",
   "resonance.mineflux.thermal": "Thermal shock",
   "resonance.mineflux.gravity": "Gravity collapse",

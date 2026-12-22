@@ -1,3 +1,7 @@
+## 0.45.0 · Primeiro pulso
+
+Na mina de Ferro, colete três blocos manualmente e procure o cristal. [Como funciona a descoberta e quando as duplas entram em jogo](docs/RESSONANCIA.md). Use a versão 0.45.0 no cliente e no servidor.
+
 ## 0.44.0 · Ressonância
 
 Agache e minere. Quebre o bloco marcado em seis segundos para liberar uma onda. [Veja os quatro padrões e o pulso inicial](docs/RESSONANCIA.md). Cliente e servidor usam o protocolo 31.

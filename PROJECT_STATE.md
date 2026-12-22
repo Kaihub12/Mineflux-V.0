@@ -1,3 +1,7 @@
+## 0.45.0 · Primeiro pulso
+
+Nos níveis 1 a 4, o primeiro pulso de Ferro é automático na terceira coleta elegível. Nos níveis 5 a 40 o pulso é manual. Duplas exigem nível 41. O progresso da descoberta fica na rodada. Protocolo 31 e saves mantidos.
+
 ## 0.44.0 · Ressonância
 
 Reações por material e dupla adquirida com alvo individual, onda limitada e projeção local. Mantém a ferramenta da rodada e o save. Suíte local passou. Falta teste gráfico e multiplayer.

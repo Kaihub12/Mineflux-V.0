@@ -1,3 +1,7 @@
+## 0.45.0 · Primeiro pulso
+
+Testar uma conta nova em Ferro até a primeira venda. Conferir falha e nova tentativa, marca no chão, mochila cheia e Veia em estabilização. Validar a passagem do nível 40 ao 41 e o HUD em Mesa3D.
+
 ## 0.44.0 · Ressonância
 
 Testar a [Ressonância](docs/RESSONANCIA.md) em paredes, teto e piso com duas contas. Checar uma coleta após expansão passiva, troca de ferramenta, mochila cheia, gasto de combo, latência, movimento reduzido e Mesa3D.

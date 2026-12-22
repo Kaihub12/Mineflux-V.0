@@ -1,6 +1,8 @@
 package br.com.mineflux.mine;
 
 import br.com.mineflux.core.Resonance;
+import br.com.mineflux.core.FirstPulse;
+import br.com.mineflux.core.FerroUnstableVein;
 import br.com.mineflux.net.InfinityNet.Mark;
 import br.com.mineflux.player.Profile;
 import java.util.*;
@@ -19,6 +21,8 @@ final class ResonanceService {
     private static final class State {
         final String round;
         final ArrayDeque<BlockPos> pending=new ArrayDeque<>();
+        final FirstPulse discovery=new FirstPulse();
+        boolean guided;
         Mark mark;
         Resonance active;
         int until,ready,next,notice;
@@ -54,18 +58,24 @@ final class ResonanceService {
                 var pos=origin.relative(right,point.x()).relative(up,point.y()).relative(inward,point.z());
                 if(c.mineable(pos))s.pending.add(pos);
             }
+            if(s.guided)s.discovery.completed();
             s.active=kind;
             s.next=tick+2;
             s.ready=tick+Resonance.REST;
             s.phase(p,2);
             p.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE,SoundSource.PLAYERS,.85f,.74f);
-            p.displayClientMessage(Component.translatable("resonance.mineflux.release",Component.translatable(kind.key())),true);
+            p.displayClientMessage(s.guided?Component.translatable("pulse.mineflux.found"):
+                    Component.translatable("resonance.mineflux.release",Component.translatable(kind.key())),true);
             return;
         }
-        if(!p.isShiftKeyDown()){
+        int level=profile.progression().level();
+        boolean busy=c.vein()!=null && c.vein().phase()==FerroUnstableVein.Phase.STABILIZING;
+        var action=s.discovery.collect(level,c.vein()!=null,busy,p.isShiftKeyDown());
+        if(action==FirstPulse.Action.NONE){
+            if(level<FirstPulse.BASIC)return;
             if(!s.hinted){
                 s.hinted=true;
-                p.displayClientMessage(Component.translatable("resonance.mineflux.hint"),true);
+                p.displayClientMessage(Component.translatable(level<FirstPulse.PAIRS?"pulse.mineflux.basic":"resonance.mineflux.hint"),true);
             }
             return;
         }
@@ -79,7 +89,8 @@ final class ResonanceService {
         if(!s.pending.isEmpty())return;
         s.hinted=true;
         boolean ore=material.endsWith("_ore")||material.equals("ancient_debris");
-        var kind=Resonance.choose(c.gear(),profile.gear(),ore);
+        boolean guided=action==FirstPulse.Action.DISCOVER;
+        var kind=action==FirstPulse.Action.COMBINE?Resonance.choose(c.gear(),profile.gear(),ore):Resonance.PULSE;
         var eye=p.getEyePosition();
         // Prefere a parede no prolongamento da mira. A expansão passiva já ocorreu.
         var targets=new ArrayList<BlockPos>();
@@ -95,14 +106,17 @@ final class ResonanceService {
             var hit=p.serverLevel().clip(new net.minecraft.world.level.ClipContext(eye,Vec3.atCenterOf(b),
                     net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
             if(hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK || !hit.getBlockPos().equals(b))continue;
+            s.guided=guided;
+            if(guided)s.discovery.marked();
             s.mark=new Mark(id,b,hit.getDirection(),kind,1);
             s.until=tick+Resonance.WINDOW;
             s.phase(p,1);
             p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.75f,1.65f);
-            p.displayClientMessage(Component.translatable("resonance.mineflux.arm",Component.translatable(kind.key())),true);
+            p.displayClientMessage(guided?Component.translatable("pulse.mineflux.target"):
+                    Component.translatable("resonance.mineflux.arm",Component.translatable(kind.key())),true);
             return;
         }
-        p.displayClientMessage(Component.translatable("resonance.mineflux.empty"),true);
+        if(!guided)p.displayClientMessage(Component.translatable("resonance.mineflux.empty"),true);
     }
     static void tick(ServerPlayer p){
         var s=states.get(p);

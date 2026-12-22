@@ -1,3 +1,7 @@
+## 0.45.0 · Primeiro pulso
+
+Indicador de tempo para o primeiro cristal e comparação de capacidade e preço na dica de melhoria. As duplas ficam bloqueadas até o nível 41, inclusive em perfis antigos. Nenhum equipamento é removido.
+
 ## 0.44.0 · Ressonância
 
 Pulso inicial, Choque térmico, Colapso gravitacional, Prisma e Erupção de pressão. Adicionamos marcador 3D, eco do parceiro, fragmentos, recuo do canhão e traduções PT/EN. Protocolo 31.

@@ -1,3 +1,7 @@
+## 0.45.0 · Primeiro pulso
+
+Observar a primeira meia hora em Ferro antes de ajustar a frequência de descoberta e o nível de entrada das duplas.
+
 ## 0.44.0 · Ressonância
 
 Validar as reações nas oito minas e ajustar sua leitura antes de ampliar as formações minerais. A manopla segue independente.

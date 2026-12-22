@@ -28,6 +28,12 @@ public final class ResonanceView {
     private static long start;
     private static ItemStack echo=ItemStack.EMPTY;
     static void reset(){echo=ItemStack.EMPTY;mark=null;fragments.clear();}
+    static int secondsLeft(String round){
+        var level=Minecraft.getInstance().level;
+        if(level==null || mark==null || mark.phase()!=1 || !mark.round().equals(round))return 0;
+        long left=Resonance.WINDOW-(level.getGameTime()-start);
+        return left<=0||left>Resonance.WINDOW?0:(int)((left+19)/20);
+    }
     public static void receive(Mark v){
         var mc=Minecraft.getInstance();
         if(mc.level==null || mc.level.dimension()!=MineManager.MINES || ClientHandlers.mining==null

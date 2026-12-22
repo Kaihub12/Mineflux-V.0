@@ -1,4 +1,10 @@
 {
+  "pulse.mineflux.upgrade": "Na Doca, compare a mochila. De %s para %s espaços por %s moedas.",
+  "pulse.mineflux.title": "Primeiro pulso",
+  "pulse.mineflux.tip": "Quebre o bloco com o cristal em %s s. O pulso atinge os vizinhos.",
+  "pulse.mineflux.target": "Um cristal apareceu! Quebre o bloco marcado.",
+  "pulse.mineflux.found": "Pulso liberado! Continue enchendo a mochila.",
+  "pulse.mineflux.basic": "Agache e minere para marcar um bloco. Quebre a marca para soltar um pulso.",
   "resonance.mineflux.pulse": "Pulso",
   "resonance.mineflux.thermal": "Choque térmico",
   "resonance.mineflux.gravity": "Colapso gravitacional",

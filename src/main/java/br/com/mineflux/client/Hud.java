@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 public final class Hud {
-    record TutorialTip(List<FormattedCharSequence> rows,int width,int height,int top) {}
+    record TutorialTip(List<FormattedCharSequence> rows,int width,int height,int top,int seconds) {}
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         var mc=Minecraft.getInstance();
@@ -52,23 +52,29 @@ public final class Hud {
     static TutorialTip tutorialTip(GuiGraphics g,Minecraft mc,Network.MineState state,int sidebarLeft){
         if(mc.screen!=null||!ImpactEffects.tutorial())return null;
         var lesson=TUTORIAL.visible();
-        if(lesson==br.com.mineflux.core.TutorialGuide.Step.COMPLETE)return null;
+        int seconds=state!=null && state.round().active() && ClientHandlers.level<br.com.mineflux.core.FirstPulse.BASIC
+                ?ResonanceView.secondsLeft(state.round().id()):0;
+        if(seconds==0 && lesson==br.com.mineflux.core.TutorialGuide.Step.COMPLETE)return null;
         int width=Math.min(204,Math.min(g.guiWidth()/2-8,sidebarLeft-12));
         if(width<80)return null;
         long missing=state==null?0:br.com.mineflux.core.TutorialGuide.shortfall(state.upgradeCost(),ClientHandlers.coins);
         var text=Component.translatable("training.mineflux.guide."+lesson.name().toLowerCase(Locale.ROOT),
                 ClientSetup.menuKey(),ClientSetup.roundKey(),missing);
+        if(state!=null && lesson==br.com.mineflux.core.TutorialGuide.Step.UPGRADE
+                && state.upgradedBag()>state.nextBag())
+            text=Component.translatable("pulse.mineflux.upgrade",state.nextBag(),state.upgradedBag(),state.upgradeCost());
+        if(seconds>0)text=Component.translatable("pulse.mineflux.tip",seconds);
         var rows=mc.font.split(text,width-14);
         int height=rows.size()*10+23,top=g.guiHeight()-54-height;
-        return top<8?null:new TutorialTip(rows,width,height,top);
+        return top<8?null:new TutorialTip(rows,width,height,top,seconds);
     }
 
     static void renderTutorial(GuiGraphics g,Font font,TutorialTip tip){
         int x=8,y=tip.top(),w=tip.width(),h=tip.height();
         g.fill(x,y,x+w,y+h,0xE0101725);g.fill(x,y,x+2,y+h,0xFF55E8E4);
-        g.drawString(font,Component.translatable("hud.mineflux.tutorial"),x+7,y+5,0xFF55E8E4);
+        g.drawString(font,Component.translatable(tip.seconds()>0?"pulse.mineflux.title":"hud.mineflux.tutorial"),x+7,y+5,0xFF55E8E4);
         for(int k=0;k<tip.rows().size();k++)g.drawString(font,tip.rows().get(k),x+7,y+17+k*10,0xFFE1EAF5);
-        int rem=(w-2)*TUTORIAL.remaining()/br.com.mineflux.core.TutorialPrompt.DURATION;
+        int rem=tip.seconds()>0?(w-2)*tip.seconds()/6:(w-2)*TUTORIAL.remaining()/br.com.mineflux.core.TutorialPrompt.DURATION;
         if(rem>0)g.fill(x+2,y+h-2,x+2+rem,y+h,0xFF55E8E4);
     }
 

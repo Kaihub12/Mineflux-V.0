@@ -9,6 +9,8 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java
 java -cp "$OUT" InfinityTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ResonanceTest.java
 java -cp "$OUT" ResonanceTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/FirstPulseTest.java
+java -cp "$OUT" FirstPulseTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ArsenalMotionTest.java
 java -cp "$OUT" ArsenalMotionTest
 java -cp "$OUT" InterfaceLanguageTest
