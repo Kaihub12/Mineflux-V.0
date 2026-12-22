@@ -1,6 +1,6 @@
 ## 0.45.0 · Primeiro pulso
 
-Nos níveis 1 a 4, o primeiro pulso de Ferro é automático na terceira coleta elegível. Nos níveis 5 a 40 o pulso é manual. Duplas exigem nível 41. O progresso da descoberta fica na rodada. Protocolo 31 e saves mantidos.
+Nos níveis 1 a 4, o primeiro pulso de Ferro é automático na terceira coleta elegível. Nos níveis 5 a 40 o pulso é manual. Duplas exigem nível 41. O progresso da descoberta fica na rodada. Protocolo 31 e saves mantidos. A validação encontrou uma chave de tradução duplicada. As novas dicas usam agora o prefixo firstcrystal.
 
 ## 0.44.0 · Ressonância
 

@@ -64,7 +64,7 @@ final class ResonanceService {
             s.ready=tick+Resonance.REST;
             s.phase(p,2);
             p.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE,SoundSource.PLAYERS,.85f,.74f);
-            p.displayClientMessage(s.guided?Component.translatable("pulse.mineflux.found"):
+            p.displayClientMessage(s.guided?Component.translatable("firstcrystal.mineflux.found"):
                     Component.translatable("resonance.mineflux.release",Component.translatable(kind.key())),true);
             return;
         }
@@ -75,7 +75,7 @@ final class ResonanceService {
             if(level<FirstPulse.BASIC)return;
             if(!s.hinted){
                 s.hinted=true;
-                p.displayClientMessage(Component.translatable(level<FirstPulse.PAIRS?"pulse.mineflux.basic":"resonance.mineflux.hint"),true);
+                p.displayClientMessage(Component.translatable(level<FirstPulse.PAIRS?"firstcrystal.mineflux.basic":"resonance.mineflux.hint"),true);
             }
             return;
         }
@@ -112,7 +112,7 @@ final class ResonanceService {
             s.until=tick+Resonance.WINDOW;
             s.phase(p,1);
             p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.75f,1.65f);
-            p.displayClientMessage(guided?Component.translatable("pulse.mineflux.target"):
+            p.displayClientMessage(guided?Component.translatable("firstcrystal.mineflux.target"):
                     Component.translatable("resonance.mineflux.arm",Component.translatable(kind.key())),true);
             return;
         }
