@@ -1,3 +1,7 @@
+## 0.46.0 · Fundição
+
+Entrada opcional de dois jogadores nas oito minas, proteção contra dano entre jogadores, régua de mochila em Ferro, prensas, transporte do Nexus, picareta tridimensional e fragmentos.
+
 ## 0.45.0 · Primeiro pulso
 
 Indicador de tempo para o primeiro cristal e comparação de capacidade e preço na dica de melhoria. As duplas ficam bloqueadas até o nível 41, inclusive em perfis antigos. Nenhum equipamento é removido.

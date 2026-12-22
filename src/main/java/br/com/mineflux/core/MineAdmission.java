@@ -18,6 +18,19 @@ public final class MineAdmission {
     public static final class PortalContact {
         private Mine mine;
         private Block last;
+        private Mine duo;
+        private int reminder=-1;
+        // Mantém a opção até sair da faixa, inclusive se a pessoa soltar a tecla.
+        public boolean duo(Mine current,boolean crouching){
+            if(duo!=current){duo=null;reminder=-1;}
+            if(crouching)duo=current;
+            return duo!=null;
+        }
+        public boolean remind(int tick){
+            if(tick<reminder)return false;
+            reminder=tick+50;
+            return true;
+        }
 
         public boolean notice(Mine target, Block block) {
             if (block == Block.READY) {

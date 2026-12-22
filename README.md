@@ -1,3 +1,7 @@
+## 0.46.0 · Fundição
+
+[Fundição e dupla aberta](docs/FUNDICAO.md) • Entre de pé para solo ou fique agachado com outro jogador na mesma faixa do portal. Use a versão 0.46.0 nos dois clientes e no servidor.
+
 ## 0.45.0 · Primeiro pulso
 
 Na mina de Ferro, colete três blocos manualmente e procure o cristal. [Como funciona a descoberta e quando as duplas entram em jogo](docs/RESSONANCIA.md). Use a versão 0.45.0 no cliente e no servidor.

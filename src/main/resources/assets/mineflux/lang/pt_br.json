@@ -1,4 +1,7 @@
 {
+  "msg.mineflux.duo_wait": "Dupla aberta • Aguarde agachado na faixa. Saia dela para cancelar.",
+  "msg.mineflux.duo_cancel": "Agache para aguardar a dupla ou saia da faixa e retorne de pé para jogar solo.",
+  "msg.mineflux.duo_start": "Dupla com %s • Poço compartilhado, mochilas individuais.",
   "firstcrystal.mineflux.upgrade": "Na Doca, compare a mochila. De %s para %s espaços por %s moedas.",
   "firstcrystal.mineflux.title": "Primeiro pulso",
   "firstcrystal.mineflux.tip": "Quebre o bloco com o cristal em %s s. O pulso atinge os vizinhos.",
@@ -992,7 +995,7 @@
   "station.mineflux.portal.need_coins": "%s · faltam %s Moedas Flux para o Encarregado liberar.",
   "station.mineflux.portal.level": "%s · requer nível %s",
   "station.mineflux.portal.locked": "%s · %s Moedas Flux · desbloqueie com o Encarregado",
-  "station.mineflux.portal.ready": "%s · aberta: pise na faixa de entrada ou fale com o Encarregado.",
+  "station.mineflux.portal.ready": "%s · aberta. Entre de pé para solo ou agachado para dupla aberta.",
   "station.mineflux.plan_next": "Planejar próxima expedição",
   "station.mineflux.full_receipt": "Abrir recibo detalhado",
   "station.mineflux.bag.tier": "Mochila: nível %s de %s",

@@ -96,8 +96,8 @@ def pickaxe():
     return img
 
 (A / "textures/item").mkdir(parents=True, exist_ok=True)
-pickaxe().save(A / "textures/item/service_pickaxe.png")
-dump(A / "models/item/service_pickaxe.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": "mineflux:item/service_pickaxe"}})
+from service_model import build as build_service_pickaxe
+build_service_pickaxe(A)
 
 NPCS = {"guide": ((30, 90, 130), (60, 225, 240), (70, 45, 30)),
         "merchant": ((140, 100, 25), (250, 205, 60), (30, 25, 20)),

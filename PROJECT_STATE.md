@@ -1,3 +1,7 @@
+## 0.46.0 · Fundição
+
+Duplas compartilham coordenada, resistência, dinâmica e reset. Recibos individuais. O cliente renderiza as máquinas e a nova picareta de serviço. Protocolo 31. A simulação não substitui o teste em rede.
+
 ## 0.45.0 · Primeiro pulso
 
 Nos níveis 1 a 4, o primeiro pulso de Ferro é automático na terceira coleta elegível. Nos níveis 5 a 40 o pulso é manual. Duplas exigem nível 41. O progresso da descoberta fica na rodada. Protocolo 31 e saves mantidos. A validação encontrou uma chave de tradução duplicada. As novas dicas usam agora o prefixo firstcrystal.

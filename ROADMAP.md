@@ -1,3 +1,7 @@
+## 0.46.0 · Fundição
+
+Conferir primeiro o modo de dupla aberta com duas contas e o orçamento de renderização na chegada. Avaliar depois convites por nome.
+
 ## 0.45.0 · Primeiro pulso
 
 Observar a primeira meia hora em Ferro antes de ajustar a frequência de descoberta e o nível de entrada das duplas.

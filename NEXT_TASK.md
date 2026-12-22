@@ -1,3 +1,7 @@
+## 0.46.0 · Fundição
+
+Executar o roteiro de [Fundição](docs/FUNDICAO.md) com dois clientes. Conferir a regeneração, a venda independente e o retorno solo após desconexão. Registrar FPS com e sem movimento.
+
 ## 0.45.0 · Primeiro pulso
 
 Testar uma conta nova em Ferro até a primeira venda. Conferir falha e nova tentativa, marca no chão, mochila cheia e Veia em estabilização. Validar a passagem do nível 40 ao 41 e o HUD em Mesa3D.

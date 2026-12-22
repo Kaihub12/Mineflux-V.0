@@ -46,6 +46,8 @@ java -cp "$OUT" br.com.mineflux.client.InvestmentJourneyTest
 java -cp "$OUT" ArcanaDeckPreviewTest
 java -cp "$OUT" MineAccessPlanTest
 java -cp "$OUT" MineAdmissionTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/FoundryTest.java
+java -cp "$OUT" FoundryTest
 java -cp "$OUT" NextMineJourneyTest
 java -cp "$OUT" MinePlannerLayoutTest
 java -cp "$OUT" GuideLayoutTest

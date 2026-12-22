@@ -38,6 +38,10 @@ public final class MineEvents {
 
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e)->{
+            if(e.getEntity() instanceof ServerPlayer target && MineManager.inMines(target)
+                    && e.getSource().getEntity() instanceof ServerPlayer source && source!=target)e.setCanceled(true);
+        });
         bus.addListener(br.com.mineflux.net.MiningFeedback::send);
         bus.addListener(MineEvents::onCollectCombo);
         bus.addListener(FrenzyService::collect);
@@ -126,7 +130,7 @@ public final class MineEvents {
         MineManager.Chamber chamber = MineManager.chamber(player);
         var round = Profile.of(player).round();
         return !NOTIFYING.contains(player.getUUID()) && !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
-                && chamber.mineable(pos) && round.active() && System.currentTimeMillis() < round.endsAt()
+                && chamber.mineable(pos) && !MineManager.supportsPartner(player,chamber,pos) && round.active() && System.currentTimeMillis() < round.endsAt()
                 && !chamber.powers().cosmic.blocked(System.currentTimeMillis())
                 && !(GearMining.derived(player)&&chamber.powers().aspect.suppressDerived(System.currentTimeMillis()));
     }

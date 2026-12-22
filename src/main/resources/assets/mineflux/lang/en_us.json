@@ -1,4 +1,7 @@
 {
+  "msg.mineflux.duo_wait": "Open duo • Stay crouched on the strip. Step off to cancel.",
+  "msg.mineflux.duo_cancel": "Sneak to wait for a partner or step off and return standing to play solo.",
+  "msg.mineflux.duo_start": "Paired with %s • Shared pit, individual backpacks.",
   "firstcrystal.mineflux.upgrade": "Compare backpacks at the Dock. Go from %s to %s slots for %s coins.",
   "firstcrystal.mineflux.title": "First pulse",
   "firstcrystal.mineflux.tip": "Break the crystal-marked block within %s s. The pulse hits nearby blocks.",
@@ -992,7 +995,7 @@
   "station.mineflux.portal.need_coins": "%s · %s FluxCoins short of the Operator unlock.",
   "station.mineflux.portal.level": "%s · requires level %s",
   "station.mineflux.portal.locked": "%s · %s FluxCoins · unlock with the Operator",
-  "station.mineflux.portal.ready": "%s · open: step onto the entry strip or talk to the Operator.",
+  "station.mineflux.portal.ready": "%s · open. Walk in for solo or sneak in for an open duo.",
   "station.mineflux.plan_next": "Plan next expedition",
   "station.mineflux.full_receipt": "Open detailed receipt",
   "station.mineflux.bag.tier": "Bag: tier %s of %s",
