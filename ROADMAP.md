@@ -1,3 +1,33 @@
+## Planejamento futuro — Legado do Infinito (22/12/2026)
+
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. As versões abaixo são planejadas, não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+
+| Versão | Entrega | Escopo |
+|---|---|---|
+| 0.48.0 | Renascimento da Manopla | Modelo evolutivo, articulações, encaixes, gestos, feedback e HUD; preservar poderes e progressão existentes. |
+| 0.49.0 | Domínio das Seis Joias | Poder: ondas e fraturas; Espaço: portais e deslocamento; Realidade: transformação temporária; Mente: ecos especializados; Tempo: manipulação localizada; Alma: energia e entidades espectrais. |
+| 0.50.0 | Sinergias do Infinito | Combinações de duas e três Joias, começando por Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo; avaliar as 15 duplas e 20 trios sem exigir que todos tenham habilidade exclusiva. |
+| 0.51.0 | Santuário Cósmico | Distrito no Nexus, seis câmaras, altar, arena de testes e árvore de especialização. |
+| 0.52.0 | Guardiões do Infinito | Guardiões físicos e provas individuais de domínio, com desafios acessíveis e recompensas equilibradas. |
+| 0.53.0 | A Prova Infinita | Expandir a prova existente para ambiente próprio, com desafios progressivos e especializações cósmicas. |
+| 0.54.0 | O Estalo | Evoluir o Estalo existente: gesto, iluminação das seis Joias, distorção, desintegração progressiva e energia cósmica acumulada. |
+| 0.55.0 | Ascensão Suprema | Integrar a progressão de endgame, especializações, acabamento, balanceamento e regressões cumulativas. |
+
+### Frentes paralelas preservadas
+
+- Multiplayer: validar convites privados, permissões administrativas, duplas nas oito minas, desconexão, venda independente e persistência.
+- Aurora: segunda etapa de arquitetura, copas e jardins após aceite visual; manter interiores, sinalização e santuário do Nexus.
+- Ressonância: validar as oito minas antes de ampliar formações minerais; manter independência da manopla.
+- Primeiro pulso, ritmo de mineração e economia: medir sessões reais antes de rebalancear XP, preços ou frequência de descobertas.
+- Gestos, impacto e Dominação Mental: validar primeira e terceira pessoa, canhotos, latência e campo de visão.
+- Interface e desempenho: PT-BR/EN, 720p, movimento reduzido, orçamento de partículas e modelos, FPS e tempo de tick em hardware modesto, incluindo Mesa3D quando aplicável.
+
+### Critérios obrigatórios por entrega
+
+Preservar saves, ferramentas, cartas e progressão; validar poderes no servidor, limitar alcance e custo por tick, impedir duplicação de recursos/recibos (especialmente reversão temporal e transformação), proteger HUB e poços alheios e respeitar permissões. Manter o limite atual de seleção de até três poderes até que testes justifiquem mudança. Não alterar economia global sem medições. Executar testes de núcleo, build/JAR, CI, migração em cópia e testes gráficos/multiplayer quando aplicáveis; registrar limitações sem declarar aceite inexistente. Atualizar documentação de continuidade a cada entrega. A numeração é planejamento, sujeita a correções de estabilidade prioritárias.
+
+---
+
 ## 0.47.0 · Dupla privada e administração
 
 Validar o fluxo de convite e os comandos com um servidor de teste e contas com permissões distintas.
