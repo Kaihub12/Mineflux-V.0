@@ -23,6 +23,7 @@ public final class MigrationSmoke {
     private static final Path GUARD=Path.of("mineflux-migration-test.guard");
     private static final BlockPos SENTINEL=new BlockPos(124,120,124);
     public static void register(IEventBus bus){
+        if(Boolean.getBoolean("mineflux.hubRecoverySmoke"))bus.addListener(HubRecoverySmoke::run);
         if(Boolean.getBoolean("mineflux.migrationSmoke")&&("seed".equals(PHASE)||"verify".equals(PHASE)||"reopen".equals(PHASE)))
             bus.addListener(MigrationSmoke::started);
     }

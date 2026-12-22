@@ -1,4 +1,12 @@
 {
+  "round.mineflux.rim.hint": "Exit options [%s] or Guide → Return to the rim.",
+  "round.mineflux.rim.hud": "[%s] Return to the rim",
+  "round.mineflux.rim.guide": "Guide: Exit options → Return to the rim",
+  "round.mineflux.rim.wait": "Wait for the Gauntlet effect to end, then try again.",
+  "round.mineflux.rim.button": "Return to the rim",
+  "round.mineflux.rim.tip": "Return to the ladder without ending the round. Time keeps running; only the physical exit can grant the exit bonus.",
+  "round.mineflux.rim.unavailable": "There is no clear landing on the rim. Try again.",
+  "round.mineflux.rim.arrived": "Back on the rim. Your round is still active.",
   "key.mineflux.duo": "Private duo",
   "duo.mineflux.title": "Private duo",
   "duo.mineflux.name": "Player name in the Nexus",
@@ -1517,5 +1525,6 @@
   "update.mineflux.server": "Multiplayer: use the same version as your server.",
   "update.mineflux.preparing": "Preparing the installation…",
   "update.mineflux.previous_title": "Previous MineFlux update",
-  "update.mineflux.previous_failed": "The last update did not finish. Check the installed version and, if needed, download MineFlux again from its official Releases page."
+  "update.mineflux.previous_failed": "The last update did not finish. Check the installed version and, if needed, download MineFlux again from its official Releases page.",
+  "msg.mineflux.hub_recovery_hold": "Entry to the Nexus was suspended to protect your map. You can keep playing in the normal world. The world administrator should back up the world before recovering the Nexus."
 }

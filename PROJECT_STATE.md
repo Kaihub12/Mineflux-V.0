@@ -1,3 +1,7 @@
+## Operação Diagnóstico Total — 22/12/2026
+
+A main 0.47 e PR #76 (0.48 R5) foram auditados em seis frentes. Foram confirmados dois P0 de sobrescrita no Nexus legado v1–28/ausência de metadado, dois P1 de talento de rank zero e saída física condicional da mina. A candidata recebe correções locais e regressões; não declarar publicação estável nem migração de mapas antigos integralmente solucionada. CI, JAR e cliente real permanecem gates; o mapa pessoal não foi acessado. [Diagnóstico e proposta em fases](docs/DIAGNOSTICO_TOTAL.md).
+
 ## 0.48.0 · Correções após teste do responsável (candidata)
 
 Capturas no jogo revelaram Manopla vazia equipada antes da primeira Joia, transporte na praça sem apoios visuais e máquinas da Ferro fora de escala/contexto. Corrigir essas regressões separadamente da futura auditoria total do mapa. Nenhuma alteração do save ou das regras de progressão. CI deve ser executada novamente sobre a candidata corrigida antes da main.

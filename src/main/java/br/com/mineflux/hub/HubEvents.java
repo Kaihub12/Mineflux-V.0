@@ -37,17 +37,17 @@ public final class HubEvents {
             }
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
-            if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
+            if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&HubManager.isCurrentHub(level)&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
         });
         bus.addListener(HubEvents::onTick);
         bus.addListener((BlockEvent.BreakEvent e) -> {
-            if (e.getPlayer() instanceof ServerPlayer p && HubManager.inHub(p) && !p.isCreative()) {
+            if (e.getPlayer() instanceof ServerPlayer p && p.level().dimension()==HubManager.HUB && (!HubManager.inHub(p) || !p.isCreative())) {
                 e.setCanceled(true);
             }
         });
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == HubManager.HUB
-                    && !(e.getEntity() instanceof ServerPlayer p && p.isCreative())) {
+                    && (!HubManager.isCurrentHub(level) || !(e.getEntity() instanceof ServerPlayer p && p.isCreative()))) {
                 e.setCanceled(true);
             }
         });
@@ -55,15 +55,18 @@ public final class HubEvents {
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!Profile.of(player).visited()) {
+        if (player.level().dimension()==HubManager.HUB) {
+            boolean migrate = !HubManager.inHub(player);
+            if(HubManager.ensureBuilt(player.server)==null) HubManager.heldTravel(player);
+            else {
+                var feet=player.blockPosition();
+                if(migrate || player.serverLevel().getBlockState(feet.below()).isAir() || !player.serverLevel().getBlockState(feet).isAir() || !player.serverLevel().getBlockState(feet.above()).isAir())
+                    HubManager.travel(player,HubLayout.Sector.PLAZA);
+                if(!Profile.of(player).visited()) Profile.save(player,Profile.of(player).withVisited());
+            }
+        } else if (!MineManager.inMines(player) && !Profile.of(player).round().active() && !Profile.of(player).visited()) {
             HubManager.travel(player, HubLayout.Sector.PLAZA);
-            Profile.save(player, Profile.of(player).withVisited());
-        } else if (HubManager.inHub(player)) {
-            boolean migrate = HubData.get(player.serverLevel()).version() != HubLayout.VERSION;
-            HubManager.ensureBuilt(player.server);
-            var feet=player.blockPosition();
-            if(migrate || player.serverLevel().getBlockState(feet.below()).isAir() || !player.serverLevel().getBlockState(feet).isAir() || !player.serverLevel().getBlockState(feet.above()).isAir())
-                HubManager.travel(player,HubLayout.Sector.PLAZA);
+            if(HubManager.inHub(player)) Profile.save(player, Profile.of(player).withVisited());
         }
         MineManager.recover(player);
         applyGameMode(player);
@@ -97,6 +100,7 @@ public final class HubEvents {
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().dimension() != HubManager.HUB) return;
+        if(event.getLevel() instanceof ServerLevel l && !HubManager.isCurrentHub(l)) { event.setCanceled(true);return; }
         var pos = event.getPos();
         var station=br.com.mineflux.core.NexusStations.at(pos.getX(),pos.getY(),pos.getZ());
         if(station!=null){
@@ -137,7 +141,11 @@ public final class HubEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         // Cobre qualquer forma de entrar ou sair da dimensão (menu, atalho, renascimento).
         if (player.tickCount % 5 == 0) applyGameMode(player);
-        if (!HubManager.inHub(player)) return;
+        if (player.level().dimension()!=HubManager.HUB) return;
+        if (!HubManager.inHub(player)){ // Covers admin/other mods teleporting directly into a held layout.
+            HubManager.travel(player,HubLayout.Sector.PLAZA);
+            return;
+        }
         if (player.getY() < HubLayout.FLOOR - 8) HubManager.travel(player, HubLayout.Sector.PLAZA);
         if(player.tickCount%40==0)HubManager.reconcile(player);
         ambient(player);

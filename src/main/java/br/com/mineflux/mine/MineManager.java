@@ -498,7 +498,51 @@ public final class MineManager {
 
     static Component fullBagNotice(ServerPlayer player) {
         var chamber = chamber(player);
+        if(chamber!=null){
+            var r=Profile.of(player).round();var p=player.blockPosition();
+            if(br.com.mineflux.core.RimRescue.eligible(r,r.id(),r.secondsLeft(System.currentTimeMillis()),
+                    p.getX()-chamber.x(),p.getY(),p.getZ()))
+                return Component.translatable("round.mineflux.rim.hint",Component.keybind("key.mineflux.hub"));
+        }
         return fullBagNotice(chamber == null || chamber.vein() == null ? null : chamber.vein().phase());
+    }
+
+    /** Ação explícita, validada a partir do jogador do pacote. Não encerra, coleta, paga ou escava. */
+    public static void returnToRim(ServerPlayer player,String requestedRound) {
+        if(!inMines(player) || !player.isAlive() || player.isRemoved() || player.isCreative()
+                || player.isSpectator() || player.isPassenger())return;
+        var room=chamber(player);
+        if(room==null || !room.contains(player))return;
+        var round=Profile.of(player).round();
+        var feet=player.blockPosition();
+        if(round.mine()!=room.mine().ordinal()
+                || !br.com.mineflux.core.RimRescue.eligible(round,requestedRound,round.secondsLeft(System.currentTimeMillis()),feet.getX()-room.x(),
+                        feet.getY(),feet.getZ()))return;
+        if(room.powers().cosmic.blocked(System.currentTimeMillis())){
+            player.displayClientMessage(Component.translatable("round.mineflux.rim.wait"),true);
+            return;
+        }
+        var level=player.serverLevel();
+        int y=MineLayout.FLOOR+1;
+        var land=br.com.mineflux.core.RimRescue.landing(feet.getZ(),(dx,z)->{
+            var to=new BlockPos(room.x()+dx,y,z);
+            if(!level.hasChunkAt(to) || !level.getBlockState(to.below()).isFaceSturdy(level,to.below(),net.minecraft.core.Direction.UP)
+                    || !level.getBlockState(to).isAir() || !level.getBlockState(to.above()).isAir())return false;
+            var body=player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(to.getBottomCenter());
+            if(!level.noCollision(player,body))return false;
+            // Colisão entre jogadores não é garantida pelas regras de empurrão de equipes.
+            for(var other:level.players())
+                if(other!=player && other.isAlive() && !other.isSpectator() && other.getBoundingBox().intersects(body))return false;
+            return true;
+        });
+        if(land==null){
+            player.displayClientMessage(Component.translatable("round.mineflux.rim.unavailable"),true);
+            return;
+        }
+        player.teleportTo(level,room.x()+land.x()+.5,y,land.z()+.5,player.getYRot(),player.getXRot());
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        player.resetFallDistance();
+        player.displayClientMessage(Component.translatable("round.mineflux.rim.arrived"),true);
     }
 
     /** Nunca chamado pelo menu: o servidor confirma o ponto físico no instante do fechamento. */

@@ -1,3 +1,7 @@
+## Operação Diagnóstico Total — candidata, não publicação estável
+
+A auditoria de seis especialistas e revisão independente identificou dois cenários reproduzíveis de perda de blocos na migração do Nexus, duas falhas de progressão/extração, rotas conflitantes e geometria repetida nas oito minas. Consulte [o diagnóstico e as próximas fases](docs/DIAGNOSTICO_TOTAL.md). O mapa amplo continua em proposta, sem integração antes da avaliação. Não use a candidata para migrar saves importantes sem cópia. A expansão 0.49–0.55 permanece planejada; estabilidade do 0.48 é o gate obrigatório.
+
 ## Correções da 0.48.0 após teste de partida (candidata)
 
 A Manopla não aparece equipada antes da primeira Joia; a vitrine J continua disponível. O transporte cenográfico foi deslocado da praça para a viga física de recebimento do Mercado e reduzido à talha de minérios. A Fundição de Ferro tem prensa e volante compactos fixados ao nicho da parede, preservando a régua de mochila. As correções são de apresentação e não alteram blocos do save, economia ou regras de mineração.

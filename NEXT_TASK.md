@@ -1,3 +1,7 @@
+## Prioridade — corrigir e validar Operação Diagnóstico Total
+
+P0: proteger v1–28 e região preexistente sem metadado, preservar alterações, contas e retorno externo antes de build/reconciliação; implementar migração histórica verificável posteriormente. P1: normalizar talento rank zero sem efeitos ou reembolso, recuperação explícita de mochila cheia abaixo do piso sem encerramento/bônus. Revisão cruzada, testes reais isolados e CI cumulativa, JAR da mesma revisão. Não integrar alterações amplas da planta antes da avaliação. Teste gráfico e duas contas reais ainda pendentes; não avançar para 0.49 com bloqueadores. [Relatório](docs/DIAGNOSTICO_TOTAL.md).
+
 ## 0.48.0 · Validar correções da partida
 
 Conferir jogador de nível inicial, zero Joias dentro/fora das minas, dono/observador e a primeira aquisição real. Conferir visual da praça e Doca do Mercado, nicho norte da Ferro, prensas, régua de mochila e percurso, de várias posições. Testar compatibilidade de save e regressões. Preparar auditoria geral das duas etapas de cada uma das oito minas e Nexus, sem alterar o save do responsável.

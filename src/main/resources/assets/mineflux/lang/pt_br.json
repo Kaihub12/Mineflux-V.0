@@ -1,4 +1,12 @@
 {
+  "round.mineflux.rim.hint": "Opções de saída [%s] ou Guia → Voltar à borda.",
+  "round.mineflux.rim.hud": "[%s] Voltar à borda",
+  "round.mineflux.rim.guide": "Guia: Opções de saída → Voltar à borda",
+  "round.mineflux.rim.wait": "Aguarde o efeito da Manopla terminar e tente de novo.",
+  "round.mineflux.rim.button": "Voltar à borda",
+  "round.mineflux.rim.tip": "Volte à escada sem encerrar a rodada. O tempo continua; o bônus só vale ao pisar na saída.",
+  "round.mineflux.rim.unavailable": "Não há espaço livre na borda agora. Tente novamente.",
+  "round.mineflux.rim.arrived": "Você voltou à borda. A rodada continua.",
   "key.mineflux.duo": "Dupla privada",
   "duo.mineflux.title": "Dupla privada",
   "duo.mineflux.name": "Nome do jogador no Nexus",
@@ -1517,5 +1525,6 @@
   "update.mineflux.server": "Multiplayer: use a mesma versão do servidor.",
   "update.mineflux.preparing": "Preparando a instalação…",
   "update.mineflux.previous_title": "Atualização anterior do MineFlux",
-  "update.mineflux.previous_failed": "A última atualização não terminou. Confira a versão instalada e, se necessário, baixe o MineFlux novamente pela página oficial de Releases."
+  "update.mineflux.previous_failed": "A última atualização não terminou. Confira a versão instalada e, se necessário, baixe o MineFlux novamente pela página oficial de Releases.",
+  "msg.mineflux.hub_recovery_hold": "A entrada no Nexus foi suspensa para proteger seu mapa. Você pode continuar no mundo normal. Quem administra o mundo deve fazer uma cópia de segurança antes de recuperar o Nexus."
 }

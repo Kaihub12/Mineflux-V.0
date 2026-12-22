@@ -1,3 +1,7 @@
+## Gate de estabilidade — Operação Diagnóstico Total
+
+A auditoria de 22/12/2026 interrompe a promoção da 0.48 e início da 0.49 até mitigação dos P0/P1 e critérios aplicáveis. As propostas de reconstrução ampla do Nexus/minas necessitam aprovação; toda a expansão e sistemas anteriores permanecem. Ver [diagnóstico](DIAGNOSTICO_TOTAL.md). O teste gráfico real e multiplayer ainda não foram demonstrados.
+
 # Legado do Infinito · caderno de integração
 
 Este é o checkpoint técnico da expansão. O [roadmap oficial](../ROADMAP.md) governa o escopo; [Ascensão](ASCENSAO.md) descreve as mecânicas anteriores. O documento não é um anúncio de release.

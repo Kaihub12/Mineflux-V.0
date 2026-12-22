@@ -39,14 +39,18 @@ final class ExtractionHud {
         int width=fit.width()-16,limit=fit.rowCount();
         int accent=view.urgent()?AMBER:color(view.primary());
         var rows=new ArrayList<Row>();
-        boolean sampleCombined=view.secondary()==Cue.SAMPLE_READY&&view.showEndHint()&&limit==1
+        // Uma instrução textual de resgate não é bússola: permanece também no perfil Mínimo.
+        var rescue=MineNavigationHud.rimHint(mc,state);
+        boolean rescueShown=rescue!=null && (appendOne(rows,rescue,AMBER,font,width,limit)
+                ||appendOne(rows,Component.translatable("round.mineflux.rim.button"),AMBER,font,width,limit));
+        boolean sampleCombined=!rescueShown&&view.secondary()==Cue.SAMPLE_READY&&view.showEndHint()&&limit==1
                 &&appendOne(rows,text("strata_exit_short"),accent,font,width,limit);
-        if(!sampleCombined&&!cue(rows,view.primary(),view,accent,font,width,limit))return 0;
+        if(!sampleCombined&&!cue(rows,view.primary(),view,accent,font,width,limit)&&!rescueShown)return 0;
 
         // Se houver só duas linhas, não deixe o marcador sobrescrever o selo já confirmado.
         if(view.secondary()==Cue.SAMPLE_READY&&!sampleCombined)
             cue(rows,view.secondary(),view,PURPLE,font,width,limit);
-        if(view.showDirection()&&ImpactEffects.minimap()){
+        if(!rescueShown&&view.showDirection()&&ImpactEffects.minimap()){
             var direction=MineNavigationHud.line(mc,state,view.decision());
             if(direction!=null)append(rows,direction,LIGHT,font,width,limit);
         }

@@ -20,6 +20,7 @@ public final class ServerActions {
     public static final int CARD_POWER = 107;
     public static final int FRENZY = 108;
     public static final int ENTER_IRON_SAMPLE = 109;
+    public static final int RETURN_TO_RIM = 110;
     public static final int ENTER_MINE = 200;
     public static final int UNLOCK_MINE = 300;
 
@@ -44,6 +45,7 @@ public final class ServerActions {
 
     public static void roundAction(ServerPlayer player, Network.RoundAction request) {
         if (!player.isAlive() || player.isSpectator()) return;
+        if(request.action()==RETURN_TO_RIM){MineManager.returnToRim(player,request.roundId());return;}
         if (request.action() == FINISH) {
             var activeRound = Profile.of(player).round();
             if (MineManager.inMines(player) && activeRound.active() && activeRound.id().equals(request.roundId())) {

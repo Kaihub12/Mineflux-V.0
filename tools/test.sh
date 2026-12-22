@@ -43,6 +43,8 @@ java -cp "$OUT" StrataSampleTest
 java -cp "$OUT" ToolBalanceTest
 java -cp "$OUT" MineDynamicsTimingTest
 java -cp "$OUT" ProgressionPaceTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/RankZeroProgressionTest.java
+java -cp "$OUT" RankZeroProgressionTest
 java -cp "$OUT" HubRouteQA
 
 java -cp "$OUT" br.com.mineflux.core.NexusJourneyTest
@@ -52,6 +54,8 @@ java -cp "$OUT" ReceiptJourneyTest
 
 java -cp "$OUT" ExtractionDecisionTest
 java -cp "$OUT" ExtractionJourneyTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/RimRescueTest.java
+java -cp "$OUT" RimRescueTest
 java -cp "$OUT" ExtractionHudSpaceTest
 java -cp "$OUT" MineWayfindingTest
 java -cp "$OUT" BuildComparisonTest
@@ -107,4 +111,6 @@ java -Xmx384m -cp "$OUT" RoutePace 16
 if [[ -n "${MINEFLUX_RUNTIME_TEST_CLASSPATH:-}" ]]; then
     javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH" -d "$OUT" tools/GauntletLegacyNbtTest.java
     java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" GauntletLegacyNbtTest
+    javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" -d "$OUT" tools/ProgressionLegacyNbtTest.java
+    java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" ProgressionLegacyNbtTest
 fi

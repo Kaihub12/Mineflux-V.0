@@ -16,10 +16,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Entrada única em H, no menu M e na mochila. Abrir a tela não encerra a rodada. */
 final class ExtractionScreen extends Screen {
-    private static final int SAMPLE_BAND = 33;
+    private static final int SAMPLE_BAND = 33, RIM_BAND = 26;
     private static final int LOSE_VEIN_BONUS = 1, ABANDON_VEIN = 2, NO_SAMPLE_SEAL = 4;
     private String roundId;
-    private boolean requested, veinBand, sampleBand;
+    private boolean requested, veinBand, sampleBand, rimBand;
     private int shortcutWarnings, presentedWarnings;
     private RoundPanelLayout.Fit panel;
     private int left, top;
@@ -55,8 +55,9 @@ final class ExtractionScreen extends Screen {
         veinBand = state == null || ReceiptJourney.showPhysicalExitReminder(state.round(), true);
         sampleBand = hasSample(state);
         panel = RoundPanelLayout.extraction(width, height, veinBand);
-        if (sampleBand) {
-            int logicalHeight = panel.height() + SAMPLE_BAND;
+        rimBand = canReturnToRim(state);
+        if (sampleBand || rimBand) {
+            int logicalHeight = panel.height() + (sampleBand ? SAMPLE_BAND : 0) + (rimBand ? RIM_BAND : 0);
             float fit = Math.min(panel.scale(), Math.max(1, height - 12) / (float) logicalHeight);
             panel = new RoundPanelLayout.Fit(panel.width(), logicalHeight,
                     (width - Math.round(panel.width() * fit)) / 2,
@@ -68,7 +69,11 @@ final class ExtractionScreen extends Screen {
         int shift = (sampleBand ? SAMPLE_BAND : 0) - (veinBand ? 0 : RoundPanelLayout.VEIN_BAND);
         keep = button(RoundPanelLayout.EXTRACTION_KEEP + shift, text("keep"), this::onClose);
         keep.setTooltip(Tooltip.create(text("keep_tip")));
-        finish = button(RoundPanelLayout.EXTRACTION_FINISH + shift, text("finish"), this::requestFinish);
+        if(rimBand) {
+            var rim=button(RoundPanelLayout.EXTRACTION_FINISH+shift, Component.translatable("round.mineflux.rim.button"), this::requestRim);
+            rim.setTooltip(Tooltip.create(Component.translatable("round.mineflux.rim.tip")));
+        }
+        finish = button(RoundPanelLayout.EXTRACTION_FINISH + shift + (rimBand ? RIM_BAND : 0), text("finish"), this::requestFinish);
         finish.setTooltip(Tooltip.create(text("finish_tip")));
         presentedWarnings = 0;
         updateControls();
@@ -122,6 +127,19 @@ final class ExtractionScreen extends Screen {
         if (!label.equals(finish.getMessage())) finish.setMessage(label);
     }
 
+    private boolean canReturnToRim(Network.MineState s) {
+        var p=minecraft.player;
+        return s!=null && p!=null && s.chamberX()!=Integer.MIN_VALUE
+                && !p.isCreative() && !p.isSpectator() && p.isAlive() && !p.isPassenger()
+                && br.com.mineflux.core.RimRescue.eligible(s.round(),roundId,s.secondsLeft(),p.getBlockX()-s.chamberX(),p.getBlockY(),p.getBlockZ());
+    }
+
+    private void requestRim() {
+        if(requested || !canReturnToRim(current()))return;
+        PacketDistributor.sendToServer(new Network.RoundAction(ServerActions.RETURN_TO_RIM,roundId,0));
+        onClose();
+    }
+
     private void requestFinish() {
         var state = current();
         if (requested || state == null) return;
@@ -160,7 +178,7 @@ final class ExtractionScreen extends Screen {
                 return;
             }
         }
-        if (sampleBand != hasSample(current())) {
+        if (sampleBand != hasSample(current()) || rimBand != canReturnToRim(current())) {
             rebuildWidgets();
             return;
         }

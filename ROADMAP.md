@@ -1,3 +1,7 @@
+## Prioridade antes do Legado: Operação Diagnóstico Total
+
+A ordem é R0: proteção de saves e P1 reproduzidos; R1: jornada legível; R2: proposta de Nexus e protótipos Ferro/Cristal para aprovação; R3: desempenho e multiplayer real; R4: equilíbrio medido; R5: retomar o Legado, sem eliminar as versões e frentes anteriores. Ver [diagnóstico](docs/DIAGNOSTICO_TOTAL.md). Alterações amplas de mapa exigem avaliação do responsável, e a migração de qualquer layout legado sem retrato verificável não pode sobrescrever terreno.
+
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
 Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.55.0 continuam planejadas e não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.

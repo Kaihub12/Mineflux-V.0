@@ -1,3 +1,9 @@
+## Candidata 0.48.0 — Operação Diagnóstico Total (22/12/2026)
+
+- Seis auditorias e revisão cruzada: Nexus, minas, progressão, arte/UX, engenharia e inspeção independente. Reproduzidos dois caminhos de perda de blocos, saída física inacessível na mochila cheia e rank zero indevidamente contado.
+- Corrigir os P0/P1 antes de promover a candidata; conservar metadados e dados válidos, manter grandes alterações de mapa somente como propostas. Mover a distribuição do JAR de CI para depois dos testes de migração e recuperação. [Relatório](docs/DIAGNOSTICO_TOTAL.md).
+- Capturas do cliente, validação do atualizador no launcher e multiplayer real ainda pendentes. O roadmap Legado do Infinito não foi descartado.
+
 ## 0.48.0 · Correções de apresentação após teste do responsável
 
 - Não equipar visualmente a Manopla em estágio zero, inclusive em minas e observadores. A vitrine J e aquisição real permanecem.

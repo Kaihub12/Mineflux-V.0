@@ -69,9 +69,9 @@ public final class ProgressionScreen extends Screen {
             boolean canBuy=canBuy(node);
             addButton(298,290,244,20,t("buy_skill",node.pointCost()),
                     ()->send(1,node.id(),0),canBuy);
-            long resetCost=ProgressionCatalog.resetCost(state.level(),state.skills().size());
+            long resetCost=ProgressionCatalog.resetCost(profile);
             addButton(12,314,248,20,t("reset",HudNumber.shortValue(resetCost)),
-                    ()->send(3,"",0),!state.skills().isEmpty()&&state.coins()>=resetCost);
+                    ()->send(3,"",0),profile.learnedSkillCount()>0&&state.coins()>=resetCost);
         } else if(tab==1) {
             List<Upgrade> upgrades=ProgressionCatalog.upgrades();
             selectedUpgrade=Math.clamp(selectedUpgrade,0,upgrades.size()-1);

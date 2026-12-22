@@ -67,7 +67,7 @@ public final class ProgressionService {
                     changed=updated.progression()!=data;
                 } else player.displayClientMessage(Component.translatable("msg.mineflux.not_enough",Economy.abbreviated(cost)),true);
             }
-        } else if(request.action()==RESET&&!data.skills().isEmpty()){
+        } else if(request.action()==RESET&&data.learnedSkillCount()>0){
             long cost=ProgressionCatalog.resetCost(data);
             if(profile.coins()>=cost){
                 updated=profile.withCoins(profile.coins()-cost).withProgression(data.resetSkills());
