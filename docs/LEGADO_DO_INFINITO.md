@@ -1,3 +1,7 @@
+## Execução 0.52 — 23/12/2026
+
+Seis agentes Astra 6.2 Ultra divididos em arquitetura, mecânicas, arte, terreno, segurança e crítica independente. [Guardiões: contratos, resultados e gates](GUARDIOES_052.md). Preserva mapa, registro do Santuário e Prova Infinita existente; medalha separada e idempotente. CI de runtime, gráficos e humanos são gates distintos.
+
 ## Execução 0.51 — 23/12/2026
 
 Nina criou distrito separado e geração incremental sem sobrescrita. Íris desenvolveu estados 3D, Sol criou interações/12 estilos legítimos, Vega desafiou persistência/segurança, o coordenador combina e valida. [Contrato e gates do Santuário](SANTUARIO_EXECUCAO_051.md). Protótipo R2 e runtime separado não são gameplay validado; CI exige persistência, recuperação e execução real das 12 variantes.

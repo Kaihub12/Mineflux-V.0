@@ -56,6 +56,12 @@ with zipfile.ZipFile(jars[0]) as jar:
     for locale in ('pt_br','en_us'):
         labels=json.loads(jar.read(f'assets/mineflux/lang/{locale}.json'))
         assert all('block.mineflux.'+name in labels for name in NAMES[5:]),locale
+    # Guardiões são entidades reais: classes e seis atlas do código-fonte têm de estar no JAR.
+    for clazz in ('guardian/GuardianEntity','guardian/GuardianService','guardian/GuardianArena','guardian/GuardianSave','core/GuardianEncounter','client/guardian/GuardianModel','client/guardian/GuardianRenderer','client/guardian/GuardianCueView'):
+        assert 'br/com/mineflux/'+clazz+'.class' in names, clazz
+    for stone in ('power','space','reality','soul','time','mind'):
+        resource='assets/mineflux/textures/entity/guardian/'+stone+'.png'
+        assert jar.read(resource)==(Path('src/main/resources')/resource).read_bytes(), resource
     if jar.testzip() is not None:
         raise SystemExit("JAR corrompido")
     metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())

@@ -1,3 +1,7 @@
+## 0.52.0 — Guardiões do Infinito (candidata isolada)
+
+Atlas (sessão/entidade), Rio (12 rotas e 173.940 verificações Java incluindo invariantes por tick), Íris (seis rigs), Nina (geometria e validação server-side), Sol (persistência e fixture), Vega (24 percursos e 36 controles independentes, revisão crítica). Root consolidou contratos, protocolo 38, UI/medalhas, idiomas e gates. A CI da PR #80 aprovada e merge da 0.51 `fb6d80c927ea9378ee01889fa5aeadd923486a4b` confirmado; JAR oficial pendente nesta revisão. Não integrar 0.52 antes da 0.51 pública e da CI integral própria. Não editar saves pessoais. [Mecânicas e critérios](docs/GUARDIOES_052.md).
+
 ## 0.51.0 — Santuário Cósmico (integração isolada)
 
 Nina: geometria 21.219 posições, 4.897 pisos conectados, dimensão nova, preparação por ticks, recuperação segura. Íris: 48 modelos com quatro fases e 299 checks de apresentação; Sol: 12 estilos, testemunhas, altar, provas, NBT independente, 28.584 checks + 113 variantes e relógio. Vega: 7.461 checks e fixture dedicada de 10 inicializações/26 raycasts aprovada no head 1b8136b; as 12 especializações reais também passaram após corrigir a persistência assíncrona da reserva. Regressões cumulativas ainda em curso neste head. Integrar após 0.50, exigir CI NeoForge completa com JAR exato, testes reais de poderes e persistência, sem editar saves pessoais. Cliente humano/FPS não validados. Protocolo 37. [Contrato](docs/SANTUARIO_EXECUCAO_051.md).

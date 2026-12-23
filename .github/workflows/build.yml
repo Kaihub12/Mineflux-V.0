@@ -36,6 +36,25 @@ jobs:
       - name: Validar 48 modelos do Santuário
         run: python3 tools/validate_sanctuary_models.py
       - run: bash tools/test.sh
+      - name: Validar arena e fingerprint preservado dos Guardiões
+        run: |
+          python3 tools/validate_guardian_arena.py
+          python3 tools/qa/guardian_footprint_052.py .
+      - name: Validar seis atlas, rigs e poses dos Guardiões
+        run: |
+          if python3 -c 'import PIL' >/dev/null 2>&1; then
+            python3 tools/guardian_visual_052.py --verify
+          else
+            python3 -m venv "$RUNNER_TEMP/mineflux-guardian-art"
+            "$RUNNER_TEMP/mineflux-guardian-art/bin/pip" install --disable-pip-version-check Pillow==11.3.0
+            "$RUNNER_TEMP/mineflux-guardian-art/bin/python" tools/guardian_visual_052.py --verify
+          fi
+          OUT=$(mktemp -d)
+          javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/client/guardian/GuardianGeometry.java src/main/java/br/com/mineflux/client/guardian/GuardianPose.java tools/fixtures/guardian/GuardianVisualTest.java
+          java -cp "$OUT" GuardianVisualTest
+          rm -rf "$OUT"
+      - name: Verificar 24 percursos e 36 controles dos Guardiões
+        run: bash tools/test_guardian_motion_052.sh
       - name: Validar geometria Living Nexus e preservar minas, equilíbrio e progresso
         run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 living-nexus
       - run: bash tools/preview_nexus.sh
@@ -75,6 +94,12 @@ jobs:
       - name: Testar construção, retomada e conflitos do Santuário
         timeout-minutes: 100
         run: bash tools/test_sanctuary_runtime.sh .
+      - name: Testar seis guardiões, doze estilos e ciclo de vida em servidor dedicado
+        timeout-minutes: 90
+        run: bash tools/test_guardian_lifecycle_server.sh
+      - name: Reabrir Santuário 0.51 na 0.52 com sentinela e digest intactos
+        timeout-minutes: 35
+        run: bash tools/test_guardian_v051_upgrade.sh .
       - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
         timeout-minutes: 135
         run: bash tools/test_migration_server.sh
@@ -116,4 +141,11 @@ jobs:
             build/sanctuary-specializations-*/project/sanctuary-specialization-world/logs/*.log
             build/sanctuary-specializations-*/project/sanctuary-specialization-world/crash-reports/*.txt
             build/sanctuary-specializations-*/project/sanctuary-specialization-world/PASSED
+            build/guardian-lifecycle-*/*.log
+            build/guardian-lifecycle-*/project/guardian-world/PASSED-*
+            build/guardian-lifecycle-*/project/guardian-world/logs/*.log
+            build/guardian-lifecycle-*/project/guardian-world/crash-reports/*.txt
+            build/guardian-upgrade-*/*.log
+            build/guardian-upgrade-*/guardian-upgrade-world/passed-*
+            build/guardian-upgrade-*/guardian-upgrade-world/logs/*.log
           if-no-files-found: warn

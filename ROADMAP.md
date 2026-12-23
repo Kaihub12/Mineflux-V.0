@@ -1,3 +1,7 @@
+## 0.52.0 — Guardiões do Infinito (candidata isolada)
+
+Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). Depende da 0.51 oficial e CI cumulativa própria.
+
 ## 0.51.0 — Santuário Cósmico (candidata isolada)
 
 Distrito conectado ao Nexus por acesso do guia, geração incremental e retomável, 6 câmaras/24 superfícies, altar e arena de treino; 12 estilos com escolha exclusiva e efeitos reais. Três agentes de implementação e um crítico independente. [Visão e gates](docs/SANTUARIO_EXECUCAO_051.md). Depende da 0.50 validada; preservar mapas e saves.

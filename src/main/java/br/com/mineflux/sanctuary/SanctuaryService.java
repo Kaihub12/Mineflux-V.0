@@ -2,6 +2,7 @@ package br.com.mineflux.sanctuary;
 
 import br.com.mineflux.core.SanctuaryTrial.*;
 import br.com.mineflux.hub.HubManager;
+import br.com.mineflux.guardian.GuardianService;
 import br.com.mineflux.mine.InfinityService;
 import br.com.mineflux.player.Profile;
 import br.com.mineflux.net.SanctuaryNet;
@@ -83,6 +84,7 @@ public final class SanctuaryService {
         if(e.getHand()!=InteractionHand.MAIN_HAND||!nearStation(p,e.getPos()))return;
         var s=SESSIONS.computeIfAbsent(p,k->new Session());if(!rate(p,s))return;
         if(id.equals("leave")){SanctuaryWorld.leave(p);return;}
+        if(GuardianService.engaged(p)&&!id.equals("arena")){tell(p,"guardian_engaged");return;}
         if(!supported(p)){tell(p,"unsupported_save");return;}
         if(id.startsWith("arena/")){tell(p,"arena_walk");return;}
         var k=kind(id);var progress=load(p);
@@ -117,6 +119,11 @@ public final class SanctuaryService {
         if(!rate(p,s))return;
         var progress=load(p);int unlocks=InfinityService.sanctuaryUnlocks(p),mastered=InfinityService.sanctuaryMastery(p);
         var g=gem(req.arg());var style=Style.parse(req.arg());var scenario=Case.parse(req.arg());s.feedback="wrong_input";
+        if(s.kind.equals("arena")&&req.action().equals("guardian")){
+            if(g!=null&&GuardianService.request(p,g)){s.close();closed(p);return;}
+            s.feedback="guardian_denied";send(p,s,false);return;
+        }
+        if(GuardianService.engaged(p)){s.feedback="guardian_engaged";send(p,s,false);return;}
         if(s.kind.equals("altar")){
             switch(req.action()){
                 case "preview" -> {if(g!=null&&(unlocks&progress.witnessed()&g.bit())!=0){s.pending="record/"+g.name();s.feedback="previewing";}else s.feedback="need_witness";}
@@ -149,15 +156,18 @@ public final class SanctuaryService {
         StringJoiner j=new StringJoiner(",");
         for(var g:Gem.values()){var s=m.get(g);j.add(s==null?"-":s.id());}return j.toString();
     }
-    private static void send(ServerPlayer p,Session s,boolean open){
+    private static SanctuaryNet.View view(ServerPlayer p,Session s,boolean open){
         var prog=load(p);var ar=s.arena;
-        s.revision=REVISIONS.incrementAndGet();
-        PacketDistributor.sendToPlayer(p,new SanctuaryNet.View(s.token,s.revision,s.kind,open,InfinityService.sanctuaryUnlocks(p),
+        return new SanctuaryNet.View(s.token,s.revision,s.kind,open,InfinityService.sanctuaryUnlocks(p),
                 InfinityService.sanctuaryMastery(p),prog.witnessed(),prog.recorded(),encode(prog.equipped()),encode(s.training),
-                s.pending,ar==null?"":ar.challenge().id(),ar==null?-1:ar.phase(),ar==null?0:ar.x(),s.feedback));
+                s.pending,ar==null?"":ar.challenge().id(),ar==null?-1:ar.phase(),ar==null?0:ar.x(),s.feedback,br.com.mineflux.guardian.GuardianSave.seals(p.getPersistentData()),GuardianService.engaged(p));
+    }
+    private static void send(ServerPlayer p,Session s,boolean open){
+        s.revision=REVISIONS.incrementAndGet();
+        PacketDistributor.sendToPlayer(p,view(p,s,open));
     }
     private static void closed(ServerPlayer p){
-        if(!p.hasDisconnected())PacketDistributor.sendToPlayer(p,new SanctuaryNet.View("",REVISIONS.incrementAndGet(),"",false,0,0,0,0,"","","","",-1,0,"closed"));
+        if(!p.hasDisconnected())PacketDistributor.sendToPlayer(p,new SanctuaryNet.View("",REVISIONS.incrementAndGet(),"",false,0,0,0,0,"","","","",-1,0,"closed",0,false));
     }
     private static void forget(ServerPlayer p,boolean notify){
         if(SESSIONS.remove(p)!=null&&notify)closed(p);

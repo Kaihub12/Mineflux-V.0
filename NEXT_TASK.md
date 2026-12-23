@@ -1,3 +1,7 @@
+## Gate 0.52.0 — Guardiões
+
+Após publicar 0.51, revisar os seis encontros, executar matriz pura, poses/atlas, protocolo/medalhas NBT, fixture dedicada com entidade real, 12 rotas, autorizações, encerramento, persistência, migração 0.51→0.52 e regressões anteriores. Manter fingerprint e proteção do Santuário. Não integrar na main até CI integral e lançamento da 0.51; apenas candidata quando cliente/humanos não validados. 0.53 poderá usar medalhas sem remover a Prova atual. [Contrato](docs/GUARDIOES_052.md).
+
 ## Gate 0.51.0 — Santuário
 
 Validar integração isolada com a 0.50. Exigir suite cumulativa, Gradle/JAR e CompoundTag, quatro sinergias e seis técnicas, world runtime (10 inicializações e 26 raycasts), prova/token/12 variantes testadas no servidor, migrações e NPC. Nenhum usuário precisa rodar comandos para que a bancada automatizada seja validada. Testes gráficos e multiplayer humano permanecem explicitamente pendentes. Não publicar antes da 0.50.
