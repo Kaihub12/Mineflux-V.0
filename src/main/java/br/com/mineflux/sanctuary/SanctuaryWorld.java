@@ -48,13 +48,13 @@ import net.neoforged.neoforge.common.util.TriState;
 public final class SanctuaryWorld {
     public static final ResourceKey<Level> LEVEL=ResourceKey.create(Registries.DIMENSION,MineFlux.id("sanctuary"));
     public static final int BUDGET=128;
-    private enum Phase {CHECKING,BUILDING,VERIFYING,READY,HELD}
+    private enum Phase {CHECKING,WAITING_RESERVATION,BUILDING,VERIFYING,WAITING_COMPLETE,READY,HELD}
     private static final Map<ServerLevel,Job> JOBS=new WeakHashMap<>();
     private static final Map<ServerPlayer,Integer> RETRY_EVICTION=new WeakHashMap<>();
     private static final TicketType<ChunkPos> TICKET=TicketType.create("mineflux_sanctuary",Comparator.comparingLong(ChunkPos::toLong),100);
     private static final class Job {
         Phase phase;
-        int sector,cell,cursor,operations,matched;
+        int sector,cell,cursor,operations,matched,waitTicks;
         boolean preclaim;
         ChunkPos ticket;
         final Set<BlockPos> signPositions=new HashSet<>();
@@ -94,6 +94,33 @@ public final class SanctuaryWorld {
         try(FileChannel ch=FileChannel.open(marker(dir),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)){
             var b=ByteBuffer.wrap(v);while(b.hasRemaining())ch.write(b);ch.force(true);
         }
+    }
+    /** NeoForge 1.21.1 writes SavedData on its IO worker, via a flushed temporary file.
+     * Do not assume save() has completed on the calling tick, and do not block on the global worker.
+     * A missing journal remains fail-closed; a successful reservation/completion must be read back. */
+    private static boolean persisted(ServerLevel level,SanctuaryPlan plan,SanctuaryJournal.Persisted expected)throws IOException{
+        var dir=storage(level);var owner=marker(dir);var path=metadata(dir);
+        if(!regular(owner)||Files.size(owner)>128||!Files.readString(owner,StandardCharsets.UTF_8).equals(markerText(plan)))
+            throw new IOException("sanctuary owner changed while waiting for save");
+        if(!present(path))return false;
+        if(!regular(path)||Files.size(path)>32768)throw new IOException("invalid sanctuary journal file");
+        var nbt=net.minecraft.nbt.NbtIo.readCompressed(path,net.minecraft.nbt.NbtAccounter.create(65536));
+        if(!nbt.contains("data",net.minecraft.nbt.Tag.TAG_COMPOUND))throw new IOException("missing sanctuary journal data");
+        var tag=nbt.getCompound("data");
+        if(!tag.contains("format",net.minecraft.nbt.Tag.TAG_INT)||tag.getInt("format")!=SanctuaryJournal.FORMAT
+                ||!tag.contains("state",net.minecraft.nbt.Tag.TAG_STRING)
+                ||!tag.contains("digest",net.minecraft.nbt.Tag.TAG_STRING)||!tag.getString("digest").equals(plan.digest())
+                ||!tag.contains("cursor",net.minecraft.nbt.Tag.TAG_INT)||tag.getInt("cursor")<0||tag.getInt("cursor")>plan.blocks().size())
+            throw new IOException("invalid sanctuary persisted journal");
+        String state=tag.getString("state");
+        if(expected==SanctuaryJournal.Persisted.COMPLETE&&state.equals("INCOMPLETE"))return false;
+        if(!state.equals(expected.name())||tag.getInt("cursor")!=(expected==SanctuaryJournal.Persisted.COMPLETE?plan.blocks().size():0))
+            throw new IOException("unexpected sanctuary journal state");
+        return true;
+    }
+    private static void ready(ServerLevel level,Job j,SanctuaryPlan plan){
+        j.phase=Phase.READY;
+        com.mojang.logging.LogUtils.getLogger().info("MineFlux sanctuary ready: {} blocks, asset {}",plan.blocks().size(),plan.digest());
     }
     private static boolean loadedBlank(ServerLevel level,SanctuaryPlan.Sector sector,Job j){
         var c=level.getChunkSource().getChunkNow(sector.chunk().x,sector.chunk().z);
@@ -208,17 +235,28 @@ public final class SanctuaryWorld {
                 var dir=storage(level);
                 if(!virginDisk(dir)){hold(level,j,"dimension changed during reservation");return;}
                 claim(dir,plan);data.begin(plan.digest());level.getDataStorage().save();
-                if(!regular(metadata(dir))){hold(level,j,"reservation metadata not saved");return;}
-                j.preclaim=false;j.switchTo(Phase.CHECKING);return;
+                j.preclaim=false;j.waitTicks=0;j.switchTo(Phase.WAITING_RESERVATION);return;
+            }
+            if(j.phase==Phase.WAITING_RESERVATION||j.phase==Phase.WAITING_COMPLETE){
+                // Bounded retry with no chunk loads or terrain writes; the worker may be busy with another save.
+                if(++j.waitTicks>600){hold(level,j,"sanctuary journal save timed out");return;}
+                if(j.waitTicks%5!=0)return;
+                boolean completing=j.phase==Phase.WAITING_COMPLETE;
+                if(!persisted(level,plan,completing?SanctuaryJournal.Persisted.COMPLETE:SanctuaryJournal.Persisted.INCOMPLETE))return;
+                if(completing)ready(level,j,plan);else j.switchTo(Phase.CHECKING);
+                return;
             }
             if(j.sector>=plan.sectors().size()){
                 release(level,j);
                 if(j.phase==Phase.CHECKING)j.switchTo(Phase.BUILDING);
                 else if(j.phase==Phase.BUILDING)j.switchTo(Phase.VERIFYING);
                 else {
-                    j.phase=Phase.READY;
-                    if(data.state()!=SanctuaryJournal.Persisted.COMPLETE){data.complete();level.getDataStorage().save();}
-                    com.mojang.logging.LogUtils.getLogger().info("MineFlux sanctuary ready: {} blocks, asset {}",plan.blocks().size(),plan.digest());
+                    if(data.state()==SanctuaryJournal.Persisted.COMPLETE){
+                        if(!persisted(level,plan,SanctuaryJournal.Persisted.COMPLETE)){hold(level,j,"complete journal changed");return;}
+                        ready(level,j,plan);
+                    }else {
+                        data.complete();level.getDataStorage().save();j.waitTicks=0;j.phase=Phase.WAITING_COMPLETE;
+                    }
                 }
                 return; // never spend remaining budget from an earlier phase
             }

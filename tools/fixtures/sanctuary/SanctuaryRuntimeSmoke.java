@@ -210,6 +210,7 @@ public final class SanctuaryRuntimeSmoke {
             check(n>=0&&n<=128,"budget in actual server tick "+n);
             ops+=n;
             String state=SanctuaryWorld.status(l);
+            if(state.startsWith("WAITING_"))check(n==0&&!SanctuaryWorld.isReady(l),"metadata wait exposed/wrote terrain");
             if(wanted.equals("PARTIAL")){
                 check(!SanctuaryWorld.isReady(l)&&!state.equals("HELD"),"fresh world exposed or held");
                 if(state.equals("BUILDING")&&SanctuaryWorld.cursor(l)>0){
@@ -221,6 +222,9 @@ public final class SanctuaryRuntimeSmoke {
                 check(!state.equals("HELD"),"legitimate reservation held");
                 if(SanctuaryWorld.isReady(l)){
                     check(state.equals("READY"),"READY API mismatch");
+                    var disk=net.minecraft.world.level.dimension.DimensionType.getStorageFolder(SanctuaryWorld.LEVEL,server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).resolve("data/"+SanctuaryJournal.NAME+".dat");
+                    var tag=net.minecraft.nbt.NbtIo.readCompressed(disk,net.minecraft.nbt.NbtAccounter.create(65536)).getCompound("data");
+                    check(tag.getString("state").equals("COMPLETE")&&tag.getInt("cursor")==plan.size(),"READY requires persisted complete journal");
                     verifyActual(l,plan);verifyEntry(l,hub,true);
                     if(ph.equals("reopen")){seedMarker(l);verifyMarker(l);}
                     finish();

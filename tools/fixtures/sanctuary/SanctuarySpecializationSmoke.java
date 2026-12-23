@@ -355,8 +355,10 @@ public final class SanctuarySpecializationSmoke {
     public static void tick(ServerTickEvent.Post event){
         if(server==null||server!=event.getServer())return;
         try{
-            if(++ticks>6000)throw new IllegalStateException("sanctuary never ready");
             var l=server.getLevel(SanctuaryWorld.LEVEL);
+            String state=SanctuaryWorld.status(l);
+            if(state.equals("HELD"))throw new IllegalStateException("sanctuary reservation HELD before specialization test");
+            if(++ticks>6000)throw new IllegalStateException("sanctuary never ready: "+state);
             if(!SanctuaryWorld.isReady(l))return;
             stations(l,server.getLevel(HubManager.HUB));powers(server.getLevel(MineManager.MINES),l);
             Files.writeString(Path.of("PASSED"),MARKER+"\n");
