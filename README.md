@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download](https://img.shields.io/badge/BAIXAR-JAR%200.34.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)
+[![Download MineFlux 0.48.1](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.48.1-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
-[Candidatas e versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -33,15 +33,15 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Baixe o JAR público pelo botão acima e coloque-o na pasta `mods`.
+2. Abra o botão **BAIXAR MINEFLUX 0.48.1**, vá até **Assets** e baixe `mineflux-0.48.1.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> O download público indicado é a versão **0.34.0**. A candidata **0.48.1** reúne correções de integridade, NPC, dupla, atualizador e HUD. Consulte Releases para as candidatas publicadas; não são releases estáveis. Faça backup antes de testar candidatas. Em multiplayer, use a mesma versão no cliente e servidor.
+> A versão indicada para download é a **0.48.1**. O JAR e as migrações passaram pela CI completa; os testes gráficos, com duas contas humanas e com o launcher Windows ainda estão pendentes. Faça backup do seu mundo. Em multiplayer, use a mesma versão no cliente e servidor.
 
-## Candidata 0.48.1 — Correções P0–P3
+## MineFlux 0.48.1 — Correções P0–P3
 
-[Resultados e pendências de validação](docs/REVISAO_PENDENCIAS.md). O atualizador consulta apenas releases estáveis; para testar uma candidata, instale manualmente o JAR em um mundo descartável.
+Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, atualizador e HUD. [Baixar pela página da versão](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1) · [Resultados e pendências de validação](docs/REVISAO_PENDENCIAS.md). A primeira instalação do atualizador exige baixar o JAR manualmente; atualizações compatíveis posteriores são oferecidas no jogo mediante confirmação.
 
 ## Em desenvolvimento
 
@@ -77,7 +77,7 @@ Ao chegar ao menu inicial, o MineFlux consulta a release estável mais recente d
 
 ## 0.48.0 · Renascimento da Manopla (candidata R5)
 
-Abra **J** para inspecionar a vitrine hexagonal 3D da Manopla, a evolução física em sete etapas e os seis encaixes. Prepare até três Joias e veja a graduação e a recarga. Na mina, o estado de preparação/recarga aparece quando há espaço no HUD. Os gestos têm preparação, impacto e recuperação; o dono vê as novas assinaturas de energia e os observadores próximos veem a pose. O responsável preferiu o visual original: a R3 restaura os modelos e a textura da 0.47 e concentra o refinamento em movimento e energia. R1 e R2 não serão publicadas; a R3 preservou a identidade, mas a ação ainda não foi aprovada. R4 ampliou os efeitos no espaço, mas não satisfez a identidade das Joias. R5 usa referências cinematográficas e materiais próprios, sem prometer alterações físicas que o poder não executa. Sem mudança de poderes, custos, progresso ou inventário. Suporta movimento reduzido. Para testar, use a mesma candidata no cliente e no servidor (protocolo 33) em uma cópia do mundo. [Legado do Infinito: arquitetura e testes](docs/LEGADO_DO_INFINITO.md). O download público estável indicado abaixo não mudou; a 0.48.0 depende de validação da candidata.
+Abra **J** para inspecionar a vitrine hexagonal 3D da Manopla, a evolução física em sete etapas e os seis encaixes. Prepare até três Joias e veja a graduação e a recarga. Na mina, o estado de preparação/recarga aparece quando há espaço no HUD. Os gestos têm preparação, impacto e recuperação; o dono vê as novas assinaturas de energia e os observadores próximos veem a pose. O responsável preferiu o visual original: a R3 restaura os modelos e a textura da 0.47 e concentra o refinamento em movimento e energia. R1 e R2 não serão publicadas; a R3 preservou a identidade, mas a ação ainda não foi aprovada. R4 ampliou os efeitos no espaço, mas não satisfez a identidade das Joias. R5 usa referências cinematográficas e materiais próprios, sem prometer alterações físicas que o poder não executa. Sem mudança de poderes, custos, progresso ou inventário. Suporta movimento reduzido. Para testar, use a mesma candidata no cliente e no servidor (protocolo 33) em uma cópia do mundo. [Legado do Infinito: arquitetura e testes](docs/LEGADO_DO_INFINITO.md). A revisão posterior 0.48.1 foi publicada com correções e validação automatizada adicionais.
 
 ## 0.47.0 · Dupla privada e administração
 
@@ -147,11 +147,11 @@ Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações f�
 
 # MineFlux para Minecraft Java
 
-## ⬇️ Baixar a versão jogável
+## ⬇️ Versão anterior — 0.34.0 (histórico)
 
 **[Baixar MineFlux 0.34.0 (.jar pronto)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)** · [Página da versão](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.34.0)
 
-O download é público, sem conta do GitHub. Se preferir navegar pelo site, entre em **Releases → MineFlux 0.34.0 → Assets** e escolha `mineflux-0.34.0.jar`.
+Este link histórico continua disponível sem conta do GitHub. Para a versão 0.48.1, utilize o botão de download no topo.
 
 1. Coloque o `.jar` na pasta `mods` da instância **Minecraft 1.21.1 + NeoForge 21.1 + Java 21**. Remova só o JAR antigo do MineFlux.
 2. Abra o jogo pelo launcher. Teste primeiro em um mundo novo ou em uma cópia do seu mundo.
