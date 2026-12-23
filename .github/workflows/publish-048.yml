@@ -1,0 +1,36 @@
+name: Publish MineFlux 0.48.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-048.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mineflux-release-048
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build
+        shell: pwsh
+        run: |
+          if (-not (Select-String -Path gradle.properties -Pattern '^mod_version=0\.48\.0$')) { throw 'Unexpected version' }
+          .\gradlew.bat build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path build/libs/mineflux-0.48.0.jar)) { throw 'Expected JAR missing' }
+      - name: Publish candidate
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.48.0 --repo "$env:GITHUB_REPOSITORY" 2>$null
+          if ($LASTEXITCODE -eq 0) { throw 'Release already exists; refusing overwrite' }
+          gh release create v0.48.0 build/libs/mineflux-0.48.0.jar --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --prerelease --title "MineFlux 0.48.0 - Renascimento da Manopla" --notes "Candidata para Minecraft 1.21.1, NeoForge 21.1 e Java 21. Build automatizado; validacao visual, multiplayer e migracao de saves ainda pendentes. Use uma copia do mundo."
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
