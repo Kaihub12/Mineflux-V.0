@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.50.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.50.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0)
+[![Download MineFlux 0.51.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.51.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0)
 
-[0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -35,11 +35,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.50.0**, vá até **Assets** e baixe `mineflux-0.50.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.51.0**, vá até **Assets** e baixe `mineflux-0.51.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A **0.50.0** é a candidata mais recente, publicada após CI completa no commit `a347b49`. JAR e SHA-256 conferidos, seis técnicas e quatro sinergias em servidor dedicado com atores sintéticos, migrações e NPCs passaram. Testes gráficos, duas contas humanas e launcher Windows ainda estão pendentes. Instale manualmente: o atualizador ignora candidatas. Use uma cópia de seu mundo; protocolo 36 exige a mesma versão no cliente e servidor. A 0.49.0 e a 0.48.1 continuam disponíveis.
+> A **0.51.0** é a candidata mais recente, publicada após CI completa no commit `fb6d80c`. JAR e SHA-256 conferidos; seis técnicas, quatro sinergias, 12 especializações, construção/retomada do Santuário, migrações e NPCs passaram em servidor dedicado com atores sintéticos. Testes gráficos, duas contas humanas e launcher Windows pendentes. Instale manualmente: o atualizador ignora candidatas. Use uma cópia de seu mundo; protocolo 37 exige a mesma versão no cliente e servidor. As candidatas 0.50.0, 0.49.0 e a 0.48.1 permanecem disponíveis.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
@@ -47,7 +47,7 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
-**0.51.0 — Santuário Cósmico:** candidata em integração; distrito isolado conectado ao Nexus, seis câmaras, altar, arena, 12 especializações com efeitos próprios. [Projeto e critérios](docs/SANTUARIO_EXECUCAO_051.md). Não é download publicado.
+**0.51.0 — Santuário Cósmico:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0); distrito isolado conectado ao Nexus, seis câmaras, altar, arena, 12 especializações com efeitos próprios. [Projeto e critérios](docs/SANTUARIO_EXECUCAO_051.md).
 
 **0.50.0 — Sinergias do Infinito:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0); Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo. [Mecânicas, limites e matriz das 35 combinações](docs/SINERGIAS_050.md).
 
@@ -159,7 +159,7 @@ Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações f�
 
 **[Baixar MineFlux 0.34.0 (.jar pronto)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)** · [Página da versão](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.34.0)
 
-Este link histórico continua disponível sem conta do GitHub. Para a candidata 0.49.0, utilize o botão de download no topo.
+Este link histórico continua disponível sem conta do GitHub. Para a candidata atual, utilize o botão de download no topo.
 
 1. Coloque o `.jar` na pasta `mods` da instância **Minecraft 1.21.1 + NeoForge 21.1 + Java 21**. Remova só o JAR antigo do MineFlux.
 2. Abra o jogo pelo launcher. Teste primeiro em um mundo novo ou em uma cópia do seu mundo.

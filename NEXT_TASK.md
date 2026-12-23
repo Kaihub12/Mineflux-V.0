@@ -1,6 +1,6 @@
-## Gate 0.51.0 — Santuário
+## Gate 0.51.0 — Santuário (CI concluída)
 
-Validar integração isolada com a 0.50. Exigir suite cumulativa, Gradle/JAR e CompoundTag, quatro sinergias e seis técnicas, world runtime (10 inicializações e 26 raycasts), prova/token/12 variantes testadas no servidor, migrações e NPC. Nenhum usuário precisa rodar comandos para que a bancada automatizada seja validada. Testes gráficos e multiplayer humano permanecem explicitamente pendentes. Não publicar antes da 0.50.
+A integração com 0.50 passou pela CI final e o JAR 0.51 publicado foi conferido. Próxima entrega: 0.52 Guardiões, seguida de 0.53 Prova Infinita. Preservar as verificações da 0.51 como regressões. Exigir suite cumulativa, Gradle/JAR e CompoundTag, quatro sinergias e seis técnicas, world runtime (10 inicializações e 26 raycasts), prova/token/12 variantes testadas no servidor, migrações e NPC. Nenhum usuário precisa rodar comandos para que a bancada automatizada seja validada. Testes gráficos e multiplayer humano permanecem explicitamente pendentes. 0.50 e 0.51 publicadas como candidatas.
 
 ## Gate atual — 0.50.0 Sinergias
 

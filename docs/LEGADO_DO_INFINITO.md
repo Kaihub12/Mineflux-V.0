@@ -1,10 +1,10 @@
 ## Execução 0.51 — 23/12/2026
 
-Nina criou distrito separado e geração incremental sem sobrescrita. Íris desenvolveu estados 3D, Sol criou interações/12 estilos legítimos, Vega desafiou persistência/segurança, o coordenador combina e valida. [Contrato e gates do Santuário](SANTUARIO_EXECUCAO_051.md). Protótipo R2 e runtime separado não são gameplay validado; CI exige persistência, recuperação e execução real das 12 variantes.
+Nina criou distrito separado e geração incremental sem sobrescrita. Íris desenvolveu estados 3D, Sol criou interações/12 estilos legítimos, Vega desafiou persistência/segurança, o coordenador integrou após corrigir reserva/retomada assíncrona e validou a CI final. [Contrato e gates do Santuário](SANTUARIO_EXECUCAO_051.md). CI main 51451959381 concluída, incluindo persistência, recuperação e as 12 variantes em servidor dedicado. JAR público `fb6d80c927ea9378ee01889fa5aeadd923486a4b`, SHA-256 `b8058e4bc3b616b9610908f420732b393179de660d8e0e4af4e0f5090e39186f`, conferido. [Release](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0). Protótipo e servidor sintético não são gameplay humano.
 
 ## Execução 0.50 — 23/12/2026
 
-0.49 integrada na main `6f3483f4e082601f77690abdac3d73707568a880`, CI integral aprovada com atores sintéticos. Rio, único agente, implementou 4 sessões e revisou 35 combinações; suite Java e 1.629 pares de tradução aprovados. [Matriz, limites e teste dedicado](SINERGIAS_050.md). Candidata 0.50.0 protocolo 36, teste real NeoForge ainda pendente. Santuário em desenvolvimento independente por Nina, Íris, Sol e Vega, sem compor esta entrega.
+0.49 integrada na main `6f3483f4e082601f77690abdac3d73707568a880`, CI integral aprovada com atores sintéticos. Rio, único agente, implementou 4 sessões e revisou 35 combinações; suite Java e 1.629 pares de tradução aprovados. [Matriz, limites e teste dedicado](SINERGIAS_050.md). Candidata 0.50.0 protocolo 36 publicada após testes NeoForge em servidor dedicado. Santuário foi entregue na 0.51, separadamente.
 
 ## Atualização de execução — 23/12, entrega conjunta R1/R2/0.49
 
@@ -20,7 +20,7 @@ Este é o checkpoint técnico da expansão. O [roadmap oficial](../ROADMAP.md) g
 
 ## Retomar daqui
 
-**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Em desenvolvimento:** 0.48.0, Renascimento da Manopla. As versões seguintes estão **planejadas**, não concluídas. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
+**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.51 publicadas; 0.52 em validação, 0.53–0.55 planejadas. Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
 
 | Versão | Critério que distingue a entrega | Dependência |
 |---|---|---|
