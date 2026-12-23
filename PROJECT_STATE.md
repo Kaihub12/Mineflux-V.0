@@ -1,6 +1,6 @@
 ## 0.49.0 — Entrega conjunta R1/R2 (em desenvolvimento)
 
-Base oficial da 0.48.1 `4ab26068`; documentação base `df2e20e`. Candidata local com seis técnicas, oito galerias, HUD/setores, proposta de passarela do Nexus e teste independente. Primeira integração passou suíte Java 21; build NeoForge e CI da revisão final ainda pendentes. Preservar saves e separar mapas gerados novos de legados. [Contrato e critérios](docs/ENTREGA_CONJUNTA_049.md).
+Base oficial da 0.48.1 `4ab26068`; documentação base `df2e20e`. Candidata local com seis técnicas, oito galerias, HUD/setores, proposta de passarela do Nexus e teste independente. A revisão `79edd70` passou na compilação NeoForge, JAR, migrações v29–v39, recuperação e NPC. O teste dedicado das seis técnicas encerrou sem o marcador obrigatório; publicação bloqueada. A próxima CI preserva todos os gates, antecipa esse teste e retém o log para identificar a causa. Preservar saves e separar mapas gerados novos de legados. [Contrato e critérios](docs/ENTREGA_CONJUNTA_049.md).
 
 ## 0.48.1 — Onda P0–P3 (publicada) — 23/12/2026
 

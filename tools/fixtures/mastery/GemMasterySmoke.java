@@ -32,7 +32,10 @@ public final class GemMasterySmoke {
             moveTo(x,y,z,yaw,pitch);
         }
     }
-    private static void check(boolean ok,String label){if(!ok)throw new IllegalStateException("Mastery fixture: "+label);}
+    private static void check(boolean ok,String label){
+        if(!ok)throw new IllegalStateException("Mastery fixture: "+label);
+        System.out.println("GEM_MASTERY_CHECK_OK "+label);
+    }
     private static CompoundTag data(ServerPlayer p){
         return p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound("mineflux_infinity_v1");
     }
@@ -129,7 +132,11 @@ public final class GemMasterySmoke {
             check(Profile.of(mate).round().resources().isEmpty(),"peer bag modified");
             Files.writeString(Path.of("PASSED"),"GEM_MASTERY_OK six server techniques; two synthetic participants\n");
             srv.halt(false);
-        }catch(Exception ex){throw new IllegalStateException("Gem Mastery dedicated verification",ex);}
+        }catch(Exception ex){
+            System.err.println("GEM_MASTERY_FAILED "+ex);
+            ex.printStackTrace(System.err);
+            throw new IllegalStateException("Gem Mastery dedicated verification",ex);
+        }
     }
     private GemMasterySmoke(){}
 }

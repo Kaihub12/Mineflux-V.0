@@ -31,4 +31,14 @@ cd "$project"; args=(--max-workers 2)
 if [[ -n "${MINEFLUX_QA_INIT:-}" ]]; then args+=(-I "$MINEFLUX_QA_INIT" --offline); fi
 runner="${GRADLE_BIN:-./gradlew}"
 timeout 720 bash -c 'if [[ -x "$1" ]]; then exec "$@"; else exec bash "$@"; fi' _ "$runner" "${args[@]}" runGemMasterySmoke > "$scratch/server.log" 2>&1 || { tail -80 "$scratch/server.log"; exit 1; }
-grep -Fx "GEM_MASTERY_OK six server techniques; two synthetic participants" "$world/PASSED"
+# A dedicated server can stop after an event exception without propagating a nonzero
+# Gradle exit. Require the actual fixture marker and always surface the failure.
+if ! [[ -f "$world/PASSED" ]] || ! grep -Fx "GEM_MASTERY_OK six server techniques; two synthetic participants" "$world/PASSED"; then
+    echo "ERROR: missing or invalid mastery acceptance marker" >&2
+    tail -160 "$scratch/server.log" >&2
+    if [[ -f "$world/logs/latest.log" ]]; then tail -160 "$world/logs/latest.log" >&2; fi
+    for report in "$world"/crash-reports/*.txt; do
+        if [[ -f "$report" ]]; then head -100 "$report" >&2; fi
+    done
+    exit 1
+fi
