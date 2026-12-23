@@ -58,28 +58,27 @@ public final class ArcanaReveal {
         int frameLeft=-frameW/2, frameTop=-frameH/2;
         int h=Math.clamp(frameH-90,14,146),w=Math.round(h*106f/146);
         int artTop=frameTop+25;
-        double flip=Math.min(1,seconds/.65);
-        float scale=(float)Math.max(.035,Math.abs(Math.cos(Math.PI*flip)));
+        var motion=ArcanaRevealMotion.at(seconds,ImpactEffects.nexusMotion());
         g.pose().pushPose();
         g.pose().translate(x,y,500);
         FluxUi.frame(g,frameLeft,frameTop,frameW,frameH,color);
         for(int i=0;i<24;i++){
-            double angle=seconds*.9+i*Math.PI/12;
+            double angle=motion.spin()*.9+i*Math.PI/12;
             int px=(int)(Math.cos(angle)*(w/2.+10)),py=(int)(Math.sin(angle)*(h/2.+5))+artTop+h/2;
             g.fill(px,py,px+1,py+1,color);
             if(i%3==0)g.fill(px-1,py-1,px+1,py+1,color);
         }
         if(card.rarity==6) {
             for(int i=0;i<12;i++){
-                double angle=seconds*2+i*Math.PI/6;
+                double angle=motion.spin()*2+i*Math.PI/6;
                 int px=(int)(Math.cos(angle)*(w/2.+14)),py=(int)(Math.sin(angle)*(h/2.+6))+artTop+h/2;
                 g.fill(px-1,py-1,px+2,py+2,color);
             }
         }
         g.pose().pushPose();
         g.pose().translate(0,artTop+h/2,0);
-        g.pose().scale(scale,1,1);
-        if(flip<.5){
+        g.pose().scale(motion.scale(),1,1);
+        if(!motion.faceUp()){
             FluxUi.frame(g,-w/2,-h/2,w,h,color);
             if(w>=50)g.drawCenteredString(mc.font,"MINEFLUX",0,-4,color);
         }else{
@@ -88,7 +87,7 @@ public final class ArcanaReveal {
             g.renderOutline(-w/2,-h/2,w,h,color);
         }
         g.pose().popPose();
-        if(flip>=.5)renderDetails(g,mc,fontWidth(frameW),frameTop,artTop+h+6,color);
+        if(motion.faceUp())renderDetails(g,mc,fontWidth(frameW),frameTop,artTop+h+6,color);
         g.pose().popPose();
     }
 

@@ -4,6 +4,7 @@ import br.com.mineflux.MineFlux;
 import br.com.mineflux.update.ReleaseFeed;
 import br.com.mineflux.update.UpdateArtifact;
 import br.com.mineflux.update.UpdateInstaller;
+import br.com.mineflux.update.UpdateTransactionPruner;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -65,7 +66,16 @@ final class MineFluxUpdater {
                 Path failed = previousFailure(local.game());
                 if (failed != null) mc.execute(() -> { if (!acknowledgedFailure) failedTransaction = failed; });
                 var candidate = ReleaseFeed.check(local.version());
-                if (candidate.isEmpty() || !singleJar(local)) return;
+                if (candidate.isEmpty()) {
+                    // Cleanup is optional and must never delay an available update or compete with its download.
+                    try {
+                        UpdateTransactionPruner.prune(local.game());
+                    } catch (IOException e) {
+                        log("Transaction cleanup unavailable", e);
+                    }
+                    return;
+                }
+                if (!singleJar(local)) return;
                 var offer = new Offer(local, candidate.get(), UpdateInstaller.supportsRelaunch(local.game()));
                 mc.execute(() -> pending = offer);
             } catch (InterruptedException e) {

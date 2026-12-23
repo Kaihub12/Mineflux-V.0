@@ -1,6 +1,20 @@
+## Candidata 0.48.1 — Onda P0–P3 — 23/12/2026
+
+Revisão adicional do patch 4eb0e1 final, sem alterar saves pessoais nem publicar. As seis frentes cobrem proteção de migração/recuperação, dupla/resgate, atualizador, NPC persistido e apresentação. Ver [resultados e gates](docs/REVISAO_PENDENCIAS.md). O Legado do Infinito continua condicionado ao aceite.
+
 ## Operação Diagnóstico Total — 22/12/2026
 
 A main 0.47 e PR #76 (0.48 R5) foram auditados em seis frentes. Foram confirmados dois P0 de sobrescrita no Nexus legado v1–28/ausência de metadado, dois P1 de talento de rank zero e saída física condicional da mina. A candidata recebe correções locais e regressões; não declarar publicação estável nem migração de mapas antigos integralmente solucionada. CI, JAR e cliente real permanecem gates; o mapa pessoal não foi acessado. [Diagnóstico e proposta em fases](docs/DIAGNOSTICO_TOTAL.md).
+
+## Correção aplicada nesta rodada
+
+Base registrada: `b04d70c73cb10f338b4de0a034fe284f78d6619a`. O construtor de ProgressionData já normaliza ranks inválidos de nós conhecidos na base; T-01 não foi reproduzido e não há delta de ProgressionData nesta rodada. O reembolso conservador e o resgate de mochila já existiam na base. As proteções P0 de migração e recuperação constam no código; os dois testes em servidor desta rodada têm status **NÃO EXECUTADO: depende de runtime NeoForge**. [Evidência e critérios de reabertura](docs/CORRECAO_TOTAL_RELATORIO.md#limitações).
+
+Continuação da estabilização: o resgate da mina deixou de verificar um poder cósmico bloqueado; o NPC de progressão foi afastado do ponto de chegada da Evolução; descoberta secreta passou a exigir agachamento em posição precisa; convites privados cancelam participantes desconectados; o atualizador limita transações antigas. A suíte local e a validação gráfica são registradas separadamente no relatório; o NPC persistido não foi verificado no jogo. O atualizador não cria lock sem candidatos e protege os backups.
+
+### Pendências de validação da candidata pelo responsável
+
+O [roteiro de aceite manual](docs/VALIDACAO_MANUAL.md) registra como verificar a **mesma candidata** em instâncias descartáveis: migração v29–38 e recuperação após reabertura; convite, desconexão e resgate com duas contas; menu, NPC, placas e segredo a 720p com movimento reduzido; falhas, restauração e poda do atualizador; Gradle, CI e JAR. Os campos de resultado estão pendentes: não equivalem a um teste realizado, autorização de publicação ou validação do save pessoal.
 
 ## 0.48.0 · Correções após teste do responsável (candidata)
 

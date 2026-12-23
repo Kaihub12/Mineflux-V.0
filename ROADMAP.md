@@ -2,6 +2,10 @@
 
 A ordem é R0: proteção de saves e P1 reproduzidos; R1: jornada legível; R2: proposta de Nexus e protótipos Ferro/Cristal para aprovação; R3: desempenho e multiplayer real; R4: equilíbrio medido; R5: retomar o Legado, sem eliminar as versões e frentes anteriores. Ver [diagnóstico](docs/DIAGNOSTICO_TOTAL.md). Alterações amplas de mapa exigem avaliação do responsável, e a migração de qualquer layout legado sem retrato verificável não pode sobrescrever terreno.
 
+Gate da revisão em `b04d70c73cb10f338b4de0a034fe284f78d6619a`: a base já normaliza ranks inválidos de nós conhecidos; nenhuma alteração de progressão foi incluída nesta rodada. P0/P1 já presentes continuam como gate até validação em saves sintéticos e NeoForge isolado; não declarar estável antes dos testes reais.
+
+Nova estabilização nesta rodada: resgate físico independente de poderes, descoberta secreta deliberada, separação de NPC/ponto de chegada, convites desconectados e limite de backups. As mudanças exigem inspeção em duas contas e cliente gráfico.
+
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
 Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.55.0 continuam planejadas e não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.

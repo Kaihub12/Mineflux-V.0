@@ -50,12 +50,10 @@ final class ExtractionHud {
         // Se houver só duas linhas, não deixe o marcador sobrescrever o selo já confirmado.
         if(view.secondary()==Cue.SAMPLE_READY&&!sampleCombined)
             cue(rows,view.secondary(),view,PURPLE,font,width,limit);
-        if(!rescueShown&&view.showDirection()&&ImpactEffects.minimap()){
+        // A direção da mina é texto estático, não depende do minimapa gráfico do Nexus.
+        if(!rescueShown&&view.showDirection()){
             var direction=MineNavigationHud.line(mc,state,view.decision());
             if(direction!=null)append(rows,direction,LIGHT,font,width,limit);
-        }
-        if(view.primary()==Cue.VEIN_OFFER){
-            appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
         }
         var exit=HudActionHint.exit(view,ImpactEffects.tutorial(),
                 ClientSetup.extractionKeyBound(),ClientSetup.menuKeyBound());
@@ -68,10 +66,8 @@ final class ExtractionHud {
             var key=ClientSetup.menuKey();
             appendShortDetail(rows,text("guide_extraction",key),text("guide_extraction_short",key),LIGHT,font,width,limit);
         }
-        if(view.secondary()!=Cue.SAMPLE_READY&&view.secondary()!=Cue.NONE
-                &&cue(rows,view.secondary(),view,color(view.secondary()),font,width,limit)
-                &&view.secondary()==Cue.VEIN_OFFER)
-            appendShortDetail(rows,text("vein_offer_steps"),text("vein_offer_steps_short"),BLUE,font,width,limit);
+        if(view.secondary()!=Cue.SAMPLE_READY&&view.secondary()!=Cue.NONE)
+            cue(rows,view.secondary(),view,color(view.secondary()),font,width,limit);
 
         int h=10+rows.size()*rowHeight,w=fit.width();
         g.fill(left,top,left+w,top+h,0xEA151D28);
@@ -140,6 +136,10 @@ final class ExtractionHud {
             case SAMPLE_MINE -> text("strata_compact",view.sampleCount());
             default -> shortText;
         };
+        // A oferta traz a ação e o local em um único texto. Em uma coluna estreita, prefira
+        // quebrar essa instrução antes de cair no rótulo sem ação; nunca acrescente outra instrução igual.
+        if(cue==Cue.VEIN_OFFER)
+            return append(rows,shortText,color,font,width,limit)||appendOne(rows,tiny,color,font,width,limit);
         return appendOne(rows,tiny,color,font,width,limit)||append(rows,shortText,color,font,width,limit);
     }
 

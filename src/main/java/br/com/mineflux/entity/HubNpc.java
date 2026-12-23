@@ -47,6 +47,8 @@ public class HubNpc extends PathfinderMob {
         setYHeadRot(role.pos.yaw());
     }
 
+    public boolean belongsToGeneration(int generation) { return hubGeneration==generation; }
+
     public HubLayout.Role role() {
         return HubLayout.Role.byId(entityData.get(ROLE));
     }

@@ -12,7 +12,7 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 
 [![Download](https://img.shields.io/badge/BAIXAR-JAR%200.34.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)
 
-[Releases](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Candidatas e versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -37,7 +37,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> O download público indicado é a versão **0.34.0**. A versão **0.48.0** está em desenvolvimento e validação; não é uma release estável. Faça backup antes de testar candidatas. Em multiplayer, use a mesma versão no cliente e servidor.
+> O download público indicado é a versão **0.34.0**. A candidata **0.48.1** reúne correções de integridade, NPC, dupla, atualizador e HUD. Consulte Releases para as candidatas publicadas; não são releases estáveis. Faça backup antes de testar candidatas. Em multiplayer, use a mesma versão no cliente e servidor.
+
+## Candidata 0.48.1 — Correções P0–P3
+
+[Resultados e pendências de validação](docs/REVISAO_PENDENCIAS.md). O atualizador consulta apenas releases estáveis; para testar uma candidata, instale manualmente o JAR em um mundo descartável.
 
 ## Em desenvolvimento
 

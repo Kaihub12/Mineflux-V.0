@@ -19,20 +19,31 @@ final class HubRecoverySmoke {
     private static final UUID DISPLAY=UUID.fromString("a0400712-c9f2-45a7-a1ba-bb135dd21b07");
     private static final UUID NPC=UUID.fromString("0bd0b637-814d-4284-b849-340009e5c1ef");
     private static void check(boolean b,String msg){if(!b)throw new IllegalStateException("MineFlux recovery fixture: "+msg);}
+    private static void checkMarkers(net.minecraft.server.level.ServerLevel level,String phase){
+        check(level.getBlockState(BLOCK).is(Blocks.EMERALD_BLOCK),"marker "+phase);
+        check(level.getBlockState(CHEST).is(Blocks.CHEST),"chest block "+phase);
+        check(level.getBlockEntity(CHEST) instanceof net.minecraft.world.Container container
+                && container.getItem(0).is(net.minecraft.world.item.Items.DIAMOND)
+                && container.getItem(0).getCount()==7,"chest contents "+phase);
+    }
     static void run(ServerStartedEvent event) {
         var s=event.getServer();
         try {
             String c=System.getenv("MINEFLUX_HUB_RECOVERY_CASE"),ph=System.getenv("MINEFLUX_HUB_RECOVERY_PHASE");
             check(s.isDedicatedServer() && Files.readString(Path.of("mineflux-recovery-test.guard")).equals("MINEFLUX_DISPOSABLE_"+c),"guard");
-            var l=s.getLevel(HubManager.HUB);var data=HubData.get(l);int version=switch(c){case "fresh","unknown"->0;case "legacy"->28;case "malformed"->HubLayout.VERSION;case "known"->29;default->throw new IllegalStateException("case");};
-            boolean held=c.equals("legacy")||c.equals("unknown")||c.equals("malformed");
+            var l=s.getLevel(HubManager.HUB);check(l!=null,"HUB dimension unavailable");
+            var data=HubData.get(l);int version=switch(c){case "fresh","unknown","zero"->0;case "legacy"->28;case "malformed"->HubLayout.VERSION;case "known"->29;default->throw new IllegalStateException("case");};
+            boolean held=c.equals("legacy")||c.equals("unknown")||c.equals("malformed")||c.equals("zero");
             if("seed".equals(ph)){
                 check(data.version()==0&&data.generation()==0,"not blank");
                 if("known".equals(c))HubManager.place(l,sink->NexusSnapshots.baseline(29,sink));
                 if(!"fresh".equals(c)){
                     l.setBlock(BLOCK,Blocks.EMERALD_BLOCK.defaultBlockState(),3);
                     l.setBlock(CHEST,Blocks.CHEST.defaultBlockState(),3);
-                    ((net.minecraft.world.Container)l.getBlockEntity(CHEST)).setItem(0,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND,7));
+                    var chest=(net.minecraft.world.Container)l.getBlockEntity(CHEST);
+                    chest.setItem(0,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND,7));
+                    chest.setChanged();
+                    checkMarkers(l,"after seeding");
                     if(c.equals("legacy")||c.equals("known"))data.markBuilt(version);
                     if(held){
                         var d=new Display.ItemDisplay(EntityType.ITEM_DISPLAY,l);
@@ -44,31 +55,45 @@ final class HubRecoverySmoke {
                         check(l.addFreshEntity(npc),"must not discard old NPC");
                         for(int i=0;i<81;i++){npc.tickCount=i;npc.tick();}
                         check(!npc.isRemoved(),"legacy NPC self-discarded");
+                        // A missing-metadata HUB must also be held while its contents are still live,
+                        // before this explicit save. Chunk storage may already have been opened.
+                        if("unknown".equals(c)){
+                            check(HubManager.ensureBuilt(s)==null,"live populated HUB was treated as virgin");
+                            checkMarkers(l,"after live hold");
+                            check(!npc.isRemoved()&&!d.isRemoved(),"live hold removed managed entities");
+                        }
                     }
                 }
             } else if("verify".equals(ph)||"reopen".equals(ph)){
-                if(!"fresh".equals(c)){
-                    check(l.getBlockState(BLOCK).is(Blocks.EMERALD_BLOCK),"marker before");
-                    check(l.getBlockEntity(CHEST) instanceof net.minecraft.world.Container container && container.getItem(0).getCount()==7,"chest before");
-                }
+                if(!"fresh".equals(c))checkMarkers(l,"before "+ph);
                 if(held){
-                    check(data.version()==version,"original version");
-                    int gen=data.generation();check(HubManager.ensureBuilt(s)==null && HubManager.ensureBuilt(s)==null,"must refuse, repeatably");
+                    int gen=c.equals("legacy")?1:0;
+                    check(data.version()==version&&data.generation()==gen,"original metadata "+ph);
+                    check(!HubRecovery.current(l),"held world must not be in current state");
+                    check(HubManager.ensureBuilt(s)==null && HubManager.ensureBuilt(s)==null,"must refuse, repeatably");
                     check(data.version()==version&&data.generation()==gen,"no change to metadata");
-                    check(l.getBlockState(BLOCK).is(Blocks.EMERALD_BLOCK),"marker overwritten");
-                    check(l.getBlockEntity(CHEST) instanceof net.minecraft.world.Container container && container.getItem(0).getCount()==7,"chest after");
+                    check(!HubRecovery.current(l),"held world became current");
+                    checkMarkers(l,"after "+ph);
                     // Disk reload of entity UUIDs is verified independently by the shell after server shutdown.
                 } else {
+                    boolean fresh=c.equals("fresh");
+                    int expectedGen=fresh?1:2;
+                    check(data.version()==("verify".equals(ph)?version:HubLayout.VERSION)
+                            &&data.generation()==("verify".equals(ph)?(fresh?0:1):expectedGen),"preexisting metadata "+ph);
                     check(HubManager.ensureBuilt(s)==l && HubRecovery.current(l),"expected existing/new layout to open");
-                    int gen=data.generation();check(HubManager.ensureBuilt(s)==l && data.generation()==gen,"built twice");
-                    if("fresh".equals(c))check(!l.getBlockState(BLOCK).isAir(),"new layout empty");
-                    else check(l.getBlockState(BLOCK).is(Blocks.EMERALD_BLOCK),"known snapshot destroyed player marker");
+                    check(data.version()==HubLayout.VERSION&&data.generation()==expectedGen,"wrong generation "+ph);
+                    check(HubManager.ensureBuilt(s)==l && data.generation()==expectedGen,"built twice");
+                    if(fresh)check(!l.getBlockState(BLOCK).isAir(),"new layout empty");
+                    else checkMarkers(l,"after "+ph);
                 }
             } else throw new IllegalStateException("phase");
             check(s.saveEverything(false,true,true),"save");
-            // This case models a valid data-file container that lost its generation. Use Minecraft's own NBT write only on this fixture.
-            if("malformed".equals(c)&&"seed".equals(ph)){
-                var root = new CompoundTag();var body=new CompoundTag();body.putInt("version",HubLayout.VERSION);root.put("data",body);
+            // Both cases model readable data files whose metadata is not evidence of a new world.
+            // Only this dedicated-world fixture writes these files, never a player's real save.
+            if(("malformed".equals(c)||"zero".equals(c))&&"seed".equals(ph)){
+                var root = new CompoundTag();var body=new CompoundTag();body.putInt("version",version);
+                if("zero".equals(c))body.putInt("generation",0);
+                root.put("data",body);
                 var dir=net.minecraft.world.level.dimension.DimensionType.getStorageFolder(HubManager.HUB,s.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).resolve("data");
                 Files.createDirectories(dir);net.minecraft.nbt.NbtIo.writeCompressed(root,dir.resolve("mineflux_hub.dat"));
             }

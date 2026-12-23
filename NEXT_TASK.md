@@ -1,6 +1,14 @@
+## Gate atual — onda de pendências P0–P3
+
+Executar e conferir as regressões da candidata integrada conforme [REVISAO_PENDENCIAS.md](docs/REVISAO_PENDENCIAS.md). Validação real de cliente, duas contas e launcher continua exigida. Após CI obrigatória integral, publicar somente a candidata 0.48.1; os aceites em jogo real continuam pendentes.
+
 ## Prioridade — corrigir e validar Operação Diagnóstico Total
 
 P0: proteger v1–28 e região preexistente sem metadado, preservar alterações, contas e retorno externo antes de build/reconciliação; implementar migração histórica verificável posteriormente. P1: normalizar talento rank zero sem efeitos ou reembolso, recuperação explícita de mochila cheia abaixo do piso sem encerramento/bônus. Revisão cruzada, testes reais isolados e CI cumulativa, JAR da mesma revisão. Não integrar alterações amplas da planta antes da avaliação. Teste gráfico e duas contas reais ainda pendentes; não avançar para 0.49 com bloqueadores. [Relatório](docs/DIAGNOSTICO_TOTAL.md).
+
+Estado desta revisão: a base `b04d70c73cb10f338b4de0a034fe284f78d6619a` é a referência do patch; T-01 não se reproduziu e não há mudança nova na contagem de ranks. Próximas ações: validação NeoForge real em cópia de mundo, migração v29–38 com sentinelas, teste com duas contas e aceite gráfico 720p/movimento reduzido.
+
+Continuação aplicada: teste de descoberta deliberada, separação do NPC da Evolução, independência do resgate em relação à Manopla e limpeza de transações antigas estão no código e são cobertas pela suíte Java pura. Ainda falta validar em servidor/cliente real.
 
 ## 0.48.0 · Validar correções da partida
 

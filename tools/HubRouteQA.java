@@ -21,6 +21,26 @@ public final class HubRouteQA {
     private static double squaredDistance(V a,V b){
         double dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;return dx*dx+dy*dy+dz*dz;
     }
+    private static double distance(HubLayout.Point a,HubLayout.Point b){
+        double dx=a.x()-b.x(),dy=a.y()-b.y(),dz=a.z()-b.z();return Math.sqrt(dx*dx+dy*dy+dz*dz);
+    }
+
+    private static void proofProgressionClearance(){
+        var progression=HubLayout.Role.PROGRESSION.pos;
+        for(var role:HubLayout.Role.values())if(role!=HubLayout.Role.PROGRESSION)
+            require(distance(progression,role.pos)>=4,
+                    "NPC de progressão muito próximo do NPC "+role);
+        for(var sector:HubLayout.Sector.values())
+            require(distance(progression,sector.pos)>=4,
+                    "NPC de progressão muito próximo do setor "+sector);
+        var nearestRole=java.util.Arrays.stream(HubLayout.Role.values()).filter(r->r!=HubLayout.Role.PROGRESSION)
+                .min(java.util.Comparator.comparingDouble(r->distance(progression,r.pos))).orElseThrow();
+        var nearestSector=java.util.Arrays.stream(HubLayout.Sector.values())
+                .min(java.util.Comparator.comparingDouble(s->distance(progression,s.pos))).orElseThrow();
+        System.out.printf(java.util.Locale.ROOT,
+                "NPC de progressão: chegada mais próxima %s = %.3f blocos; outro NPC mais próximo %s = %.3f blocos (mínimo exigido: 4).%n",
+                nearestSector,distance(progression,nearestSector.pos),nearestRole,distance(progression,nearestRole.pos));
+    }
 
     private static Map<P,String> generate(){
         var out=new HashMap<P,String>();
@@ -179,6 +199,7 @@ public final class HubRouteQA {
         require(fromMine<=90,"Retorno ao mercado com desvio excessivo: "+fromMine);
         for(var role:HubLayout.Role.values())distance(routes,point(role.pos),"NPC "+role);
         for(var sector:HubLayout.Sector.values())distance(routes,point(sector.pos),"Setor "+sector);
+        proofProgressionClearance();
         proofServices(world,routes);
         proofDraw(world,routes);
         proofPortals(world,spawn);

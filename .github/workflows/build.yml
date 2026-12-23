@@ -65,6 +65,9 @@ jobs:
       - name: Proteger Nexus legado e região sem metadados em servidor dedicado
         timeout-minutes: 35
         run: bash tools/test_hub_recovery.sh
+      - name: Testar reparo do NPC antigo em servidor dedicado
+        timeout-minutes: 15
+        run: bash tools/test_progression_npc_server.sh
       - uses: actions/upload-artifact@v4
         with:
           name: mineflux-${{ steps.release.outputs.version }}-${{ github.sha }}
@@ -79,4 +82,6 @@ jobs:
             build/migration-smoke-v*/*.ok
             build/hub-recovery-*/*.log
             build/hub-recovery-*/*.ok
+            build/npc-repair-smoke/*.log
+            build/npc-repair-smoke/*.ok
           if-no-files-found: warn

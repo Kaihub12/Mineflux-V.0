@@ -25,14 +25,21 @@ public final class DuoService {
     static void cancel(ServerPlayer p){
         var b=book(p);
         var o=b.get(p.getUUID());
-        if(o!=null && b.remove(p.getUUID(),o.token(),false,0)!=null){
-            send(p,0,null,o);
-            send(p.server.getPlayerList().getPlayer(o.other(p.getUUID())),0,null,o);
-        }
+        if(o!=null && b.remove(p.getUUID(),o.token(),false,0)!=null) notifyCancelled(p,o);
+    }
+    private static void notifyCancelled(ServerPlayer p,DuoInvites.Offer o){
+        send(p,0,null,o);
+        send(p.server.getPlayerList().getPlayer(o.other(p.getUUID())),0,null,o);
     }
     static void tick(ServerPlayer p){
-        var o=book(p).get(p.getUUID());
-        if(o!=null && (!available(p)||p.server.overworld().getGameTime()>=o.expires()))cancel(p);
+        var b=book(p);
+        var o=b.get(p.getUUID());
+        if(o!=null){
+            ServerPlayer other=p.server.getPlayerList().getPlayer(o.other(p.getUUID()));
+            var cancelled=b.cancelUnavailable(p.getUUID(),true,available(p),other!=null,available(other),
+                    p.server.overworld().getGameTime());
+            if(cancelled!=null)notifyCancelled(p,cancelled);
+        }
     }
     public static void handle(ServerPlayer p,DuoNet.Action msg){
         var b=book(p);
