@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 runner=("${GRADLE_BIN:-./gradlew}"); if [[ -n "${MINEFLUX_QA_INIT:-}" ]]; then runner+=(-I "$MINEFLUX_QA_INIT" --offline); fi
-for c in ${MINEFLUX_QA_CASES:-legacy unknown zero malformed fresh known}; do
-  case "$c" in legacy|unknown|zero|malformed|fresh|known) ;; *) exit 2;; esac
+for c in ${MINEFLUX_QA_CASES:-legacy unknown zero malformed fresh known current40}; do
+  case "$c" in legacy|unknown|zero|malformed|fresh|known|current40) ;; *) exit 2;; esac
   dir="build/hub-recovery-$c"
   [[ ! -e "$dir" ]] || { echo "Refusando reutilizar bancada existente: $dir"; exit 1; }
   mkdir -p "$dir"

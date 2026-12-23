@@ -62,15 +62,22 @@ public final class InfinityService {
     private static final Map<ServerPlayer,net.minecraft.server.level.ServerBossEvent> BARS=new WeakHashMap<>();
     static void forget(ServerPlayer p){
         MindSwarm.stop(p);
+        GemMasteryService.forget(p);
         var bar=BARS.remove(p);
         if(bar!=null)bar.removeAllPlayers();
         WAVES.remove(p);
     }
     static void advance(ServerPlayer p){
+        if(!MineManager.inMines(p)){forget(p);return;}
         MindSwarm.tick(p);
-        if(!MineManager.inMines(p)){if(BARS.containsKey(p)||WAVES.containsKey(p))forget(p);return;}
         var c=MineManager.chamber(p);
         if(c==null || !p.isAlive() || !c.contains(p)){forget(p);return;}
+        boolean sample=false;
+        if(p.tickCount%br.com.mineflux.core.GemMastery.SAMPLE_PERIOD==0){
+            var held=data(p);
+            sample=held.getInt("mask")==TIME && br.com.mineflux.core.GemMastery.eligible(TIME,counts(held));
+        }
+        GemMasteryService.tick(p,c,sample);
         var wave=WAVES.get(p);
         if(wave!=null){
             var r=Profile.of(p).round();
@@ -169,6 +176,7 @@ public final class InfinityService {
         }
         if(stage(counts)==0)impact(p,r.id(),pos,0);
         if(!r.id().equals(d.getString("activeRound")))return;
+        GemMasteryService.acceptedOre(p,r,block,pos);
         if(transmuted)impact(p,r.id(),pos,REALITY);
         if(d.getInt("soul")>0){
             impact(p,r.id(),pos,SOUL);
@@ -214,7 +222,7 @@ public final class InfinityService {
             sync(p,true,false);
             return;
         }
-        if(action<7 || action>9)return;
+        if((action<7 || action>9) && action!=11)return;
         var profile=Profile.of(p);
         var round=profile.round();
         var c=MineManager.chamber(p);
@@ -242,6 +250,21 @@ public final class InfinityService {
         var cast=new GauntletCast(mask,d.getInt("used"));
         int effects=cast.effects();
         if(effects==0){tell(p,"spent");return;}
+        if(action==11){
+            if(!br.com.mineflux.core.GemMastery.eligible(mask,n)){tell(p,"mastery.locked");return;}
+            String refusal=GemMasteryService.cast(p,c,round,mask,rank(n[Integer.numberOfTrailingZeros(mask)]));
+            if(refusal!=null){tell(p,refusal);return;}
+            // A specialized use shares the normal cooldown and the once-per-round options.
+            if(mask==REALITY)d.remove("reality");
+            if(mask==SOUL)d.remove("soul");
+            if(mask==POWER)WAVES.remove(p);
+            d.putInt("used",d.getInt("used")|(mask&(SPACE|TIME)));
+            int wait=cooldown(mask);d.putLong("until",now+1000L*wait);
+            tell(p,"mastery.used"+Integer.numberOfTrailingZeros(mask),wait);
+            p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.75f,1.35f);
+            sync(p,false,true,cast.gesture());
+            MineManager.show(p,false);return;
+        }
         List<BlockPos> targets=List.of();
         net.minecraft.core.Direction face=net.minecraft.core.Direction.UP;
         if((effects&POWER)!=0){
@@ -265,6 +288,7 @@ public final class InfinityService {
             if(!snap && pair(effects,POWER,TIME))limit+=6;
             targets=blocks.stream().limit(limit).toList();
         }
+        GemMasteryService.normal(p,effects);
         if((effects&SPACE)!=0)round=round.dimensionalStorage(storage(rank(n[1]))+(d.getInt("path")==2?Math.min(5,d.getInt("prestige"))*4:0)+(pair(effects,SPACE,SOUL)?10:0));
         if((effects&TIME)!=0)round=round.extend(1000L*(seconds(rank(n[4]))+(d.getInt("path")==3?Math.min(5,d.getInt("prestige")):0)+(pair(effects,TIME,REALITY)?3:0)));
         if(round!=profile.round())Profile.save(p,profile.withRound(round));

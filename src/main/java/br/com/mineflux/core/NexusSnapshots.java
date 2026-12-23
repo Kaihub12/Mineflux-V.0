@@ -11,6 +11,9 @@ public final class NexusSnapshots {
     static final int HALF=128, SIDE=257, HEIGHT=128, LENGTH=SIDE*SIDE*HEIGHT;
     private static final String AIR="minecraft:air";
     private static final String SHA37="60d2fa6fb0b70981d5fc78da328e40bd17a43e6a59fee93365796c5abfca7b45";
+    private static final String SHA40="02e1ab7945a438ab88f1d3e7dfe66a8b6b1d4b9cdfa1ff57e289a0c62639a15d";
+    private static final String SHA41="c1cdd628b76ddaaa83a67e0fd8bf3b8c6f941ba0d466a965afc7c992f37c87ba";
+    private static final String SHA39="bdb26382a3c1d34bfe99617a6372853f04ce1dce7b4da2b6d66bd1633ac43ac5";
     private static final String SHA38="7aa2fb9fb96539ad39d4c369dc6fe39ffab7e643a55e76352b21bc0cfa8b9753";
     private static final String SHA29="9e6adaf66580ac24588734c3ab0383916ce28337e63e243e2275a86788784807";
     private static final String SHA30="9eed5dd475a3af1a38a43efbeb5539f4a1beca7a7a64f18ecfbf603bf00dfb25";
@@ -23,6 +26,9 @@ public final class NexusSnapshots {
     @FunctionalInterface public interface Delta { void change(int x,int y,int z,String before,String after); }
     private record Grid(List<String> states,byte[] data) {}
     private static final class V37 { static final Grid GRID=load(37,SHA37); }
+    private static final class V40 { static final Grid GRID=load(40,SHA40); }
+    private static final class V41 { static final Grid GRID=load(41,SHA41); }
+    private static final class V39 { static final Grid GRID=load(39,SHA39); }
     private static final class V38 { static final Grid GRID=load(38,SHA38); }
     private static final class V29 { static final Grid GRID=load(29,SHA29); }
     private static final class V30 { static final Grid GRID=load(30,SHA30); }
@@ -44,6 +50,9 @@ public final class NexusSnapshots {
             case 36 -> V36.GRID;
             case 37 -> V37.GRID;
             case 38 -> V38.GRID;
+            case 39 -> V39.GRID;
+            case 40 -> V40.GRID;
+            case 41 -> V41.GRID;
             default -> throw new IllegalArgumentException("Versão sem retrato do Nexus: "+version);
         };
     }

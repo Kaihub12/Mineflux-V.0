@@ -19,6 +19,15 @@ public final class GauntletGalleryTest {
         var kernel=new Box(g.middleX()-3,g.middleY()-3,6,6);
         check(window.contains(panel)&&panel.contains(field)&&panel.contains(detail)&&panel.contains(footer),"região fora da janela",w,h);
         check(!field.touches(detail) && !field.touches(footer) && !detail.touches(footer),"painéis sobrepostos",w,h);
+        for(boolean prestige:new boolean[]{false,true}){
+            Box old=null;
+            for(int i=0;i<g.footerSlots(prestige);i++){
+                Box b=new Box(g.buttonX(i,prestige),g.buttonY(),g.buttonW(prestige),17);
+                check(footer.contains(b) && b.w>=70,"rodapé cortado no perfil mínimo",w,h);
+                if(old!=null)check(!b.touches(old),"técnica sobrepõe caminho/Prova/Concluir",w,h);
+                old=b;
+            }
+        }
         Box[] hits=new Box[6];
         for(int i=0;i<6;i++){
             Box hit=new Box(g.nodeX(i)-g.nodeSize()/2,g.nodeY(i)-g.nodeSize()/2,g.nodeSize(),g.nodeSize());
@@ -33,6 +42,6 @@ public final class GauntletGalleryTest {
         for(int w=320;w<=900;w+=11)for(int h=180;h<=520;h+=7){checkViewport(w,h);tested++;}
         int[][] real={{320,180},{426,240},{640,360},{854,480},{1280,720},{1066,360}};
         for(int[] wh:real)checkViewport(wh[0],wh[1]);
-        System.out.printf("Tela J: seis alvos separados e inspeção central em %d tamanhos lógicos.%n",tested+real.length);
+        System.out.printf("Tela J: seis alvos, técnica com/sem prestígio e inspeção central em %d tamanhos lógicos.%n",tested+real.length);
     }
 }

@@ -2,6 +2,7 @@ package br.com.mineflux.client;
 
 import br.com.mineflux.core.Infinity;
 import br.com.mineflux.core.GauntletReadout;
+import br.com.mineflux.core.GemMastery;
 import br.com.mineflux.core.GauntletGallery;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.Util;
@@ -37,10 +38,13 @@ public final class InfinityScreen extends Screen {
     private int lastFocus=-1;
     private long preview;
     private final Button[] stones=new Button[6];
+    private Button technique;
     private int focus;
     private float yaw;
     private static Component text(String key,Object... a){return Component.translatable("infinity.mineflux."+key,a);}
-    private InfinityScreen(){super(text("title"));focus=Math.min(5,Infinity.stage(state.counts()));}
+    private InfinityScreen(){super(text("title"));
+        focus=Integer.bitCount(prepared)==1?Integer.numberOfTrailingZeros(prepared):Math.min(5,Infinity.stage(state.counts()));
+    }
     public static void reset(){state=null;gesture=0;stage=0;prepared=0;ready=0;transformed=0;castLevel.clear();hudStamp=-1;hudLabel=null;}
     public static void receive(InfinityNet.View value){
         var mc=Minecraft.getInstance();
@@ -135,6 +139,7 @@ public final class InfinityScreen extends Screen {
     };
 
     @Override protected void init(){
+        dossier=null;
         layout=GauntletGallery.at(width,height);
         int sz=layout.nodeSize();
         for(int i=0;i<6;i++){
@@ -148,14 +153,25 @@ public final class InfinityScreen extends Screen {
                 if(gem<stage&&((prepared&(1<<gem))!=0||Integer.bitCount(prepared)<3))request(gem+1);
             }));
         }
-        int x=layout.x(),w=layout.w(),by=layout.y()+layout.h()-22,bw=Math.max(18,(w-18)/3);
-        addRenderableWidget(new FluxButton(x+5,by,bw,17,text("trial"),b->{onClose();request(9);})).active=stage==6;
+        boolean prestige=state.prestige()>0;
+        int by=layout.buttonY(),bw=layout.buttonW(prestige);
+        addRenderableWidget(new FluxButton(layout.buttonX(0,prestige),by,bw,17,text("trial"),b->{onClose();request(9);})).active=stage==6;
+        technique=addRenderableWidget(new FluxButton(layout.buttonX(1,prestige),by,bw,17,text("tech_use"),b->{
+            if(!canUseTechnique())return;
+            onClose();request(11); // No client prediction of success, motion or rewards.
+        }));
+        technique.active=canUseTechnique();
         if(state.prestige()>0){
             var m=ClientHandlers.mining;
-            addRenderableWidget(new FluxButton(x+9+bw,by,bw,17,text("path"+state.path()),b->request(10)))
+            addRenderableWidget(new FluxButton(layout.buttonX(2,prestige),by,bw,17,text("path"+state.path()),b->request(10)))
                     .active=m==null||!m.round().active();
         }
-        addRenderableWidget(new FluxButton(x+w-bw-5,by,bw,17,Component.translatable("gui.done"),b->onClose()));
+        addRenderableWidget(new FluxButton(layout.buttonX(layout.footerSlots(prestige)-1,prestige),by,bw,17,Component.translatable("gui.done"),b->onClose()));
+    }
+    private boolean canUseTechnique(){
+        var m=ClientHandlers.mining;
+        return state!=null && m!=null && m.round().active() && focus<stage && prepared==(1<<focus)
+                && GemMastery.eligible(prepared,state.counts()) && GauntletReadout.remainingSeconds(ready,Util.getMillis())==0;
     }
     private final class SocketButton extends Button{
         private final int gem;
@@ -272,6 +288,7 @@ public final class InfinityScreen extends Screen {
         var keys=!ClientSetup.infinityCastBound()?text(narrow?"brief_unbound":"keys_unbound"):stage==6?
                 text(narrow?"brief_snap":"keys_snap",ClientSetup.infinityKey()):text(narrow?"brief_keys":"keys_normal",ClientSetup.infinityKey());
         fitLine(g,keys,x+split+1,layout.footerY()+4,w-split-8,0xffbdc9d9);
+        technique.active=canUseTechnique();
         super.render(g,mx,my,partial);
     }
     // Prefer compact translations first; fit the occasional unusually long custom key name
@@ -325,6 +342,37 @@ public final class InfinityScreen extends Screen {
         var stamp=text("studio");
         g.drawString(font,font.width(stamp)<=stampRoom?stamp:Component.literal("3D"),vx+8,vy+vh-10,0xffaab7c6,false);
     }
+    private record DetailLine(net.minecraft.util.FormattedCharSequence body,int ink) {}
+    private record Dossier(InfinityNet.View view,int gem,int width,int gate,java.util.List<DetailLine> lines) {}
+    private Dossier dossier;
+    private void paragraph(java.util.List<DetailLine> lines,Component text,int w,int ink){
+        for(var line:font.split(text,w))lines.add(new DetailLine(line,ink));
+    }
+    private java.util.List<DetailLine> dossier(int w,int color,int rank,int n){
+        int gate=focus>=stage?0:rank<GemMastery.MIN_RANK?1:prepared!=(1<<focus)?2:
+                ClientHandlers.mining==null || !ClientHandlers.mining.round().active()?3:
+                GauntletReadout.remainingSeconds(ready,Util.getMillis())>0?4:ClientSetup.infinityTechBound()?5:6;
+        // Font wrapping and language lookup only once per selection, geometry, new server state or readiness.
+        if(dossier!=null && dossier.view==state && dossier.gem==focus && dossier.width==w && dossier.gate==gate)return dossier.lines;
+        var mine=Component.translatable("mine.mineflux."+MineLayout.Mine.values()[focus+2].name().toLowerCase(java.util.Locale.ROOT)+".short");
+        Component progress=rank==5?text("mastered",mine):text("progress",mine,n,Infinity.goal(rank));
+        if(n==39)progress=text("seal",Component.translatable("block.minecraft."+Infinity.seal(focus)));
+        if(focus>stage)progress=text("prior",text("gem"+(focus-1)));
+        Component reason=switch(gate){
+            case 0,1 -> text("tech_locked",Infinity.goal(GemMastery.MIN_RANK-1));
+            case 2 -> text("tech_single"); case 3 -> text("tech_round"); case 4 -> text("tech_wait");
+            case 5 -> text("tech_key",ClientSetup.infinityTechKey()); default -> text("tech_button");
+        };
+        var lines=new java.util.ArrayList<DetailLine>();
+        if(gate==0)paragraph(lines,progress,w,0xffe0d9c7); // still give new players the next concrete unlock first.
+        paragraph(lines,text("tech_title",text("tech"+focus)),w,mix(color,0xffffffff,.47));
+        paragraph(lines,reason,w,0xfff3d7a3);
+        paragraph(lines,text("tech"+focus+"_desc"),w,0xffd5e0ed);
+        if(gate!=0)paragraph(lines,progress,w,0xffe0d9c7);
+        paragraph(lines,text("desc"+focus),w,0xffb7c6d8);
+        dossier=new Dossier(state,focus,w,gate,lines);
+        return lines;
+    }
     private void readout(GuiGraphics g){
         int x=layout.detailX(),y=layout.fieldY(),w=layout.detailW(),h=layout.fieldH(),pad=w<125?5:8;
         int color=0xff000000|COLORS[focus],left=x+pad,avail=w-2*pad;
@@ -353,24 +401,16 @@ public final class InfinityScreen extends Screen {
             int progress=(int)(seg*Math.clamp((n-min)/(double)(max-min),0,1));
             if(progress>0)g.fill(sx,barY,sx+progress,barY+3,i<rank?color:mix(0xff58616e,color,.55));
         }
-        var mine=Component.translatable("mine.mineflux."+MineLayout.Mine.values()[focus+2].name().toLowerCase(java.util.Locale.ROOT)+".short");
-        Component progress=rank==5?text("mastered",mine):text("progress",mine,n,Infinity.goal(rank));
-        if(n==39)progress=text("seal",Component.translatable("block.minecraft."+Infinity.seal(focus)));
-        if(focus>stage)progress=text("prior",text("gem"+(focus-1)));
-        // The source/seal AND the description share a scrolling well. A long localized
-        // vanilla block name cannot push the description below the last complete visible line.
         int bodyY=barY+7;
-        var sourceLines=font.split(progress,Math.max(10,avail-5));
-        var descLines=font.split(text("desc"+focus),Math.max(10,avail-5));
-        int total=sourceLines.size()+descLines.size();
+        var lines=dossier(Math.max(10,avail-5),color,rank,n);
+        int total=lines.size();
         int capacity=Math.max(1,(y+h-bodyY-2)/10);
         maxScroll=Math.max(0,total-capacity);
         scroll=Math.clamp(scroll,0,maxScroll);
         g.enableScissor(x,bodyY,x+w,y+h);
         for(int i=0;i<Math.min(capacity,total-scroll);i++){
-            int line=i+scroll,dy=bodyY+i*10;
-            if(line<sourceLines.size())g.drawString(font,sourceLines.get(line),left,dy,0xffe0d9c7,false);
-            else g.drawString(font,descLines.get(line-sourceLines.size()),left,dy,0xffb7c6d8,false);
+            var line=lines.get(i+scroll);
+            g.drawString(font,line.body,left,bodyY+i*10,line.ink,false);
         }
         g.disableScissor();
         if(maxScroll>0){

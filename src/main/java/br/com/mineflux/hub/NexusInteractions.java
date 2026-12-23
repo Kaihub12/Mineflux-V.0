@@ -15,7 +15,7 @@ final class NexusInteractions {
     static boolean use(ServerPlayer player,NexusStations.Station s){
         if(!HubManager.inHub(player)||!player.isAlive()||player.isSpectator()
                 ||!s.near(player.getX(),player.getY(),player.getZ()))return false;
-        if(HubData.get(player.serverLevel()).version()!=HubLayout.VERSION)return false;
+        if(!NexusLayoutPolicy.usable(HubData.get(player.serverLevel()).version()))return false;
         var profile=Profile.of(player);
         if(profile.round().active())return false;
         switch(s.kind()){

@@ -69,8 +69,17 @@ public final class NexusConnections {
     }
     static boolean deck(int x,int z){return SEGMENTS.stream().anyMatch(s->s.deck(x,z));}
     static boolean lane(int x,int z){return SEGMENTS.stream().anyMatch(s->s.clear(x,z));}
+    private static boolean isCargoSegment(Segment e){
+        var route=NexusPlan.CARGO_RETURN;
+        for(int i=1;i<route.size();i++){
+            var a=route.get(i-1); var b=route.get(i);
+            if(e.a.x()==a.x() && e.a.z()==a.z() && e.b.x()==b.x() && e.b.z()==b.z())return true;
+        }
+        return false;
+    }
     static void bridges(NexusCandidate.Sink s){
         for(var e:SEGMENTS){
+            boolean cargo=isCargoSegment(e);
             int minX=Math.min(e.a.x,e.b.x)-6,maxX=Math.max(e.a.x,e.b.x)+6;
             int minZ=Math.min(e.a.z,e.b.z)-6,maxZ=Math.max(e.a.z,e.b.z)+6;
             for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++){
@@ -80,7 +89,9 @@ public final class NexusConnections {
                 // Nas radiais, as setas discretas convergem para o Nexus; nos ramais de carga, para o mercado.
                 boolean inbound=e.a==ISLANDS[0] || e.a.x()>=43&&e.a.z()>=0;
                 int tie=Math.floorMod((int)Math.round(t),16);
-                boolean arrow=inbound && w<=2.35 && Math.abs(tie-w)<.58;
+                // No traçado de carga a ponta fica à frente dos braços, rumo ao vendedor.
+                int wing=cargo?Math.floorMod(-tie,16):tie;
+                boolean arrow=inbound && w<=2.35 && Math.abs(wing-w)<.58;
                 String paving=arrow?(w<.7?"ochre_froglight":STONE):w>3.5?districtTrim(e.b):
                         w>2.4 && tie==8?"ochre_froglight":TILE;
                 s.set(x,F,z,paving);

@@ -79,7 +79,12 @@ public final class Hud {
     }
 
     static NexusNavigation.Target nexusTarget(Minecraft mc,Network.MineState state){
-        if(mc.screen!=null||state==null||mc.player.isCreative()||mc.player.isSpectator())return null;
+        return mc.screen==null?nexusAtlasTarget(mc,state):null;
+    }
+
+    // The full map uses the same tracked objective while its screen is open.
+    static NexusNavigation.Target nexusAtlasTarget(Minecraft mc,Network.MineState state){
+        if(state==null||mc.player==null||mc.player.isCreative()||mc.player.isSpectator())return null;
         var selected=GuideScreen.preparationFor(state.round());
         if(selected==null&&!ImpactEffects.tutorial())return null;
         return switch(ExpeditionGuide.destination(ExpeditionGuide.Place.HUB,state.round(),selected)){

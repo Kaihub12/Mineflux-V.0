@@ -16,6 +16,9 @@ java -cp "$OUT" GemTraceBudgetTest
 java -cp "$OUT" ConfirmedGestureTest
 java -cp "$OUT" PowerFieldTest
 java -cp "$OUT" StoneReceiptTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/GemMasteryTest.java tools/JointGemTransactionQA.java
+java -cp "$OUT" GemMasteryTest
+java -cp "$OUT" JointGemTransactionQA
 python3 tools/validate_power_atlas.py
 python3 tools/validate_glove_mesh.py
 python3 tools/validate_cast_field.py
@@ -31,7 +34,11 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ArsenalMotionTest.java
 java -cp "$OUT" ArsenalMotionTest
 java -cp "$OUT" InterfaceLanguageTest
 mkdir -p "$OUT/mineflux/maps"
-cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34,35,36,37,38}.b64 "$OUT/mineflux/maps/"
+cp src/main/resources/mineflux/maps/nexus-v{29,30,31,32,33,34,35,36,37,38,39,40,41}.b64 "$OUT/mineflux/maps/"
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/NexusTreeWalkTest.java
+java -cp "$OUT" br.com.mineflux.core.NexusTreeWalkTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/NexusGallery41Test.java
+java -Xmx512m -cp "$OUT" br.com.mineflux.core.NexusGallery41Test
 java -cp "$OUT" CoreTest "$@"
 java -cp "$OUT" DuoCancellationTest
 java -cp "$OUT" NexusBloomTest
@@ -100,6 +107,9 @@ java -cp "$OUT" IronPulseTest
 java -cp "$OUT" MineRoundViewportTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" src/main/java/br/com/mineflux/client/ArcanaRevealMotion.java src/main/java/br/com/mineflux/client/PerformanceLayout.java tools/ClientPresentationTest.java
 java -cp "$OUT" br.com.mineflux.client.ClientPresentationTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/R1WayfindingTest.java tools/R1ProgressionReadoutTest.java
+java -cp "$OUT" R1ProgressionReadoutTest
+java -cp "$OUT" R1WayfindingTest
 java -cp "$OUT" NexusHudSpaceTest
 java -cp "$OUT" ProgressStripTest
 java -cp "$OUT" LivingNexusSignsTest
@@ -128,3 +138,7 @@ if [[ -n "${MINEFLUX_RUNTIME_TEST_CLASSPATH:-}" ]]; then
     javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" -d "$OUT" tools/ProgressionLegacyNbtTest.java
     java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" ProgressionLegacyNbtTest
 fi
+
+# Triage galerias: rota real da grade, regen e reutilização do slot (sem cliente gráfico).
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/MineWorkfacesTest.java
+java -ea -Xmx384m -cp "$OUT" MineWorkfacesTest

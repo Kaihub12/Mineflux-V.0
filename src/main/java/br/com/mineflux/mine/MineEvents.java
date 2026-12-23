@@ -264,7 +264,8 @@ public final class MineEvents {
         }
         var before = Profile.of(player).round();
         boolean transmuted=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool()) && InfinityService.transmute(player,before,drops);
-        int accepted = MineManager.collect(player, drops);
+        BlockPos manualOre=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool())?event.getPos():null;
+        int accepted = MineManager.collect(player, drops,manualOre);
         if (accepted > 0) {
             var after = Profile.of(player).round();
             String resource = after.resources().keySet().stream()

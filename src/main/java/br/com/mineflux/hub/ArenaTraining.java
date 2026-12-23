@@ -25,7 +25,7 @@ final class ArenaTraining {
     static void clear(ServerPlayer p){sessions.remove(p.getUUID());}
     private static boolean allowed(ServerPlayer p){
         return HubManager.inHub(p)&&p.isAlive()&&!p.isSpectator()
-            &&HubData.get(p.serverLevel()).version()==HubLayout.VERSION
+            &&NexusLayoutPolicy.usable(HubData.get(p.serverLevel()).version())
             &&TrainingArena.nearby(p.getX(),p.getY(),p.getZ())&&!Profile.of(p).round().active();
     }
     static void tick(ServerPlayer p){

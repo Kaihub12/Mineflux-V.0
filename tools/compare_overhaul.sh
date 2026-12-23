@@ -12,6 +12,7 @@ case "${1:-36}" in
   36) BASE=86871b4b905da488b9ad07c49709b7d0ecc40819; NAME=before.html ;;
   37) BASE=695ba315dc9a94f9ed37221f9c1fe65ef7261ece; NAME=before-v37.html ;;
   38) BASE=f67911ffea94471420c595ecf4fb6570c8c1bc90; NAME=before-v38.html ;;
+  39) BASE=df2e20e04c7081f9482ba214321e7cf8e6742698; NAME=before-v39.html ;;
   *) echo "Versão de comparação não suportada: $1" >&2; exit 1 ;;
 esac
 TEMP=$(mktemp -d)

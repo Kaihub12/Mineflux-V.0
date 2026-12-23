@@ -11,6 +11,11 @@ public final class HudActionHint {
         return receiptBound ? Action.RECEIPT : Action.DOCK;
     }
 
+    /** Keep the physical destination in the amount row even when the compact HUD drops the help row. */
+    public static String receiptAmountKey(Action action) {
+        return action==Action.DOCK ? "hud.mineflux.resume.sell_dock" : "hud.mineflux.pending_compact";
+    }
+
     public static Action exit(MineBriefingHint.View view, boolean tutorial,
                               boolean extractionBound, boolean guideBound) {
         if (view == null) return Action.NONE;

@@ -299,7 +299,7 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("33");
+        PayloadRegistrar registrar = event.registrar("35");
         InfinityNet.register(registrar);
         DuoNet.register(registrar);
         ComboState.register(registrar);

@@ -43,6 +43,7 @@ public final class NexusPlan {
         routes.add(List.of(new Node(24,0),new Node(88,0)));
         routes.add(List.of(new Node(16,-20),new Node(47,-59)));
         routes.addAll(CORRIDORS);
+        routes.add(NexusTreeWalk.AXIS);
         return List.copyOf(routes);
     }
 
@@ -52,6 +53,25 @@ public final class NexusPlan {
             case PLAZA -> 0; case MARKET -> 1; case WORKSHOP -> 2;
             case PORTALS -> 3; case ARCHIVE -> 4; case EVOLUTION -> 5;
         },x,z,0);
+    }
+    // Match actual floor first; bridges and overlapping foundations keep their stable nearest-centre label.
+    private static final HubLayout.Sector[] SECTORS = HubLayout.Sector.values();
+    private static final int[][] LABEL_CENTERS = {{0,0},{MARKET_X,MARKET_Z},{-88,0},
+            {ARCHIVE_X,ARCHIVE_Z},{88,0},{61,-77}};
+    public static HubLayout.Sector sectorAt(double x,double z){
+        int bx=(int)Math.floor(x),bz=(int)Math.floor(z);
+        HubLayout.Sector best=HubLayout.Sector.PLAZA; double distance=Double.POSITIVE_INFINITY;
+        boolean onIsland=false;
+        for(var sector:SECTORS){
+            boolean contains=islandContains(sector,bx,bz);
+            if(onIsland&&!contains)continue;
+            var center=LABEL_CENTERS[sector.ordinal()];
+            double dx=x-center[0],dz=z-center[1],d=dx*dx+dz*dz;
+            if((contains&&!onIsland)||d<distance){
+                best=sector;distance=d;onIsland=contains;
+            }
+        }
+        return best;
     }
     private NexusPlan(){}
 }

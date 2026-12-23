@@ -15,15 +15,20 @@ public final class StoneReceiptTest {
     static void ok(boolean p,String reason){if(!p)throw new AssertionError(reason);}
     static double dist(Dot p,double x,double y,double z){return Math.hypot(Math.hypot(p.x-x,p.y-y),p.z-z);}
     public static void main(String[] args){
-        for(int g:new int[]{REALITY,SOUL,MIND})for(int q=0;q<31;q++)
+        for(int g:new int[]{POWER,SPACE,REALITY,SOUL,TIME,MIND})for(int q=0;q<31;q++)
             for(int f=0;f<StoneReceipt.duration(g)*8;f++){
                 var s=draw(g,f/8.,q,true);
                 ok(s.size()==Math.min(q,StoneReceipt.demand(g)),"cota");
                 for(var p:s)ok(Double.isFinite(p.x+p.y+p.z+p.r+p.alpha+p.spin)&&p.r>0&&p.alpha>=0&&p.alpha<=1
                         &&p.tile>=0&&p.tile<MATERIALS,"material");
             }
-        for(int g:new int[]{0,POWER,SPACE,TIME,ALL})ok(draw(g,1,24,true).isEmpty(),"só recibos do serviço");
-        for(int g:new int[]{REALITY,SOUL,MIND}){
+        int notes=0;long last=Long.MIN_VALUE;
+        for(int tick=0;tick<100;tick++)for(int gem:new int[]{POWER,SPACE,REALITY,SOUL,TIME,MIND})
+            if(StoneReceipt.audible(gem,tick,last)){notes++;last=tick;}
+        ok(notes==7 && !StoneReceipt.audible(POWER,2,15),"rajadas simultâneas: uma nota a cada 16 ticks, sem regressão");
+        for(int bit:new int[]{0,TIME,ALL,-7})ok(!StoneReceipt.audible(bit,99,Long.MIN_VALUE),"nunca sobrepor Tempo/Estalo");
+        for(int g:new int[]{0,ALL})ok(draw(g,1,24,true).isEmpty(),"só recibos do serviço");
+        for(int g:new int[]{POWER,SPACE,REALITY,SOUL,TIME,MIND}){
             ok(draw(g,StoneReceipt.duration(g),3,true).isEmpty(),"fim");
             ok(draw(g,-1,3,true).isEmpty() && draw(g,Double.NaN,3,true).isEmpty(),"relógio inválido");
             var a=sample(g,3,8,true,0,0,0,2,2,2);
@@ -33,6 +38,14 @@ public final class StoneReceiptTest {
                 ok(dist(pb,pa.x+4000,pa.y+240,pa.z-2000)<1e-9,"ancorar no bloco (não no mundo ou tela)");
             }
         }
+        for(int g:new int[]{SPACE,TIME}){
+            var pts=draw(g,3,5,false);int kind=g==SPACE?PORTAL:RUNE;
+            ok(pts.getFirst().tile==kind && pts.getFirst().x==4 && pts.getFirst().z==8,"marca no ponto confirmado");
+            ok(pts.equals(sample(g,3,5,false,4,6,8,402,90,-814)),"ponto da viagem não segue observador");
+        }
+        var power=draw(POWER,2,5,false);
+        ok(power.size()==5 && power.getFirst().tile==FRACTURE && power.subList(1,5).stream().allMatch(p->p.tile==LIGHTNING),"fratura e quatro arestas");
+        ok(power.equals(sample(POWER,2,5,false,4,6,8,902,-40,27)),"Poder nasce no minério, não segue o jogador");
         var early=draw(REALITY,0,8,false);var late=draw(REALITY,12,8,false);
         ok(early.getFirst().tile==AETHER && late.getFirst().tile==SHARD,"Éter condensa em matéria");
         ok(Math.abs(early.get(1).x-4)>Math.abs(late.get(1).x-4)+.24,"quinas recolhem");
@@ -54,6 +67,6 @@ public final class StoneReceiptTest {
         ok(beams[0]==0,"sem cota ou eco não deve haver feixe");
         StoneReceipt.draw(MIND,1.5,2,4,6,8,-2,7,2,99,true,probe);
         ok(beams[0]==1,"duas vagas bastam para o contato confirmado");
-        System.out.println("Recibos das Joias: cotas 0–30, alcance local, Éter, retorno da Alma e vínculo confirmado da Mente OK.");
+        System.out.println("Recibos das Joias: cotas 0–30, alcance local, fratura, dois pontos da viagem, Éter, retorno da Alma e vínculo confirmado da Mente OK.");
     }
 }

@@ -1,3 +1,12 @@
+## Em desenvolvimento — 0.49.0: Domínio das Seis Joias, jornada e frentes de lavra
+
+- R1: navegação de distritos por footprint, mapa consultável, atalhos remapeados e leitura explícita dos requisitos de talentos.
+- Nexus: versões 40 (legados, deltas conservadores) e 41 (mundo comprovadamente novo, passarela estrutural). Mundos novos: no distribuidor leste, siga o piso até a Árvore; a passarela continua pelos oito mostruários até a Galeria. Em Nexus já visitado, a doca e a alameda recebem correções; a passarela não é construída sobre o save antigo.
+- R2: oito galerias de extração distintas sob a triagem, retornos sinalizados, minérios e regras anteriores preservados nos testes geométricos.
+- Manopla: seis técnicas especiais com uma Joia preparada de patente 2 ou maior, ativáveis por Z remapeável ou J. Compartilham recarga e limites das ações anteriores; sem reversão de inventário, duplicação ou acesso a salas alheias.
+- Apresentação: Manopla original e efeito Tempo mantidos; recibos espaciais e sons confirmados, respeitando movimento reduzido.
+- A versão ainda exige Gradle, CI, validação da geometria e migrações finais. Cliente gráfico real, FPS, duas contas humanas e launcher não foram validados. Protocolo 35 exige atualizar clientes e servidor juntos. [Critérios](docs/ENTREGA_CONJUNTA_049.md).
+
 ## Candidata 0.48.1 — Onda de pendências P0–P3 (23/12/2026)
 
 - P0: fixtures de migração 29–38 agora abrangem sentinelas de adição, substituição, remoção e 27 posições do baú; recuperação cobre metadado explicitamente zerado, arquivos e links, e reabertura.

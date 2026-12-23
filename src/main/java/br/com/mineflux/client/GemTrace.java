@@ -51,8 +51,9 @@ public final class GemTrace {
     }
     private static long traceCostTick=Long.MIN_VALUE;
     private static int traceCost;
+    private static long lastContactSound=Long.MIN_VALUE;
     private static void clearTraces(){
-        pulses.clear();budget.reset();traceCostTick=Long.MIN_VALUE;traceCost=0;materialCost=0;pulseWorld.clear();
+        pulses.clear();budget.reset();traceCostTick=Long.MIN_VALUE;lastContactSound=Long.MIN_VALUE;traceCost=0;materialCost=0;pulseWorld.clear();
     }
     public static void reset(){clearTraces();GloveEnergy.reset();CastFieldView.reset();}
     static void confirmed(boolean hadView,int oldStage,int newStage,boolean pulse,int gesture){
@@ -71,8 +72,31 @@ public final class GemTrace {
             clearTraces();pulseWorld=new java.lang.ref.WeakReference<>(level);
         }
         CastFieldView.trace(mc,v);
+        contactSound(mc,v,level.getGameTime());
         if(pulses.size()>=GemTraceBudget.MAX_PULSES)pulses.removeFirst();
         pulses.addLast(new Pulse(v,level.getGameTime()));
+    }
+    private static void contactSound(Minecraft mc,Trace v,long tick){
+        // Separate tactile response at the actual block, after the existing hand sound. No
+        // synthetic target, positional broadcast, repeated chatter, snap or change to approved Time.
+        // A stale round may arrive around a dimension change. Never let it make a private sound.
+        if(mc.player==null || ClientHandlers.mining==null || !ClientHandlers.mining.round().active()
+                || !v.round().equals(ClientHandlers.mining.round().id()) || !mc.player.isAlive() || mc.player.isSpectator())return;
+        if(!ImpactEffects.sounds() || v.delay()!=0 || !StoneReceipt.audible(v.gem(),tick,lastContactSound))return;
+        var p=mc.player;var pos=v.pos();double x=pos.getX()+.5,y=pos.getY()+.5,z=pos.getZ()+.5;
+        if(mc.getCameraEntity()!=p || p.distanceToSqr(x,y,z)>12*12)return;
+        var note=switch(v.gem()){
+            case POWER -> net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value();
+            case SPACE -> net.minecraft.sounds.SoundEvents.END_PORTAL_FRAME_FILL;
+            case REALITY -> net.minecraft.sounds.SoundEvents.GLASS_HIT;
+            case SOUL -> net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE;
+            case MIND -> net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value();
+            default -> null;
+        };
+        if(note==null)return;
+        float pitch=switch(v.gem()){case POWER->.53f;case SPACE->1.27f;case REALITY->.77f;case SOUL->1.11f;default->1.58f;};
+        lastContactSound=tick;
+        mc.level.playLocalSound(x,y,z,note,net.minecraft.sounds.SoundSource.PLAYERS,.18f,pitch,false);
     }
     static Vec3 wrist(Camera cam){
         var p=Minecraft.getInstance().player;

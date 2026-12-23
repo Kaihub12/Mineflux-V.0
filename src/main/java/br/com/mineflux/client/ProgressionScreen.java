@@ -4,6 +4,7 @@ import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.MiningAttributes;
 import br.com.mineflux.core.ProgressionData;
 import br.com.mineflux.core.ProgressionPace;
+import br.com.mineflux.core.ProgressionReadout;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.core.ProgressionCatalog.Node;
 import br.com.mineflux.core.ProgressionCatalog.Path;
@@ -193,9 +194,10 @@ public final class ProgressionScreen extends Screen {
         }
         Gear gear = Gear.byId(state.gearId());
         boolean power = path == Path.DESTRUCTION;
-        boolean matching = node.effect() == ProgressionCatalog.Effect.AREA ? gear == Gear.VOLCANIC : gear == Gear.ABYSSAL;
+        Gear needed = ProgressionReadout.powerTool(node);
+        boolean matching = !power || gear == needed && state.level()>=ProgressionReadout.powerLevel(node);
         if (power) g.drawWordWrap(font,t("power_rule"),left+296,top+221,244,0xFFFACC15);
-        Component status=rank>0?(power && !matching?t("power_inactive"):t("owned")):
+        Component status=rank>0?(power && !matching?t("power_needs",Component.translatable("item.mineflux."+needed.id),ProgressionReadout.powerLevel(node)):t("owned")):
                 power&&!MiningAttributes.canStudyPower(gear,state.level())?t("power_locked"):
                 state.level()<node.requiredLevel()?t("locked_level"):
                 !node.prerequisite().isEmpty()&&state.skills().getOrDefault(node.prerequisite(),0)==0
@@ -226,8 +228,15 @@ public final class ProgressionScreen extends Screen {
                 left+296,top+82,244,active?0xFF4ADE80:0xFFA78BFA);
         g.drawWordWrap(font,Component.translatable("synergy.mineflux."+synergy.id+".desc"),
                 left+296,top+108,244,TEXT);
-        g.drawWordWrap(font,t("synergy_requirements",Component.translatable("item.mineflux."+synergy.gearId),
-                ArcanaText.name(synergy.card),synergy.requiredNodes),left+296,top+177,244,MUTED);
+        var req=ProgressionReadout.requirements(synergy,profile,state.gearId(),state.deck());
+        int ok=0xFF74DCB0,missing=0xFFFACC85;
+        g.drawWordWrap(font,t(req.tool()?"kit_ready":"kit_missing",Component.translatable("item.mineflux."+synergy.gearId)),
+                left+296,top+165,244,req.tool()?ok:missing);
+        g.drawWordWrap(font,t(req.card()?"deck_ready":"deck_missing",ArcanaText.name(synergy.card)),
+                left+296,top+186,244,req.card()?ok:missing);
+        g.drawWordWrap(font,t("path_count",t("path."+synergy.path.id()),req.learned(),req.needed()),
+                left+296,top+207,244,req.learned()>=req.needed()?ok:missing);
+        if(state.level()<req.levelGate())g.drawString(font,t("kit_level",req.levelGate()),left+296,top+230,missing);
         g.drawString(font,active?t("active"):t("inactive"),left+296,top+250,
                 active?0xFF4ADE80:0xFFFACC15);
     }

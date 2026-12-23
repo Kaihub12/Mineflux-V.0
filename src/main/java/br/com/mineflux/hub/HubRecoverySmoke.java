@@ -16,6 +16,10 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 /** Opt-in server fixture only: use tools/test_hub_recovery.sh. No normal call path. */
 final class HubRecoverySmoke {
     private static final BlockPos BLOCK=new BlockPos(0,64,0), CHEST=BLOCK.east();
+    // One position differs unambiguously between both acceptable layouts: gallery deck vs historic open air.
+    private static final BlockPos GALLERY = new BlockPos(35,64,-8);
+    private static final BlockPos OPENING = new BlockPos(29,65,-9);
+    private static final BlockPos CUSTOM = new BlockPos(36,63,-9); // v40 air; v41 normally prescribes a beam here
     private static final UUID DISPLAY=UUID.fromString("a0400712-c9f2-45a7-a1ba-bb135dd21b07");
     private static final UUID NPC=UUID.fromString("0bd0b637-814d-4284-b849-340009e5c1ef");
     private static void check(boolean b,String msg){if(!b)throw new IllegalStateException("MineFlux recovery fixture: "+msg);}
@@ -32,11 +36,17 @@ final class HubRecoverySmoke {
             String c=System.getenv("MINEFLUX_HUB_RECOVERY_CASE"),ph=System.getenv("MINEFLUX_HUB_RECOVERY_PHASE");
             check(s.isDedicatedServer() && Files.readString(Path.of("mineflux-recovery-test.guard")).equals("MINEFLUX_DISPOSABLE_"+c),"guard");
             var l=s.getLevel(HubManager.HUB);check(l!=null,"HUB dimension unavailable");
-            var data=HubData.get(l);int version=switch(c){case "fresh","unknown","zero"->0;case "legacy"->28;case "malformed"->HubLayout.VERSION;case "known"->29;default->throw new IllegalStateException("case");};
+            var data=HubData.get(l);int version=switch(c){case "fresh","unknown","zero"->0;case "legacy"->28;case "malformed"->HubLayout.VERSION;case "known"->29; case "current40"->40;default->throw new IllegalStateException("case");};
             boolean held=c.equals("legacy")||c.equals("unknown")||c.equals("malformed")||c.equals("zero");
             if("seed".equals(ph)){
                 check(data.version()==0&&data.generation()==0,"not blank");
                 if("known".equals(c))HubManager.place(l,sink->NexusSnapshots.baseline(29,sink));
+                if("current40".equals(c)){
+                    HubManager.place(l,HubLayout::build);
+                    check(l.getBlockState(GALLERY).isAir(),"v40 unexpectedly contains the optional gallery");
+                    check(!l.getBlockState(OPENING).isAir(),"v40 missing historic rail");
+                    l.setBlock(CUSTOM,Blocks.LAPIS_BLOCK.defaultBlockState(),3);
+                }
                 if(!"fresh".equals(c)){
                     l.setBlock(BLOCK,Blocks.EMERALD_BLOCK.defaultBlockState(),3);
                     l.setBlock(CHEST,Blocks.CHEST.defaultBlockState(),3);
@@ -44,7 +54,7 @@ final class HubRecoverySmoke {
                     chest.setItem(0,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND,7));
                     chest.setChanged();
                     checkMarkers(l,"after seeding");
-                    if(c.equals("legacy")||c.equals("known"))data.markBuilt(version);
+                    if(c.equals("legacy")||c.equals("known")||c.equals("current40"))data.markBuilt(version);
                     if(held){
                         var d=new Display.ItemDisplay(EntityType.ITEM_DISPLAY,l);
                         d.setPos(.5,66,.5);d.setUUID(DISPLAY);d.addTag("mineflux_nexus_arcana_display");
@@ -77,14 +87,33 @@ final class HubRecoverySmoke {
                     // Disk reload of entity UUIDs is verified independently by the shell after server shutdown.
                 } else {
                     boolean fresh=c.equals("fresh");
-                    int expectedGen=fresh?1:2;
-                    check(data.version()==("verify".equals(ph)?version:HubLayout.VERSION)
+                    boolean current40="current40".equals(c);
+                    final int target=fresh?41:40;
+                    int expectedGen=(fresh||current40)?1:2;
+                    check(data.version()==("verify".equals(ph)?version:target)
                             &&data.generation()==("verify".equals(ph)?(fresh?0:1):expectedGen),"preexisting metadata "+ph);
                     check(HubManager.ensureBuilt(s)==l && HubRecovery.current(l),"expected existing/new layout to open");
-                    check(data.version()==HubLayout.VERSION&&data.generation()==expectedGen,"wrong generation "+ph);
+                    check(data.version()==target&&data.generation()==expectedGen,"wrong generation "+ph);
                     check(HubManager.ensureBuilt(s)==l && data.generation()==expectedGen,"built twice");
-                    if(fresh)check(!l.getBlockState(BLOCK).isAir(),"new layout empty");
-                    else checkMarkers(l,"after "+ph);
+                    if(fresh){
+                        check(l.getBlockState(GALLERY).is(Blocks.STRIPPED_DARK_OAK_WOOD),"fresh v41 must have an actual gallery deck");
+                        check(l.getBlockState(OPENING).isAir(),"fresh v41 must have the gallery opening");
+                        var mineNames=java.util.List.of("iron","crystal","magma","glacial","radioactive","abyssal","cosmic","flux");
+                        for(int idx=0;idx<mineNames.size();idx++){
+                            var plaque=new BlockPos(33+2*idx,66,(idx>=4&&idx<=6)?-15:-10);
+                            check(l.getBlockEntity(plaque) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign
+                                    && sign.isWaxed()
+                                    && sign.getFrontText().getMessage(1,false).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents ctn
+                                    && ctn.getKey().equals("mine.mineflux."+mineNames.get(idx)),"wrong/missing gallery plaque "+idx+"/"+ph);
+                        }
+                        if("verify".equals(ph))l.setBlock(CUSTOM,Blocks.LAPIS_BLOCK.defaultBlockState(),3);
+                        else check(l.getBlockState(CUSTOM).is(Blocks.LAPIS_BLOCK),"v41 re-open disturbed player customization");
+                    }
+                    else{
+                        checkMarkers(l,"after "+ph);
+                        check(l.getBlockState(GALLERY).isAir()&&!l.getBlockState(OPENING).isAir(),"existing v40 got fresh-world overlay");
+                        if(current40)check(l.getBlockState(CUSTOM).is(Blocks.LAPIS_BLOCK),"v40 player marker at new beam was replaced");
+                    }
                 }
             } else throw new IllegalStateException("phase");
             check(s.saveEverything(false,true,true),"save");

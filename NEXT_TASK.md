@@ -1,4 +1,8 @@
-## Gate atual — onda de pendências P0–P3
+## Gate atual — entrega conjunta 0.49.0 (R1/R2)
+
+Consolidar a nova planta do Nexus e oito galerias, exercícios sintéticos e reais da Manopla, Gradle/JAR, protocolo 35 e migração segura de saves. Ver [contratos](docs/ENTREGA_CONJUNTA_049.md). A 0.48.1 foi publicada após CI completa; não confundir com aprovação gráfica. Próxima onda em protótipos externos: 0.50 um agente, Santuário quatro.
+
+## Histórico — gate da onda 0.48.1 P0–P3
 
 Executar e conferir as regressões da candidata integrada conforme [REVISAO_PENDENCIAS.md](docs/REVISAO_PENDENCIAS.md). Validação real de cliente, duas contas e launcher continua exigida. Após CI obrigatória integral, publicar somente a candidata 0.48.1; os aceites em jogo real continuam pendentes.
 

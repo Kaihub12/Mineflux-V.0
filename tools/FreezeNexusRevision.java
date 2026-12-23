@@ -13,12 +13,14 @@ import java.security.MessageDigest;
 public final class FreezeNexusRevision {
     public static void main(String[] args)throws Exception{
         int version=Integer.parseInt(args[0]);
-        if(HubLayout.VERSION!=version)throw new IllegalStateException("A versão do gerador não confere com a versão pedida.");
+        if(HubLayout.VERSION!=version && version!=br.com.mineflux.core.NexusLayoutPolicy.GALLERY)throw new IllegalStateException("A versão do gerador não confere com a versão pedida.");
         int side=257,height=128;
         var palette=new ArrayList<String>();palette.add("minecraft:air");
         var ids=new HashMap<String,Integer>();ids.put("minecraft:air",255);
         byte[] cells=new byte[side*side*height];
-        HubLayout.build((x,y,z,text)->{
+        java.util.function.Consumer<HubLayout.Sink> generator=version==br.com.mineflux.core.NexusLayoutPolicy.GALLERY?
+                br.com.mineflux.core.NexusGallery41::build:HubLayout::build;
+        generator.accept((x,y,z,text)->{
             if(Math.abs(x)>128||Math.abs(z)>128||y<0||y>=height)throw new IllegalArgumentException("fora da máscara da versão");
             int id=ids.computeIfAbsent(text,s->{int n=palette.size();if(n>254)throw new IllegalStateException();palette.add(s);return n;});
             cells[(y*side+z+128)*side+x+128]=(byte)id;

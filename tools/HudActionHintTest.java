@@ -16,6 +16,11 @@ public final class HudActionHintTest {
         var sold = receipt.sell(receipt.id());
         eq(HudActionHint.pending(true,true,receipt,true),Action.RECEIPT,"atalho associado ao recibo pendente");
         eq(HudActionHint.pending(true,true,receipt,false),Action.DOCK,"tecla não atribuída: Doca a pé");
+        var saleKey=HudActionHint.receiptAmountKey(HudActionHint.pending(true,true,receipt,false));
+        if(!saleKey.equals("hud.mineflux.resume.sell_dock"))throw new AssertionError("compact unbound sale omits its physical destination");
+        if(!HudActionHint.receiptAmountKey(Action.RECEIPT).equals("hud.mineflux.pending_compact")
+                ||!HudActionHint.receiptAmountKey(Action.NONE).equals("hud.mineflux.pending_compact"))
+            throw new AssertionError("normal compact amount changed");
         eq(HudActionHint.pending(true,false,receipt,true),Action.NONE,"status pode ficar no HUD sem atalho de ajuda");
         eq(HudActionHint.pending(false,true,receipt,true),Action.NONE,"tela aberta, jogador morto ou sem HUD");
         eq(HudActionHint.pending(true,true,sold,true),Action.NONE,"recibo vendido não herda ação de venda");

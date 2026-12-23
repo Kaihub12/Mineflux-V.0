@@ -49,10 +49,11 @@ public final class MigrationSmoke {
         }
     }
     private record Marker(String kind,BlockPos pos,String before,String state,String after){}
-    private static List<Marker> protectedMarkers()throws Exception{
+    private static List<Marker> protectedMarkers(int revision)throws Exception{
         var markers=new ArrayList<Marker>();
-        var expected=Map.of("chest","minecraft:chest","addition","minecraft:diamond_block",
-                "replaced","minecraft:emerald_block","deleted","minecraft:air");
+        var expected=new HashMap<>(Map.of("chest","minecraft:chest","addition","minecraft:diamond_block",
+                "replaced","minecraft:emerald_block","deleted","minecraft:air"));
+        if(revision==39)expected.put("axis","minecraft:ochre_froglight[axis=x]");
         var seenKinds=new java.util.HashSet<String>();
         var seenPositions=new java.util.HashSet<BlockPos>();seenPositions.add(SENTINEL);
         for(String line:Files.readAllLines(Path.of("migration-protected.tsv"))){
@@ -60,7 +61,11 @@ public final class MigrationSmoke {
             require(p.length==7,"manifesto de sentinelas inválido");
             var pos=new BlockPos(Integer.parseInt(p[1]),Integer.parseInt(p[2]),Integer.parseInt(p[3]));
             require(p[5].equals(expected.get(p[0]))&&seenKinds.add(p[0])&&seenPositions.add(pos),"sentinela inválida/duplicada");
-            require(!id(p[4]).equals(p[5])&&!id(p[6]).equals(p[5]),"sentinela não distingue perda");
+            if("axis".equals(p[0])){
+                require(p[4].equals("minecraft:ochre_froglight") && id(p[4]).equals(id(p[5]))
+                        && !HubManager.parse(p[4]).equals(HubManager.parse(p[5]))
+                        && !id(p[6]).equals(id(p[5])),"eixo alterado sem conflito real no delta");
+            }else require(!id(p[4]).equals(p[5])&&!id(p[6]).equals(p[5]),"sentinela não distingue perda");
             if("addition".equals(p[0]))require(id(p[4]).equals("minecraft:air"),"adição não é ar antigo");
             if("replaced".equals(p[0])||"deleted".equals(p[0]))
                 require(!id(p[4]).equals("minecraft:air")&&!id(p[6]).equals("minecraft:air"),"edição não substitui sólido");
@@ -78,7 +83,8 @@ public final class MigrationSmoke {
         };
     }
     // Todas as origens exercitam baú, adição, substituição e remoção deliberadas.
-    // Na v38 (apenas aditiva), as duas últimas estão fora do delta.
+    // A v39 → 40 só troca piso: adição do jogador sobre o piso fica fora do delta;
+    // o baú, um bloco trocado, escavação e rotação de eixo ficam dentro dele.
     private static void seedProtected(net.minecraft.server.level.ServerLevel level,List<Cell> before,List<Marker> markers)throws Exception{
         var kept=new HashMap<BlockPos,String>();
         for(Cell c:before)if(level.getBlockEntity(c.pos())!=null)kept.put(c.pos(),c.state());
@@ -250,7 +256,7 @@ public final class MigrationSmoke {
             require(previous>=29&&previous<HubLayout.VERSION,"versão de teste inválida");
             require(Integer.toString(previous).equals(System.getenv("MINEFLUX_MIGRATION_BASE")),
                     "fixture não corresponde ao diretório de teste");
-            var markers=protectedMarkers();
+            var markers=protectedMarkers(previous);
             if("seed".equals(PHASE)){
                 require(data.version()==0&&data.generation()==0,"save não está vazio");
                 var baseline=read("migration-baseline.tsv");

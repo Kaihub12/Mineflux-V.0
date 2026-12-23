@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Nexus Reborn. O teto do HUB inclui os demais setores e os layouts antigos. */
 public final class HubLayout {
-    public static final int VERSION=39, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
+    public static final int VERSION=40, FLOOR=64, HALF=128, CEIL=FLOOR+42, REACTOR_HEIGHT=36;
     @FunctionalInterface public interface Sink {void set(int x,int y,int z,String blockState);}
     public record Point(int x,int y,int z,float yaw){}
     public record GearDisplay(Gear gear,int x,int y,int z){}
@@ -24,11 +24,7 @@ public final class HubLayout {
         ARCHIVE(ArcanaPavilion.ENTRY), PORTALS(new Point(86,FLOOR+1,0,-90f)), EVOLUTION(new Point(61,FLOOR+1,-63,0f));
         public final Point pos; Sector(Point p){pos=p;}
         public static Sector at(double x,double z){
-            int[][] centers={{0,0},{NexusPlan.MARKET_X,NexusPlan.MARKET_Z},{-88,0},
-                    {NexusPlan.ARCHIVE_X,NexusPlan.ARCHIVE_Z},{88,0},{61,-77}};
-            double best=Double.POSITIVE_INFINITY;int index=0;
-            for(int i=0;i<centers.length;i++){double d=Math.hypot(x-centers[i][0],z-centers[i][1]);if(d<best){best=d;index=i;}}
-            return values()[index];
+            return NexusPlan.sectorAt(x,z);
         }
     }
     public static List<GearDisplay> gearDisplays(){
@@ -56,6 +52,7 @@ public final class HubLayout {
         LivingNexusCanopy.build(s);
         LivingNexusCanopy.buildCourt(s);
         FluxHeritage.build(s);
+        NexusTreeWalk.build(s);
     }
     // Os geradores puros misturam nomes vanilla curtos e IDs próprios completos.
     // O prefixo deve ser aplicado uma única vez, inclusive antes da paleta.
