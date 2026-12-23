@@ -23,6 +23,7 @@ public final class MigrationSmoke {
     private static final Path GUARD=Path.of("mineflux-migration-test.guard");
     private static final BlockPos SENTINEL=new BlockPos(124,120,124);
     public static void register(IEventBus bus){
+        if(Boolean.getBoolean("mineflux.npcRepairSmoke"))ProgressionNpcRepairSmoke.register(bus);
         if(Boolean.getBoolean("mineflux.hubRecoverySmoke"))bus.addListener(HubRecoverySmoke::run);
         if(Boolean.getBoolean("mineflux.migrationSmoke")&&("seed".equals(PHASE)||"verify".equals(PHASE)||"reopen".equals(PHASE)))
             bus.addListener(MigrationSmoke::started);
@@ -47,61 +48,74 @@ public final class MigrationSmoke {
             require(actual.equals(expected),"estado "+c.pos()+": "+actual+" != "+expected);
         }
     }
-    // Baú e bloco construído em ar antigo, além de edições sobre sólidos na v34.
-    static void seedProtected(net.minecraft.server.level.ServerLevel level,List<Cell> before,List<Cell> after,
-                              boolean testEdits)throws Exception{
-        BlockPos oldSolid=null,oldAir=null;
+    private record Marker(String kind,BlockPos pos,String before,String state,String after){}
+    private static List<Marker> protectedMarkers()throws Exception{
+        var markers=new ArrayList<Marker>();
+        var expected=Map.of("chest","minecraft:chest","addition","minecraft:diamond_block",
+                "replaced","minecraft:emerald_block","deleted","minecraft:air");
+        var seenKinds=new java.util.HashSet<String>();
+        var seenPositions=new java.util.HashSet<BlockPos>();seenPositions.add(SENTINEL);
+        for(String line:Files.readAllLines(Path.of("migration-protected.tsv"))){
+            var p=line.split("\t",7);
+            require(p.length==7,"manifesto de sentinelas inválido");
+            var pos=new BlockPos(Integer.parseInt(p[1]),Integer.parseInt(p[2]),Integer.parseInt(p[3]));
+            require(p[5].equals(expected.get(p[0]))&&seenKinds.add(p[0])&&seenPositions.add(pos),"sentinela inválida/duplicada");
+            require(!id(p[4]).equals(p[5])&&!id(p[6]).equals(p[5]),"sentinela não distingue perda");
+            if("addition".equals(p[0]))require(id(p[4]).equals("minecraft:air"),"adição não é ar antigo");
+            if("replaced".equals(p[0])||"deleted".equals(p[0]))
+                require(!id(p[4]).equals("minecraft:air")&&!id(p[6]).equals("minecraft:air"),"edição não substitui sólido");
+            markers.add(new Marker(p[0],pos,p[4],p[5],p[6]));
+        }
+        require(seenKinds.equals(expected.keySet()),"manifesto de sentinelas incompleto");
+        return markers;
+    }
+    private static ItemStack chestStack(int slot){
+        return switch(slot){
+            case 0 -> new ItemStack(Items.DIAMOND,7);
+            case 13 -> new ItemStack(Items.GOLD_INGOT,11);
+            case 26 -> new ItemStack(Items.REDSTONE,64);
+            default -> ItemStack.EMPTY;
+        };
+    }
+    // Todas as origens exercitam baú, adição, substituição e remoção deliberadas.
+    // Na v38 (apenas aditiva), as duas últimas estão fora do delta.
+    private static void seedProtected(net.minecraft.server.level.ServerLevel level,List<Cell> before,List<Marker> markers)throws Exception{
         var kept=new HashMap<BlockPos,String>();
-        for(Cell c:before){
-            if(level.getBlockEntity(c.pos())!=null) {kept.put(c.pos(),c.state());continue;}
-            if(oldSolid==null && !id(c.state()).equals("minecraft:air"))oldSolid=c.pos();
-            if(oldAir==null && id(c.state()).equals("minecraft:air"))oldAir=c.pos();
-        }
-        // Uma migração apenas aditiva ainda precisa provar proteção de baú e bloco.
-        if(oldSolid==null && oldAir!=null){
-            for(Cell c:before){
-                if(!c.pos().equals(oldAir)&&!kept.containsKey(c.pos())){
-                    oldSolid=c.pos();
-                    break;
-                }
+        for(Cell c:before)if(level.getBlockEntity(c.pos())!=null)kept.put(c.pos(),c.state());
+        for(Marker marker:markers){
+            require(level.getBlockEntity(marker.pos())==null,"sentinela sobre entidade de bloco existente");
+            require(level.getBlockState(marker.pos()).equals(HubManager.parse(marker.before())),"base divergente na sentinela "+marker.kind());
+            level.setBlock(marker.pos(),HubManager.parse(marker.state()),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            if(marker.kind().equals("chest")){
+                require(level.getBlockEntity(marker.pos()) instanceof Container,"baú de teste ausente");
+                var chest=(Container)level.getBlockEntity(marker.pos());
+                require(chest.getContainerSize()==27,"baú com tamanho inesperado");
+                for(int slot=0;slot<27;slot++)chest.setItem(slot,chestStack(slot));
+                chest.setChanged();
             }
-        }
-        require(oldSolid!=null&&oldAir!=null,"faltam posições dentro da reconstrução");
-        level.setBlock(oldSolid,Blocks.CHEST.defaultBlockState(),Block.UPDATE_CLIENTS);
-        var chest=(Container)level.getBlockEntity(oldSolid);
-        require(chest!=null,"baú de teste ausente");
-        chest.setItem(0,new ItemStack(Items.DIAMOND,7));
-        chest.setChanged();
-        level.setBlock(oldAir,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
-        kept.put(oldSolid,"minecraft:chest");kept.put(oldAir,"minecraft:diamond_block");
-        if(testEdits){
-            var desired=new HashMap<BlockPos,String>();
-            for(Cell c:after)desired.put(c.pos(),id(c.state()));
-            BlockPos placed=null,deleted=null;
-            for(Cell c:before){
-                if(kept.containsKey(c.pos())||id(c.state()).equals("minecraft:air"))continue;
-                if(placed==null&&!id(c.state()).equals("minecraft:emerald_block")
-                        &&!"minecraft:emerald_block".equals(desired.get(c.pos()))){
-                    placed=c.pos();
-                }else if(deleted==null&&!"minecraft:air".equals(desired.get(c.pos()))){
-                    deleted=c.pos();
-                }
-                if(placed!=null&&deleted!=null)break;
-            }
-            require(placed!=null&&deleted!=null,"faltam células para testar alterações em blocos antigos");
-            level.setBlock(placed,Blocks.EMERALD_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
-            level.setBlock(deleted,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
-            kept.put(placed,"minecraft:emerald_block");
-            kept.put(deleted,"minecraft:air");
+            kept.put(marker.pos(),marker.state());
         }
         StringBuilder out=new StringBuilder();
         kept.forEach((p,state)->out.append(p.getX()).append('\t').append(p.getY()).append('\t').append(p.getZ()).append('\t').append(state).append('\n'));
         Files.writeString(Path.of("migration-kept.tsv"),out);
-        Files.writeString(Path.of("migration-chest.tsv"),oldSolid.getX()+"\t"+oldSolid.getY()+"\t"+oldSolid.getZ()+"\tminecraft:chest\n");
     }
-    static void checkChest(net.minecraft.server.level.ServerLevel level)throws Exception{
-        var marker=read("migration-chest.tsv").getFirst().pos();
-        require(level.getBlockEntity(marker) instanceof Container c && c.getItem(0).is(Items.DIAMOND) && c.getItem(0).getCount()==7,"conteúdo do baú foi alterado");
+    private static void checkProtected(net.minecraft.server.level.ServerLevel level,List<Marker> markers){
+        require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela externa alterada");
+        // Não iterar apenas as células do delta: as marcas fora dele também devem persistir.
+        for(Marker marker:markers){
+            var state=level.getBlockState(marker.pos());
+            require(state.equals(HubManager.parse(marker.state())),"sentinela "+marker.kind()+" alterada em "+marker.pos());
+            if(marker.kind().equals("chest")){
+                require(level.getBlockEntity(marker.pos()) instanceof Container,"entidade do baú perdido");
+                var chest=(Container)level.getBlockEntity(marker.pos());
+                require(chest.getContainerSize()==27,"tamanho do baú alterado");
+                for(int slot=0;slot<27;slot++){
+                    var actual=chest.getItem(slot);var expected=chestStack(slot);
+                    require(expected.isEmpty()?actual.isEmpty():actual.is(expected.getItem())&&actual.getCount()==expected.getCount(),
+                            "baú divergente no slot "+slot);
+                }
+            }
+        }
     }
     /** Valida IDs e propriedades das oito salas no registro vivo, sem escrever na dimensão. */
     private static void checkMineStates(){
@@ -236,6 +250,7 @@ public final class MigrationSmoke {
             require(previous>=29&&previous<HubLayout.VERSION,"versão de teste inválida");
             require(Integer.toString(previous).equals(System.getenv("MINEFLUX_MIGRATION_BASE")),
                     "fixture não corresponde ao diretório de teste");
+            var markers=protectedMarkers();
             if("seed".equals(PHASE)){
                 require(data.version()==0&&data.generation()==0,"save não está vazio");
                 var baseline=read("migration-baseline.tsv");
@@ -244,12 +259,11 @@ public final class MigrationSmoke {
                 data.markBuilt(previous);
                 level.setBlock(SENTINEL,Blocks.DIAMOND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS);
                 checkCells(level,read("migration-before-check.tsv"),List.of());
-                seedProtected(level,read("migration-before-check.tsv"),
-                        previous==34?read("migration-after-check.tsv"):List.of(),previous==34);
-                checkChest(level);
+                seedProtected(level,read("migration-before-check.tsv"),markers);
+                checkProtected(level,markers);
             }else if("verify".equals(PHASE)){
                 require(data.version()==previous&&data.generation()==1,"save v"+previous+" não persistiu");
-                require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela anterior ausente");
+                checkProtected(level,markers);
                 checkCells(level,read("migration-before-check.tsv"),read("migration-kept.tsv"));
                 net.minecraft.world.entity.Display.ItemDisplay stale=null, unrelated=null;
                 if(previous==34){
@@ -274,18 +288,18 @@ public final class MigrationSmoke {
                 }
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"migração não atualizou versão/geração");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
-                checkChest(level);
-                require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"alteração fora da geometria");
+                checkProtected(level,markers);
             }else {
                 require(data.version()==HubLayout.VERSION&&data.generation()==2,"versão migrada não persistiu");
                 checkCells(level,read("migration-after-check.tsv"),read("migration-kept.tsv"));
-                checkChest(level);
-                require(level.getBlockState(SENTINEL).is(Blocks.DIAMOND_BLOCK),"sentinela não persistiu");
-                HubManager.ensureBuilt(server);
-                require(data.generation()==2,"reabertura reconstruiu mapa atual");
+                checkProtected(level,markers);
+                require(HubManager.ensureBuilt(server)==level,"reabertura recusou mapa migrado");
+                require(data.version()==HubLayout.VERSION&&data.generation()==2,"reabertura reconstruiu mapa atual");
+                checkProtected(level,markers);
             }
             require(server.saveEverything(false,true,true),"servidor não salvou");
             Files.writeString(Path.of("migration-"+PHASE+".ok"),"OK "+PHASE+" layout="+data.version()+" generation="+data.generation()+"\n");
+            System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MIGRATION_PROTECTED_OK v"+previous+" "+PHASE);
             System.getLogger("MineFlux").log(System.Logger.Level.INFO,"MINEFLUX_MIGRATION_OK "+PHASE);
             server.halt(false);
         }catch(Exception ex){throw new IllegalStateException("Falha no teste isolado de migração "+PHASE,ex);}

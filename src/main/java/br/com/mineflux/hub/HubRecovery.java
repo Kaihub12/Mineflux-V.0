@@ -1,9 +1,9 @@
 package br.com.mineflux.hub;
 
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.HubStorageProtection;
 import java.io.IOException;
-import java.nio.file.*;
-import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +25,7 @@ final class HubRecovery {
         if(v==0 && data.generation()==0){
             try {
                 Path dir=DimensionType.getStorageFolder(HubManager.HUB,level.getServer().getWorldPath(LevelResource.ROOT));
-                if(virginStorage(dir) && !liveContent(level)) return true;
+                if(HubStorageProtection.virginStorage(dir) && !liveContent(level)) return true;
             } catch(IOException|SecurityException ignored){ /* unknown is not new */ }
         }
         String reason=v==0?"missing/unknown layout metadata":"unsupported layout "+v;
@@ -43,28 +43,6 @@ final class HubRecovery {
             for(var section:chunk.getSections()) if(!section.hasOnlyAir()) return true;
         }
         return false;
-    }
-    static boolean virginStorage(Path dir) throws IOException {
-        // NOFOLLOW and readAttributes distinguish missing from unreadable; never treat an I/O error as empty.
-        if(!directoryOrAbsent(dir) || !directoryOrAbsent(dir.resolve("data")))return false;
-        // A zero-valued/malformed state file is not evidence of a new map.
-        if(exists(dir.resolve("data").resolve("mineflux_hub.dat")))return false;
-        for(String sub:new String[]{"region","entities","poi"}){
-            Path d=dir.resolve(sub);
-            if(!directoryOrAbsent(d))return false;
-            try(var files=Files.newDirectoryStream(d)){ if(files.iterator().hasNext())return false; }
-            catch(NoSuchFileException missing){ /* genuinely absent */ }
-            catch(DirectoryIteratorException e){throw e.getCause();}
-        }
-        return true;
-    }
-    private static boolean directoryOrAbsent(Path p)throws IOException{
-        try{return Files.readAttributes(p,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS).isDirectory();}
-        catch(NoSuchFileException absent){return true;}
-    }
-    private static boolean exists(Path p)throws IOException{
-        try{Files.readAttributes(p,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);return true;}
-        catch(NoSuchFileException absent){return false;}
     }
     private HubRecovery(){}
 }

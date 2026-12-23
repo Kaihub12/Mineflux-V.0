@@ -21,10 +21,17 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        npcRepairServer {
+            server()
+            gameDirectory = project.file("build/npc-repair-smoke")
+            programArgument '--nogui'
+            systemProperty 'mineflux.npcRepairSmoke', 'true'
+            jvmArgument '-Xmx2G'
+        }
         hubRecoveryServer {
             server()
             def c = providers.environmentVariable('MINEFLUX_HUB_RECOVERY_CASE').orElse('fresh').get()
-            if (!(c in ['fresh','legacy','unknown','known','malformed'])) throw new GradleException("Invalid recovery fixture.")
+            if (!(c in ['fresh','legacy','unknown','known','malformed','zero'])) throw new GradleException("Invalid recovery fixture.")
             gameDirectory = project.file("build/hub-recovery-${c}")
             programArgument '--nogui'
             systemProperty 'mineflux.hubRecoverySmoke', 'true'

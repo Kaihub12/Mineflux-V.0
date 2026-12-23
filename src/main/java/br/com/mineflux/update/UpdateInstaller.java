@@ -53,7 +53,9 @@ public final class UpdateInstaller {
         return current;
     }
 
-    private static String installedVersion(Path current, String oldHash) throws IOException {
+    // Shared with the retention guard to recognize a structurally valid MineFlux backup.
+    // A digest computed from a backup is not evidence of its original provenance.
+    static String installedVersion(Path current, String oldHash) throws IOException {
         long size = Files.size(file(current)); require(size > 0 && size <= UpdateArtifact.MAX_BYTES);
         String version;
         try (ZipFile jar = new ZipFile(current.toFile())) {

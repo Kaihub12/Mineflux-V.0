@@ -1,6 +1,23 @@
+## Candidata 0.48.1 — Onda de pendências P0–P3 (23/12/2026)
+
+- P0: fixtures de migração 29–38 agora abrangem sentinelas de adição, substituição, remoção e 27 posições do baú; recuperação cobre metadado explicitamente zerado, arquivos e links, e reabertura.
+- P1: teste de cancelamento bilateral e resgate de duas mochilas; poda não conta JAR de backup truncado como reserva e consulta release antes da limpeza.
+- P2: NPC de progressão persistido é reconciliado na posição nominal somente se identidade e destino forem seguros; não reescreve o terreno.
+- P2/P3: direção da mina sem minimapa, instruções de Veia sem duplicação, revelação estática para movimento reduzido, menu Desempenho sem sobreposição na geometria testada e guia com tecla remapeada.
+- Resultados e limites em docs/REVISAO_PENDENCIAS.md; candidata sujeita aos gates de CI; não é versão estável.
+
 ## Candidata 0.48.0 — Operação Diagnóstico Total (22/12/2026)
 
-- Seis auditorias e revisão cruzada: Nexus, minas, progressão, arte/UX, engenharia e inspeção independente. Reproduzidos dois caminhos de perda de blocos, saída física inacessível na mochila cheia e rank zero indevidamente contado.
+- T-01 reclassificado como não reproduzido: o construtor de `ProgressionData` já remove ranks inválidos dos nós conhecidos; nenhum consumidor alcançável identificado contou rank zero.
+- T-04: descoberta secreta exige agachamento e posição deliberada; raio reduzido de 3 para 1 bloco. Sem playtest, não ampliar para raio 2.
+- Migração do Nexus v29–38 e bloqueio de reconstrução com metadados ausentes já constam no código da base. Migração e recuperação nesta rodada: **NÃO EXECUTADO: depende de runtime NeoForge**. Preservação de blocos e baús na candidata ainda não foi confirmada.
+- Resgate de mochila cheio não depende mais de estado de poder cósmico.
+- NPC de progressão separado do ponto de chegada da Evolução.
+- Descoberta de recompensas secretas exige agachar dentro da área exata; o valor de 5.000 FC da descoberta existente foi preservado.
+- Convites de dupla são cancelados quando o participante sai ou fica indisponível.
+- Atualizador poda transações antigas concluídas, sem criar lock quando não houver candidato; preserva pendências e pelo menos três backups de sucessos conhecidos quando disponíveis.
+
+- Seis auditorias e revisão cruzada: Nexus, minas, progressão, arte/UX, engenharia e inspeção independente. Reproduzidos dois caminhos de perda de blocos e saída física inacessível na mochila cheia; a hipótese de rank zero foi posteriormente reclassificada como não reproduzida.
 - Corrigir os P0/P1 antes de promover a candidata; conservar metadados e dados válidos, manter grandes alterações de mapa somente como propostas. Mover a distribuição do JAR de CI para depois dos testes de migração e recuperação. [Relatório](docs/DIAGNOSTICO_TOTAL.md).
 - Capturas do cliente, validação do atualizador no launcher e multiplayer real ainda pendentes. O roadmap Legado do Infinito não foi descartado.
 

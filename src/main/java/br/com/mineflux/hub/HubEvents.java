@@ -157,18 +157,14 @@ public final class HubEvents {
         if(player.tickCount%10!=0)return;
         int[][] sites=HubLayout.secretSites();long[] rewards={2500,5000,7500,15000};
         int x=player.getBlockX(),z=player.getBlockZ();
-        for(int i=0;i<sites.length;i++){
-            int dx=x-sites[i][0],dz=z-sites[i][2];
-            if(Math.abs(player.getY()-sites[i][1])>2)continue;
-            if(dx*dx+dz*dz>9)continue;
-            if(HiddenNexusData.get(player.serverLevel()).claim(player.getUUID(),i)){
-                Profile profile=Profile.of(player);
-                Profile.save(player,profile.withCoins(Economy.saturatedAdd(profile.coins(),rewards[i])));
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.mineflux.secret_discovered",Economy.abbreviated(rewards[i])),true);
-                player.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,.65F,1.55F);
-                player.serverLevel().sendParticles(player,ParticleTypes.END_ROD,false,x+.5,player.getY()+1,z+.5,18,.6,.8,.6,.03);
-            }
-            return;
+        int i=br.com.mineflux.core.HiddenNexusDiscovery.find(x,player.getBlockY(),z,player.isShiftKeyDown(),sites);
+        if(i<0)return;
+        if(HiddenNexusData.get(player.serverLevel()).claim(player.getUUID(),i)){
+            Profile profile=Profile.of(player);
+            Profile.save(player,profile.withCoins(Economy.saturatedAdd(profile.coins(),rewards[i])));
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.mineflux.secret_discovered",Economy.abbreviated(rewards[i])),true);
+            player.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,.65F,1.55F);
+            player.serverLevel().sendParticles(player,ParticleTypes.END_ROD,false,x+.5,player.getY()+1,z+.5,18,.6,.8,.6,.03);
         }
     }
 

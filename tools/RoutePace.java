@@ -39,8 +39,9 @@ public final class RoutePace {
                 if(n==500)throw new AssertionError("Rota incompleta");
             }
         }
-        System.out.printf(Locale.ROOT,"%s %s N%d B%d %.2f %.2f %.2f %.2f %.1f%% %.2f %.2f%n",mine,gear,level,tier,
-            blocks/minutes,accepted/minutes,items/minutes,xp/minutes,full*100./count,mastery/(double)runs,need>0?time/60000./runs:Double.NaN);
+        String portalMinutes=need==0?"N/A":String.format(Locale.ROOT,"%.2f",time/60000./runs);
+        System.out.printf(Locale.ROOT,"%s %s N%d B%d %.2f %.2f %.2f %.2f %.1f%% %.2f %s%n",mine,gear,level,tier,
+            blocks/minutes,accepted/minutes,items/minutes,xp/minutes,full*100./count,mastery/(double)runs,portalMinutes);
     }
     public static void main(String[] args)throws Exception {
         int count=Integer.parseInt(args[0]);

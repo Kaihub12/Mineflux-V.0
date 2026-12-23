@@ -135,7 +135,8 @@ final class GuideScreen extends Screen {
                         &&!next.equals(displayedGalleryAdvice.suggested()))))content.add(nextStatus(next));
             }
             content.addAll(List.of(Component.empty(),
-                    Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey()),
+                    Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey(),
+                            minecraft.options.keyUse.getTranslatedKeyMessage()),
                     Component.empty(), Component.translatable("guide.mineflux.step_portal", ClientSetup.menuKey()),
                     Component.empty(), Component.translatable("guide.mineflux.step_mine", ClientSetup.roundKey()),
                     Component.empty(), Component.translatable("guide.mineflux.step_sell", ClientSetup.roundKey()),

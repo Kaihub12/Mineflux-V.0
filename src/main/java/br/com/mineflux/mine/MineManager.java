@@ -27,6 +27,7 @@ import br.com.mineflux.core.MineAccessPlan;
 import br.com.mineflux.core.MineAdmission;
 import br.com.mineflux.core.MineLayout.Mine;
 import br.com.mineflux.core.MiningRound;
+import br.com.mineflux.core.RimRescue;
 import br.com.mineflux.core.ProgressionCatalog.Effect;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.net.ProgressionService;
@@ -499,12 +500,17 @@ public final class MineManager {
     static Component fullBagNotice(ServerPlayer player) {
         var chamber = chamber(player);
         if(chamber!=null){
-            var r=Profile.of(player).round();var p=player.blockPosition();
-            if(br.com.mineflux.core.RimRescue.eligible(r,r.id(),r.secondsLeft(System.currentTimeMillis()),
-                    p.getX()-chamber.x(),p.getY(),p.getZ()))
+            var r=Profile.of(player).round();
+            if(RimRescue.canReturn(r,r.id(),r.secondsLeft(System.currentTimeMillis()),
+                    rescueSite(chamber,player,player.blockPosition())))
                 return Component.translatable("round.mineflux.rim.hint",Component.keybind("key.mineflux.hub"));
         }
         return fullBagNotice(chamber == null || chamber.vein() == null ? null : chamber.vein().phase());
+    }
+
+    private static RimRescue.Site rescueSite(Chamber chamber,ServerPlayer player,BlockPos feet) {
+        return new RimRescue.Site(chamber.mine().ordinal(),chamber.contains(player),
+                feet.getX()-chamber.x(),feet.getY(),feet.getZ());
     }
 
     /** Ação explícita, validada a partir do jogador do pacote. Não encerra, coleta, paga ou escava. */
@@ -512,16 +518,11 @@ public final class MineManager {
         if(!inMines(player) || !player.isAlive() || player.isRemoved() || player.isCreative()
                 || player.isSpectator() || player.isPassenger())return;
         var room=chamber(player);
-        if(room==null || !room.contains(player))return;
+        if(room==null)return;
         var round=Profile.of(player).round();
         var feet=player.blockPosition();
-        if(round.mine()!=room.mine().ordinal()
-                || !br.com.mineflux.core.RimRescue.eligible(round,requestedRound,round.secondsLeft(System.currentTimeMillis()),feet.getX()-room.x(),
-                        feet.getY(),feet.getZ()))return;
-        if(room.powers().cosmic.blocked(System.currentTimeMillis())){
-            player.displayClientMessage(Component.translatable("round.mineflux.rim.wait"),true);
-            return;
-        }
+        if(!RimRescue.canReturn(round,requestedRound,round.secondsLeft(System.currentTimeMillis()),
+                rescueSite(room,player,feet)))return;
         var level=player.serverLevel();
         int y=MineLayout.FLOOR+1;
         var land=br.com.mineflux.core.RimRescue.landing(feet.getZ(),(dx,z)->{

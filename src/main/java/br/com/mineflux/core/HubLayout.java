@@ -15,7 +15,7 @@ public final class HubLayout {
         ENGINEER(new Point(-82,FLOOR+2,-2,-90f)),
         CURATOR(ArcanaPavilion.CURATOR),
         OPERATOR(new Point(88,FLOOR+1,0,90f)),
-        PROGRESSION(new Point(61,FLOOR+1,-63,0f));
+        PROGRESSION(new Point(65,FLOOR+1,-61,0f));
         public final Point pos; Role(Point p){pos=p;}
         public static Role byId(int id){return id>=0&&id<values().length?values()[id]:GUIDE;}
     }

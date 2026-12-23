@@ -5,6 +5,7 @@ import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.NexusSnapshots;
+import br.com.mineflux.core.ProgressionNpcRepair;
 import br.com.mineflux.entity.HubNpc;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
@@ -136,6 +137,10 @@ public final class HubManager {
         for(var a:NexusMaintenance.ANCHORS){
             double dx=player.getX()-a.x(),dz=player.getZ()-a.z();
             if(dx*dx+dz*dz>32*32||!level.hasChunkAt(new BlockPos(a.x(),a.y(),a.z())))continue;
+            if(a.kind()==NexusMaintenance.Kind.NPC && a.index()==HubLayout.Role.PROGRESSION.ordinal()){
+                reconcileProgressionNpc(level,a,data.generation());
+                continue;
+            }
             Entity existing=level.getEntity(a.uuid(data.generation()));
             if(existing!=null&&!existing.isRemoved()&&validManaged(level,existing))continue;
             if(existing!=null)existing.discard();
@@ -146,6 +151,76 @@ public final class HubManager {
             e.addTag(a.tag());e.setUUID(a.uuid(data.generation()));
             level.addFreshEntity(e);
         }
+    }
+
+    /** Repairs this persisted NPC in place; never invalidates its current UUID or generation. */
+    private static void reconcileProgressionNpc(ServerLevel level,NexusMaintenance.Anchor anchor,int generation) {
+        var point=HubLayout.Role.PROGRESSION.pos;
+        var target=new BlockPos(point.x(),point.y(),point.z());
+        var legacy=ProgressionNpcRepair.LEGACY;
+        var old=new BlockPos(legacy.x(),legacy.y(),legacy.z());
+        boolean targetReady=readyNpcChunk(level,target);
+        if(!targetReady)return;
+        boolean legacyReady=readyNpcChunk(level,old);
+        var uuid=anchor.uuid(generation);
+        Entity found=level.getEntity(uuid);
+        HubNpc npc=found instanceof HubNpc n?n:null;
+        if(found==null && legacyReady) {
+            npc=ModContent.HUB_NPC.get().create(level);
+            if(npc==null)return;
+        }
+        var candidate=npc;
+        boolean identity=found!=null && npc!=null && npc.isAlive() && !npc.isRemoved()
+                && validManaged(level,npc) && npc.belongsToGeneration(generation);
+        var action=ProgressionNpcRepair.decide(targetReady,legacyReady,found!=null,identity,
+                identity && ProgressionNpcRepair.atAnchor(point,npc.getX(),npc.getY(),npc.getZ()),
+                ()->candidate!=null && !candidate.isPassenger() && !candidate.isVehicle()
+                    && safeNpcDestination(level,candidate,target));
+        switch(action){
+            case MOVE -> {
+                candidate.moveTo(point.x()+.5,point.y(),point.z()+.5,point.yaw(),0);
+                candidate.setYBodyRot(point.yaw());
+                candidate.setYHeadRot(point.yaw());
+                candidate.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                candidate.resetFallDistance();
+            }
+            case SPAWN -> {
+                // The entity lookup is still on the server thread and neither known source is pending.
+                candidate.configure(HubLayout.Role.PROGRESSION,generation);
+                candidate.addTag(anchor.tag());
+                candidate.setUUID(uuid);
+                level.addFreshEntity(candidate);
+            }
+            default -> { /* Unsafe, occupied, unloaded or wrong identity: leave everything intact. */ }
+        }
+    }
+
+    private static boolean readyNpcChunk(ServerLevel level,BlockPos pos) {
+        long key=net.minecraft.world.level.ChunkPos.asLong(pos.getX()>>4,pos.getZ()>>4);
+        return level.hasChunkAt(pos) && level.isPositionEntityTicking(pos) && level.areEntitiesLoaded(key);
+    }
+
+    /** Only inspect loaded, generated positions; do not evict players, blocks or other NPCs. */
+    private static boolean safeNpcDestination(ServerLevel level,HubNpc npc,BlockPos feet) {
+        var floorPos=feet.below();
+        var head=feet.above();
+        if(!level.isInWorldBounds(floorPos)||!level.isInWorldBounds(head))return false;
+        var floor=level.getBlockState(floorPos);
+        if(!floor.isFaceSturdy(level,floorPos,Direction.UP) || !floor.getFluidState().isEmpty()
+                || floor.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                || floor.is(net.minecraft.world.level.block.Blocks.CACTUS)
+                || floor.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
+                || floor.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE))return false;
+        var lower=level.getBlockState(feet);var upper=level.getBlockState(head);
+        if(!lower.isAir()||!upper.isAir()||!lower.getFluidState().isEmpty()||!upper.getFluidState().isEmpty())return false;
+        var body=npc.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(feet.getBottomCenter());
+        if(body.minX<feet.getX() || body.maxX>feet.getX()+1 || body.minZ<feet.getZ()
+                || body.maxZ>feet.getZ()+1 || body.maxY>feet.getY()+2)return false;
+        var border=level.getWorldBorder();
+        if(body.minX<border.getMinX() || body.maxX>border.getMaxX() || body.minZ<border.getMinZ()
+                || body.maxZ>border.getMaxZ() || body.maxY>level.getMaxBuildHeight() || !level.noCollision(npc,body))return false;
+        return level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,body,
+                e->e!=npc && e.isAlive() && !e.isSpectator()).isEmpty();
     }
 
     private static Entity createAnchor(ServerLevel level,NexusMaintenance.Anchor a,int generation){
