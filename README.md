@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.49.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.49.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0)
+[![Download MineFlux 0.50.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.50.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0)
 
-[0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -35,11 +35,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.49.0**, vá até **Assets** e baixe `mineflux-0.49.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.50.0**, vá até **Assets** e baixe `mineflux-0.50.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A **0.49.0** é a candidata mais recente, publicada após CI completa no commit `6f3483f`. O JAR, as seis técnicas em servidor dedicado com atores sintéticos, migrações e NPCs passaram. Os testes gráficos, com duas contas humanas e com o launcher Windows ainda estão pendentes. Instale manualmente: o atualizador ignora candidatas. Use uma cópia de seu mundo; protocolo 35 exige mesma versão no cliente e servidor. A 0.48.1 continua disponível.
+> A **0.50.0** é a candidata mais recente, publicada após CI completa no commit `a347b49`. JAR e SHA-256 conferidos, seis técnicas e quatro sinergias em servidor dedicado com atores sintéticos, migrações e NPCs passaram. Testes gráficos, duas contas humanas e launcher Windows ainda estão pendentes. Instale manualmente: o atualizador ignora candidatas. Use uma cópia de seu mundo; protocolo 36 exige a mesma versão no cliente e servidor. A 0.49.0 e a 0.48.1 continuam disponíveis.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
@@ -47,7 +47,7 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
-**0.50.0 — Sinergias do Infinito:** candidata em validação; Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo. [Mecânicas, limites e matriz das 35 combinações](docs/SINERGIAS_050.md). Não é um download publicado.
+**0.50.0 — Sinergias do Infinito:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0); Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo. [Mecânicas, limites e matriz das 35 combinações](docs/SINERGIAS_050.md).
 
 **0.49.0 — Domínio das Seis Joias + R1/R2:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0); seis técnicas especializadas, jornada/HUD e oito frentes de lavra. A reconstrução estrutural v41 do Nexus é exclusiva de mundos comprovadamente novos; saves conhecidos recebem ajustes conservadores v40. [Escopo e critérios](docs/ENTREGA_CONJUNTA_049.md).
 
