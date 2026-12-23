@@ -1,3 +1,64 @@
+<div align="center">
+
+# M I N E F L U X
+
+**MINERE · EVOLUA · TRANSCENDA**
+
+Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
+
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-26A69A?style=for-the-badge)
+![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
+
+[![Download](https://img.shields.io/badge/BAIXAR-JAR%200.34.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)
+
+[Releases](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+
+</div>
+
+---
+
+## O universo MineFlux
+
+Explore o Nexus, embarque em expedições, extraia recursos e transforme cada rodada em novas possibilidades.
+
+**Minerar → Extrair → Vender → Evoluir → Desbloquear**
+
+| Exploração | Progressão |
+| :--- | :--- |
+| **8 minas** — Ferro, Cristal, Magma, Glacial, Radioativa, Abissal, Cósmica e Fluxo | **6 ferramentas** evolutivas, módulos e melhorias |
+| **Nexus Flux** — oficinas, mercado, portais e estações | **22 Arcanos Maiores** — cartas, poderes e sinergias |
+| **Expedições** — coleta, risco e retorno ao Nexus | **5 caminhos de talentos** — personalize sua evolução |
+
+## Comece a jogar
+
+1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
+2. Baixe o JAR público pelo botão acima e coloque-o na pasta `mods`.
+3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
+
+> [!IMPORTANT]
+> O download público indicado é a versão **0.34.0**. A versão **0.48.0** está em desenvolvimento e validação; não é uma release estável. Faça backup antes de testar candidatas. Em multiplayer, use a mesma versão no cliente e servidor.
+
+## Em desenvolvimento
+
+**0.48.0 — Renascimento da Manopla:** refinamento visual, Joias, gestos, atualizador e correções de apresentação. A Operação Diagnóstico Total identificou pendências de migração, progressão e level design que ainda precisam de validação.
+
+[Diagnóstico completo](docs/DIAGNOSTICO_TOTAL.md) · [Estado do projeto](PROJECT_STATE.md) · [Legado do Infinito](docs/LEGADO_DO_INFINITO.md)
+
+## Central do projeto
+
+| Jogadores | Desenvolvimento |
+| :--- | :--- |
+| [Guia do Nexus](docs/GUIA_DO_NEXUS.md) | [Arquitetura](ARCHITECTURE.md) |
+| [Guia de Ascensão](docs/ASCENSAO.md) | [Game Design](GAME_DESIGN.md) |
+| [Ressonância](docs/RESSONANCIA.md) | [Roadmap](ROADMAP.md) |
+| [Convites e multiplayer](docs/CONVITES.md) | [Próximas tarefas](NEXT_TASK.md) |
+
+---
+
+<details>
+<summary><strong>Histórico completo, documentação técnica e instruções de desenvolvimento</strong></summary>
+
 ## Operação Diagnóstico Total — candidata, não publicação estável
 
 A auditoria de seis especialistas e revisão independente identificou dois cenários reproduzíveis de perda de blocos na migração do Nexus, duas falhas de progressão/extração, rotas conflitantes e geometria repetida nas oito minas. Consulte [o diagnóstico e as próximas fases](docs/DIAGNOSTICO_TOTAL.md). O mapa amplo continua em proposta, sem integração antes da avaliação. Não use a candidata para migrar saves importantes sem cópia. A expansão 0.49–0.55 permanece planejada; estabilidade do 0.48 é o gate obrigatório.
@@ -587,3 +648,6 @@ No Linux/macOS, use `./gradlew` com os mesmos argumentos. Após um build bem-suc
 - [Design do jogo](GAME_DESIGN.md) e [design da economia](ECONOMY_DESIGN.md)
 - [Plano de implementação](IMPLEMENTATION_PLAN.md) e [roadmap](ROADMAP.md)
 - [Próxima tarefa](NEXT_TASK.md), [estado do projeto](PROJECT_STATE.md) e [histórico de versões](CHANGELOG.md)
+
+
+</details>
