@@ -24,6 +24,11 @@ public final class GemMasterySmoke {
     // This tests destination selection, NOT client acknowledgement or LAN movement.
     private static final class Probe extends FakePlayer {
         BlockPos requested;
+        String lastMessage="";
+        @Override public void displayClientMessage(net.minecraft.network.chat.Component message,boolean actionBar){
+            lastMessage=message.getString();
+            System.out.println("GEM_MASTERY_NOTICE "+lastMessage);
+        }
         Probe(net.minecraft.server.level.ServerLevel level,GameProfile profile){super(level,profile);}
         @Override public void teleportTo(net.minecraft.server.level.ServerLevel level,double x,double y,double z,float yaw,float pitch){
             if(level!=serverLevel())throw new IllegalStateException("fixture attempted cross-dimensional move");
@@ -44,12 +49,16 @@ public final class GemMasterySmoke {
     }
     private static void aim(ServerPlayer p,Vec3 to){
         var d=to.subtract(p.getEyePosition());
-        p.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+        float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));
+        p.setYRot(yaw);
+        // A real client/server tick synchronizes its head. FakePlayer.tick() is a no-op.
+        p.setYHeadRot(yaw);
         p.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
     }
     private static void send(ServerPlayer p,int action,String round){
         p.tickCount+=4;
         InfinityService.handle(p,new InfinityNet.Request(action,round));
+        if(p instanceof Probe probe)System.out.println("GEM_MASTERY_ACTION "+action+" mask="+data(p).getInt("mask")+" used="+data(p).getInt("used")+" pos="+p.blockPosition()+" requested="+probe.requested+" last="+probe.lastMessage);
     }
     private static void select(ServerPlayer p,int gem){
         // Orthogonal test cases use the same synthetic save; reset CD between cases, never between replay checks.
@@ -95,6 +104,14 @@ public final class GemMasterySmoke {
             long ends=r.endsAt(),coins=Profile.of(p).coins();
             int capacity=r.capacity();var bag=Profile.of(p).round().resources();
             select(p,SPACE);pose(p,start);p.requested=null;aim(p,second.below().getCenter().add(0,.499,0));
+            var castHit=p.pick(GemMastery.stepRange(2),1,false);
+            System.out.println("GEM_MASTERY_SPACE_PROBE expected="+second+" pos="+p.blockPosition()+" eye="+p.getEyePosition()+" look="+p.getLookAngle()
+                    +" hit="+castHit.getType()+" loc="+castHit.getLocation()
+                    +" block="+(castHit instanceof net.minecraft.world.phys.BlockHitResult b?b.getBlockPos()+" face="+b.getDirection():"none")
+                    +" loaded="+l.hasChunkAt(second)+" base="+l.getBlockState(second.below())+" floor="+l.getBlockState(second.below()).isFaceSturdy(l,second.below(),net.minecraft.core.Direction.UP)
+                    +" air="+l.isEmptyBlock(second)+"/"+l.isEmptyBlock(second.above())
+                    +" noCollision="+l.noCollision(p,p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(second.getBottomCenter())));
+            check(castHit instanceof net.minecraft.world.phys.BlockHitResult floorHit && castHit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && floorHit.getBlockPos().equals(second.below()) && floorHit.getDirection()==net.minecraft.core.Direction.UP,"space fixture ray hits intended floor");
             send(p,11,id);
             check(second.equals(p.requested) && p.blockPosition().equals(second) && (d.getInt("used")&SPACE)!=0,"safe step");
             d.remove("until");send(p,7,id);
