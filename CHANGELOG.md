@@ -1,3 +1,10 @@
+## Em integração — 0.51.0: Santuário Cósmico
+
+- Distrito próprio acessado via Nexus, 21.219 blocos em geração incremental protegida; seis câmaras, 24 superfícies, altar e arena. Nenhuma sobrescrita de Nexus antigo.
+- 12 especializações legítimas, testemunho, inscrição, treino e prova por Joia; escolha exclusiva com confirmação e persistência separada. As variantes modificam as técnicas individuais, preservam as sinergias da 0.50.
+- 48 modelos, quatro fases confirmadas pelo servidor, bancada revisada e efeitos limitados para PCs modestos.
+- Novo protocolo 37. Candidata isolada, CI e JAR ainda pendentes; sem teste gráfico, FPS ou multiplayer humano.
+
 ## Em validação — 0.50.0: Sinergias do Infinito
 
 - Colapso Cósmico (Poder + Espaço): marca uma veia e rompe somente rocha comum entre extrações confirmadas.

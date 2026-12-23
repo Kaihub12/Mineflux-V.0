@@ -2,6 +2,8 @@ package br.com.mineflux.mine;
 
 import br.com.mineflux.core.*;
 import br.com.mineflux.net.InfinityNet;
+import br.com.mineflux.core.SanctuaryTrial.Style;
+import br.com.mineflux.sanctuary.SanctuaryService;
 import br.com.mineflux.net.PowerState;
 import br.com.mineflux.player.Profile;
 import java.util.*;
@@ -22,6 +24,7 @@ final class GemMasteryService {
         final String round; final int room, generation; final GemMastery.Trail trail=new GemMastery.Trail();
         final ArrayDeque<BlockPos> fracture=new ArrayDeque<>();
         int due,refine,refineEnd,soul,soulEnd;
+        boolean condensed,directedSoul;
         UUID receiver; String receiverRound="",previous="";
         Session(String round,int room,int generation){this.round=round;this.room=room;this.generation=generation;}
     }
@@ -59,15 +62,16 @@ final class GemMasteryService {
         InfinityService.impact(p,r.id(),from,gem);
         InfinityService.impact(p,r.id(),feet,gem);
     }
-    private static ArrayDeque<BlockPos> fracture(ServerPlayer p,MineManager.Chamber c,BlockHitResult hit,int rank){
+    private static ArrayDeque<BlockPos> fracture(ServerPlayer p,MineManager.Chamber c,BlockHitResult hit,int rank,Style style){
         var result=new ArrayDeque<BlockPos>();
         if(hit==null || !GearMining.eligible(p,c,hit.getBlockPos(),null))return result;
         Direction in=hit.getDirection().getOpposite();
         Direction a=in.getAxis()==Direction.Axis.Y?Direction.EAST:Direction.UP;
         Direction b=in.getAxis()==Direction.Axis.Z?Direction.EAST:Direction.SOUTH;
-        var lanes=List.of(hit.getBlockPos(),hit.getBlockPos().relative(a),
-            hit.getBlockPos().relative(a.getOpposite()),hit.getBlockPos().relative(b),hit.getBlockPos().relative(b.getOpposite()));
-        for(var cell:GemMastery.fault(rank,(lane,depth)->GearMining.eligible(p,c,lanes.get(lane).relative(in,depth),null)))
+        var center=hit.getBlockPos();
+        var lanes=new ArrayList<>(List.of(center,center.relative(a),center.relative(a.getOpposite()),center.relative(b),center.relative(b.getOpposite())));
+        if(style==Style.FRACTURE)for(int dx:new int[]{-1,1})for(int dz:new int[]{-1,1})lanes.add(center.relative(a,dx).relative(b,dz));
+        for(var cell:SanctuaryVariants.fault(style,rank,(lane,depth)->GearMining.eligible(p,c,lanes.get(lane).relative(in,depth),null)))
             result.addLast(lanes.get(cell.lane()).relative(in,cell.depth()));
         return result;
     }
@@ -88,30 +92,46 @@ final class GemMasteryService {
     static String cast(ServerPlayer p,MineManager.Chamber c,MiningRound r,int gem,int rank){
         if(!allowed(p,c,r,System.currentTimeMillis()))return "mine";
         var s=session(p,c,r,true);
+        Style style=SanctuaryService.specialization(p,gem);
         switch(gem){
             case POWER -> {
                 if(r.used()>=r.capacity())return "mastery.bag";
                 var hit=aim(p,p.blockInteractionRange());
-                var targets=fracture(p,c,hit,rank);
+                var targets=fracture(p,c,hit,rank,style);
                 if(targets.isEmpty())return "mastery.face";
                 s.fracture.clear();s.fracture.addAll(targets);
                 s.due=p.tickCount+Infinity.travelTicks(POWER);
                 PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(r.id(),targets.getFirst(),hit.getDirection(),POWER,Infinity.travelTicks(POWER)));
             }
             case SPACE -> {
-                var hit=aim(p,GemMastery.stepRange(rank));
+                int range=SanctuaryVariants.stepRange(style,rank);
+                var hit=aim(p,range);
                 if(p.isPassenger()||hit==null||hit.getDirection()!=Direction.UP)return "mastery.floor";
                 var feet=hit.getBlockPos().above();
+                if(style==Style.ROUTE&&!safe(p,c,feet)){
+                    BlockPos alternate=null;
+                    for(var dir:List.of(Direction.NORTH,Direction.SOUTH,Direction.WEST,Direction.EAST)){
+                        var trial=feet.relative(dir);
+                        if(trial.distSqr(p.blockPosition())<=1||!safe(p,c,trial)||p.getEyePosition().distanceToSqr(trial.getCenter())>range*range)continue;
+                        var clip=p.serverLevel().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(),trial.getCenter(),
+                                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+                        if(clip.getType()==HitResult.Type.MISS){alternate=trial;break;}
+                    }
+                    if(alternate==null)return "mastery.floor";feet=alternate;
+                }
                 if(feet.distSqr(p.blockPosition())<=1||!safe(p,c,feet))return "mastery.floor";
                 travel(p,r,feet,SPACE);
             }
             case REALITY -> {
                 if(r.used()>=r.capacity())return "mastery.bag";
+                s.condensed=style==Style.STRUCTURE;
                 s.refine=GemMastery.doses(rank);s.refineEnd=p.tickCount+GemMastery.duration(rank);
             }
             case SOUL -> {
                 if(r.used()>=r.capacity())return "mastery.bag";
-                var ally=receiver(p,c,System.currentTimeMillis());
+                var ally=style==Style.RESCUE?p:receiver(p,c,System.currentTimeMillis());
+                if(style==Style.CHOIR&&ally==p)return "sanctuary.ally";
+                s.directedSoul=style==Style.CHOIR;
                 var targetPowers=MineManager.chamber(ally).powers();
                 if(targetPowers.tool==ActivePower.NONE && targetPowers.card==ActivePower.NONE)return "mastery.arsenal";
                 s.receiver=ally.getUUID();s.receiverRound=Profile.of(ally).round().id();s.previous="";
@@ -120,6 +140,12 @@ final class GemMasteryService {
             }
             case TIME -> {
                 if(p.isPassenger())return "mastery.anchor";
+                if(style==Style.SUSTAIN){
+                    var slot=p.isShiftKeyDown()?ActivePowers.Slot.CARD:ActivePowers.Slot.TOOL;
+                    if(!c.powers().sustainCooldown(slot,p.serverLevel().getGameTime(),rank))return "sanctuary.cooldown";
+                    PowerState.send(p,r.id(),c.powers());
+                    InfinityService.impact(p,r.id(),p.blockPosition(),TIME);break;
+                }
                 var anchor=s.trail.recall(p.tickCount,rank,packed->{
                     var pos=BlockPos.of(packed);double dist=pos.distSqr(p.blockPosition());
                     return dist>=4 && dist<=GemMastery.MAX_RECALL_RANGE*GemMastery.MAX_RECALL_RANGE && safe(p,c,pos);
@@ -129,6 +155,10 @@ final class GemMasteryService {
             }
             case MIND -> {
                 if(r.used()>=r.capacity())return "mastery.bag";
+                if(style==Style.SENSE){
+                    if(!MindSwarm.summonSurvey(p,rank))return "mastery.seam";
+                    break;
+                }
                 var hit=aim(p,Math.min(p.blockInteractionRange(),MindFlight.RANGE));
                 if(hit==null || !GearMining.isOre(p,c,hit.getBlockPos()) || !GearMining.eligible(p,c,hit.getBlockPos(),null))return "mastery.seam";
                 var delta=hit.getBlockPos().subtract(p.blockPosition());
@@ -171,7 +201,8 @@ final class GemMasteryService {
     static Map<String,Integer> refined(ServerPlayer p,MineManager.Chamber c,MiningRound r,Map<String,Integer> afterAllBonuses,long now){
         var s=session(p,c,r,false);
         if(s==null || s.refine==0 || p.tickCount>=s.refineEnd || !allowed(p,c,r,now))return null;
-        return GemMastery.refine(afterAllBonuses,r.capacity()-r.used(),GemMastery.product(r.mine()),MiningConfig.prices());
+        return s.condensed?SanctuaryVariants.condense(afterAllBonuses,r.capacity()-r.used(),GemMastery.product(r.mine()),MiningConfig.prices()):
+                GemMastery.refine(afterAllBonuses,r.capacity()-r.used(),GemMastery.product(r.mine()),MiningConfig.prices());
     }
     static void acceptedRefinement(ServerPlayer p,MiningRound r,BlockPos ore){
         var s=SESSIONS.get(p);
@@ -189,6 +220,7 @@ final class GemMasteryService {
         if(previous.isEmpty()||previous.equals(id))return;
         var other=p.getUUID().equals(s.receiver)?p
                 :p.serverLevel().getEntity(s.receiver) instanceof ServerPlayer player?player:null;
+        if(s.directedSoul&&(other==null||other==p||!p.hasLineOfSight(other)))return;
         var mate=other==null?null:MineManager.chamber(other);
         if(mate==null || mate.x()!=s.room || p.distanceToSqr(other)>GemMastery.SOUL_RANGE*GemMastery.SOUL_RANGE)return;
         var otherRound=Profile.of(other).round();

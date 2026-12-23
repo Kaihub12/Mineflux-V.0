@@ -91,3 +91,11 @@ tasks.register('testProgressionLegacyCodec', JavaExec) {
     mainClass = 'br.com.mineflux.player.ProgressionLegacyCodecTest'
 }
 tasks.named('check') { dependsOn tasks.named('testProgressionLegacyCodec') }
+
+// Perfil persistente do Santuário: CompoundTag real, sem dependência de GPU.
+tasks.register('testSanctuaryNbt', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'SanctuaryNbtTest'
+}
+tasks.named('check') { dependsOn tasks.named('testSanctuaryNbt') }

@@ -1,0 +1,817 @@
+{
+  "rooms": {
+    "power": {
+      "entry": [
+        -25,
+        1,
+        -13
+      ],
+      "stand": [
+        -36,
+        1,
+        -13
+      ],
+      "stepsFromArrival": 98,
+      "ux": [
+        0,
+        0,
+        1
+      ],
+      "vz": [
+        -1,
+        0,
+        0
+      ],
+      "reference": [
+        8,
+        1,
+        0
+      ],
+      "landmark": [
+        -22,
+        5,
+        -7
+      ],
+      "lookout": [
+        -19,
+        1,
+        -15
+      ]
+    },
+    "space": {
+      "entry": [
+        25,
+        1,
+        -15
+      ],
+      "stand": [
+        36,
+        1,
+        -15
+      ],
+      "stepsFromArrival": 100,
+      "ux": [
+        0,
+        0,
+        -1
+      ],
+      "vz": [
+        1,
+        0,
+        0
+      ],
+      "reference": [
+        8,
+        1,
+        0
+      ],
+      "landmark": [
+        22,
+        5,
+        -20
+      ],
+      "lookout": [
+        19,
+        1,
+        -13
+      ]
+    },
+    "reality": {
+      "entry": [
+        22,
+        1,
+        11
+      ],
+      "stand": [
+        33,
+        1,
+        11
+      ],
+      "stepsFromArrival": 71,
+      "ux": [
+        0,
+        0,
+        -1
+      ],
+      "vz": [
+        1,
+        0,
+        0
+      ],
+      "reference": [
+        8,
+        1,
+        0
+      ],
+      "landmark": [
+        19,
+        4,
+        8
+      ],
+      "lookout": [
+        16,
+        1,
+        13
+      ]
+    },
+    "soul": {
+      "entry": [
+        -22,
+        1,
+        13
+      ],
+      "stand": [
+        -33,
+        1,
+        13
+      ],
+      "stepsFromArrival": 69,
+      "ux": [
+        0,
+        0,
+        1
+      ],
+      "vz": [
+        -1,
+        0,
+        0
+      ],
+      "reference": [
+        8,
+        1,
+        0
+      ],
+      "landmark": [
+        -19,
+        4,
+        16
+      ],
+      "lookout": [
+        -16,
+        1,
+        11
+      ]
+    },
+    "time": {
+      "entry": [
+        -15,
+        1,
+        29
+      ],
+      "stand": [
+        -15,
+        1,
+        40
+      ],
+      "stepsFromArrival": 50,
+      "ux": [
+        1,
+        0,
+        0
+      ],
+      "vz": [
+        0,
+        0,
+        1
+      ],
+      "reference": [
+        8,
+        1,
+        0
+      ],
+      "landmark": [
+        -9,
+        4,
+        26
+      ],
+      "lookout": [
+        -17,
+        1,
+        23
+      ]
+    },
+    "mind": {
+      "entry": [
+        16,
+        1,
+        29
+      ],
+      "stand": [
+        16,
+        1,
+        40
+      ],
+      "stepsFromArrival": 51,
+      "ux": [
+        1,
+        0,
+        0
+      ],
+      "vz": [
+        0,
+        0,
+        1
+      ],
+      "reference": [
+        8,
+        1,
+        0
+      ],
+      "landmark": [
+        21,
+        5,
+        26
+      ],
+      "lookout": [
+        14,
+        1,
+        23
+      ]
+    }
+  },
+  "crossRoomSteps": {
+    "power": {
+      "space": 74,
+      "reality": 93,
+      "soul": 55,
+      "time": 74,
+      "mind": 105
+    },
+    "space": {
+      "power": 74,
+      "reality": 49,
+      "soul": 97,
+      "time": 106,
+      "mind": 75
+    },
+    "reality": {
+      "power": 93,
+      "space": 49,
+      "soul": 68,
+      "time": 77,
+      "mind": 46
+    },
+    "soul": {
+      "power": 55,
+      "space": 97,
+      "reality": 68,
+      "time": 45,
+      "mind": 76
+    },
+    "time": {
+      "power": 74,
+      "space": 106,
+      "reality": 77,
+      "soul": 45,
+      "mind": 57
+    },
+    "mind": {
+      "power": 105,
+      "space": 75,
+      "reality": 46,
+      "soul": 76,
+      "time": 57
+    }
+  },
+  "altarApproachSteps": {
+    "power": 52,
+    "space": 54,
+    "reality": 41,
+    "soul": 43,
+    "time": 52,
+    "mind": 53
+  },
+  "sockets": {
+    "power": {
+      "brace": {
+        "block": [
+          -40,
+          2,
+          -7
+        ],
+        "stand": [
+          -40,
+          1,
+          -9
+        ],
+        "face": "north",
+        "relief": "Encaixe quadrado do contraforte lateral"
+      },
+      "release": {
+        "block": [
+          -32,
+          2,
+          -19
+        ],
+        "stand": [
+          -32,
+          1,
+          -17
+        ],
+        "face": "south",
+        "relief": "Fenda de ametista na frente de lavra"
+      }
+    },
+    "space": {
+      "a1": {
+        "block": [
+          30,
+          0,
+          -13
+        ],
+        "stand": [
+          29,
+          1,
+          -13
+        ],
+        "face": "up",
+        "relief": "Marco de margem com trilho no piso"
+      },
+      "a2": {
+        "block": [
+          30,
+          0,
+          -15
+        ],
+        "stand": [
+          29,
+          1,
+          -15
+        ],
+        "face": "up",
+        "relief": "Marco de margem com trilho no piso"
+      },
+      "b1": {
+        "block": [
+          35,
+          0,
+          -15
+        ],
+        "stand": [
+          36,
+          1,
+          -15
+        ],
+        "face": "up",
+        "relief": "Marco de margem com trilho no piso"
+      },
+      "b2": {
+        "block": [
+          35,
+          0,
+          -17
+        ],
+        "stand": [
+          36,
+          1,
+          -17
+        ],
+        "face": "up",
+        "relief": "Marco de margem com trilho no piso"
+      },
+      "link": {
+        "block": [
+          35,
+          2,
+          -19
+        ],
+        "stand": [
+          35,
+          1,
+          -17
+        ],
+        "face": "south",
+        "relief": "Encaixe no primeiro arco, rente à passagem"
+      }
+    },
+    "reality": {
+      "phase": {
+        "block": [
+          30,
+          2,
+          17
+        ],
+        "stand": [
+          30,
+          1,
+          15
+        ],
+        "face": "north",
+        "relief": "Superfície pétrea antes da primeira dobra"
+      },
+      "cross": {
+        "block": [
+          32,
+          0,
+          14
+        ],
+        "stand": [
+          31,
+          1,
+          14
+        ],
+        "face": "up",
+        "relief": "Costura de piso que atravessa o limite aberto"
+      },
+      "restore": {
+        "block": [
+          37,
+          2,
+          15
+        ],
+        "stand": [
+          37,
+          1,
+          13
+        ],
+        "face": "north",
+        "relief": "Tijolo na face deslocada, depois da dobra"
+      }
+    },
+    "soul": {
+      "listen": {
+        "block": [
+          -32,
+          1,
+          10
+        ],
+        "stand": [
+          -32,
+          1,
+          12
+        ],
+        "face": "south",
+        "relief": "Boca do poço entre os 3 veios"
+      },
+      "oath": {
+        "block": [
+          -29,
+          1,
+          8
+        ],
+        "stand": [
+          -27,
+          1,
+          8
+        ],
+        "face": "east",
+        "relief": "Nicho de um dente, borda norte"
+      },
+      "ash": {
+        "block": [
+          -31,
+          1,
+          10
+        ],
+        "stand": [
+          -31,
+          1,
+          12
+        ],
+        "face": "south",
+        "relief": "Nicho de dois dentes, borda leste"
+      },
+      "well": {
+        "block": [
+          -33,
+          1,
+          8
+        ],
+        "stand": [
+          -35,
+          1,
+          8
+        ],
+        "face": "west",
+        "relief": "Retorno em U, borda sul; nela confluem os três veios"
+      }
+    },
+    "time": {
+      "back": {
+        "block": [
+          -19,
+          2,
+          34
+        ],
+        "stand": [
+          -17,
+          1,
+          34
+        ],
+        "face": "east",
+        "relief": "Pilar I da ponte: pedra inteira, uma reentrância"
+      },
+      "next": {
+        "block": [
+          -19,
+          2,
+          38
+        ],
+        "stand": [
+          -17,
+          1,
+          38
+        ],
+        "face": "east",
+        "relief": "Pilar II da ponte: prismarinho antigo, dois degraus"
+      },
+      "hold": {
+        "block": [
+          -19,
+          2,
+          42
+        ],
+        "stand": [
+          -17,
+          1,
+          42
+        ],
+        "face": "east",
+        "relief": "Pilar III da ponte: contenção em laje de pedra"
+      }
+    },
+    "mind": {
+      "left": {
+        "block": [
+          11,
+          0,
+          31
+        ],
+        "stand": [
+          11,
+          1,
+          31
+        ],
+        "face": "up",
+        "relief": "Piso de visada; oriente o olhar para o fundo"
+      },
+      "front": {
+        "block": [
+          16,
+          0,
+          31
+        ],
+        "stand": [
+          16,
+          1,
+          31
+        ],
+        "face": "up",
+        "relief": "Piso de visada; oriente o olhar para o fundo"
+      },
+      "right": {
+        "block": [
+          21,
+          0,
+          31
+        ],
+        "stand": [
+          21,
+          1,
+          31
+        ],
+        "face": "up",
+        "relief": "Piso de visada; oriente o olhar para o fundo"
+      },
+      "project": {
+        "block": [
+          21,
+          0,
+          32
+        ],
+        "stand": [
+          21,
+          1,
+          31
+        ],
+        "face": "up",
+        "relief": "Marca adiante dos pés, sem sair da visada dos três focos"
+      }
+    },
+    "altar": {
+      "record": {
+        "block": [
+          0,
+          3,
+          0
+        ],
+        "stand": [
+          0,
+          1,
+          3
+        ],
+        "face": "south",
+        "relief": "Núcleo descoberto, acionável do caminho sem pular sobre o berço"
+      }
+    },
+    "arena": {
+      "strain": {
+        "block": [
+          -2,
+          0,
+          -62
+        ],
+        "stand": [
+          -2,
+          1,
+          -61
+        ],
+        "face": "up",
+        "relief": "Soleira de entrada para o ensaio de sustentação"
+      },
+      "ruin": {
+        "block": [
+          2,
+          0,
+          -62
+        ],
+        "stand": [
+          2,
+          1,
+          -61
+        ],
+        "face": "up",
+        "relief": "Soleira de entrada para o ensaio de retorno"
+      }
+    }
+  },
+  "waysigns": [
+    {
+      "xyz": [
+        -21,
+        2,
+        -8
+      ],
+      "room": "power",
+      "lines": [
+        "Poder",
+        "Sustentar",
+        "Power",
+        "Brace"
+      ],
+      "side": 0,
+      "arrow": "↑"
+    },
+    {
+      "xyz": [
+        21,
+        2,
+        -20
+      ],
+      "room": "space",
+      "lines": [
+        "Espaço",
+        "Ligar",
+        "Space",
+        "Link"
+      ],
+      "side": 0,
+      "arrow": "↑"
+    },
+    {
+      "xyz": [
+        18,
+        2,
+        6
+      ],
+      "room": "reality",
+      "lines": [
+        "Realidade",
+        "Atravessar",
+        "Reality",
+        "Cross"
+      ],
+      "side": 0,
+      "arrow": "↑"
+    },
+    {
+      "xyz": [
+        -18,
+        2,
+        18
+      ],
+      "room": "soul",
+      "lines": [
+        "Alma",
+        "Devolver",
+        "Soul",
+        "Return"
+      ],
+      "side": 0,
+      "arrow": "↑"
+    },
+    {
+      "xyz": [
+        -10,
+        2,
+        25
+      ],
+      "room": "time",
+      "lines": [
+        "Tempo",
+        "Reverter",
+        "Time",
+        "Rewind"
+      ],
+      "side": 0,
+      "arrow": "↑"
+    },
+    {
+      "xyz": [
+        21,
+        2,
+        25
+      ],
+      "room": "mind",
+      "lines": [
+        "Mente",
+        "Alinhar",
+        "Mind",
+        "Align"
+      ],
+      "side": 0,
+      "arrow": "↑"
+    }
+  ],
+  "arrival": [
+    0,
+    1,
+    49
+  ],
+  "altar": [
+    0,
+    3,
+    0
+  ],
+  "arena": [
+    0,
+    1,
+    -52
+  ],
+  "reachableFloorCells": 4898,
+  "allBlocks": 21218,
+  "bounds": [
+    [
+      -44,
+      44
+    ],
+    [
+      -3,
+      12
+    ],
+    [
+      -68,
+      54
+    ]
+  ],
+  "tiers": [
+    {
+      "id": "observatory",
+      "baseY": 0,
+      "deckY": 4,
+      "southSteps": [
+        [
+          -26,
+          1,
+          -46
+        ],
+        [
+          -26,
+          2,
+          -47
+        ],
+        [
+          -26,
+          3,
+          -48
+        ]
+      ],
+      "northSteps": [
+        [
+          -26,
+          1,
+          -59
+        ],
+        [
+          -26,
+          2,
+          -58
+        ],
+        [
+          -26,
+          3,
+          -57
+        ]
+      ]
+    }
+  ],
+  "testedCrossingCuts": {
+    "z": -29,
+    "rangeX": [
+      -40,
+      40
+    ],
+    "keepSideMin": 10
+  },
+  "tested": "static lab only; NOT gameplay, save migration, multiplayer or FPS"
+}

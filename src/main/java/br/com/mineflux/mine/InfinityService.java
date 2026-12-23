@@ -137,6 +137,15 @@ public final class InfinityService {
         sync(player,false,true);
         return true;
     }
+    public static int sanctuaryUnlocks(ServerPlayer p){return Infinity.available(sanctuaryCounts(p));}
+    public static int sanctuaryMastery(ServerPlayer p){
+        int[] n=sanctuaryCounts(p);int mask=0;
+        for(int bit=1;bit<=32;bit<<=1)if(br.com.mineflux.core.GemMastery.eligible(bit,n))mask|=bit;
+        return mask;
+    }
+    private static int[] sanctuaryCounts(ServerPlayer p){
+        return counts(p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(KEY));
+    }
     private static int[] counts(CompoundTag d){return Arrays.copyOf(d.getIntArray("manual"),6);}
     private static void tell(ServerPlayer p,String key,Object... args){
         p.displayClientMessage(Component.translatable("infinity.mineflux."+key,args),true);

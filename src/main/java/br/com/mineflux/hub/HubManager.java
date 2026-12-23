@@ -340,7 +340,7 @@ public final class HubManager {
 
     /** Guarda a posição de origem apenas ao vir de fora do MineFlux. */
     public static void rememberReturn(ServerPlayer player) {
-        if (player.level().dimension()==HUB || MineManager.inMines(player)) return;
+        if (player.level().dimension()==HUB || MineManager.inMines(player) || br.com.mineflux.sanctuary.SanctuaryWorld.inSanctuary(player)) return;
         Profile.save(player, Profile.of(player).withReturn(
                 player.level().dimension().location().toString(), player.getX(), player.getY(), player.getZ()));
     }
@@ -356,7 +356,7 @@ public final class HubManager {
         Profile profile = Profile.of(player);
         ResourceLocation id = ResourceLocation.tryParse(profile.returnDimension());
         ServerLevel target = id == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
-        boolean hasReturn = target != null && target.dimension() != HUB && target.dimension()!=MineManager.MINES
+        boolean hasReturn = target != null && target.dimension() != HUB && target.dimension()!=MineManager.MINES && !target.dimension().equals(br.com.mineflux.sanctuary.SanctuaryWorld.LEVEL)
                 && Double.isFinite(profile.returnX()) && Double.isFinite(profile.returnY()) && Double.isFinite(profile.returnZ())
                 && (profile.returnX() != 0 || profile.returnY() != 0 || profile.returnZ() != 0);
         if(hasReturn && recovering) {
