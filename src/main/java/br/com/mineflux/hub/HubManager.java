@@ -40,12 +40,14 @@ import net.minecraft.world.item.ItemStack;
 public final class HubManager {
     public static final ResourceKey<Level> HUB = ResourceKey.create(Registries.DIMENSION, MineFlux.id("hub"));
 
+    /** Returns null when a missing/unsupported baseline makes rebuilding unsafe. Never edits a held world. */
+    @javax.annotation.Nullable
     public static ServerLevel ensureBuilt(MinecraftServer server) {
         ServerLevel level = server.getLevel(HUB);
-        if (level == null) throw new IllegalStateException("Dimensão mineflux:hub não carregada");
+        if (level == null) return null;
         HubData data = HubData.get(level);
+        if(!HubRecovery.mayBuild(level,data))return null;
         if (data.version() != HubLayout.VERSION) {
-            if (data.version() > HubLayout.VERSION) throw new IllegalStateException("Nexus de versão posterior; restaure a versão correta do mod.");
             build(level, data.version());
             data.markBuilt(HubLayout.VERSION);
             // Alguns chunks antigos carregam durante a colocação, antes de a geração avançar.
@@ -62,18 +64,9 @@ public final class HubManager {
     private static void build(ServerLevel level, int previous) {
         if(level.dimension()!=HUB)throw new IllegalStateException("A migração do Nexus só pode escrever no HUB.");
         if(previous==0){place(level,HubLayout::build);return;}
-        if(previous<29){
-            // Trajeto histórico até o primeiro retrato disponível. Nunca sobrescreve inventários/entidades de bloco.
-            place(level,sink->{
-                HubLayout.Sink preserve=(x,y,z,state)->{
-                    if(level.getBlockEntity(new BlockPos(x,y,z))==null)sink.set(x,y,z,state);
-                };
-                NexusMaintenance.legacyCleanup(previous,preserve);
-                NexusSnapshots.baseline(29,preserve);
-            });
-        }
+        if(previous<29 || previous>HubLayout.VERSION)throw new IllegalStateException("Layout sem retrato: escrita proibida");
         Map<String,BlockState> oldStates=new HashMap<>();
-        place(level,sink->NexusSnapshots.changes(previous<29?29:previous,HubLayout::build,(x,y,z,oldText,newText)->{
+        place(level,sink->NexusSnapshots.changes(previous,HubLayout::build,(x,y,z,oldText,newText)->{
             var pos=new BlockPos(x,y,z);
             if(level.getBlockEntity(pos)!=null)return; // baús, sinais, conteúdo e dados adicionados nunca são destruídos
             var current=level.getBlockState(pos);
@@ -139,7 +132,7 @@ public final class HubManager {
 
     static void reconcile(ServerPlayer player){
         ServerLevel level=player.serverLevel();if(level.dimension()!=HUB)return;
-        HubData data=HubData.get(level);if(data.version()!=HubLayout.VERSION)return;
+        HubData data=HubData.get(level);if(!isCurrentHub(level))return;
         for(var a:NexusMaintenance.ANCHORS){
             double dx=player.getX()-a.x(),dz=player.getZ()-a.z();
             if(dx*dx+dz*dz>32*32||!level.hasChunkAt(new BlockPos(a.x(),a.y(),a.z())))continue;
@@ -221,7 +214,18 @@ public final class HubManager {
     }
 
     public static boolean inHub(ServerPlayer player) {
-        return player.level().dimension() == HUB;
+        return isCurrentHub(player.serverLevel());
+    }
+
+    public static boolean isCurrentHub(ServerLevel level) { return HubRecovery.current(level); }
+    private static final Map<ServerPlayer,Integer> lastHoldNotice = new java.util.WeakHashMap<>();
+    static void heldTravel(ServerPlayer player){
+        if(player.level().dimension()==HUB || MineManager.inMines(player)) externalReturn(player,true);
+        Integer last=lastHoldNotice.get(player);
+        if(last==null || player.tickCount < last || player.tickCount-last>=200){
+            lastHoldNotice.put(player,player.tickCount);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("msg.mineflux.hub_recovery_hold"));
+        }
     }
 
     public static void travel(ServerPlayer player, HubLayout.Sector sector) {
@@ -235,6 +239,7 @@ public final class HubManager {
 
     private static void travelTo(ServerPlayer player,HubLayout.Point p) {
         ServerLevel hub = ensureBuilt(player.server);
+        if(hub==null){heldTravel(player);return;}
         rememberReturn(player);
         player.stopRiding();
         player.teleportTo(hub, p.x() + 0.5, p.y(), p.z() + 0.5, p.yaw(), 0);
@@ -243,24 +248,39 @@ public final class HubManager {
 
     /** Guarda a posição de origem apenas ao vir de fora do MineFlux. */
     public static void rememberReturn(ServerPlayer player) {
-        if (inHub(player) || MineManager.inMines(player)) return;
+        if (player.level().dimension()==HUB || MineManager.inMines(player)) return;
         Profile.save(player, Profile.of(player).withReturn(
                 player.level().dimension().location().toString(), player.getX(), player.getY(), player.getZ()));
     }
 
     /** Volta para onde o jogador estava antes de entrar no HUB. */
     public static void leave(ServerPlayer player) {
-        if (!inHub(player)) return;
+        if (player.level().dimension()!=HUB) return;
+        externalReturn(player,false);
+    }
+    /** Does not call ensureBuilt, cannot send a stranded player back to a protected dimension. */
+    private static void externalReturn(ServerPlayer player, boolean recovering) {
+        player.stopRiding();
         Profile profile = Profile.of(player);
         ResourceLocation id = ResourceLocation.tryParse(profile.returnDimension());
         ServerLevel target = id == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
-        boolean hasReturn = target != null && target.dimension() != HUB
+        boolean hasReturn = target != null && target.dimension() != HUB && target.dimension()!=MineManager.MINES
+                && Double.isFinite(profile.returnX()) && Double.isFinite(profile.returnY()) && Double.isFinite(profile.returnZ())
                 && (profile.returnX() != 0 || profile.returnY() != 0 || profile.returnZ() != 0);
+        if(hasReturn && recovering) {
+            BlockPos feet=BlockPos.containing(profile.returnX(),profile.returnY(),profile.returnZ());
+            hasReturn=target.isInWorldBounds(feet) && target.getWorldBorder().isWithinBounds(feet)
+                    && target.getBlockState(feet).getFluidState().isEmpty()
+                    && !target.getBlockState(feet.below()).getCollisionShape(target,feet.below()).isEmpty()
+                    && target.noCollision(new AABB(profile.returnX()-.3,profile.returnY(),profile.returnZ()-.3,
+                            profile.returnX()+.3,profile.returnY()+1.8,profile.returnZ()+.3));
+        }
         if (hasReturn) {
             player.teleportTo(target, profile.returnX(), profile.returnY(), profile.returnZ(), player.getYRot(), 0);
         } else {
             ServerLevel overworld = player.server.overworld();
             BlockPos spawn = overworld.getSharedSpawnPos();
+            if(recovering)spawn=player.adjustSpawnLocation(overworld,spawn); // vanilla, without consuming a respawn anchor
             player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
         }
         player.resetFallDistance();

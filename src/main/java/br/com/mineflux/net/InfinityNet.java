@@ -4,6 +4,8 @@ import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.MindFlight;
 import net.minecraft.core.BlockPos;
 import java.util.List;
+import java.util.UUID;
+import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import br.com.mineflux.mine.InfinityService;
 import net.minecraft.network.FriendlyByteBuf;
@@ -32,6 +34,16 @@ public final class InfinityNet {
             for(int i=0;i<6;i++)counts[i]=b.readVarInt();
             return new View(counts,b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readBoolean(),b.readUnsignedByte());
         });
+    }
+    /** Pacote exclusivamente visual e exclusivamente servidor → cliente: sem inventário nem progresso privado. */
+    public record Appearance(ResourceLocation dimension,UUID player,int stage,boolean armed,int gesture,int age) implements CustomPacketPayload {
+        public static final Type<Appearance> TYPE=new Type<>(MineFlux.id("gauntlet_appearance"));
+        public Type<Appearance> type(){return TYPE;}
+        static final StreamCodec<FriendlyByteBuf,Appearance> CODEC=StreamCodec.of((b,p)->{
+            b.writeResourceLocation(p.dimension);b.writeUUID(p.player);b.writeByte(p.stage);
+            b.writeBoolean(p.armed);b.writeByte(p.gesture);b.writeByte(p.age);
+        },b->new Appearance(b.readResourceLocation(),b.readUUID(),b.readUnsignedByte(),
+                b.readBoolean(),b.readUnsignedByte(),b.readUnsignedByte()));
     }
     public record Flight(String round,List<String> tools,List<BlockPos> targets) implements CustomPacketPayload {
         public static final Type<Flight> TYPE=new Type<>(MineFlux.id("mind_flight"));
@@ -71,6 +83,7 @@ public final class InfinityNet {
                 b.readEnum(br.com.mineflux.core.Resonance.class),b.readUnsignedByte()));
     }
     static void register(PayloadRegistrar registrar){
+        registrar.playToClient(Appearance.TYPE,Appearance.CODEC,(v,ctx)->br.com.mineflux.client.GauntletLayer.receive(v));
         registrar.playToClient(Mark.TYPE,Mark.CODEC,(v,ctx)->br.com.mineflux.client.ResonanceView.receive(v));
         registrar.playToServer(Request.TYPE,Request.CODEC,(p,ctx)->{
             if(ctx.player() instanceof ServerPlayer player)InfinityService.handle(player,p);

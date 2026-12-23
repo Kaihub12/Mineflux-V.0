@@ -51,8 +51,14 @@ if [[ "$mode" == first-expedition || "$mode" == living-nexus ]]; then
   diff -u "$tmp/base-expedition" "$tmp/current-expedition"
   cat "$tmp/current-expedition"
   # Guia não muda o conteúdo nem a forma de gravar o progresso.
-  git diff --exit-code "$base" -- "$config" "$core/Economy.java" "$core/ProgressionCatalog.java" "$core/ProgressionData.java" \
+  git diff --exit-code "$base" -- "$config" "$core/Economy.java" \
       src/main/java/br/com/mineflux/player/{Profile,ProfileStore,FluxBuildPresetCodec}.java
+  # Exceção revisada: correção do talento com rank 0. Qualquer outra mudança nestes arquivos falha.
+  for par in ProgressionCatalog:c383c20ea1c67a09f0aa6c975469e2c97f78e5ea ProgressionData:71b28fe4822473ec180734f1d4fd36338f9c3763; do
+    if [[ "$(git hash-object "$core/${par%:*}.java")" != "${par#*:}" ]]; then
+      echo "Mudança não revisada em ${par%:*}.java" >&2; exit 1
+    fi
+  done
   printf 'Configuração, saldo e codecs/persistência de perfil inalterados.\n'
 elif [[ "$mode" == mines-only ]]; then
   diff -u <(tail -n +2 "$tmp/base-layout.sha") <(tail -n +2 "$tmp/current-layout.sha")

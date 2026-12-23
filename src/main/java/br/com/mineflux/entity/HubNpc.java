@@ -74,6 +74,7 @@ public class HubNpc extends PathfinderMob {
 
     @Override
     public void tick() {
+        if(level() instanceof ServerLevel l && l.dimension()==br.com.mineflux.hub.HubManager.HUB && !br.com.mineflux.hub.HubManager.isCurrentHub(l))return;
         super.tick();
         if (level() instanceof ServerLevel server) {
             if (hubGeneration > 0 && tickCount % 40 == 0 && HubData.get(server).generation() != hubGeneration) {
@@ -106,6 +107,7 @@ public class HubNpc extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) {
+            if(level().dimension()==br.com.mineflux.hub.HubManager.HUB && !br.com.mineflux.hub.HubManager.inHub(serverPlayer))return InteractionResult.PASS;
             swing(InteractionHand.MAIN_HAND, true);
             serverPlayer.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(),
                     net.minecraft.sounds.SoundSource.NEUTRAL, 0.50F, 1.20F);

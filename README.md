@@ -1,3 +1,19 @@
+## Operação Diagnóstico Total — candidata, não publicação estável
+
+A auditoria de seis especialistas e revisão independente identificou dois cenários reproduzíveis de perda de blocos na migração do Nexus, duas falhas de progressão/extração, rotas conflitantes e geometria repetida nas oito minas. Consulte [o diagnóstico e as próximas fases](docs/DIAGNOSTICO_TOTAL.md). O mapa amplo continua em proposta, sem integração antes da avaliação. Não use a candidata para migrar saves importantes sem cópia. A expansão 0.49–0.55 permanece planejada; estabilidade do 0.48 é o gate obrigatório.
+
+## Correções da 0.48.0 após teste de partida (candidata)
+
+A Manopla não aparece equipada antes da primeira Joia; a vitrine J continua disponível. O transporte cenográfico foi deslocado da praça para a viga física de recebimento do Mercado e reduzido à talha de minérios. A Fundição de Ferro tem prensa e volante compactos fixados ao nicho da parede, preservando a régua de mochila. As correções são de apresentação e não alteram blocos do save, economia ou regras de mineração.
+
+## Atualização pelo jogo (0.48.0, candidata)
+
+Ao chegar ao menu inicial, o MineFlux consulta a release estável mais recente do [GitHub oficial](https://github.com/Kaihub12/Mineflux-V.0/releases). Quando existe uma versão compatível, mostra **Atualização detectada. Deseja atualizar?**. Só **Sim, atualizar** inicia o download. Valida o arquivo oficial, prepara uma cópia de segurança fora de `mods` e só substitui a versão instalada quando o Minecraft termina. Não atualiza servidor remoto, não mexe nos saves e não rebaixa a versão instalada. Quando uma instância Prism é reconhecida com segurança, o launcher é chamado novamente; nos demais launchers, o aviso explica que será necessário abrir o jogo de novo. Em ambientes de desenvolvimento ou instalação ambígua, o fluxo não faz troca de JAR. A primeira versão com o atualizador precisa ser instalada uma vez manualmente, usando o nome `mineflux-0.48.0.jar` (ou `mineflux.jar`). O feed consulta apenas Releases públicas estáveis, não ZIPs de Actions nem versões preliminares. Uma atualização preserva o nome do JAR instalado; a versão real consta no manifesto e na interface. Atualize servidor e clientes juntos em multiplayer. Backups e cópias auxiliares ficam em `.mineflux-update/txn-…`, fora de `mods`; após conferir a instalação e encerrar o auxiliar, podem ser removidos manualmente para liberar espaço.
+
+## 0.48.0 · Renascimento da Manopla (candidata R5)
+
+Abra **J** para inspecionar a vitrine hexagonal 3D da Manopla, a evolução física em sete etapas e os seis encaixes. Prepare até três Joias e veja a graduação e a recarga. Na mina, o estado de preparação/recarga aparece quando há espaço no HUD. Os gestos têm preparação, impacto e recuperação; o dono vê as novas assinaturas de energia e os observadores próximos veem a pose. O responsável preferiu o visual original: a R3 restaura os modelos e a textura da 0.47 e concentra o refinamento em movimento e energia. R1 e R2 não serão publicadas; a R3 preservou a identidade, mas a ação ainda não foi aprovada. R4 ampliou os efeitos no espaço, mas não satisfez a identidade das Joias. R5 usa referências cinematográficas e materiais próprios, sem prometer alterações físicas que o poder não executa. Sem mudança de poderes, custos, progresso ou inventário. Suporta movimento reduzido. Para testar, use a mesma candidata no cliente e no servidor (protocolo 33) em uma cópia do mundo. [Legado do Infinito: arquitetura e testes](docs/LEGADO_DO_INFINITO.md). O download público estável indicado abaixo não mudou; a 0.48.0 depende de validação da candidata.
+
 ## 0.47.0 · Dupla privada e administração
 
 Pressione K no Nexus para formar uma dupla privada. Operadores podem usar /mf para administrar a progressão. [Comandos e convites](docs/CONVITES.md). Atualize servidor e clientes juntos.

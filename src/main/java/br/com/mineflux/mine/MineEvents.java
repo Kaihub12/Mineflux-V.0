@@ -54,6 +54,12 @@ public final class MineEvents {
         bus.addListener(MineEvents::onToss);
         bus.addListener(MineEvents::onDeath);
         bus.addListener(MineEvents::onLogout);
+        bus.addListener((PlayerEvent.StartTracking e)->{
+            if(e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer actor)
+                InfinityService.startedTracking(viewer,actor);
+        });
+        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
+        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p) InfinityService.sync(p,false,false);});
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level

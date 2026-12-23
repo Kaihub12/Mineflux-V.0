@@ -109,7 +109,7 @@ public final class ProgressionCatalog {
                 && data.skillRank(node.id()) == 0 && (node.prerequisite().isEmpty() || data.skillRank(node.prerequisite()) > 0);
     }
     public static long resetCost(ProgressionData data) {
-        return resetCost(data.level(),data.skills().size());
+        return resetCost(data.level(),data.learnedSkillCount());
     }
     public static long resetCost(int level,int nodes) {
         return Economy.saturatedAdd(2_500L, Economy.saturatedMultiply(250L, (long)Math.max(1,level) + Math.max(0,nodes)));

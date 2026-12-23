@@ -5,8 +5,23 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/core/*.java tools/NexusBloomTest.java tools/CoreTest.java tools/ArcanaSim.java tools/NexusDistrictsTest.java tools/MineSectionsTest.java tools/NexusOreRouteTest.java tools/FirstExpeditionTest.java tools/RamalInterrompidoTest.java tools/StrataSampleTest.java tools/HubRouteQA.java tools/ToolBalanceTest.java tools/MineDynamicsTimingTest.java tools/ProgressionPaceTest.java tools/NexusJourneyTest.java tools/NexusMarketDockTest.java tools/ArcanaPedestalFlowTest.java tools/ReceiptJourneyTest.java tools/ExtractionDecisionTest.java tools/ExtractionJourneyTest.java tools/ExtractionHudSpaceTest.java tools/MineWayfindingTest.java src/main/java/br/com/mineflux/client/WorkshopPreview.java tools/WorkshopPreviewTest.java tools/BuildComparisonTest.java tools/InvestmentJourneyTest.java tools/PresetComparisonTest.java tools/ArcanaDeckPreviewTest.java tools/MineAccessPlanTest.java tools/MineAdmissionTest.java tools/NextMineJourneyTest.java src/main/java/br/com/mineflux/client/MinePlannerLayout.java tools/MinePlannerLayoutTest.java tools/GuideLayoutTest.java tools/HudViewportTest.java tools/WorkshopComparisonLayoutTest.java src/main/java/br/com/mineflux/client/RoundPanelLayout.java tools/RoundPanelLayoutTest.java tools/SessionJourneyTest.java src/main/java/br/com/mineflux/client/NexusResumeHint.java tools/NexusResumeHintTest.java tools/NexusServiceAdviceTest.java tools/ExpeditionResumeTest.java src/main/java/br/com/mineflux/client/ArcanaHudHint.java tools/ArcanaRevealOutcomeTest.java tools/ArcanaFieldJourneyTest.java tools/ArcanaHudHintTest.java src/main/java/br/com/mineflux/client/MineBriefingHint.java tools/MineBriefingHintTest.java tools/VeinRingBriefingTest.java tools/MineBriefingJourneyTest.java src/main/java/br/com/mineflux/client/MinePlannerInput.java tools/MinePlannerInputTest.java src/main/java/br/com/mineflux/client/HudActionHint.java tools/HudActionHintTest.java tools/ExpeditionOverviewTest.java tools/NexusExpeditionAcceptanceTest.java tools/IronPulseTest.java
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tools/MineRoundViewportTest.java tools/NexusHudSpaceTest.java tools/ProgressStripTest.java tools/LivingNexusSignsTest.java tools/LivingNexusCanopyTest.java tools/LivingNexusMotionTest.java tools/LivingArchitectureTest.java tools/PortalFieldworkTest.java
-javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java tools/GauntletReadoutTest.java tools/GauntletAppearanceTest.java tools/GauntletRigStateTest.java tools/GemTraceBudgetTest.java tools/GauntletChoreographyTest.java tools/GauntletGalleryTest.java tools/ConfirmedGestureTest.java tools/PowerFieldTest.java tools/StoneReceiptTest.java
 java -cp "$OUT" InfinityTest
+java -cp "$OUT" GauntletReadoutTest
+java -cp "$OUT" GauntletAppearanceTest
+java -cp "$OUT" GauntletRigStateTest
+java -cp "$OUT" GauntletChoreographyTest
+java -cp "$OUT" GauntletGalleryTest
+java -cp "$OUT" GemTraceBudgetTest
+java -cp "$OUT" ConfirmedGestureTest
+java -cp "$OUT" PowerFieldTest
+java -cp "$OUT" StoneReceiptTest
+python3 tools/validate_power_atlas.py
+python3 tools/validate_glove_mesh.py
+python3 tools/validate_cast_field.py
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" src/main/java/br/com/mineflux/update/UpdateArtifact.java src/main/java/br/com/mineflux/update/UpdateInstaller.java tools/UpdateArtifactTest.java tools/UpdateInstallerTest.java
+java -cp "$OUT" UpdateArtifactTest
+java -cp "$OUT" br.com.mineflux.update.UpdateInstallerTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/ResonanceTest.java
 java -cp "$OUT" ResonanceTest
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/FirstPulseTest.java
@@ -28,6 +43,8 @@ java -cp "$OUT" StrataSampleTest
 java -cp "$OUT" ToolBalanceTest
 java -cp "$OUT" MineDynamicsTimingTest
 java -cp "$OUT" ProgressionPaceTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/RankZeroProgressionTest.java
+java -cp "$OUT" RankZeroProgressionTest
 java -cp "$OUT" HubRouteQA
 
 java -cp "$OUT" br.com.mineflux.core.NexusJourneyTest
@@ -37,6 +54,8 @@ java -cp "$OUT" ReceiptJourneyTest
 
 java -cp "$OUT" ExtractionDecisionTest
 java -cp "$OUT" ExtractionJourneyTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/RimRescueTest.java
+java -cp "$OUT" RimRescueTest
 java -cp "$OUT" ExtractionHudSpaceTest
 java -cp "$OUT" MineWayfindingTest
 java -cp "$OUT" BuildComparisonTest
@@ -88,3 +107,10 @@ java -Xmx384m -cp "$OUT" CutPace 16
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/HeritageTest.java tools/RoutePace.java
 java -Xmx512m -cp "$OUT" HeritageTest
 java -Xmx384m -cp "$OUT" RoutePace 16
+# Optional deep check with the candidate JAR and its resolved Minecraft/NeoForge runtime classpath.
+if [[ -n "${MINEFLUX_RUNTIME_TEST_CLASSPATH:-}" ]]; then
+    javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH" -d "$OUT" tools/GauntletLegacyNbtTest.java
+    java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" GauntletLegacyNbtTest
+    javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" -d "$OUT" tools/ProgressionLegacyNbtTest.java
+    java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" ProgressionLegacyNbtTest
+fi

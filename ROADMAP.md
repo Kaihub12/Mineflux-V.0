@@ -1,6 +1,10 @@
+## Prioridade antes do Legado: Operação Diagnóstico Total
+
+A ordem é R0: proteção de saves e P1 reproduzidos; R1: jornada legível; R2: proposta de Nexus e protótipos Ferro/Cristal para aprovação; R3: desempenho e multiplayer real; R4: equilíbrio medido; R5: retomar o Legado, sem eliminar as versões e frentes anteriores. Ver [diagnóstico](docs/DIAGNOSTICO_TOTAL.md). Alterações amplas de mapa exigem avaliação do responsável, e a migração de qualquer layout legado sem retrato verificável não pode sobrescrever terreno.
+
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. As versões abaixo são planejadas, não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.55.0 continuam planejadas e não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|
@@ -14,6 +18,10 @@ Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. As versões abaix
 | 0.55.0 | Ascensão Suprema | Integrar a progressão de endgame, especializações, acabamento, balanceamento e regressões cumulativas. |
 
 ### Frentes paralelas preservadas
+
+- Diagnóstico de mapa solicitado após teste de partida: auditar Nexus e oito minas, especialmente os dois momentos das minas, escala, coerência da arquitetura, rotas, objetivos e transições. Priorizar defeitos reproduzíveis; não declarar remodelagem geral concluída com correções pontuais.
+
+- Atualizador do cliente: consulta automática com confirmação explícita, somente release oficial verificável, troca após fechar jogo e backup. Validar cliente/launcher antes de divulgar reabertura automática.
 
 - Multiplayer: validar convites privados, permissões administrativas, duplas nas oito minas, desconexão, venda independente e persistência.
 - Aurora: segunda etapa de arquitetura, copas e jardins após aceite visual; manter interiores, sinalização e santuário do Nexus.

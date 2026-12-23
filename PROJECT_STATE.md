@@ -1,3 +1,31 @@
+## Operação Diagnóstico Total — 22/12/2026
+
+A main 0.47 e PR #76 (0.48 R5) foram auditados em seis frentes. Foram confirmados dois P0 de sobrescrita no Nexus legado v1–28/ausência de metadado, dois P1 de talento de rank zero e saída física condicional da mina. A candidata recebe correções locais e regressões; não declarar publicação estável nem migração de mapas antigos integralmente solucionada. CI, JAR e cliente real permanecem gates; o mapa pessoal não foi acessado. [Diagnóstico e proposta em fases](docs/DIAGNOSTICO_TOTAL.md).
+
+## 0.48.0 · Correções após teste do responsável (candidata)
+
+Capturas no jogo revelaram Manopla vazia equipada antes da primeira Joia, transporte na praça sem apoios visuais e máquinas da Ferro fora de escala/contexto. Corrigir essas regressões separadamente da futura auditoria total do mapa. Nenhuma alteração do save ou das regras de progressão. CI deve ser executada novamente sobre a candidata corrigida antes da main.
+
+## 0.48.0 · Atualização pelo menu inicial (candidata em integração)
+
+Pedido adicional antes do push: detectar release recente ao abrir Minecraft; perguntar antes de baixar, verificar integridade, fechar e substituir a instalação local sem tocar em mundos. Reabertura automática apenas por launcher e instância reconhecidos, sem reaproveitar tokens. Validação da candidata ainda pendente.
+
+## 0.48.0 · Renascimento da Manopla (R5 em integração)
+
+R4 foi rejeitada por identidade pouco fiel às Joias. R5 usa referências cinematográficas como direção de materiais, composição e ação, com a Manopla original e os sistemas reais preservados. Planos de portal/runa/fratura e feixes texturizados, recibos reais específicos e refinamento de leitura móvel. Testes da candidata exata, vídeo e aceite pendentes. Não pressupor fidelidade de mecânicas futuras nem captura gráfica. Sem publicação.
+
+## 0.48.0 · Renascimento da Manopla (R4 em integração)
+
+O visual original restaurado na R3 permanece; a animação dos poderes precisa de reformulação. R4 trabalha efeitos espaciais de carga, movimento, impacto e dissipação; sem mutações do mundo, mudança de poderes ou alteração de saves. Sem alteração remota. Validação e prévia pendentes.
+
+## 0.48.0 · Renascimento da Manopla (candidata R3 em integração)
+
+Decisão visual do responsável: preservar fielmente a Manopla da 0.47. R1 e R2 rejeitadas, sem publicação. R3 restaura os modelos e atlas originais; seis coreografias articuladas independentes, efeitos ligados à gema original, feedback por tick e correção de sincronização de combinação parcialmente gasta. Validação da candidata, vídeo para aceite, CI e publicação ainda pendentes.
+
+## 0.48.0 · Renascimento da Manopla (candidata R2)
+
+Base: 8a410167e184777172c48b7d92cc9a2ebf95ff22 (0.47.0). Protocolo 33; layout, NBT mineflux_infinity_v1, identidade de itens, poderes, custos e economia preservados. R1 rejeitada pelo responsável. R2: novo metal contrastante, braçal e cristal central, sete estágios, vitrine hexagonal, gestos distintos, encaixe confirmado e assinaturas de energia locais com teto; observadores veem o rig, não todas as fitas do dono. Testes de núcleo e recursos foram aprovados localmente; build e JAR R2 em validação. Migração real isolada v34→v39 passou com a R1, não substitui CI R2 das v29–v38. Captura em jogo, teste de duas contas e medição Mesa3D/FPS pendentes. [Critérios e diário](docs/LEGADO_DO_INFINITO.md).
+
 ## 0.47.0 · Dupla privada e administração
 
 Protocolo 32. Propostas temporárias por UUID e acesso revalidado antes da entrada. Administração por /mf exige permissão 2. Falta exercício real dos comandos e da sessão com dois clientes.

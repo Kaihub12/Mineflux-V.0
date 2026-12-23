@@ -21,6 +21,15 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        hubRecoveryServer {
+            server()
+            def c = providers.environmentVariable('MINEFLUX_HUB_RECOVERY_CASE').orElse('fresh').get()
+            if (!(c in ['fresh','legacy','unknown','known','malformed'])) throw new GradleException("Invalid recovery fixture.")
+            gameDirectory = project.file("build/hub-recovery-${c}")
+            programArgument '--nogui'
+            systemProperty 'mineflux.hubRecoverySmoke', 'true'
+            jvmArgument '-Xmx3G'
+        }
         migrationServer {
             server()
             gameDirectory = project.file("build/migration-smoke-v${migrationRevision}")
@@ -59,3 +68,19 @@ tasks.register('testFluxBuildCodec', JavaExec) {
     mainClass = 'br.com.mineflux.player.FluxBuildCodecTest'
 }
 tasks.named('check') { dependsOn tasks.named('testFluxBuildCodec') }
+
+// Feed do atualizador: JSON e download são exercitados offline com o runtime real.
+tasks.register('testReleaseFeed', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.update.ReleaseFeedTest'
+}
+tasks.named('check') { dependsOn tasks.named('testReleaseFeed') }
+
+// Perfil legado sintético: rank zero nunca compra talentos ou reembolsa pontos.
+tasks.register('testProgressionLegacyCodec', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.player.ProgressionLegacyCodecTest'
+}
+tasks.named('check') { dependsOn tasks.named('testProgressionLegacyCodec') }

@@ -1,13 +1,14 @@
 package br.com.mineflux.mine;
 
 import br.com.mineflux.core.Infinity;
+import br.com.mineflux.core.GauntletAppearance;
+import br.com.mineflux.core.GauntletCast;
 import br.com.mineflux.core.MiningRound;
 import br.com.mineflux.net.InfinityNet;
 import br.com.mineflux.net.PowerState;
 import br.com.mineflux.player.Profile;
 import java.util.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +24,36 @@ import static br.com.mineflux.core.Infinity.*;
 public final class InfinityService {
     private static final String KEY="mineflux_infinity_v1";
     private static final Map<ServerPlayer,Integer> LAST=new WeakHashMap<>();
+    // Limite de divulgação: o inventário privado vai só ao dono; observadores recebem um rig inofensivo.
+    private static final Map<ServerPlayer,GauntletAppearance> APPEARANCE=new WeakHashMap<>();
+    private static InfinityNet.Appearance wire(ServerPlayer actor,GauntletAppearance view){
+        long tick=actor.serverLevel().getGameTime();
+        return new InfinityNet.Appearance(actor.serverLevel().dimension().location(),actor.getUUID(),
+                view.stage(),view.armed(),view.activeGesture(tick),view.elapsed(tick));
+    }
+    static void startedTracking(ServerPlayer viewer,ServerPlayer actor){
+        if(viewer.level()!=actor.level())return;
+        var view=APPEARANCE.get(actor);
+        if(view==null){
+            var d=data(actor);
+            view=new GauntletAppearance(stage(counts(d)),d.getInt("mask")!=0,0,0);
+        }
+        PacketDistributor.sendToPlayer(viewer,wire(actor,view));
+    }
+    static void refreshAppearance(ServerPlayer actor){
+        APPEARANCE.remove(actor);
+        sync(actor,false,false);
+    }
+    private static void syncAppearance(ServerPlayer actor,int stage,boolean armed,int gesture){
+        var previous=APPEARANCE.get(actor);
+        if(gesture==0 && previous!=null && previous.stage()==stage && previous.armed()==armed)return;
+        long tick=actor.serverLevel().getGameTime();
+        int active=gesture!=0?gesture:previous!=null?previous.activeGesture(tick):0;
+        long start=gesture==0 && previous!=null?previous.started():tick;
+        var view=new GauntletAppearance(stage,armed,active,start);
+        APPEARANCE.put(actor,view);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor,wire(actor,view));
+    }
     private record Wave(String round,ArrayDeque<BlockPos> blocks,int due,int gem){}
     static void impact(ServerPlayer p,String round,BlockPos pos,int gem){
         PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round,pos,net.minecraft.core.Direction.UP,gem,0));
@@ -107,7 +138,9 @@ public final class InfinityService {
     private static void sync(ServerPlayer p,boolean open,boolean pulse,int gesture){
         var d=data(p);
         int wait=(int)Math.clamp((d.getLong("until")-System.currentTimeMillis()+999)/1000,0,180);
-        PacketDistributor.sendToPlayer(p,new InfinityNet.View(counts(d),d.getInt("mask"),wait,d.getInt("prestige"),d.getInt("path"),open,pulse,gesture));
+        int[] n=counts(d);
+        syncAppearance(p,stage(n),d.getInt("mask")!=0,gesture);
+        PacketDistributor.sendToPlayer(p,new InfinityNet.View(n,d.getInt("mask"),wait,d.getInt("prestige"),d.getInt("path"),open,pulse,gesture));
     }
     private static Component seal(int i){return Component.translatable("block.minecraft."+Infinity.seal(i));}
     static void tick(ServerPlayer p){
@@ -206,7 +239,8 @@ public final class InfinityService {
         int mask=snap?ALL:d.getInt("mask");
         if(snap?stage(n)!=6:!valid(mask,n)){tell(p,"select");return;}
         if(now<d.getLong("until")){tell(p,"wait",(d.getLong("until")-now+999)/1000);return;}
-        int effects=mask & ~d.getInt("used");
+        var cast=new GauntletCast(mask,d.getInt("used"));
+        int effects=cast.effects();
         if(effects==0){tell(p,"spent");return;}
         List<BlockPos> targets=List.of();
         net.minecraft.core.Direction face=net.minecraft.core.Direction.UP;
@@ -241,16 +275,17 @@ public final class InfinityService {
         d.putLong("until",now+1000L*wait);
         if((effects&MIND)!=0)MindSwarm.summon(p,rank(n[5]));
         if(!targets.isEmpty()){
-            int delay=Infinity.travelTicks(mask);
+            int delay=cast.impactTicks();
             int gem=snap?ALL:POWER;
             WAVES.put(p,new Wave(round.id(),new ArrayDeque<>(targets),tick+delay,gem));
             PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round.id(),targets.getFirst(),face,gem,delay));
         }
-        p.serverLevel().sendParticles(p,ParticleTypes.END_ROD,false,p.getX(),p.getY()+1,p.getZ(),snap?36:10,.45,.5,.45,.04);
+        // O gesto confirmado e os traços locais obedecem às preferências de movimento.
+        // Um segundo jato vanilla aqui duplicaria a emissão, fora da cota do cliente.
         p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.8f,snap?.65f:1.55f);
         if((effects&MIND)!=0 && !snap)tell(p,"domination",rank(n[5]),wait);
         else tell(p,snap?"snap":"cast",wait);
-        sync(p,false,true,snap?ALL:effects);
+        sync(p,false,true,cast.gesture());
         MineManager.show(p,false);
     }
     private InfinityService(){}

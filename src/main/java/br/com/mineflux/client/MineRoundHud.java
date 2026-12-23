@@ -113,6 +113,11 @@ final class MineRoundHud {
         }
         if(s.resetLeft()>=0&&s.resetLeft()<=15)
             section.add(Component.translatable("hud.mineflux.reset",RoundScreen.clock(s.resetLeft())),null,MUTED);
+        // Never displace timer, extraction, tutorial, Arcana or a warning to show the gauntlet.
+        if(section.count<section.limit){
+            var gauntlet=InfinityScreen.hudStatus();
+            if(gauntlet!=null)section.add(gauntlet,null,AMBER);
+        }
         return section.draw();
     }
 

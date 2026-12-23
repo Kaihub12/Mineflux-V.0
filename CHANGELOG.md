@@ -1,3 +1,48 @@
+## Candidata 0.48.0 — Operação Diagnóstico Total (22/12/2026)
+
+- Seis auditorias e revisão cruzada: Nexus, minas, progressão, arte/UX, engenharia e inspeção independente. Reproduzidos dois caminhos de perda de blocos, saída física inacessível na mochila cheia e rank zero indevidamente contado.
+- Corrigir os P0/P1 antes de promover a candidata; conservar metadados e dados válidos, manter grandes alterações de mapa somente como propostas. Mover a distribuição do JAR de CI para depois dos testes de migração e recuperação. [Relatório](docs/DIAGNOSTICO_TOTAL.md).
+- Capturas do cliente, validação do atualizador no launcher e multiplayer real ainda pendentes. O roadmap Legado do Infinito não foi descartado.
+
+## 0.48.0 · Correções de apresentação após teste do responsável
+
+- Não equipar visualmente a Manopla em estágio zero, inclusive em minas e observadores. A vitrine J e aquisição real permanecem.
+- Substituir o transporte decorativo suspenso da praça por uma talha compacta vinculada à viga real da Doca do Mercado; reposicionar e reduzir a Fundição da Ferro em nicho da parede, com régua preservada. Culling acompanha as novas posições e usa luz local.
+- Correções de visual, sem alteração de save, economia ou regras do mundo. Auditoria mais abrangente do mapa continua pendente.
+
+## 0.48.0 · Atualizador do MineFlux (candidata em integração)
+
+- Detecta releases oficiais no menu inicial e apresenta confirmação explícita; o download só começa depois de Sim.
+- Validação de tamanho, SHA-256 e metadados do mod, staging separado e substituição apenas após o processo do Minecraft sair, com backup.
+- Reabertura segura pelo launcher reconhecido ou instrução para reabrir manualmente; não atualiza automaticamente o servidor nem os saves.
+
+## 0.48.0 · Renascimento da Manopla (R5 em integração)
+
+- Direção das Joias reformulada com referências cinematográficas verificáveis; materiais e planos orientados específicos, não apenas variações de cor.
+- Liga os efeitos de Realidade/Alma/Mente aos recibos de extração confirmados; ajusta a orientação da fratura de Poder à face verdadeira.
+- Preserva o modelo original da Manopla e as regras atuais; a candidata ainda aguarda validação.
+
+## 0.48.0 · Renascimento da Manopla (R4 em integração)
+
+- Preserva modelo original e articulações da R3, reformula a apresentação dos poderes em campos de energia tridimensionais com carga, impulso e dissipação.
+- Candidatura local, ainda não publicada.
+
+## 0.48.0 · Renascimento da Manopla (candidata R3 em integração)
+
+- Direção artística corrigida após rejeição da R2: restaurar o modelo e textura originais da 0.47, conservando sete etapas e encaixes físicos.
+- Falanges articuladas independentemente, gestos específicos das seis Joias e contato físico no Estalo; energia ligada aos engastes reais, áudio sincronizado por tick e reflexo próximo para observadores.
+- Corrigido atraso de impacto quando uma combinação inclui poderes já gastos, preservando recarga e custo.
+- Candidata ainda em desenvolvimento, não anunciada como release.
+
+## 0.48.0 · Renascimento da Manopla (candidata R2)
+
+- R2 substitui R1 rejeitada: sete estágios com armadura de bronze, ouro e aço escuro, seis engastes, cristal central maior e silhueta evolutiva.
+- Coreografias com preparação, ataque e recuperação e assinaturas 3D distintas por Joia; vitrine hexagonal responsiva de inspeção. Mantém as regras econômicas e de mineração.
+- Melhorias de leitura no painel J, gesto confirmado, feedback de preparação e HUD contextual de recarga; opção de movimento reduzido.
+- Projeção cosmética articulada em terceira pessoa com snapshot mínimo por jogador rastreado; protocolo 33, cliente/servidor devem ser atualizados juntos.
+- Cota de traços da Manopla por tick, novos testes de leitura, estado, rig, distribuição de partículas e validador dos 40 modelos.
+- Progressão, poderes existentes e recursos anteriores permanecem; CI, migração e aceite visual/multiplayer ainda pendentes nesta candidatura.
+
 ## 0.47.0 · Dupla privada e administração
 
 Convites por nome no Guia e em K com aceite, recusa, cancelamento e expiração. Comandos administrativos para nível, XP, mochila, arsenal, saldo, minas, joias e consulta.

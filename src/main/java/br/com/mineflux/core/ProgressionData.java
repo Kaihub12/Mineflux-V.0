@@ -12,6 +12,13 @@ public record ProgressionData(int level, long experience, int skillPoints,
         level = Math.max(1, level);
         experience = Math.max(0, experience);
         skillPoints = Math.max(0, skillPoints);
+        // Rank 0 is legal in old saves: it means unlearned, just like an absent key.
+        // Keep unknown IDs opaque so opening/resetting an older client never erases them.
+        if (skills.entrySet().stream().anyMatch(e -> ProgressionCatalog.node(e.getKey()) != null && e.getValue() != 1)) {
+            var knownAndOpaque = new LinkedHashMap<>(skills);
+            knownAndOpaque.entrySet().removeIf(e -> ProgressionCatalog.node(e.getKey()) != null && e.getValue() != 1);
+            skills = knownAndOpaque;
+        }
         skills = Map.copyOf(skills);
         upgrades = Map.copyOf(upgrades);
     }
@@ -19,6 +26,10 @@ public record ProgressionData(int level, long experience, int skillPoints,
     public long experienceForNextLevel() { return ProgressionCatalog.experienceForNextLevel(level); }
     public int skillRank(String id) { return skills.getOrDefault(id, 0); }
     public int upgradeLevel(String id) { return upgrades.getOrDefault(id, 0); }
+    /** Only recognised, purchased nodes count; unknown save entries round-trip unchanged. */
+    public int learnedSkillCount() {
+        return (int) skills.keySet().stream().filter(id -> ProgressionCatalog.node(id) != null).count();
+    }
     public int nodesIn(ProgressionCatalog.Path path) {
         return (int) skills.keySet().stream().filter(id -> ProgressionCatalog.node(id) != null
                 && ProgressionCatalog.node(id).path() == path).count();
@@ -82,7 +93,10 @@ public record ProgressionData(int level, long experience, int skillPoints,
     public ProgressionData resetSkills() {
         int refunded = skills.keySet().stream().map(ProgressionCatalog::node).filter(java.util.Objects::nonNull)
                 .mapToInt(ProgressionCatalog.Node::pointCost).sum();
-        return new ProgressionData(level, experience, (int)Math.min(Integer.MAX_VALUE,(long)skillPoints+refunded), Map.of(), upgrades);
+        if (refunded == 0) return this;
+        var preserved = new LinkedHashMap<>(skills);
+        preserved.keySet().removeIf(id -> ProgressionCatalog.node(id) != null);
+        return new ProgressionData(level, experience, (int)Math.min(Integer.MAX_VALUE,(long)skillPoints+refunded), preserved, upgrades);
     }
 
     public record Gain(ProgressionData state, int levels, long rewardCoins) {}

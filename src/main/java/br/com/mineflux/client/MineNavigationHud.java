@@ -11,6 +11,17 @@ import net.minecraft.network.chat.Component;
 
 /** Linha do painel de extração. Não desenha sobre a visão, envia ações ou carrega chunks. */
 final class MineNavigationHud {
+    static Component rimHint(Minecraft mc,Network.MineState state){
+        var player=mc.player;
+        if(player==null || mc.level==null || mc.level.dimension()!=MineManager.MINES || state==null)return null;
+        if(state.chamberX()!=Integer.MIN_VALUE && !player.isPassenger()
+                && br.com.mineflux.core.RimRescue.eligible(state.round(),state.round().id(),state.secondsLeft(),
+                        player.getBlockX()-state.chamberX(),player.getBlockY(),player.getBlockZ())) {
+            return ClientSetup.extractionKeyBound()?Component.translatable("round.mineflux.rim.hud",ClientSetup.hubKey())
+                    :Component.translatable("round.mineflux.rim.guide");
+        }
+        return null;
+    }
     static Component line(Minecraft mc, Network.MineState state, ExtractionDecision.Recommendation decision){
         var player=mc.player;
         if(player==null||mc.level==null||mc.screen!=null||mc.level.dimension()!=MineManager.MINES
