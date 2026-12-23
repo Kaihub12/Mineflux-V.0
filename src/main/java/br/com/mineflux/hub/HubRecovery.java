@@ -16,12 +16,12 @@ final class HubRecovery {
     static boolean current(ServerLevel level) {
         if(level.dimension()!=HubManager.HUB)return false;
         var data=HubData.get(level);
-        return NexusLayoutPolicy.usable(data.version()) && data.generation()>0 && data.generation()<Integer.MAX_VALUE;
+        return NexusLayoutPolicy.usable(data.version()) && NexusLayoutPolicy.persistedGenerationUsable(data.version(),data.generation());
     }
     static boolean mayBuild(ServerLevel level, HubData data) {
         if(held.containsKey(level)) return false;
         int v=data.version();
-        if(NexusLayoutPolicy.known(v) && data.generation()>0 && data.generation()<Integer.MAX_VALUE) return true;
+        if(NexusLayoutPolicy.persistedGenerationUsable(v,data.generation())) return true;
         if(v==0 && data.generation()==0){
             try {
                 Path dir=DimensionType.getStorageFolder(HubManager.HUB,level.getServer().getWorldPath(LevelResource.ROOT));

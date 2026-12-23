@@ -15,7 +15,7 @@ final class MindSwarm {
     private static final List<BlockPos> NEAR=offsets();
     private final String round;
     private final List<String> tools;
-    private final int start;
+    private final int start,generation;
     private final net.minecraft.world.level.block.Block focus;
     private List<BlockPos> targets=List.of();
 
@@ -29,6 +29,7 @@ final class MindSwarm {
     }
     private MindSwarm(ServerPlayer p,int rank,net.minecraft.world.level.block.Block focus){
         this.focus=focus;
+        this.generation=MineManager.chamber(p).cycle();
         var profile=Profile.of(p);
         tools=MindFlight.roster(profile.gear(),rank);
         round=profile.round().id();
@@ -70,7 +71,7 @@ final class MindSwarm {
         int age=p.tickCount-flight.start;
         long now=System.currentTimeMillis();
         if(!MineManager.inMines(p) || !r.active() || p.isRemoved() || age<0 || age>=MindFlight.PERIOD*(flight.focus==null?MindFlight.CYCLES:MindFlight.CYCLES/2) || c==null || !p.isAlive()
-                || !c.contains(p) || p.isCreative() || p.isSpectator() || !flight.round.equals(r.id())
+                || (flight.focus!=null && c.cycle()!=flight.generation) || !c.contains(p) || p.isCreative() || p.isSpectator() || !flight.round.equals(r.id())
                 || !MineManager.validLoan(p,p.getMainHandItem()) || r.used()>=r.capacity() || now>=r.endsAt()
                 || c.powers().aspect.suppressPower(now) || c.powers().aspect.suppressDerived(now) || c.powers().cosmic.blocked(now)){
             stop(p);

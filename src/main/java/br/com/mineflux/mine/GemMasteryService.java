@@ -19,16 +19,16 @@ import static br.com.mineflux.core.Infinity.*;
 final class GemMasteryService {
     private static final Map<ServerPlayer,Session> SESSIONS=new WeakHashMap<>();
     private static final class Session {
-        final String round; final int room; final GemMastery.Trail trail=new GemMastery.Trail();
+        final String round; final int room, generation; final GemMastery.Trail trail=new GemMastery.Trail();
         final ArrayDeque<BlockPos> fracture=new ArrayDeque<>();
-        int due,cycle,refine,refineEnd,soul,soulEnd;
+        int due,refine,refineEnd,soul,soulEnd;
         UUID receiver; String receiverRound="",previous="";
-        Session(String round,int room){this.round=round;this.room=room;}
+        Session(String round,int room,int generation){this.round=round;this.room=room;this.generation=generation;}
     }
     private static Session session(ServerPlayer p,MineManager.Chamber c,MiningRound r,boolean create){
         var s=SESSIONS.get(p);
-        if(s!=null && (!s.round.equals(r.id()) || s.room!=c.x())){forget(p);s=null;}
-        if(s==null && create){s=new Session(r.id(),c.x());SESSIONS.put(p,s);}
+        if(s!=null && (!s.round.equals(r.id()) || s.room!=c.x() || s.generation!=c.cycle())){forget(p);s=null;}
+        if(s==null && create){s=new Session(r.id(),c.x(),c.cycle());SESSIONS.put(p,s);}
         return s;
     }
     static void forget(ServerPlayer p){SESSIONS.remove(p);}
@@ -95,7 +95,7 @@ final class GemMasteryService {
                 var targets=fracture(p,c,hit,rank);
                 if(targets.isEmpty())return "mastery.face";
                 s.fracture.clear();s.fracture.addAll(targets);
-                s.due=p.tickCount+Infinity.travelTicks(POWER);s.cycle=c.cycle();
+                s.due=p.tickCount+Infinity.travelTicks(POWER);
                 PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(r.id(),targets.getFirst(),hit.getDirection(),POWER,Infinity.travelTicks(POWER)));
             }
             case SPACE -> {
@@ -158,7 +158,7 @@ final class GemMasteryService {
         if(s==null)return;
         if(record && p.onGround() && !p.isPassenger() && safe(p,c,p.blockPosition()))s.trail.record(p.tickCount,p.blockPosition().asLong());
         if(s.fracture.isEmpty()||p.tickCount<s.due)return;
-        if(c.cycle()!=s.cycle||r.used()>=r.capacity()){s.fracture.clear();return;}
+        if(c.cycle()!=s.generation||r.used()>=r.capacity()){s.fracture.clear();return;}
         var batch=new ArrayList<BlockPos>(5);
         // One layer per two ticks; recheck distance, capacity, room and loan on every batch.
         for(int i=0;i<5 && !s.fracture.isEmpty();i++){
@@ -182,8 +182,9 @@ final class GemMasteryService {
     static void acceptedOre(ServerPlayer p,MiningRound r,String id,BlockPos pos){
         var s=SESSIONS.get(p);
         long now=System.currentTimeMillis();
-        if(s==null||s.soul<=0||p.tickCount>=s.soulEnd||!s.round.equals(r.id())||!GemMastery.ore(id)
-                || !allowed(p,MineManager.chamber(p),r,now))return;
+        var room=MineManager.chamber(p);
+        if(s==null||room==null||s.generation!=room.cycle()||s.soul<=0||p.tickCount>=s.soulEnd||!s.round.equals(r.id())||!GemMastery.ore(id)
+                || !allowed(p,room,r,now))return;
         String previous=s.previous;s.previous=id;
         if(previous.isEmpty()||previous.equals(id))return;
         var other=p.getUUID().equals(s.receiver)?p

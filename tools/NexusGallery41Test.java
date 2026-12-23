@@ -22,6 +22,13 @@ public final class NexusGallery41Test {
             try{NexusLayoutPolicy.target(v,false);throw new AssertionError("unsupported layout "+v);}
             catch(IllegalArgumentException ok){}
         }
+        for(int v=29;v<=41;v++){
+            require(!NexusLayoutPolicy.persistedGenerationUsable(v,0) && !NexusLayoutPolicy.persistedGenerationUsable(v,-1)
+                    && !NexusLayoutPolicy.persistedGenerationUsable(v,Integer.MAX_VALUE),"invalid saved generation");
+            require(NexusLayoutPolicy.persistedGenerationUsable(v,1)&&NexusLayoutPolicy.persistedGenerationUsable(v,Integer.MAX_VALUE-2),"valid saved generation");
+            require(NexusLayoutPolicy.persistedGenerationUsable(v,Integer.MAX_VALUE-1)==NexusLayoutPolicy.usable(v),"historical increment reaches sentinel");
+        }
+        require(!NexusLayoutPolicy.persistedGenerationUsable(0,1)&& !NexusLayoutPolicy.persistedGenerationUsable(42,1),"unknown layout");
         int[] differences=new int[2];
         NexusSnapshots.changes(40,HubLayout::build,(x,y,z,a,b)->differences[0]++);
         NexusSnapshots.changes(41,NexusGallery41::build,(x,y,z,a,b)->differences[1]++);
@@ -38,6 +45,10 @@ public final class NexusGallery41Test {
         for(var s:NexusGallery41.labels()){
             require(at(world,s.x(),s.y(),s.z()).equals("minecraft:dark_oak_wall_sign[facing=south,waterlogged=false]"),"sign");
             require(!at(world,s.x(),s.y(),s.z()-1).equals(AIR),"unattached display");
+            int readZ=s.z()+2;
+            require(!at(world,s.x(),64,readZ).equals(AIR),"reader cannot stand on air");
+            for(int y=65;y<=67;y++) require(at(world,s.x(),y,readZ).equals(AIR),"reader lacks headroom");
+            require(at(world,s.x(),s.y(),s.z()+1).equals(AIR),"reader line of sight obstructed");
         }
         Set<Pos> path=new HashSet<>();
         for(int z=-8;z<=5;z++)for(int dx=-1;dx<=1;dx++)path.add(new Pos(26+Math.max(0,z)+dx,65,z));

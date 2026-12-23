@@ -30,3 +30,12 @@ Proposta durante implementação: `InfinityNet.Request(action=11, roundId)`; som
 5. Apresentar as mudanças amplas de mapa como protótipos/diagramas ou capturas identificados, nunca como gameplay se não executado.
 6. PR e CI completa, main e nova CI do commit integrado; somente então publicar JAR. Não substituir a 0.48.1.
 
+
+## Registro da revisão final local (23/12)
+
+- Atlas e Vega: v40 conserva 69 substituições de piso, sem adições/remoções; v41 novo, separado por metadado, tem +775/−9/114 trocas, 148 células de percurso e 8 mostruários. Legado nunca recebe a passarela ampla por inferência. O contador de geração no limite é recusado antes da escrita caso a migração atingisse o máximo inválido. Gate dedicado para criação/reabertura de v41 e v40, com placas e sentinelas, ainda precisa ser executado no runtime via CI.
+- Nina: oito galerias distintas, 702 origens inferiores e 3.464 origens da borda testadas por geometria; 16 escadas, 48 combinações mina/semente e 8 reutilizações de sala. 3.444 blocos mineráveis por poço preservados; não é playtest.
+- Sol: varredura de 44.565 posições, 502 divergências no setor reduzidas a zero após correção; 500 comparações com regra de talentos e novos testes visuais lógicos.
+- Rio: 3.314 assertivas da técnica especializada; guarda de dimensão/chunk, consulta espacial e expiração do estado na regeneração revisadas. Fixture real de seis ações com dois FakePlayers separada do JAR. Vega: 32.768 lotes do coletor real, 17.479 refinos 1:1, recibo fechado e revenda rejeitados.
+- Íris: 40 modelos e efeito original de Tempo preservados; 42.318 amostras de campos geométricos, 1.304.179 primitivas dentro de cotas, 2.603 tamanhos lógicos de J, som orçado; 1.592 pares PT/EN passaram. As imagens são bancada dos assets, não gameplay.
+- Coordenador: suíte cumulativa `tools/test.sh` final em Java 21 passou; compilação Gradle local bloqueada por resolução do plugin ModDev no ambiente; CI oficial do GitHub obrigatória. Cliente gráfico, dois jogadores humanos, desempenho/FPS e Windows/Prism não testados nesta rodada. Não substituir a 0.48.1 antes da aprovação da CI.

@@ -7,6 +7,12 @@ public final class NexusLayoutPolicy {
     public static final int COMPAT=40, GALLERY=41;
     public static boolean usable(int version){return version==COMPAT||version==GALLERY;}
     public static boolean known(int version){return (version>=29&&version<=39)||usable(version);}
+    /** A historical baseline still needs one generation increment. Never take it to the
+     * unsupported sentinel value and make a previously openable world inaccessible. */
+    public static boolean persistedGenerationUsable(int version,int generation){
+        if(!known(version)||generation<=0||generation==Integer.MAX_VALUE)return false;
+        return usable(version)||generation<Integer.MAX_VALUE-1;
+    }
     /** Caller must independently rule out persisted chunks, live content, or corrupted header for zero. */
     public static int target(int origin,boolean verifiedVirgin){
         if(origin==0&&verifiedVirgin)return GALLERY;
