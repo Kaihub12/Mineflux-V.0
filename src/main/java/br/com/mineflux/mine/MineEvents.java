@@ -265,7 +265,8 @@ public final class MineEvents {
         var before = Profile.of(player).round();
         boolean transmuted=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool()) && InfinityService.transmute(player,before,drops);
         BlockPos manualOre=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool())?event.getPos():null;
-        int accepted = MineManager.collect(player, drops,manualOre);
+        var syContact=manualOre==null?null:SynergyService.contact(player,manualOre,BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString());
+        int accepted = MineManager.collect(player, drops,manualOre,syContact);
         if (accepted > 0) {
             var after = Profile.of(player).round();
             String resource = after.resources().keySet().stream()
@@ -288,6 +289,7 @@ public final class MineEvents {
             if (origin == MiningResultEvent.Origin.MANUAL && MineManager.validLoan(player, event.getTool())) {
                 String mined = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString();
                 InfinityService.collect(player,after,mined,event.getPos(),transmuted);
+                SynergyService.accepted(player,syContact,accepted);
                 veinNotice = MineManager.recordVeinOre(player, before.id(), event.getPos(), mined.endsWith("_ore"), accepted);
             }
             publishContractFeedback(player, after, strataProgress, veinNotice);

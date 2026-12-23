@@ -63,6 +63,7 @@ public final class InfinityService {
     static void forget(ServerPlayer p){
         MindSwarm.stop(p);
         GemMasteryService.forget(p);
+        SynergyService.forget(p);
         var bar=BARS.remove(p);
         if(bar!=null)bar.removeAllPlayers();
         WAVES.remove(p);
@@ -70,6 +71,7 @@ public final class InfinityService {
     static void advance(ServerPlayer p){
         if(!MineManager.inMines(p)){forget(p);return;}
         MindSwarm.tick(p);
+        SynergyService.tickPlayer(p);
         var c=MineManager.chamber(p);
         if(c==null || !p.isAlive() || !c.contains(p)){forget(p);return;}
         boolean sample=false;
@@ -213,7 +215,10 @@ public final class InfinityService {
         int[] n=counts(d);
         if(action>=1 && action<=6){
             int mask=d.getInt("mask")^(1<<(action-1));
-            if(mask==0 || valid(mask,n))d.putInt("mask",mask);
+            if(mask==0 || valid(mask,n)){
+                d.putInt("mask",mask);
+                SynergyService.selectionChanged(p,mask);
+            }
             sync(p,true,false);
             return;
         }
@@ -243,6 +248,7 @@ public final class InfinityService {
             d.putInt("trial",30);
             tell(p,"start");return;
         }
+        if(action==11 && SynergyService.continueIfLive(p))return;
         boolean snap=action==8;
         int mask=snap?ALL:d.getInt("mask");
         if(snap?stage(n)!=6:!valid(mask,n)){tell(p,"select");return;}
@@ -250,6 +256,24 @@ public final class InfinityService {
         var cast=new GauntletCast(mask,d.getInt("used"));
         int effects=cast.effects();
         if(effects==0){tell(p,"spent");return;}
+        if(action==11 && Integer.bitCount(mask)>1){
+            var named=br.com.mineflux.core.SynergyEncounter.Art.from(mask);
+            if(named.isEmpty()){SynergyService.say(p,"ordinary");return;}
+            var art=named.get();
+            if(!br.com.mineflux.core.SynergyEncounter.prepared(art,mask,d.getInt("used"),n)){SynergyService.say(p,"requirements");return;}
+            if(!SynergyService.open(p,art,mask,d.getInt("used"),n))return;
+            // No additive cast: this spends the normal cast's opportunity/budget, not two sets of effects.
+            GemMasteryService.normal(p,mask);
+            if((mask&REALITY)!=0)d.remove("reality");
+            if((mask&SOUL)!=0)d.remove("soul");
+            if((mask&POWER)!=0)WAVES.remove(p);
+            if((mask&MIND)!=0)MindSwarm.stop(p);
+            d.putInt("used",d.getInt("used")|art.once());
+            d.putLong("until",now+1000L*art.cooldown());
+            sync(p,false,true,cast.gesture());
+            p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.7f,1.16f);
+            MineManager.show(p,false);return;
+        }
         if(action==11){
             if(!br.com.mineflux.core.GemMastery.eligible(mask,n)){tell(p,"mastery.locked");return;}
             String refusal=GemMasteryService.cast(p,c,round,mask,rank(n[Integer.numberOfTrailingZeros(mask)]));

@@ -32,7 +32,7 @@ final class GemMasteryService {
         return s;
     }
     static void forget(ServerPlayer p){SESSIONS.remove(p);}
-    private static boolean allowed(ServerPlayer p,MineManager.Chamber c,MiningRound r,long now){
+    static boolean allowed(ServerPlayer p,MineManager.Chamber c,MiningRound r,long now){
         return c!=null && MineManager.inMines(p) && !p.isRemoved() && p.isAlive() && !p.isSpectator() && !p.isCreative()
             && c.contains(p) && r.active() && r.mine()==c.mine().ordinal() && now<r.endsAt()
             && MineManager.validLoan(p,p.getMainHandItem()) && !c.powers().cosmic.blocked(now)
@@ -41,7 +41,7 @@ final class GemMasteryService {
     private static BlockHitResult aim(ServerPlayer p,double range){
         return p.pick(range,1,false) instanceof BlockHitResult h && h.getType()==HitResult.Type.BLOCK?h:null;
     }
-    private static boolean safe(ServerPlayer p,MineManager.Chamber c,BlockPos feet){
+    static boolean safe(ServerPlayer p,MineManager.Chamber c,BlockPos feet){
         var l=p.serverLevel();
         if(Math.abs(feet.getX()-c.x())>=MineLayout.ROOM || Math.abs(feet.getZ())>=MineLayout.ROOM
                 || feet.getY()<MineLayout.FLOOR-MineLayout.DEPTH+1 || feet.getY()>MineLayout.FLOOR+1

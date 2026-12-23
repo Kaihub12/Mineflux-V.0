@@ -1,3 +1,7 @@
+## Gate atual — 0.50.0 Sinergias
+
+Validar PR isolada sobre 0.49 integrada. Exigir suite cumulativa, Gradle/JAR exato, servidor NeoForge dedicado para seis técnicas e quatro sinergias, isolamento dos participantes sintéticos, migrações e recuperação de saves e NPC. Não integrar 0.50 antes do JAR oficial 0.49 publicado e da CI própria aprovada. Publicar candidata separada, não sobrescrever 0.49; manter protocolo 36 e validações de cliente humano pendentes. [Contratos](docs/SINERGIAS_050.md).
+
 ## Gate atual — entrega conjunta 0.49.0 (R1/R2)
 
 Consolidar a nova planta do Nexus e oito galerias, exercícios sintéticos e reais da Manopla, Gradle/JAR, protocolo 35 e migração segura de saves. Ver [contratos](docs/ENTREGA_CONJUNTA_049.md). A 0.48.1 foi publicada após CI completa; não confundir com aprovação gráfica. Próxima onda em protótipos externos: 0.50 um agente, Santuário quatro.

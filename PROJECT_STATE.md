@@ -1,3 +1,7 @@
+## 0.50.0 — Sinergias do Infinito (em validação)
+
+Base `6f3483f4e082601f77690abdac3d73707568a880`: R1/R2/0.49 integradas após CI completa, incluindo seis técnicas em servidor dedicado com participantes sintéticos, migração e recuperação. Rio, agente único, implementou quatro sinergias e 35 avaliações; suite Java cumulativa e 1.629 pares de traduções aprovados localmente. Gradle local bloqueado na resolução ModDev 2.0.148; CI NeoForge, JAR e teste dedicado das quatro sinergias pendentes. Protocolo 36. Cliente gráfico, duas contas humanas e FPS não validados. 0.51 permanece isolada. [Detalhes](docs/SINERGIAS_050.md).
+
 ## 0.49.0 — Entrega conjunta R1/R2 (em desenvolvimento)
 
 Base oficial da 0.48.1 `4ab26068`; documentação base `df2e20e`. Candidata local com seis técnicas, oito galerias, HUD/setores, proposta de passarela do Nexus e teste independente. A revisão `79edd70` passou na compilação NeoForge, JAR, migrações v29–v39, recuperação e NPC. O teste dedicado das seis técnicas encerrou sem o marcador obrigatório; publicação bloqueada. A revisão diagnóstica `3f0dcc3` confirmou Realidade e isolamento de bolsas, mas falhou na asserção do deslocamento de Espaço. O teste ajusta a orientação da cabeça do FakePlayer, cujo tick não sincroniza a mira, verifica o raio antes do pedido e registra mensagens de recusa. A hipótese exige confirmação pela próxima CI; nenhuma regra da técnica foi relaxada. Preservar saves e separar mapas gerados novos de legados. [Contrato e critérios](docs/ENTREGA_CONJUNTA_049.md).
