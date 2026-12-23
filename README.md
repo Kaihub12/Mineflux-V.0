@@ -10,7 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.48.1](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.48.1-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[![Download MineFlux 0.49.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.49.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0)
+
+[0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -33,11 +35,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.48.1**, vá até **Assets** e baixe `mineflux-0.48.1.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.49.0**, vá até **Assets** e baixe `mineflux-0.49.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A versão indicada para download é a **0.48.1**. O JAR e as migrações passaram pela CI completa; os testes gráficos, com duas contas humanas e com o launcher Windows ainda estão pendentes. Faça backup do seu mundo. Em multiplayer, use a mesma versão no cliente e servidor.
+> A **0.49.0** é a candidata mais recente, publicada após CI completa no commit `6f3483f`. O JAR, as seis técnicas em servidor dedicado com atores sintéticos, migrações e NPCs passaram. Os testes gráficos, com duas contas humanas e com o launcher Windows ainda estão pendentes. Instale manualmente: o atualizador ignora candidatas. Use uma cópia de seu mundo; protocolo 35 exige mesma versão no cliente e servidor. A 0.48.1 continua disponível.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
@@ -45,7 +47,7 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
-**0.49.0 — Domínio das Seis Joias + R1/R2:** em validação; seis técnicas especializadas, jornada/HUD e oito frentes de lavra. A reconstrução estrutural do Nexus é proposta para mundos novos, sem sobrescrever construções de saves antigos. [Escopo e critérios](docs/ENTREGA_CONJUNTA_049.md).
+**0.49.0 — Domínio das Seis Joias + R1/R2:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0); seis técnicas especializadas, jornada/HUD e oito frentes de lavra. A reconstrução estrutural v41 do Nexus é exclusiva de mundos comprovadamente novos; saves conhecidos recebem ajustes conservadores v40. [Escopo e critérios](docs/ENTREGA_CONJUNTA_049.md).
 
 **0.48.0 — Renascimento da Manopla:** refinamento visual, Joias, gestos, atualizador e correções de apresentação. A Operação Diagnóstico Total identificou pendências de migração, progressão e level design que ainda precisam de validação.
 
@@ -153,7 +155,7 @@ Candidata local sobre a 0.35.0. Layout 36, jardins, circulação e estações f�
 
 **[Baixar MineFlux 0.34.0 (.jar pronto)](https://github.com/Kaihub12/Mineflux-V.0/releases/download/v0.34.0/mineflux-0.34.0.jar)** · [Página da versão](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.34.0)
 
-Este link histórico continua disponível sem conta do GitHub. Para a versão 0.48.1, utilize o botão de download no topo.
+Este link histórico continua disponível sem conta do GitHub. Para a candidata 0.49.0, utilize o botão de download no topo.
 
 1. Coloque o `.jar` na pasta `mods` da instância **Minecraft 1.21.1 + NeoForge 21.1 + Java 21**. Remova só o JAR antigo do MineFlux.
 2. Abra o jogo pelo launcher. Teste primeiro em um mundo novo ou em uma cópia do seu mundo.
