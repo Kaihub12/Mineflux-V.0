@@ -1,3 +1,7 @@
+## 0.51.0 — Santuário Cósmico (candidata isolada)
+
+Distrito conectado ao Nexus por acesso do guia, geração incremental e retomável, 6 câmaras/24 superfícies, altar e arena de treino; 12 estilos com escolha exclusiva e efeitos reais. Três agentes de implementação e um crítico independente. [Visão e gates](docs/SANTUARIO_EXECUCAO_051.md). Depende da 0.50 validada; preservar mapas e saves.
+
 ## 0.50.0 — Sinergias do Infinito (candidata)
 
 0.49.0 integrou a main após CI completa. A 0.50.0 implementa quatro sessões especiais e preserva as outras combinações tradicionais; as 15 duplas e 20 trios foram avaliados. [Contrato e matriz](docs/SINERGIAS_050.md). O Santuário 0.51 continua isolado.

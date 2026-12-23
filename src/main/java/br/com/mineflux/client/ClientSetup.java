@@ -73,6 +73,7 @@ public final class ClientSetup {
     static boolean receiptKeyBound() { return !ROUND_KEY.isUnbound(); }
 
     public static void init(IEventBus modBus) {
+        SanctuaryPresentation.init(modBus);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 ItemProperties.register(ModContent.gearItem(Gear.QUANTUM), MineFlux.id("animation"),
                         (stack, level, entity, seed) -> QuantumAnimation.value(stack, entity))));

@@ -8,6 +8,13 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tool
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java tools/GauntletReadoutTest.java tools/GauntletAppearanceTest.java tools/GauntletRigStateTest.java tools/GemTraceBudgetTest.java tools/GauntletChoreographyTest.java tools/GauntletGalleryTest.java tools/ConfirmedGestureTest.java tools/PowerFieldTest.java tools/StoneReceiptTest.java
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/SynergyEncounterTest.java
 java -cp "$OUT" SynergyEncounterTest
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" src/test/java/br/com/mineflux/core/SanctuaryVisualStateTest.java tools/fixtures/sanctuary/SanctuaryCrossQA.java
+java -cp "$OUT" br.com.mineflux.core.SanctuaryVisualStateTest
+java -cp "$OUT" SanctuaryCrossQA
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/SanctuaryTrialTest.java tools/SanctuaryVariantsTest.java tools/SanctuaryClockContractTest.java
+java -cp "$OUT" SanctuaryTrialTest
+java -cp "$OUT" SanctuaryVariantsTest
+java -cp "$OUT" SanctuaryClockContractTest
 java -cp "$OUT" InfinityTest
 java -cp "$OUT" GauntletReadoutTest
 java -cp "$OUT" GauntletAppearanceTest
@@ -135,6 +142,8 @@ if printf '%s\n' "$ROUTE_PACE_OUTPUT" | grep -Eiq '(^|[[:space:]])(NaN|[-+]?Infi
 fi
 # Optional deep check with the candidate JAR and its resolved Minecraft/NeoForge runtime classpath.
 if [[ -n "${MINEFLUX_RUNTIME_TEST_CLASSPATH:-}" ]]; then
+    javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH" -d "$OUT" src/test/java/SanctuaryNbtTest.java
+    java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" SanctuaryNbtTest
     javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH" -d "$OUT" tools/GauntletLegacyNbtTest.java
     java -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" GauntletLegacyNbtTest
     javac -proc:none -encoding UTF-8 -cp "$MINEFLUX_RUNTIME_TEST_CLASSPATH:$OUT" -d "$OUT" tools/ProgressionLegacyNbtTest.java

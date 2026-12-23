@@ -31,6 +31,10 @@ jobs:
         run: python3 tools/validate_gauntlet.py --source
       - run: python3 tools/validate_atelier.py
       - run: python3 tools/district_seals.py --check
+      - name: Validar paleta, 24 alvos e acesso ao Santuário
+        run: python3 tools/test_sanctuary_assets.py
+      - name: Validar 48 modelos do Santuário
+        run: python3 tools/validate_sanctuary_models.py
       - run: bash tools/test.sh
       - name: Validar geometria Living Nexus e preservar minas, equilíbrio e progresso
         run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 living-nexus
@@ -65,6 +69,12 @@ jobs:
       - name: Testar quatro sinergias em servidor NeoForge descartável
         timeout-minutes: 20
         run: bash tools/test_synergy_server.sh
+      - name: Testar as 12 especializações e interações em NeoForge descartável
+        timeout-minutes: 25
+        run: bash tools/test_sanctuary_specializations_server.sh
+      - name: Testar construção, retomada e conflitos do Santuário
+        timeout-minutes: 100
+        run: bash tools/test_sanctuary_runtime.sh .
       - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
         timeout-minutes: 135
         run: bash tools/test_migration_server.sh
@@ -98,4 +108,12 @@ jobs:
             build/synergy-*/project/synergy-world/logs/*.log
             build/synergy-*/project/synergy-world/crash-reports/*.txt
             build/synergy-*/project/synergy-world/PASSED
+            build/sanctuary-runtime-*/*/*.log
+            build/sanctuary-runtime-*/*/sanctuary-world/logs/*.log
+            build/sanctuary-runtime-*/*/sanctuary-world/crash-reports/*.txt
+            build/sanctuary-runtime-*/*/sanctuary-world/PASSED-*
+            build/sanctuary-specializations-*/server.log
+            build/sanctuary-specializations-*/project/sanctuary-specialization-world/logs/*.log
+            build/sanctuary-specializations-*/project/sanctuary-specialization-world/crash-reports/*.txt
+            build/sanctuary-specializations-*/project/sanctuary-specialization-world/PASSED
           if-no-files-found: warn

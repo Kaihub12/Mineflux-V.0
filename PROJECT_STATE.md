@@ -1,3 +1,7 @@
+## 0.51.0 — Santuário Cósmico (integração isolada)
+
+Nina: geometria 21.219 posições, 4.897 pisos conectados, dimensão nova, preparação por ticks, recuperação segura. Íris: 48 modelos com quatro fases e 299 checks de apresentação; Sol: 12 estilos, testemunhas, altar, provas, NBT independente, 28.584 checks + 113 variantes e relógio. Vega: 7.461 checks e fixture dedicada de 10 inicializações/26 raycasts ainda não executada. Integrar após 0.50, exigir CI NeoForge completa com JAR exato, testes reais de poderes e persistência, sem editar saves pessoais. Cliente humano/FPS não validados. Protocolo 37. [Contrato](docs/SANTUARIO_EXECUCAO_051.md).
+
 ## 0.50.0 — Sinergias do Infinito (em validação)
 
 Base `6f3483f4e082601f77690abdac3d73707568a880`: R1/R2/0.49 integradas após CI completa, incluindo seis técnicas em servidor dedicado com participantes sintéticos, migração e recuperação. Rio, agente único, implementou quatro sinergias e 35 avaliações; suite Java cumulativa e 1.629 pares de traduções aprovados localmente. Gradle local esbarrou na resolução ModDev 2.0.148; CI do head 2ed0792 confirmou produção Gradle/JAR, seis técnicas e quatro sinergias dedicadas. Migrações, recuperação e NPCs ainda pendentes nesta revisão; CI integral deve passar após integrar README da 0.49. Protocolo 36. Cliente gráfico, duas contas humanas e FPS não validados. 0.51 permanece isolada. [Detalhes](docs/SINERGIAS_050.md).

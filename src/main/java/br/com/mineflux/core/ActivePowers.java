@@ -62,6 +62,14 @@ public final class ActivePowers {
     public int cost(ActivePower power) { return power==ActivePower.NONE?0:Math.max(1,power.energy-energyDiscount); }
     public int cost(ActivePower power,long now) { return power==ActivePower.NONE?0:Math.max(1,cost(power)+aspect.energyExtra(now)-boon.energyDiscount(now)); }
 
+    public boolean sustainCooldown(Slot slot,long levelGameTime,int rank) {
+        if(power(slot)==ActivePower.NONE||power(slot)==ActivePower.COSMIC_SACRIFICE||power(slot)==ActivePower.AWAKENING)return false;
+        long old=readyAt(slot),next=SanctuaryVariants.sustainedReady(levelGameTime,old,rank);
+        if(next==old)return false;
+        if(slot==Slot.CARD)cardReady.put(card,next);else readyAt[slot.ordinal()]=next;
+        return true;
+    }
+
     public boolean spend(Slot slot, long tick) { return spend(slot,tick,Long.MIN_VALUE); }
     public boolean spend(Slot slot, long tick, long now) {
         if (power(slot)==ActivePower.NONE || tick<readyAt(slot) || aspect.suppressPower(now)

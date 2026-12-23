@@ -1,3 +1,7 @@
+## Gate 0.51.0 — Santuário
+
+Validar integração isolada com a 0.50. Exigir suite cumulativa, Gradle/JAR e CompoundTag, quatro sinergias e seis técnicas, world runtime (10 inicializações e 26 raycasts), prova/token/12 variantes testadas no servidor, migrações e NPC. Nenhum usuário precisa rodar comandos para que a bancada automatizada seja validada. Testes gráficos e multiplayer humano permanecem explicitamente pendentes. Não publicar antes da 0.50.
+
 ## Gate atual — 0.50.0 Sinergias
 
 Validar PR isolada sobre 0.49 integrada. Exigir suite cumulativa, Gradle/JAR exato, servidor NeoForge dedicado para seis técnicas e quatro sinergias, isolamento dos participantes sintéticos, migrações e recuperação de saves e NPC. Não integrar 0.50 antes do JAR oficial 0.49 publicado e da CI própria aprovada. Publicar candidata separada, não sobrescrever 0.49; manter protocolo 36 e validações de cliente humano pendentes. [Contratos](docs/SINERGIAS_050.md).

@@ -56,7 +56,14 @@ public class MenuScreen extends Screen {
         items.add(item("atlas","guide.mineflux.atlas.title",()->openGuideChild("atlas",new NexusAtlasScreen(this))));
         items.add(item("language",MineFluxLocale.optionKey(),this::switchLanguage));
         boolean inHub=minecraft.level!=null&&minecraft.level.dimension()==HubManager.HUB;
-        if(inHub){
+        if(minecraft.level!=null&&minecraft.level.dimension().equals(br.com.mineflux.sanctuary.SanctuaryWorld.LEVEL)){
+            items.add(item("sanctuary_leave","sanctuary.mineflux.leave_hint",()->{
+                minecraft.player.displayClientMessage(Component.translatable("sanctuary.mineflux.leave_hint"),true);onClose();
+            }));
+        }else if(inHub){
+            items.add(item("sanctuary","sanctuary.mineflux.enter",()->{
+                PacketDistributor.sendToServer(new br.com.mineflux.net.SanctuaryNet.Request("enter","","",0));onClose();
+            }));
             items.add(item("duo","duo.mineflux.title",()->openGuideChild("duo",new DuoScreen())));
             for(var sector:HubLayout.Sector.values()){
                 String key=sector.name().toLowerCase(Locale.ROOT);

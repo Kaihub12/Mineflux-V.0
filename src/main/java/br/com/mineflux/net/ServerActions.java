@@ -25,7 +25,7 @@ public final class ServerActions {
     public static final int UNLOCK_MINE = 300;
 
     public static void handle(ServerPlayer player, int action) {
-        if (!player.isAlive() || player.isSpectator()) return;
+        if (!player.isAlive() || player.isSpectator() || br.com.mineflux.sanctuary.SanctuaryWorld.inSanctuary(player)) return;
         HubLayout.Sector[] sectors = HubLayout.Sector.values();
         if (action == SHOW_ROUND) {
             MineManager.show(player, true);

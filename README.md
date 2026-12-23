@@ -47,6 +47,8 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
+**0.51.0 — Santuário Cósmico:** candidata em integração; distrito isolado conectado ao Nexus, seis câmaras, altar, arena, 12 especializações com efeitos próprios. [Projeto e critérios](docs/SANTUARIO_EXECUCAO_051.md). Não é download publicado.
+
 **0.50.0 — Sinergias do Infinito:** candidata em validação; Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo. [Mecânicas, limites e matriz das 35 combinações](docs/SINERGIAS_050.md). Não é um download publicado.
 
 **0.49.0 — Domínio das Seis Joias + R1/R2:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0); seis técnicas especializadas, jornada/HUD e oito frentes de lavra. A reconstrução estrutural v41 do Nexus é exclusiva de mundos comprovadamente novos; saves conhecidos recebem ajustes conservadores v40. [Escopo e critérios](docs/ENTREGA_CONJUNTA_049.md).
