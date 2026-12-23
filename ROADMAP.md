@@ -1,3 +1,7 @@
+## 0.50.0 — Sinergias do Infinito (candidata)
+
+0.49.0 integrou a main após CI completa. A 0.50.0 implementa quatro sessões especiais e preserva as outras combinações tradicionais; as 15 duplas e 20 trios foram avaliados. [Contrato e matriz](docs/SINERGIAS_050.md). O Santuário 0.51 continua isolado.
+
 ## Prioridade acordada em 23/12 — entrega conjunta 0.49.0
 
 R1 (jornada), R2 (mapa/minas) e Domínio das Seis Joias saem juntos após validação. A 0.50 terá um agente dedicado às 35 combinações; a 0.51 terá três agentes de análise/desenvolvimento (arquitetura, arte e interação) e um crítico independente. Não adiantar 0.50/0.51 no JAR 0.49. [Contrato de entrega](docs/ENTREGA_CONJUNTA_049.md).

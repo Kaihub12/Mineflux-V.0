@@ -1,6 +1,10 @@
-## 0.49.0 — Entrega conjunta R1/R2 (em desenvolvimento)
+## 0.50.0 — Sinergias do Infinito (em validação)
 
-Base oficial da 0.48.1 `4ab26068`; documentação base `df2e20e`. Candidata local com seis técnicas, oito galerias, HUD/setores, proposta de passarela do Nexus e teste independente. A revisão `79edd70` passou na compilação NeoForge, JAR, migrações v29–v39, recuperação e NPC. O teste dedicado das seis técnicas encerrou sem o marcador obrigatório; publicação bloqueada. A revisão diagnóstica `3f0dcc3` confirmou Realidade e isolamento de bolsas, mas falhou na asserção do deslocamento de Espaço. O teste ajusta a orientação da cabeça do FakePlayer, cujo tick não sincroniza a mira, verifica o raio antes do pedido e registra mensagens de recusa. A hipótese exige confirmação pela próxima CI; nenhuma regra da técnica foi relaxada. Preservar saves e separar mapas gerados novos de legados. [Contrato e critérios](docs/ENTREGA_CONJUNTA_049.md).
+Base `6f3483f4e082601f77690abdac3d73707568a880`: R1/R2/0.49 integradas após CI completa, incluindo seis técnicas em servidor dedicado com participantes sintéticos, migração e recuperação. Rio, agente único, implementou quatro sinergias e 35 avaliações; suite Java cumulativa e 1.629 pares de traduções aprovados localmente. Gradle local esbarrou na resolução ModDev 2.0.148; CI do head 2ed0792 confirmou produção Gradle/JAR, seis técnicas e quatro sinergias dedicadas. Migrações, recuperação e NPCs ainda pendentes nesta revisão; CI integral deve passar após integrar README da 0.49. Protocolo 36. Cliente gráfico, duas contas humanas e FPS não validados. 0.51 permanece isolada. [Detalhes](docs/SINERGIAS_050.md).
+
+## 0.49.0 — Entrega conjunta R1/R2 (candidata publicada)
+
+CI cumulativa integral aprovada na PR #78 e na main `6f3483f4e082601f77690abdac3d73707568a880`: seis técnicas em servidor dedicado com dois atores sintéticos, Gradle/JAR, migrações v29–39, recuperação v40/v41 e NPC. [Candidata 0.49.0 publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0), JAR SHA-256 `a47777cadf7cf21d6926fde5315ed9492093ac66f45fa08228eb7625b3d01db1`. Cliente gráfico, duas pessoas reais e launcher Windows ainda pendentes. A 0.48.1 permanece disponível.
 
 ## 0.48.1 — Onda P0–P3 (publicada) — 23/12/2026
 

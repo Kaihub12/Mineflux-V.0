@@ -62,6 +62,9 @@ jobs:
       - name: Testar as seis técnicas em servidor NeoForge descartável
         timeout-minutes: 18
         run: bash tools/test_gem_mastery_server.sh
+      - name: Testar quatro sinergias em servidor NeoForge descartável
+        timeout-minutes: 20
+        run: bash tools/test_synergy_server.sh
       - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
         timeout-minutes: 135
         run: bash tools/test_migration_server.sh
@@ -91,4 +94,8 @@ jobs:
             build/gem-mastery-*/project/gem-mastery-world/logs/*.log
             build/gem-mastery-*/project/gem-mastery-world/crash-reports/*.txt
             build/gem-mastery-*/project/gem-mastery-world/PASSED
+            build/synergy-*/server.log
+            build/synergy-*/project/synergy-world/logs/*.log
+            build/synergy-*/project/synergy-world/crash-reports/*.txt
+            build/synergy-*/project/synergy-world/PASSED
           if-no-files-found: warn

@@ -1,3 +1,7 @@
+## Execução 0.50 — 23/12/2026
+
+0.49 integrada na main `6f3483f4e082601f77690abdac3d73707568a880`, CI integral aprovada com atores sintéticos. Rio, único agente, implementou 4 sessões e revisou 35 combinações; suite Java e 1.629 pares de tradução aprovados. [Matriz, limites e teste dedicado](SINERGIAS_050.md). Candidata 0.50.0 protocolo 36, teste real NeoForge ainda pendente. Santuário em desenvolvimento independente por Nina, Íris, Sol e Vega, sem compor esta entrega.
+
 ## Atualização de execução — 23/12, entrega conjunta R1/R2/0.49
 
 0.48.1 publicada após a CI completa do SHA `4ab26068`. R1/R2 e 0.49 serão lançadas juntas, conforme nova ordem. [Contrato da onda](ENTREGA_CONJUNTA_049.md). A 0.50 tem um agente dedicado; 0.51 terá três agentes de criação e um crítico independente. Protótipos dessas próximas versões ficam isolados e não integram o JAR 0.49.

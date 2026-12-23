@@ -3,6 +3,7 @@ package br.com.mineflux.client;
 import br.com.mineflux.core.Infinity;
 import br.com.mineflux.core.GauntletReadout;
 import br.com.mineflux.core.GemMastery;
+import br.com.mineflux.core.SynergyEncounter;
 import br.com.mineflux.core.GauntletGallery;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.Util;
@@ -156,7 +157,7 @@ public final class InfinityScreen extends Screen {
         boolean prestige=state.prestige()>0;
         int by=layout.buttonY(),bw=layout.buttonW(prestige);
         addRenderableWidget(new FluxButton(layout.buttonX(0,prestige),by,bw,17,text("trial"),b->{onClose();request(9);})).active=stage==6;
-        technique=addRenderableWidget(new FluxButton(layout.buttonX(1,prestige),by,bw,17,text("tech_use"),b->{
+        technique=addRenderableWidget(new FluxButton(layout.buttonX(1,prestige),by,bw,17,text(SynergyEncounter.Art.from(prepared).isPresent()?"synergy.button":"tech_use"),b->{
             if(!canUseTechnique())return;
             onClose();request(11); // No client prediction of success, motion or rewards.
         }));
@@ -170,7 +171,10 @@ public final class InfinityScreen extends Screen {
     }
     private boolean canUseTechnique(){
         var m=ClientHandlers.mining;
-        return state!=null && m!=null && m.round().active() && focus<stage && prepared==(1<<focus)
+        if(state==null || m==null || !m.round().active())return false;
+        var art=SynergyEncounter.Art.from(prepared);
+        if(art.isPresent())return SynergyEncounter.prepared(art.get(),prepared,0,state.counts()); // second decision may occur during CD
+        return focus<stage && prepared==(1<<focus)
                 && GemMastery.eligible(prepared,state.counts()) && GauntletReadout.remainingSeconds(ready,Util.getMillis())==0;
     }
     private final class SocketButton extends Button{
@@ -364,6 +368,14 @@ public final class InfinityScreen extends Screen {
             case 5 -> text("tech_key",ClientSetup.infinityTechKey()); default -> text("tech_button");
         };
         var lines=new java.util.ArrayList<DetailLine>();
+        var composition=SynergyEncounter.Art.from(prepared);
+        if(composition.isPresent()){
+            var art=composition.get();String id=art.name().toLowerCase(java.util.Locale.ROOT);
+            paragraph(lines,text("synergy.name."+id),w,0xffffdfa8);
+            paragraph(lines,text("synergy.hint."+id),w,0xffe6edf2);
+            paragraph(lines,text(SynergyEncounter.prepared(art,prepared,0,state.counts())?"synergy.cost":"synergy.requirements",art.cooldown()),w,0xffc6baac);
+            dossier=new Dossier(state,focus,w,gate,lines);return lines;
+        }
         if(gate==0)paragraph(lines,progress,w,0xffe0d9c7); // still give new players the next concrete unlock first.
         paragraph(lines,text("tech_title",text("tech"+focus)),w,mix(color,0xffffffff,.47));
         paragraph(lines,reason,w,0xfff3d7a3);

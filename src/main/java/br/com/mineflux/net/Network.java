@@ -299,7 +299,8 @@ public final class Network {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("35");
+        // Action 11 can now open named multi-stone sessions; keep both sides on this semantics.
+        PayloadRegistrar registrar = event.registrar("36");
         InfinityNet.register(registrar);
         DuoNet.register(registrar);
         ComboState.register(registrar);

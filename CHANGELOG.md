@@ -1,3 +1,12 @@
+## Em validação — 0.50.0: Sinergias do Infinito
+
+- Colapso Cósmico (Poder + Espaço): marca uma veia e rompe somente rocha comum entre extrações confirmadas.
+- Paradoxo Temporal (Realidade + Tempo): retorno seguro após coleta, sem recuperar itens ou tempo de rodada, com um refino futuro.
+- Legião Espectral (Alma + Mente): marcação, consentimento da dupla, revezamento e até três pulsos de energia.
+- Ruptura do Universo (Poder + Espaço + Realidade): travessia deliberada, escolha de retorno ou colheita, falha limitada e refino 1:1.
+- Servidor define alvos e sessões, revalida terreno, alcance, empréstimo e participante; cancelamento preserva recarga. 31 demais combinações mantêm X tradicional. Protocolo 36.
+- Suite Java e traduções passaram; compilação, fixture NeoForge, migrações cumulativas e JAR da revisão pendentes. Sem cliente humano, FPS ou launcher validados.
+
 ## Em desenvolvimento — 0.49.0: Domínio das Seis Joias, jornada e frentes de lavra
 
 - R1: navegação de distritos por footprint, mapa consultável, atalhos remapeados e leitura explícita dos requisitos de talentos.

@@ -47,6 +47,8 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
+**0.50.0 — Sinergias do Infinito:** candidata em validação; Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo. [Mecânicas, limites e matriz das 35 combinações](docs/SINERGIAS_050.md). Não é um download publicado.
+
 **0.49.0 — Domínio das Seis Joias + R1/R2:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0); seis técnicas especializadas, jornada/HUD e oito frentes de lavra. A reconstrução estrutural v41 do Nexus é exclusiva de mundos comprovadamente novos; saves conhecidos recebem ajustes conservadores v40. [Escopo e critérios](docs/ENTREGA_CONJUNTA_049.md).
 
 **0.48.0 — Renascimento da Manopla:** refinamento visual, Joias, gestos, atualizador e correções de apresentação. A Operação Diagnóstico Total identificou pendências de migração, progressão e level design que ainda precisam de validação.
