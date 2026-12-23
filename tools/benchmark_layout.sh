@@ -8,7 +8,8 @@ trap 'rm -rf "$TEMP"' EXIT
 mkdir "$TEMP/base" "$TEMP/before-classes" "$TEMP/after-classes"
 git archive "$BASE" 'src/main/java/br/com/mineflux/core' | tar -x -C "$TEMP/base"
 javac -encoding UTF-8 -d "$TEMP/before-classes" "$TEMP"/base/src/main/java/br/com/mineflux/core/*.java tools/GeometryBench.java
-javac -encoding UTF-8 -d "$TEMP/after-classes" src/main/java/br/com/mineflux/core/*.java tools/GeometryBench.java
+mapfile -d '' current_core < <(find src/main/java/br/com/mineflux/core -type f -name '*.java' -print0 | sort -z)
+javac -encoding UTF-8 -d "$TEMP/after-classes" "${current_core[@]}" tools/GeometryBench.java
 for version in before after; do
   printf '%s\n' "$version"
   python3 - "$TEMP/$version-classes" <<'PY'
