@@ -1,0 +1,59 @@
+name: Publish MineFlux 0.49.0 candidate
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mineflux-release-0490
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Check exact candidate
+        id: gate
+        run: |
+          if grep -qx 'mod_version=0.49.0' gradle.properties; then
+            echo 'candidate=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.candidate == 'true'
+        with:
+          name: mineflux-0.49.0-${{ github.event.workflow_run.head_sha }}
+          path: release-artifact
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Verify and publish the validated artifact
+        if: steps.gate.outputs.candidate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          jar=release-artifact/mineflux-0.49.0.jar
+          test -f "$jar"
+          python3 - "$jar" "$HEAD_SHA" <<'PY'
+          import sys, zipfile, tomllib
+          with zipfile.ZipFile(sys.argv[1]) as j:
+              assert j.testzip() is None
+              manifest=j.read("META-INF/MANIFEST.MF").decode().replace("\r\n ", "").replace("\n ", "")
+              fields=dict(line.split(": ",1) for line in manifest.splitlines() if ": " in line)
+              assert fields["Implementation-Version"]=="0.49.0"
+              assert fields["MineFlux-Commit"]==sys.argv[2]
+              meta=tomllib.loads(j.read("META-INF/neoforge.mods.toml").decode())
+              assert any(m["modId"]=="mineflux" and m["version"]=="0.49.0" for m in meta["mods"])
+          PY
+          if gh release view v0.49.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Candidata já publicada; não substituir."
+            exit 0
+          fi
+          (cd release-artifact && sha256sum mineflux-0.49.0.jar > mineflux-0.49.0.jar.sha256)
+          gh release create v0.49.0 "$jar" "$jar.sha256" --repo "$GITHUB_REPOSITORY" --target "$HEAD_SHA" --prerelease --title "MineFlux 0.49.0 - Domínio das Seis Joias e R1/R2" --notes "Candidata validada pela CI do commit $HEAD_SHA. Seis técnicas das Joias, oito galerias de lavra e jornada R1/R2; novo Nexus v41 somente para mundos comprovadamente novos, saves existentes preservam v40. Cliente gráfico, duas contas e launcher Windows ainda exigem aceite. Use uma cópia de seu mundo; instale manualmente a candidata."

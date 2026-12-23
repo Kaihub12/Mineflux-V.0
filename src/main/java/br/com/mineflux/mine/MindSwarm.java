@@ -16,6 +16,7 @@ final class MindSwarm {
     private final String round;
     private final List<String> tools;
     private final int start;
+    private final net.minecraft.world.level.block.Block focus;
     private List<BlockPos> targets=List.of();
 
     private static List<BlockPos> offsets(){
@@ -26,7 +27,8 @@ final class MindSwarm {
         result.sort(Comparator.comparingDouble(v->v.distSqr(BlockPos.ZERO)));
         return List.copyOf(result);
     }
-    private MindSwarm(ServerPlayer p,int rank){
+    private MindSwarm(ServerPlayer p,int rank,net.minecraft.world.level.block.Block focus){
+        this.focus=focus;
         var profile=Profile.of(p);
         tools=MindFlight.roster(profile.gear(),rank);
         round=profile.round().id();
@@ -38,7 +40,10 @@ final class MindSwarm {
         return false;
     }
     static void summon(ServerPlayer p,int rank){
-        var flight=new MindSwarm(p,rank);
+        summonFocused(p,rank,null);
+    }
+    static void summonFocused(ServerPlayer p,int rank,net.minecraft.world.level.block.Block focus){
+        var flight=new MindSwarm(p,rank,focus);
         ACTIVE.put(p,flight);
         flight.plan(p,MineManager.chamber(p));
     }
@@ -46,7 +51,8 @@ final class MindSwarm {
         var found=new ArrayList<BlockPos>();
         for(var offset:NEAR){
             BlockPos pos=p.blockPosition().offset(offset);
-            if(exposed(p,c,pos))found.add(pos);
+            if(!c.mineable(pos)||!p.serverLevel().hasChunkAt(pos))continue;
+            if((focus==null||p.serverLevel().getBlockState(pos).is(focus)) && exposed(p,c,pos))found.add(pos);
             if(found.size()==tools.size())break;
         }
         targets=List.copyOf(found);
@@ -63,10 +69,10 @@ final class MindSwarm {
         var r=Profile.of(p).round();
         int age=p.tickCount-flight.start;
         long now=System.currentTimeMillis();
-        if(age<0 || age>=MindFlight.PERIOD*MindFlight.CYCLES || c==null || !p.isAlive()
+        if(!MineManager.inMines(p) || !r.active() || p.isRemoved() || age<0 || age>=MindFlight.PERIOD*(flight.focus==null?MindFlight.CYCLES:MindFlight.CYCLES/2) || c==null || !p.isAlive()
                 || !c.contains(p) || p.isCreative() || p.isSpectator() || !flight.round.equals(r.id())
                 || !MineManager.validLoan(p,p.getMainHandItem()) || r.used()>=r.capacity() || now>=r.endsAt()
-                || c.powers().aspect.suppressDerived(now) || c.powers().cosmic.blocked(now)){
+                || c.powers().aspect.suppressPower(now) || c.powers().aspect.suppressDerived(now) || c.powers().cosmic.blocked(now)){
             stop(p);
             return;
         }
@@ -75,7 +81,7 @@ final class MindSwarm {
         var hits=new ArrayList<BlockPos>();
         for(var target:flight.targets){
             var delta=target.subtract(p.blockPosition());
-            if(MindFlight.inReach(delta.getX(),delta.getY(),delta.getZ()) && exposed(p,c,target))hits.add(target);
+            if(c.mineable(target) && p.serverLevel().hasChunkAt(target) && MindFlight.inReach(delta.getX(),delta.getY(),delta.getZ()) && (flight.focus==null||p.serverLevel().getBlockState(target).is(flight.focus)) && exposed(p,c,target))hits.add(target);
         }
         if(!hits.isEmpty())GearMining.breakActive(p,c,hits,br.com.mineflux.core.Infinity.MIND);
     }

@@ -16,6 +16,7 @@ BASE_COMMITS = {
     36: "86871b4b905da488b9ad07c49709b7d0ecc40819",
     37: "695ba315dc9a94f9ed37221f9c1fe65ef7261ece",
     38: "f67911ffea94471420c595ecf4fb6570c8c1bc90",
+    39: "df2e20e04c7081f9482ba214321e7cf8e6742698",
 }
 AIR = "minecraft:air"
 # Blocos maciços simples: evita selecionar baús, escadas, fluidos ou plantas como suporte.
@@ -47,7 +48,7 @@ def read(root, name):
     return data, world
 
 
-def plan_markers(old, new):
+def plan_markers(old, new, revision):
     """Retorna (tipo, posição, estado anterior, edição do jogador, alvo da migração).
     Em revisões apenas aditivas, a troca/remoção de sólido fica fora do delta:
     nesses casos não alegar ter exercitado um conflito de sólido antigo.
@@ -56,8 +57,12 @@ def plan_markers(old, new):
     changed_solid = sorted(p for p in old if old[p] != new.get(p, AIR))
     changed_to_solid = [p for p in changed_solid if p in new]
     unchanged = sorted(p for p in old.keys() & new.keys() if old[p] == new[p])
-    if not added or EXTERNAL in old or EXTERNAL in new:
-        raise ValueError("Precisamos de adições e uma sentinela externa livre")
+    if not (added or changed_solid) or EXTERNAL in old or EXTERNAL in new:
+        raise ValueError("O delta não pode ser vazio; a sentinela externa precisa estar livre")
+    # v39 → v40 muda somente pisos. Não inventar uma adição no delta: testar uma
+    # construção de jogador, no ar real logo acima da intervenção, e registrar que está fora.
+    nearby_air = sorted({(x,y+1,z) for x,y,z in changed_solid
+                         if (x,y+1,z) not in old and (x,y+1,z) not in new})
     picked = [EXTERNAL]
     result = []
 
@@ -73,17 +78,20 @@ def plan_markers(old, new):
                     return False
         return True
 
+    # O gerador pode usar outro bloco de piso maciço nos pontos revisados. Para
+    # essas posições no piso da v39, só permita nomes conhecidos, nunca baús/blocos dinâmicos.
+    trusted_solid = SOLID | {"minecraft:tuff_bricks", "minecraft:ochre_froglight"}
     for kind, marker in MARKERS:
         if kind == "chest":
             # Testar conflito sobre sólido quando existe; em v38, uma das novas adições.
             candidates = changed_solid if changed_solid else added
-            accepts_old = lambda p: old.get(p, AIR) == AIR or old[p] in SOLID
+            accepts_old = lambda p: old.get(p, AIR) == AIR or old[p] in trusted_solid
         elif kind == "addition":
-            candidates = added
+            candidates = added if added else nearby_air
             accepts_old = lambda p: p not in old
         else:
             candidates = changed_to_solid if changed_solid else unchanged
-            accepts_old = lambda p: old.get(p, AIR) in SOLID
+            accepts_old = lambda p: old.get(p, AIR) in trusted_solid
         pos = next((
             p for p in candidates
             if isolated(p) and dry(p) and accepts_old(p)
@@ -93,6 +101,15 @@ def plan_markers(old, new):
             raise ValueError(f"Sem sentinela discriminante e isolada: {kind}")
         result.append((kind, pos, old.get(pos, AIR), marker, new.get(pos, AIR)))
         picked.append(pos)
+    if revision == 39:
+        # Mesmo ID da lâmpada publicada, mas o jogador mudou apenas o eixo. Um
+        # teste só do ID jamais detectaria a perda dessa edição em verify/reopen.
+        axis = next((p for p in changed_to_solid if isolated(p) and dry(p)
+                     and old[p] == "minecraft:ochre_froglight"
+                     and new[p].split("[")[0] != old[p]), None)
+        if axis is None:
+            raise ValueError("Nenhum conflito distinguível do eixo na v39 → v40")
+        result.append(("axis", axis, old[axis], "minecraft:ochre_froglight[axis=x]", new[axis]))
     return result
 
 
@@ -101,9 +118,9 @@ def main(revision):
     out = Path(f"build/migration-smoke-v{revision}")
     before, old = read(root, "before.html" if revision == 36 else f"before-v{revision}.html")
     after, new = read(root, "after.html")
-    if before["version"] != revision or before["commit"] != BASE_COMMITS[revision] or after["version"] != 39:
+    if before["version"] != revision or before["commit"] != BASE_COMMITS[revision] or after["version"] != 40:
         raise ValueError("Preview histórico ou alvo não corresponde à revisão esperada")
-    markers = plan_markers(old, new)
+    markers = plan_markers(old, new, revision)
     (out / "migration-baseline-version.txt").write_text(str(revision), encoding="utf-8")
 
     def write(name, items):

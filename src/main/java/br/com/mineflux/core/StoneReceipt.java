@@ -10,8 +10,14 @@ import static java.lang.Math.*;
  * é a ação inteira em miniatura: até a menor cota conserva a leitura principal.
  */
 public final class StoneReceipt {
-    public static int duration(int gem){return switch(gem){case REALITY->14;case SOUL->18;case MIND->8;default->0;};}
-    public static int demand(int gem){return switch(gem){case REALITY->8;case SOUL->7;case MIND->6;default->0;};}
+    public static int duration(int gem){return switch(gem){case POWER->9;case SPACE->12;case TIME->11;case REALITY->14;case SOUL->18;case MIND->8;default->0;};}
+    public static int demand(int gem){return switch(gem){case POWER->5;case SPACE->5;case TIME->4;case REALITY->8;case SOUL->7;case MIND->6;default->0;};}
+
+    /** One local tactile accent at most per 16 ticks across every recipient and stone. */
+    public static boolean audible(int gem,long tick,long previous){
+        return tick>=0 && (gem==POWER||gem==SPACE||gem==REALITY||gem==SOUL||gem==MIND)
+                && (previous==Long.MIN_VALUE || tick>=previous && tick-previous>=16);
+    }
 
     /** x/y/z: bloco confirmado. Âncora: punho na Alma, eco registrado no impacto da Mente. */
     public static void draw(int gem,double age,int budget,double x,double y,double z,
@@ -20,6 +26,44 @@ public final class StoneReceipt {
         if(count<=0 || !Double.isFinite(age) || age<0 || age>=span)return;
         double t=age/span, bearing=rand(seed,317)*2*PI;
         switch(gem){
+            case POWER -> {
+                // Only an actually broken block is a contact. A violet fault tears out along
+                // three independent sides; it neither predicts neighbouring ore nor spawns drops.
+                // Low detail retains the same silhouette in a single sprite.
+                double burst=smooth(t/.35), release=smooth((t-.4)/.6), alpha=1-release;
+                out.sprite(x,y,z,.17+.26*burst-.09*release,0xC497FF,.91*alpha,FRACTURE,bearing);
+                for(int i=1;i<count;i++){
+                    double a=bearing+(i-1)*2.39996, reach=.10+.34*burst+.065*release;
+                    double dx=cos(a),dz=sin(a),lift=.12+.04*(i%3);
+                    double inner=reach*(.16+.55*release);
+                    out.beam(x+dx*inner,y+lift*.27,z+dz*inner,x+dx*reach,y+lift*(1-release)-.10*release,z+dz*reach,
+                            .029*(1-.47*release),(i&1)==0?0x8C49E6:0xE0C4FF,.83*alpha,LIGHTNING);
+                }
+            }
+            case SPACE -> {
+                // Both mouths are at real server-confirmed journey endpoints. Never guess which
+                // is the destination, or move the effect with the camera after teleport.
+                double open=smooth(t/.25)*(1-smooth((t-.55)/.45)), end=1-smooth((t-.67)/.33);
+                out.sprite(x,y,z,.19+.34*open,0x55BEFF,.87*end,PORTAL,bearing+.43*open);
+                for(int i=1;i<count;i++){
+                    double az=bearing+(i-1)*PI/2, r=.13+.36*open, tangent=.18*open;
+                    double dx=cos(az),dz=sin(az);
+                    out.beam(x+r*dx,y-.11*open,z+r*dz,x+r*dx-tangent*dz,y+.20*open,z+r*dz+tangent*dx,
+                            .033+.025*open,(i&1)==0?0x84D8FF:0x5F87EE,.80*end,AETHER);
+                }
+            }
+            case TIME -> {
+                // Only the new retrace sends these footprints. The approved wrist, cast field,
+                // reverse gesture, audio and regular Time ability remain untouched.
+                double wind=1-smooth(t), fade=1-smooth((t-.56)/.44);
+                out.sprite(x,y-.21,z,.13+.26*wind,0x79E9AF,.83*fade,RUNE,bearing+wind*.84);
+                for(int i=1;i<count;i++){
+                    double a=bearing+(i-1)*2*PI/3+wind*.84,r=.16+.19*wind;
+                    double dx=cos(a),dz=sin(a);
+                    out.beam(x+r*dx,y-.33,z+r*dz,x+(r-.07)*dx,y-.17+.09*wind,z+(r-.07)*dz,
+                            .024+.011*wind,0xC1FFDC,.79*fade,RUNE);
+                }
+            }
             case REALITY -> {
                 // O espaço deixado pelo bloco conserva o contorno de um cubo. O Éter
                 // desfia suas quinas, dobra a matéria para dentro e a condensa num fragmento.

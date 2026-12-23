@@ -29,7 +29,8 @@ final class MineArrival {
         var theme=MineTheme.of(mine);
         var cue=cue(mine);
         player.playNotifySound(cue.event(),SoundSource.AMBIENT,cue.volume(),cue.pitch());
-        player.displayClientMessage(Component.translatable("mine.mineflux."+theme.key)
+        String key="mine.mineflux.arrival.workface."+theme.key;
+        player.displayClientMessage(Component.translatable(key)
                 .withStyle(style->style.withColor(theme.color & 0xFFFFFF)),true);
     }
     private MineArrival(){}

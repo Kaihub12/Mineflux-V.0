@@ -7,8 +7,8 @@ import java.util.Random;
  * separadas no eixo x. Cada uma é uma câmara com um poço de minério regenerável no centro.
  */
 public final class MineLayout {
-    /** Aumente para reconstruir as câmaras em mundos existentes. */
-    public static final int VERSION = 10;
+    /** Revisão da planta fixa. A sala privada é construída no início de uma nova rodada. */
+    public static final int VERSION = 11;
     public static final int FLOOR = 64;
     public static final int PIT = 8;      // poço de 17x17
     public static final int DEPTH = 12;
@@ -171,6 +171,7 @@ public final class MineLayout {
             s.set(ox+dx,FLOOR+2,z,theme.glass);
         }
         exit(mine, s);
+        MineWorkfaces.build(mine, s);
     }
 
     /** Reinstala apenas a caixa cênica do slot, inclusive o ar sobre o teto antigo. */

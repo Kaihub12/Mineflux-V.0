@@ -272,6 +272,10 @@ public final class MineManager {
     }
 
     static int collect(ServerPlayer player, Map<String, Integer> drops) {
+        return collect(player,drops,null);
+    }
+
+    static int collect(ServerPlayer player, Map<String, Integer> drops,BlockPos manualOre) {
         Profile profile = Profile.of(player);
         long now = System.currentTimeMillis();
         var chamber = chamber(player);
@@ -287,11 +291,14 @@ public final class MineManager {
         chamber.powers().boon.applyDrops(drops,now,player.getRandom()::nextDouble);
         chamber.powers().aspect.applyDrops(drops,now,player.getRandom()::nextDouble);
         int before=profile.round().used();
-        MiningRound result = profile.round().collect(drops, now);
+        // Convert only the final, capped lot; multipliers must not run after a 1:1 conversion.
+        var refined=manualOre==null?null:GemMasteryService.refined(player,chamber,profile.round(),drops,now);
+        MiningRound result = profile.round().collect(refined==null?drops:refined, now);
         if (result == profile.round()) return 0;
         int accepted=Math.max(0,result.used()-before);
         Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine(),chamber(player).deck(),chamber.powers().aspect.xp(now)*chamber.powers().boon.xp(now)).withRound(result);
         Profile.save(player,awarded);
+        if(refined!=null && accepted>0)GemMasteryService.acceptedRefinement(player,result,manualOre);
         show(player, false);
         if (result.used() == result.capacity()) {
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.8F, 0.9F);

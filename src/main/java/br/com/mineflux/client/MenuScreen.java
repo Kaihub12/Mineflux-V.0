@@ -53,6 +53,7 @@ public class MenuScreen extends Screen {
         var items=new ArrayList<MenuItem>();
         String resumeLabel=GuideScreen.RESUME_KEY+(guideLayout.frame().width()<235?"open_short":"open");
         items.add(item("route",resumeLabel,()->openGuideChild("route",new GuideScreen(this,true))));
+        items.add(item("atlas","guide.mineflux.atlas.title",()->openGuideChild("atlas",new NexusAtlasScreen(this))));
         items.add(item("language",MineFluxLocale.optionKey(),this::switchLanguage));
         boolean inHub=minecraft.level!=null&&minecraft.level.dimension()==HubManager.HUB;
         if(inHub){

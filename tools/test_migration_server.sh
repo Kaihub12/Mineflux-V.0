@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 runner=("${GRADLE_BIN:-./gradlew}")
 # Default remains the complete matrix; allow one freshly isolated fixture for diagnostic runs.
 revisions=("${@:-}")
-if [[ -z "${revisions[0]}" ]]; then revisions=({29..38}); fi
-for revision in "${revisions[@]}"; do [[ "$revision" =~ ^(29|3[0-8])$ ]] || exit 2; done
+if [[ -z "${revisions[0]}" ]]; then revisions=({29..39}); fi
+for revision in "${revisions[@]}"; do [[ "$revision" =~ ^(29|3[0-9])$ ]] || exit 2; done
 # Rejeita qualquer vestígio de uma execução anterior, inclusive .ok/log sem world.
 for revision in "${revisions[@]}"; do
   DIR="build/migration-smoke-v$revision"
@@ -51,7 +51,7 @@ EOF
       grep -Fx "OK seed layout=$revision generation=1" "$DIR/migration-$phase.ok"
     else
       # A revisão do layout é verificada pelo smoke além da geração única.
-      grep -Fx "OK $phase layout=39 generation=2" "$DIR/migration-$phase.ok"
+      grep -Fx "OK $phase layout=40 generation=2" "$DIR/migration-$phase.ok"
     fi
     grep -F "MINEFLUX_MIGRATION_OK $phase" "$DIR/$phase.log"
     grep -F "MINEFLUX_MIGRATION_PROTECTED_OK v$revision $phase" "$DIR/$phase.log"

@@ -1,3 +1,7 @@
+## Atualização de execução — 23/12, entrega conjunta R1/R2/0.49
+
+0.48.1 publicada após a CI completa do SHA `4ab26068`. R1/R2 e 0.49 serão lançadas juntas, conforme nova ordem. [Contrato da onda](ENTREGA_CONJUNTA_049.md). A 0.50 tem um agente dedicado; 0.51 terá três agentes de criação e um crítico independente. Protótipos dessas próximas versões ficam isolados e não integram o JAR 0.49.
+
 ## Gate de estabilidade — Operação Diagnóstico Total
 
 A auditoria de 22/12/2026 interrompe a promoção da 0.48 e início da 0.49 até mitigação dos P0/P1 e critérios aplicáveis. As propostas de reconstrução ampla do Nexus/minas necessitam aprovação; toda a expansão e sistemas anteriores permanecem. Ver [diagnóstico](DIAGNOSTICO_TOTAL.md). O teste gráfico real e multiplayer ainda não foram demonstrados.

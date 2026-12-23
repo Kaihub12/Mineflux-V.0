@@ -16,13 +16,34 @@ public final class MineWayfinding {
 
     public static Marker resolve(int chamberX, boolean extract, int veinZone, int sample,
                                  double x, double y, double z, float yaw) {
+        return resolve(-1,chamberX,extract,veinZone,sample,x,y,z,yaw);
+    }
+
+    public static Marker resolve(int mineId,int chamberX, boolean extract,int veinZone,int sample,
+                                 double x,double y,double z,float yaw) {
         if(chamberX==Integer.MIN_VALUE||!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(z)
                 ||!Float.isFinite(yaw))return null;
         var from=new Point(x,y,z);
         double cx=chamberX+.5, cz=.5, lx=x-cx, lz=z-cz;
         if(Math.abs(lx)>MineLayout.ROOM+1||Math.abs(lz)>MineLayout.ROOM+1
                 ||y<MineLayout.FLOOR-MineLayout.DEPTH||y>MineLayout.CEIL+2)return null;
-        if(extract)return exit(from,yaw,cx,cz,lx,lz);
+        if(extract){
+            var next=MineWorkfaces.ladderExit(mineId,(int)Math.floor(x)-chamberX,(int)Math.floor(z),y);
+            if(next!=null){
+                double tx=cx+next.x(),tz=cz+next.z();
+                boolean aligned=Math.hypot(tx-x,tz-z)<=.34;
+                if(aligned && MineWorkfaces.onHatch(mineId,next.x(),next.z()))return new Marker(Target.EXIT_LADDER,Direction.UP,(int)Math.ceil(DECK-y),new Point(x,DECK,z),0,0);
+                return measure(Target.EXIT_LADDER,from,new Point(tx,y,tz),yaw,0,0);
+            }
+            if(y>=DECK){
+                var deck=MineWorkfaces.deckExit(mineId,(int)Math.floor(x)-chamberX,(int)Math.floor(z));
+                if(deck!=null){
+                    var target=deck.z()==MineLayout.ROOM-2 && Math.abs(deck.x())<=1?Target.EXIT:Target.EXIT_RIM;
+                    return measure(target,from,new Point(cx+deck.x(),DECK,cz+deck.z()),yaw,0,0);
+                }
+            }
+            return exit(from,yaw,cx,cz,lx,lz);
+        }
         if(veinZone>=0&&veinZone<4){
             int localX=(int)Math.floor(x)-chamberX, localZ=(int)Math.floor(z);
             var next=MineDynamics.zoneAt(localX,localZ)==veinZone?from

@@ -59,8 +59,8 @@ jobs:
       - name: Validar JAR final
         id: release
         run: python3 tools/validate_release.py
-      - name: Testar migrações diretas v29–v38 em saves isolados (três inicializações cada)
-        timeout-minutes: 115
+      - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
+        timeout-minutes: 135
         run: bash tools/test_migration_server.sh
       - name: Proteger Nexus legado e região sem metadados em servidor dedicado
         timeout-minutes: 35
@@ -68,6 +68,9 @@ jobs:
       - name: Testar reparo do NPC antigo em servidor dedicado
         timeout-minutes: 15
         run: bash tools/test_progression_npc_server.sh
+      - name: Testar as seis técnicas em servidor NeoForge descartável
+        timeout-minutes: 18
+        run: bash tools/test_gem_mastery_server.sh
       - uses: actions/upload-artifact@v4
         with:
           name: mineflux-${{ steps.release.outputs.version }}-${{ github.sha }}

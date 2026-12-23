@@ -32,7 +32,7 @@ final class MineNavigationHud {
                 &&(pulse==MineDynamics.Phase.WARNING||pulse==MineDynamics.Phase.ACTIVE)?state.veinZone():-1;
         boolean extract=(decision!=null&&decision!=ExtractionDecision.Recommendation.CONTINUE)
                 ||(iron&&state.veinStatus()==3);
-        var marker=MineWayfinding.resolve(state.chamberX(),extract,zone,iron?state.strataSample():0,
+        var marker=MineWayfinding.resolve(state.round().mine(),state.chamberX(),extract,zone,iron?state.strataSample():0,
                 player.getX(),player.getY(),player.getZ(),player.getYRot());
         if(marker==null)return null;
         var title=switch(marker.target()){

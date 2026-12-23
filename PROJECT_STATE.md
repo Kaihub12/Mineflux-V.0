@@ -1,4 +1,8 @@
-## Candidata 0.48.1 — Onda P0–P3 — 23/12/2026
+## 0.49.0 — Entrega conjunta R1/R2 (em desenvolvimento)
+
+Base oficial da 0.48.1 `4ab26068`; documentação base `df2e20e`. Candidata local com seis técnicas, oito galerias, HUD/setores, proposta de passarela do Nexus e teste independente. Primeira integração passou suíte Java 21; build NeoForge e CI da revisão final ainda pendentes. Preservar saves e separar mapas gerados novos de legados. [Contrato e critérios](docs/ENTREGA_CONJUNTA_049.md).
+
+## 0.48.1 — Onda P0–P3 (publicada) — 23/12/2026
 
 Revisão adicional do patch 4eb0e1 final, sem alterar saves pessoais nem publicar. As seis frentes cobrem proteção de migração/recuperação, dupla/resgate, atualizador, NPC persistido e apresentação. Ver [resultados e gates](docs/REVISAO_PENDENCIAS.md). O Legado do Infinito continua condicionado ao aceite.
 

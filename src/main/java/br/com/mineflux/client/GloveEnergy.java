@@ -105,7 +105,7 @@ final class GloveEnergy {
             VertexConsumer out=buffers.getBuffer(RenderType.debugQuads());
             double phase=unlocking||mask==Infinity.ALL?age:age*Integer.bitCount(mask)%ArsenalMotion.LENGTH;
             int beat=unlocking||mask==Infinity.ALL?18:12;
-            glint(m,out,energySocket,mirrored,phase,beat,unlocking);
+            glint(m,out,energySocket,mirrored,phase,beat,unlocking,mask==Infinity.ALL);
             // Casts now travel in world space. Only seating keeps the small socket-bound lattice.
             if(!owner || !unlocking)return;
             // Original 0.47 crystals face local +Z: the beam must leave the metal, not dive through it.
@@ -125,7 +125,7 @@ final class GloveEnergy {
     }
     // Two triangles (one degenerate-quad per triangle) form a polished facet under the hand's
     // actual depth test. No enlarged armour/light shell. The glint sweeps, peaks, then leaves.
-    private static void glint(Matrix4f m,VertexConsumer out,int socket,boolean mirror,double phase,int beat,boolean seating){
+    private static void glint(Matrix4f m,VertexConsumer out,int socket,boolean mirror,double phase,int beat,boolean seating,boolean snap){
         if(socket<0 || socket>=STONE.length)return;
         double charge=Math.clamp((phase-(seating?14:2))/(beat-(seating?14.:2.)),0,1);
         double release=Math.clamp((phase-beat)/8.,0,1);
@@ -134,6 +134,19 @@ final class GloveEnergy {
         float r=(float)((socket==5?1.13:.58)/16.),z=.01f/16;
         float center=(float)((-.65+.76*charge+.48*release)*r),w=(float)(r*(.10+.33*flash));
         float h=(float)(r*(.24+.57*flash));
+        // Cut the same two glass facets differently by stone. No extra quads, particles,
+        // targets, dynamic light or observer-specific loadout information.
+        if(!seating && !snap && socket!=4){
+            float peak=(float)(1-release);
+            switch(socket){
+                case 0 -> { w*=1.09f; h*=.55f+.34f*peak; }                    // broad stressed vein
+                case 1 -> { w*=.38f+.38f*(float)release; h*=1.07f; }          // blue slit opens
+                case 2 -> { center-=r*.22f*(float)Math.sin(charge*Math.PI); h*=.66f; } // slipping red fold
+                case 3 -> { w*=.64f; h*=.61f+.39f*(float)charge; }          // ember tightens
+                case 5 -> { w*=.56f+.42f*(float)charge; h*=1-.67f*(float)charge; } // focusing pupil
+                default -> { }
+            }
+        }
         int rim=tint(STONE[socket],.68+.22*flash,0),lit=tint(STONE[socket],.82,.30*flash);
         if(mirror)h=-h;
         out.addVertex(m,center-w,0,z).setColor(rim);out.addVertex(m,center+r*.18f,-h,z).setColor(rim);

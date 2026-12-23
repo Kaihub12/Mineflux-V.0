@@ -37,6 +37,9 @@ public final class ClientSetup {
     static net.minecraft.network.chat.Component duoKey(){return DUO.getTranslatedKeyMessage();}
     private static final KeyMapping INFINITY_MENU=new KeyMapping("key.mineflux.infinity",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_J,CATEGORY);
     private static final KeyMapping INFINITY_CAST=new KeyMapping("key.mineflux.cast",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_X,CATEGORY);
+    private static final KeyMapping INFINITY_TECH=new KeyMapping("key.mineflux.infinity_tech",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_Z,CATEGORY);
+    static net.minecraft.network.chat.Component infinityTechKey(){return INFINITY_TECH.getTranslatedKeyMessage();}
+    static boolean infinityTechBound(){return !INFINITY_TECH.isUnbound();}
     static boolean infinityCastBound(){return !INFINITY_CAST.isUnbound();}
     static net.minecraft.network.chat.Component infinityKey(){return INFINITY_CAST.getTranslatedKeyMessage();}
     private static final KeyMapping HUB_KEY =
@@ -62,6 +65,9 @@ public final class ClientSetup {
     static net.minecraft.network.chat.Component cardPowerKey() { return CARD_POWER_KEY.getTranslatedKeyMessage(); }
 
     // O HUD não deve exibir uma tecla desligada como se fosse um atalho utilizável.
+    static java.util.List<KeyMapping> guideNavigationKeys() {
+        return java.util.List.of(MENU_KEY,HUB_KEY,ROUND_KEY,CARD_INVENTORY_KEY,CARD_POWER_KEY,TOOL_POWER_KEY,DUO);
+    }
     static boolean extractionKeyBound() { return !HUB_KEY.isUnbound(); }
     static boolean menuKeyBound() { return !MENU_KEY.isUnbound(); }
     static boolean receiptKeyBound() { return !ROUND_KEY.isUnbound(); }
@@ -108,6 +114,7 @@ public final class ClientSetup {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(INFINITY_MENU);
             e.register(INFINITY_CAST);
+            e.register(INFINITY_TECH);
             e.register(HUB_KEY);
             e.register(DUO);
             e.register(MENU_KEY);
@@ -162,6 +169,7 @@ public final class ClientSetup {
         ClientHandlers.openRoundWhenReady(mc);
         while(DUO.consumeClick())if(mc.screen==null && mc.level!=null && mc.level.dimension()==br.com.mineflux.hub.HubManager.HUB)mc.setScreen(new DuoScreen());
         while(INFINITY_MENU.consumeClick())if(mc.screen==null)InfinityScreen.request(0);
+        while(INFINITY_TECH.consumeClick())if(mc.screen==null)InfinityScreen.request(11);
         while(INFINITY_CAST.consumeClick())if(mc.screen==null)InfinityScreen.request(mc.player.isShiftKeyDown()?8:7);
         while (TOOL_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.TOOL_POWER);
         while (CARD_POWER_KEY.consumeClick()) tryPower(mc, ServerActions.CARD_POWER);

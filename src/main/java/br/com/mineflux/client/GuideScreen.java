@@ -115,6 +115,13 @@ final class GuideScreen extends Screen {
             shownOverview=overviewPlan(guidance,state);
             content.add(overview("stage",resumeText(guidance)).copy().withColor(0x67E8F9));
             content.add(overviewText(shownOverview));
+            content.add(Component.empty());
+            content.add(Component.translatable("guide.mineflux.controls.title").withColor(0x67E8F9));
+            for(var key : ClientSetup.guideNavigationKeys())
+                content.add(Component.translatable("guide.mineflux.controls.row",
+                        Component.translatable(key.getName()),
+                        key.isUnbound()?Component.translatable("guide.mineflux.controls.unbound"):key.getTranslatedKeyMessage()));
+            content.add(Component.translatable("guide.mineflux.controls.settings"));
         }else if(tutorial){
             content.add(resumeText(guidance).copy().withColor(0x67E8F9));
             if(canMark&&guidance.route()==ExpeditionGuide.Route.PREPARE_TERMINAL){
@@ -135,11 +142,11 @@ final class GuideScreen extends Screen {
                         &&!next.equals(displayedGalleryAdvice.suggested()))))content.add(nextStatus(next));
             }
             content.addAll(List.of(Component.empty(),
-                    Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey(),
-                            minecraft.options.keyUse.getTranslatedKeyMessage()),
-                    Component.empty(), Component.translatable("guide.mineflux.step_portal", ClientSetup.menuKey()),
-                    Component.empty(), Component.translatable("guide.mineflux.step_mine", ClientSetup.roundKey()),
-                    Component.empty(), Component.translatable("guide.mineflux.step_sell", ClientSetup.roundKey()),
+                    ClientSetup.extractionKeyBound()?Component.translatable("guide.mineflux.step_hub", ClientSetup.hubKey(),
+                            minecraft.options.keyUse.getTranslatedKeyMessage()):Component.translatable("guide.mineflux.step_hub.walk"),
+                    Component.empty(), ClientSetup.menuKeyBound()?Component.translatable("guide.mineflux.step_portal", ClientSetup.menuKey()):Component.translatable("guide.mineflux.step_portal.walk"),
+                    Component.empty(), ClientSetup.receiptKeyBound()?Component.translatable("guide.mineflux.step_mine", ClientSetup.roundKey()):Component.translatable("guide.mineflux.step_mine.walk"),
+                    Component.empty(), ClientSetup.receiptKeyBound()?Component.translatable("guide.mineflux.step_sell", ClientSetup.roundKey()):Component.translatable("guide.mineflux.step_sell.walk"),
                     Component.empty(), Component.translatable("guide.mineflux.step_upgrade")));
         }else if(view==View.CARDS){
             shownArcana=fieldArcana(minecraft);

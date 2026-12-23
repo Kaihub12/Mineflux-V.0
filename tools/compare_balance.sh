@@ -30,12 +30,26 @@ if [[ "$mode" == first-expedition || "$mode" == living-nexus ]]; then
   if [[ "$mode" == living-nexus ]]; then
     # Toda a grade fora do friso norte continua idêntica. A impressão integral
     # também cobre as oito novas faixas, de modo que nenhum voxel fique sem teste.
-    for version in base atual; do
+    # 0.24 → 0.48.1: o gate original continua a ser executado com o código histórico.
+    # 0.48.1 → 0.49: as duas galerias são deltas autorizados explícitos; testar todo
+    # o restante e cada posição/sorteio do poço contra a 0.48.1, em ambos os binários.
+    v39=df2e20e04c7081f9482ba214321e7cf8e6742698
+    mkdir -p "$tmp/v39" "$tmp/classes-v39"
+    git archive "$v39" -- "$core" | tar -x -C "$tmp/v39"
+    javac -encoding UTF-8 -d "$tmp/classes-v39" "$tmp/v39/$core/"*.java tools/BalanceGeometryCompat.java
+    java -Xmx384m -cp "$tmp/classes-v39" BalanceGeometryCompat > "$tmp/v39-layout.sha"
+    diff -u tools/living-nexus.geometry.sha "$tmp/v39-layout.sha"
+    for version in base v39; do
       java -Xmx384m -cp "$tmp/classes-$version" BalanceGeometryCompat protected > "$tmp/$version-protected"
     done
-    diff -u <(tail -n +2 "$tmp/base-protected") <(tail -n +2 "$tmp/atual-protected")
-    diff -u tools/living-nexus.geometry.sha "$tmp/current-layout.sha"
-    printf 'Geometria integral conferida e poços/circulação inalterados.\n'
+    diff -u <(tail -n +2 "$tmp/base-protected") <(tail -n +2 "$tmp/v39-protected")
+    for version in v39 atual; do
+      javac -encoding UTF-8 -cp "$tmp/classes-$version" -d "$tmp/classes-$version" tools/JointMineGeometryQA.java
+      java -Xmx256m -cp "$tmp/classes-$version" JointMineGeometryQA "$tmp/$version-room.sha"
+      diff -u tools/joint-0.48.1-mines.sha "$tmp/$version-room.sha"
+    done
+    diff -u tools/joint-0.49.geometry.sha "$tmp/current-layout.sha"
+    printf 'Geometria integral aprovada; poços inalterados, delta restrito às galerias e ao Nexus.\n'
   else
     diff -u "$tmp/base-layout.sha" "$tmp/current-layout.sha"
     printf 'Nexus e oito minas/poços idênticos à 0.24.0.\n'

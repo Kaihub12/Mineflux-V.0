@@ -2,6 +2,8 @@ package br.com.mineflux.hub;
 
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.HubLayout;
+import br.com.mineflux.core.NexusLayoutPolicy;
+import br.com.mineflux.core.NexusGallery41;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.NexusMaintenance;
 import br.com.mineflux.core.NexusSnapshots;
@@ -48,9 +50,12 @@ public final class HubManager {
         if (level == null) return null;
         HubData data = HubData.get(level);
         if(!HubRecovery.mayBuild(level,data))return null;
-        if (data.version() != HubLayout.VERSION) {
-            build(level, data.version());
-            data.markBuilt(HubLayout.VERSION);
+        int origin=data.version();
+        // HubRecovery returned false above unless disk AND live dimension prove a new origin.
+        int target=NexusLayoutPolicy.target(origin,origin==0);
+        if (origin != target) {
+            build(level, origin,target);
+            data.markBuilt(target);
             // Alguns chunks antigos carregam durante a colocação, antes de a geração avançar.
             // Não dependa da distância às novas âncoras para retirar projeções e NPCs antigos.
             List<Entity> obsolete=new java.util.ArrayList<>();
@@ -62,10 +67,22 @@ public final class HubManager {
         return level;
     }
 
-    private static void build(ServerLevel level, int previous) {
+    private static void build(ServerLevel level, int previous,int target) {
         if(level.dimension()!=HUB)throw new IllegalStateException("A migração do Nexus só pode escrever no HUB.");
-        if(previous==0){place(level,HubLayout::build);return;}
-        if(previous<29 || previous>HubLayout.VERSION)throw new IllegalStateException("Layout sem retrato: escrita proibida");
+        if(previous==0 && target==NexusLayoutPolicy.GALLERY){
+            place(level,NexusGallery41::build);
+            // Signs are filled only once on the new layout; never touch existing player block entities.
+            for(var label:NexusGallery41.labels()){
+                var pos=new BlockPos(label.x(),label.y(),label.z());
+                if(!(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign))
+                    throw new IllegalStateException("Missing gallery plaque at "+pos);
+                var text=sign.getFrontText().setMessage(1,net.minecraft.network.chat.Component.translatable(label.translation()));
+                sign.setText(text,true);sign.setWaxed(true);sign.setChanged();
+            }
+            return;
+        }
+        if(previous<29 || previous>=NexusLayoutPolicy.COMPAT || target!=NexusLayoutPolicy.COMPAT)
+            throw new IllegalStateException("Layout sem retrato: escrita proibida");
         Map<String,BlockState> oldStates=new HashMap<>();
         place(level,sink->NexusSnapshots.changes(previous,HubLayout::build,(x,y,z,oldText,newText)->{
             var pos=new BlockPos(x,y,z);

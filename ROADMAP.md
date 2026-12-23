@@ -1,3 +1,7 @@
+## Prioridade acordada em 23/12 — entrega conjunta 0.49.0
+
+R1 (jornada), R2 (mapa/minas) e Domínio das Seis Joias saem juntos após validação. A 0.50 terá um agente dedicado às 35 combinações; a 0.51 terá três agentes de análise/desenvolvimento (arquitetura, arte e interação) e um crítico independente. Não adiantar 0.50/0.51 no JAR 0.49. [Contrato de entrega](docs/ENTREGA_CONJUNTA_049.md).
+
 ## Prioridade antes do Legado: Operação Diagnóstico Total
 
 A ordem é R0: proteção de saves e P1 reproduzidos; R1: jornada legível; R2: proposta de Nexus e protótipos Ferro/Cristal para aprovação; R3: desempenho e multiplayer real; R4: equilíbrio medido; R5: retomar o Legado, sem eliminar as versões e frentes anteriores. Ver [diagnóstico](docs/DIAGNOSTICO_TOTAL.md). Alterações amplas de mapa exigem avaliação do responsável, e a migração de qualquer layout legado sem retrato verificável não pode sobrescrever terreno.

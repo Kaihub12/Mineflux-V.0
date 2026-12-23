@@ -60,13 +60,15 @@ final class NexusHud {
         }else if(plan){
             rows.add(new Row(Component.translatable("hud.mineflux.resume.plan"),TEXT));
         }
-        if(pending)rows.add(new Row(Component.translatable("hud.mineflux.pending_compact",
+        if(pending)rows.add(new Row(Component.translatable(HudActionHint.receiptAmountKey(action),
                 HudNumber.shortValue(state.round().payout())),GOLD));
+        if(action==HudActionHint.Action.DOCK)
+            rows.add(new Row(Component.translatable("hud.mineflux.resume.buyer"),MINT));
+        else if(action==HudActionHint.Action.RECEIPT)
+            rows.add(new Row(Component.translatable("hud.mineflux.resume.receipt",ClientSetup.roundKey()),MINT));
         if(rows.isEmpty())rows.add(new Row(sector,TEXT));
         else rows.add(new Row(sector,MUTED));
-        if(action==HudActionHint.Action.RECEIPT)
-            rows.add(new Row(Component.translatable("hud.mineflux.resume.receipt",ClientSetup.roundKey()),MINT));
-        else if((plan||(!map&&target!=null&&help))&&ClientSetup.menuKeyBound())
+        if(action==HudActionHint.Action.NONE&&(plan||(!map&&target!=null&&help))&&ClientSetup.menuKeyBound())
             rows.add(new Row(Component.translatable("hud.mineflux.resume.guide",ClientSetup.menuKey()),MINT));
         else if(!pending)
             rows.add(new Row(balance,GOLD));

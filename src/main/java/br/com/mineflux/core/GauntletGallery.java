@@ -22,6 +22,15 @@ public record GauntletGallery(int x,int y,int w,int h,int fieldX,int fieldY,int 
         int r=nodeSize/2+1;
         return fieldY+Math.clamp(fieldH*percent/100,r,Math.max(r,fieldH-r));
     }
+    public int footerSlots(boolean prestige){return prestige?4:3;}
+    public int buttonW(boolean prestige){
+        int slots=footerSlots(prestige);return (w-10-(slots-1)*4)/slots;
+    }
+    public int buttonX(int slot,boolean prestige){
+        int slots=footerSlots(prestige),bw=buttonW(prestige);
+        return slot==slots-1?x+w-5-bw:x+5+slot*(bw+4);
+    }
+    public int buttonY(){return y+h-22;}
     public int middleX(){return fieldX+fieldW/2;}
     public int middleY(){return fieldY+fieldH/2;}
 }

@@ -6,7 +6,7 @@ public class HeritageTest {
     record P(int x,int y,int z) {}
     public static void main(String[] args){
         Set<P> added=new HashSet<>(),support=new HashSet<>();
-        NexusSnapshots.changes(38,HubLayout::build,(x,y,z,old,next)->{
+        NexusSnapshots.changes(38,sink->NexusSnapshots.baseline(39,sink),(x,y,z,old,next)->{
             if(!old.equals("minecraft:air")||next.equals(old))throw new AssertionError(old+" -> "+next);
             var p=new P(x,y,z);
             if(!added.add(p))throw new AssertionError(p);
