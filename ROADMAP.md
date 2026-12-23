@@ -2,13 +2,13 @@
 
 Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). Depende da 0.51 oficial e CI cumulativa própria.
 
-## 0.51.0 — Santuário Cósmico (candidata isolada)
+## 0.51.0 — Santuário Cósmico (candidata publicada)
 
-Distrito conectado ao Nexus por acesso do guia, geração incremental e retomável, 6 câmaras/24 superfícies, altar e arena de treino; 12 estilos com escolha exclusiva e efeitos reais. Três agentes de implementação e um crítico independente. [Visão e gates](docs/SANTUARIO_EXECUCAO_051.md). Depende da 0.50 validada; preservar mapas e saves.
+Distrito conectado ao Nexus por acesso do guia, geração incremental e retomável, 6 câmaras/24 superfícies, altar e arena de treino; 12 estilos com escolha exclusiva e efeitos reais. Três agentes de implementação e um crítico independente. [Visão e gates](docs/SANTUARIO_EXECUCAO_051.md). CI cumulativa aprovada; [release pública](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0). Preservar mapas e saves.
 
 ## 0.50.0 — Sinergias do Infinito (candidata)
 
-0.49.0 integrou a main após CI completa. A 0.50.0 implementa quatro sessões especiais e preserva as outras combinações tradicionais; as 15 duplas e 20 trios foram avaliados. [Contrato e matriz](docs/SINERGIAS_050.md). O Santuário 0.51 continua isolado.
+0.49.0 integrou a main após CI completa. A 0.50.0 implementa quatro sessões especiais e preserva as outras combinações tradicionais; as 15 duplas e 20 trios foram avaliados. [Contrato e matriz](docs/SINERGIAS_050.md). O Santuário 0.51 foi publicado como candidata.
 
 ## Prioridade acordada em 23/12 — entrega conjunta 0.49.0
 
@@ -24,7 +24,7 @@ Nova estabilização nesta rodada: resgate físico independente de poderes, desc
 
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.55.0 continuam planejadas e não implementadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.51.0 já estão publicadas como candidatas; 0.52.0 está em validação de integração e 0.53.0–0.55.0 continuam planejadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|
