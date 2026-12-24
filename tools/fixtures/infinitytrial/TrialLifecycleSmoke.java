@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -74,6 +76,50 @@ public final class TrialLifecycleSmoke {
     // transfer consults channel attributes; attach one real in-process Netty channel
     // to this synthetic fixture only. No socket, login, client or negotiated payloads.
     private static io.netty.channel.embedded.EmbeddedChannel fixtureChannel;
+    // FakePlayers do not maintain normal client chunk tracking. Keep only the
+    // same bounded fixture regions resident, with their own QA-only tickets.
+    private static final TicketType<ChunkPos> QA_RESIDENT=TicketType.create(
+            "mineflux_trial_qa_resident",Comparator.comparingLong(ChunkPos::toLong),0);
+    private record Resident(ServerLevel level,ChunkPos chunk) {}
+    private static final Set<Resident> RESIDENTS=new LinkedHashSet<>();
+    private static int residentsWait;
+    private static void pin(ServerLevel level,int x,int z){
+        var chunk=new ChunkPos(x,z);var r=new Resident(level,chunk);
+        if(!RESIDENTS.contains(r)){
+            level.getChunkSource().addRegionTicket(QA_RESIDENT,chunk,0,chunk);
+            RESIDENTS.add(r);
+        }
+    }
+    private static boolean residentsReady(){
+        for(var r:RESIDENTS)
+            if(r.level().getChunkSource().getChunkNow(r.chunk().x,r.chunk().z)==null)return false;
+        return !RESIDENTS.isEmpty();
+    }
+    private static void releaseResidents(){
+        for(var r:RESIDENTS)r.level().getChunkSource().removeRegionTicket(QA_RESIDENT,r.chunk(),0,r.chunk());
+        RESIDENTS.clear();
+    }
+    private static void diagnosePath(BlockPos start,BlockPos goal,int visited){
+        System.err.println("INFINITY_TRIAL_PATH_DIAG visited="+visited+" start="+start+" goal="+goal);
+        for(int cx=0;cx<=1;cx++)for(int cz=0;cz<=3;cz++)
+            System.err.println("INFINITY_TRIAL_CHUNK "+cx+","+cz+" full="+(trial.getChunkSource().getChunkNow(cx,cz)!=null));
+        // Never load missing chunks while diagnosing the failure.
+        var points=new LinkedHashSet<BlockPos>();points.add(start);points.add(goal);
+        if(start.equals(ENTRY)&&goal.equals(feet(7,11))){
+            int[][] route={{14,4},{13,4},{12,4},{11,4},{11,5},{11,6},{11,7},
+                {10,7},{9,7},{8,7},{7,7},{7,8},{7,9},{7,10}};
+            for(var p:route)points.add(feet(p[0],p[1]));
+        }
+        for(var p:points){
+            boolean full=trial.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4)!=null;
+            if(!full){System.err.println("INFINITY_TRIAL_CELL "+p+" unloaded");continue;}
+            var floor=trial.getBlockState(p.below());
+            System.err.println("INFINITY_TRIAL_CELL "+p+" loaded="+trial.hasChunkAt(p)
+                    +" floor="+floor+" sturdy="+floor.isFaceSturdy(trial,p.below(),Direction.UP)
+                    +" feet="+trial.getBlockState(p)+" head="+trial.getBlockState(p.above())
+                    +" fluids="+trial.getFluidState(p)+","+trial.getFluidState(p.above()));
+        }
+    }
     private static void closeFixtureChannel(){
         if(fixtureChannel!=null&&fixtureChannel.isOpen()){
             boolean pending=fixtureChannel.finishAndReleaseAll();
@@ -234,6 +280,7 @@ public final class TrialLifecycleSmoke {
                 if(!prev.containsKey(b)&&passable(b)){prev.put(b,a);q.add(b);}
             }
         }
+        if(!prev.containsKey(goal))diagnosePath(start,goal,prev.size());
         check(prev.containsKey(goal),"walkable path "+start+" -> "+goal);
         var out=new ArrayDeque<BlockPos>();
         for(var a=goal;!a.equals(start);a=prev.get(a))out.addFirst(a);
@@ -510,6 +557,7 @@ public final class TrialLifecycleSmoke {
     }
     private static void finish(String file,String marker)throws Exception{
         check(server.saveEverything(false,true,true),"save world");
+        releaseResidents();
         closeFixtureChannel();
         Files.writeString(Path.of(file),marker+"\n");
         System.out.println(marker+" checks="+checks);
@@ -547,10 +595,16 @@ public final class TrialLifecycleSmoke {
             }
             if(!TrialWorld.isReady(server))return;
             if(owner==null){
-                // Fixture residency for synthetic actors, no connected clients.
-                for(int x=-1;x<=0;x++)for(int z=-4;z<=-3;z++)sanctuary.getChunk(x,z);
-                for(int x=0;x<=1;x++)for(int z=0;z<=3;z++)trial.getChunk(x,z);
-                sanctuary.getChunk(SanctuaryPlan.ARRIVAL.getX()>>4,SanctuaryPlan.ARRIVAL.getZ()>>4);
+                // Neither actor is a real network client; wait for FULL chunks
+                // under a bounded fixture ticket instead of one-time getChunk().
+                for(int x=-1;x<=0;x++)for(int z=-4;z<=-3;z++)pin(sanctuary,x,z);
+                for(int x=0;x<=1;x++)for(int z=0;z<=3;z++)pin(trial,x,z);
+                pin(sanctuary,SanctuaryPlan.ARRIVAL.getX()>>4,SanctuaryPlan.ARRIVAL.getZ()>>4);
+                if(!residentsReady()){
+                    if(++residentsWait>600)throw new IllegalStateException("fixture bounded FULL residency timeout: "+RESIDENTS.size());
+                    return;
+                }
+                check(RESIDENTS.size()>=12&&RESIDENTS.size()<=13,"bounded fixture residency ready");
                 if("2".equals(phase)){
                     owner=restore(trial,1,NbtIo.readCompressed(Path.of("fixture-owner.nbt"),NbtAccounter.create(1024L*1024)));
                     peer=restore(sanctuary,2,NbtIo.readCompressed(Path.of("fixture-peer.nbt"),NbtAccounter.create(1024L*1024)));
@@ -576,6 +630,7 @@ public final class TrialLifecycleSmoke {
     }
     private static void fail(Throwable e){
         System.err.println("INFINITY_TRIAL_LIFECYCLE_FAILED "+e);e.printStackTrace(System.err);
+        try{releaseResidents();}catch(RuntimeException cleanup){e.addSuppressed(cleanup);}
         try{closeFixtureChannel();}catch(RuntimeException cleanup){e.addSuppressed(cleanup);}
         throw new IllegalStateException("Infinity Trial lifecycle dedicated gate",e);
     }
