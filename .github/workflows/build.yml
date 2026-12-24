@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [main, qa/054-checkpoint]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -14,9 +14,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Validar documentação do checkpoint interno 0.54
-        if: github.ref == 'refs/heads/qa/054-checkpoint'
-        run: bash tools/check_docs.sh "$(cat tools/qa_053_release_sha)"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,7 +36,7 @@ jobs:
       - name: Validar 48 modelos do Santuário
         run: python3 tools/validate_sanctuary_models.py
       - run: bash tools/test.sh
-      - name: Auditar articulação do Estalo contra a geometria histórica
+      - name: Auditar articulação histórica do Estalo e geometria do projetor
         timeout-minutes: 25
         run: |
           OUT=$(mktemp -d)
@@ -48,6 +45,12 @@ jobs:
           python3 -m venv "$OUT/venv"
           "$OUT/venv/bin/pip" install --disable-pip-version-check numpy==2.3.5
           PATH="$OUT/venv/bin:$PATH" bash "$OUT/run_rig_qa.sh" "$PWD" "$OUT/baseline.tar.gz"
+          ASSETS=src/main/resources/assets/mineflux/hologram
+          WORLD=src/main/resources/data/mineflux/sanctuary
+          "$OUT/venv/bin/python" tools/verify_hologram_site.py "$WORLD"
+          "$OUT/venv/bin/python" tools/verify_exhibit_geometry.py "$ASSETS" "$WORLD"
+          "$OUT/venv/bin/python" tools/verify_video_panel.py "$ASSETS" "$WORLD"
+          "$OUT/venv/bin/python" tools/verify_stream.py "$ASSETS" .52 .40 -.42
           rm -rf "$OUT"
       - name: Validar arena e fingerprint preservado dos Guardiões
         run: |
@@ -131,9 +134,18 @@ jobs:
       - name: Reabrir 0.52 na 0.53 preservando Santuário, Nexus e prova clássica
         timeout-minutes: 60
         run: bash tools/test_trial_v052_upgrade.sh .
-      - name: Reabrir diretamente a 0.53 oficial na candidata 0.54
+      - name: Validar licença, visitante e persistência da Ascensão em servidor dedicado
+        timeout-minutes: 40
+        run: bash tools/test_ascension_lease_server.sh
+      - name: Percorrer e selar a Ascensão sem poderes em servidor dedicado
+        timeout-minutes: 40
+        run: bash tools/test_ascension_journey_server.sh
+      - name: Reabrir diretamente a 0.53 oficial na candidata
         timeout-minutes: 120
         run: MINEFLUX_053_SHA="$(cat tools/qa_053_release_sha)" bash tools/test_trial_v053_upgrade.sh
+      - name: Reabrir checkpoint interno 0.54 na versão conjunta 0.55
+        timeout-minutes: 95
+        run: bash tools/test_snap_v054_upgrade.sh .
       - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
         timeout-minutes: 135
         run: bash tools/test_migration_server.sh
@@ -153,11 +165,19 @@ jobs:
         with:
           name: migration-smoke-logs
           path: |
+            build/ascension-lease-*/server.log
+            build/ascension-lease-*/project/ascension-lease-world/logs/*.log
+            build/ascension-lease-*/project/ascension-lease-world/crash-reports/*.txt
             build/trial-direct-053-054-*/phase-*.log
             build/trial-direct-053-054-*/infinity-trial-world/PASSED-*
             build/trial-direct-053-054-*/infinity-trial-world/DIRECT-PASSED-*
             build/trial-direct-053-054-*/infinity-trial-world/logs/*.log
             build/trial-direct-053-054-*/infinity-trial-world/crash-reports/*.txt
+            build/snap-direct-054-055-*/phase-*.log
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/PASSED
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/DIRECT-PASSED-*
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/logs/*.log
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/crash-reports/*.txt
             build/migration-smoke-v*/*.log
             build/migration-smoke-v*/*.ok
             build/hub-recovery-*/*.log
@@ -198,4 +218,32 @@ jobs:
             build/trial-upgrade-*/*.log
             build/trial-upgrade-*/trial-upgrade-world/*passed*
             build/trial-upgrade-*/trial-upgrade-world/logs/*.log
+          if-no-files-found: warn
+  stable-direct-0481:
+    name: Migração direta do último release estável 0.48.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      - name: Reabrir a 0.48.1 original na 0.55 e validar recibo e Nexus
+        timeout-minutes: 65
+        run: bash tools/test_stable_v0481_upgrade.sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-direct-0481-055-logs
+          path: |
+            build/stable-direct-0481-055-*/*.log
+            build/stable-direct-0481-055-*/stable-upgrade-world/PASSED-*
+            build/stable-direct-0481-055-*/stable-upgrade-world/logs/*.log
+            build/stable-direct-0481-055-*/stable-upgrade-world/crash-reports/*.txt
           if-no-files-found: warn

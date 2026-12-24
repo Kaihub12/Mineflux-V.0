@@ -1,6 +1,12 @@
-## 0.54.0 — O Estalo (integração isolada; sem publicação)
+## 0.55.0 — Ascensão Suprema (pré-integração isolada)
 
-Frentes de pose (Íris), domínio/render (Rio), servidor (Atlas), rede (Sol), 0.55 independente (Nina) e revisão RH (Vega). Local: 686.577 + 1.245.953 + 18.626 verificações de núcleo/field/codec, teste do adaptador com stubs. Articulação, regressão cumulativa, CI e cliente real ainda exigem aceite. [Contrato](docs/ESTALO_054.md).
+**Preparação de migração complementar (ainda sem runtime):** Rio e Vega revisaram e reforçaram as duas provas 0.48.1→0.55 e 0.54 interna→0.55; quatro testes estáticos por gate passaram. Oráculo independente da versão de origem congela recibo, saldo, recursos, XP/equipamento, perfil canônico e peer; candidata compara antes/depois de venda única, replay e reinício, sem fingir login real. CI cumulativa e todos jobs ainda obrigatórios. [0.48.1](docs/QA_STABLE_0481_055.md) · [0.54](docs/QA_DIRECT_054_055.md).
+
+Nina: núcleo/lease/jornada; Íris: poses; Atlas: projetor; Rio: migração; Sol: regressões de rede; Vega: revisão independente; coordenação consolidou e protegeu o conteúdo local. Suite pura, geometria e tradução passam; CI NeoForge, JAR e gameplay pendentes. [Provas e pendências](docs/ASCENSAO_055_INTEGRACAO.md).
+
+## 0.54.0 — O Estalo (checkpoint interno validado; sem publicação)
+
+Frentes de pose (Íris), domínio/render (Rio), servidor (Atlas), rede (Sol), 0.55 independente (Nina) e revisão RH (Vega). Local: 686.577 + 1.245.953 + 18.626 verificações de núcleo/field/codec, teste do adaptador com stubs. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes. [Contrato](docs/ESTALO_054.md).
 
 ## 0.53.0 — Prova Infinita (release normal publicada)
 

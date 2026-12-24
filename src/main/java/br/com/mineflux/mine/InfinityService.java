@@ -151,6 +151,19 @@ public final class InfinityService {
         return true;
     }
     public static int sanctuaryUnlocks(ServerPlayer p){return Infinity.available(sanctuaryCounts(p));}
+    /** Read-only current selection for an optional arena. Malformed fields fail closed. */
+    public static int sanctuarySelected(ServerPlayer p){
+        var root=p.getPersistentData();
+        var tag=net.minecraft.nbt.Tag.TAG_COMPOUND;
+        if(!root.contains(Player.PERSISTED_NBT_TAG))return 0;
+        if(!root.contains(Player.PERSISTED_NBT_TAG,tag))return -1;
+        var keep=root.getCompound(Player.PERSISTED_NBT_TAG);
+        if(!keep.contains(KEY))return 0;
+        if(!keep.contains(KEY,tag))return -1;
+        var d=keep.getCompound(KEY);
+        if(!d.contains("mask"))return 0;
+        return d.contains("mask",net.minecraft.nbt.Tag.TAG_INT)?d.getInt("mask"):-1;
+    }
     public static int sanctuaryMastery(ServerPlayer p){
         int[] n=sanctuaryCounts(p);int mask=0;
         for(int bit=1;bit<=32;bit<<=1)if(br.com.mineflux.core.GemMastery.eligible(bit,n))mask|=bit;

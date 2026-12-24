@@ -300,10 +300,14 @@ public final class Network {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         // Action 11 can now open named multi-stone sessions; keep both sides on this semantics.
-        PayloadRegistrar registrar = event.registrar("40");
+        PayloadRegistrar registrar = event.registrar("41");
         InfinityNet.register(registrar);
         SnapNet.register(registrar);
         SanctuaryNet.register(registrar);
+        AscensionNet.register(registrar);
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK)
+                .playToClient(AscensionNet.View.TYPE,AscensionNet.View.CODEC,(v,ctx)->
+                    br.com.mineflux.client.ascension.AscensionClient.enqueue(v,ctx.listener(),task->ctx.enqueueWork(task)));
         TrialNet.register(registrar);
         registrar.playToClient(TrialNet.View.TYPE,TrialNet.View.CODEC,(v,ctx)->br.com.mineflux.client.trial.TrialWorldCues.accept(v));
         DuoNet.register(registrar);

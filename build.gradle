@@ -84,6 +84,34 @@ tasks.register('testReleaseFeed', JavaExec) {
 }
 tasks.named('check') { dependsOn tasks.named('testReleaseFeed') }
 
+// 0.55: mídia estritamente local; apenas fixture sintética vermelho/azul em tools.
+tasks.register('testProjectionLifecycle', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.client.projection.ProjectionPlaybackContractTest'
+    args project.file('tools/synthetic_red_blue_fixture.zip').absolutePath
+    systemProperty 'java.awt.headless', 'true'
+    maxHeapSize = '64m'
+}
+tasks.register('verifyProjectionJar') {
+    dependsOn tasks.named('jar')
+    def candidate = tasks.named('jar').flatMap { it.archiveFile }
+    inputs.file(candidate)
+    doLast {
+        def names = [] as Set
+        new java.util.zip.ZipFile(candidate.get().asFile).withCloseable { zip ->
+            zip.entries().each { if (!it.directory) names.add(it.name) }
+        }
+        def prefix='assets/mineflux/hologram/'
+        def wanted=['gauntlet.json','gauntlet_min.json','stage.json','titan.json'].collect{ prefix+it } as Set
+        if ((names.findAll { it.startsWith(prefix) } as Set) != wanted ||
+                !names.contains('br/com/mineflux/client/hologram/GauntletProjectionRenderer.class') ||
+                names.any { it.toLowerCase(java.util.Locale.ROOT).matches('.*[.](zip|7z|rar|mp4|mov|m4v|webm|mkv|avi|mp3|aac|wav|flac|jpe?g)') })
+            throw new GradleException('Projetor ausente ou mídia não autorizada no JAR.')
+    }
+}
+tasks.named('check') { dependsOn tasks.named('testProjectionLifecycle'), tasks.named('verifyProjectionJar') }
+
 // Perfil legado sintético: rank zero nunca compra talentos ou reembolsa pontos.
 tasks.register('testProgressionLegacyCodec', JavaExec) {
     dependsOn tasks.named('testClasses')
@@ -115,3 +143,12 @@ tasks.register('testInfinityTrialNbt', JavaExec) {
     mainClass = 'InfinityTrialNbtTest'
 }
 tasks.named('check') { dependsOn tasks.named('testInfinityTrialNbt') }
+
+
+// Verify Ascension's separate persisted ledger against the real Minecraft NBT classes.
+tasks.register('testAscensionNbt', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.ascension.AscensionNbtTest'
+}
+tasks.named('check') { dependsOn tasks.named('testAscensionNbt') }

@@ -18,7 +18,7 @@ files=(src gradle build.gradle settings.gradle gradle.properties gradlew CHANGEL
 git -C "$gitdir" archive "$OLD" "${files[@]}" tools/fixtures/sanctuary/SanctuaryRuntimeSmoke.java | tar xf - -C "$scratch/seed"
 for f in "${files[@]}"; do cp -a "$ROOT/$f" "$scratch/upgrade/"; done
 grep -qx 'mod_version=0.52.0' "$scratch/seed/gradle.properties"
-grep -Eqx 'mod_version=0\.5[34]\.0' "$scratch/upgrade/gradle.properties"
+grep -Eqx 'mod_version=0\.5[345]\.0' "$scratch/upgrade/gradle.properties"
 # Independent old-proof compatibility guard: the three old branches must still be present and byte-identical.
 python3 - "$scratch/seed" "$scratch/upgrade" <<'PY'
 from pathlib import Path

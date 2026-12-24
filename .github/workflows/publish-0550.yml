@@ -1,0 +1,141 @@
+name: Publish MineFlux 0.55.0
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mineflux-release-0550
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Check exact candidate
+        id: gate
+        run: |
+          if grep -qx 'mod_version=0.55.0' gradle.properties; then
+            echo 'candidate=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.candidate == 'true'
+        with:
+          name: mineflux-0.55.0-${{ github.event.workflow_run.head_sha }}
+          path: release-artifact
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Verify and publish the validated artifact
+        if: steps.gate.outputs.candidate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          jar=release-artifact/mineflux-0.55.0.jar
+          test -f "$jar"
+          # The internal 0.54 checkpoint is ancestral and exact, never a public release.
+          checkpoint=$(cat tools/qa_054_release_sha)
+          [[ "$checkpoint" =~ ^[0-9a-f]{40}$ && "$checkpoint" != "$HEAD_SHA" ]]
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$(git rev-parse 'refs/tags/qa/mineflux-0.54.0-verified^{commit}')" = "$checkpoint"
+          git merge-base --is-ancestor "$checkpoint" "$HEAD_SHA"
+          python3 - "$jar" "$HEAD_SHA" <<'PY'
+          import sys, zipfile, tomllib, pathlib
+          assert 0<pathlib.Path(sys.argv[1]).stat().st_size<=32*1024*1024
+          with zipfile.ZipFile(sys.argv[1]) as j:
+              assert j.testzip() is None
+              manifest=j.read("META-INF/MANIFEST.MF").decode().replace("\r\n ", "").replace("\n ", "")
+              fields=dict(line.split(": ",1) for line in manifest.splitlines() if ": " in line)
+              assert fields["Implementation-Version"]=="0.55.0"
+              assert fields["MineFlux-Commit"]==sys.argv[2]
+              meta=tomllib.loads(j.read("META-INF/neoforge.mods.toml").decode())
+              mods=[m for m in meta["mods"] if m["modId"]=="mineflux"]
+              assert len(mods)==1 and mods[0]["version"]=="0.55.0"
+              assert "br/com/mineflux/core/SnapWire.class" in j.namelist()
+              assert "br/com/mineflux/ascension/AscensionService.class" in j.namelist()
+          PY
+          (cd release-artifact && sha256sum mineflux-0.55.0.jar > mineflux-0.55.0.jar.sha256)
+          export JAR_NAME=mineflux-0.55.0.jar TAG=v0.55.0
+          JAR_HASH=$(sha256sum "$jar" | cut -d' ' -f1)
+          JAR_SIZE=$(stat -c '%s' "$jar")
+          export JAR_HASH JAR_SIZE
+          work=$(mktemp -d)
+          # Distinguish a proven absence (404) from permissions/network failures.
+          absent() {
+            if gh api "repos/$GITHUB_REPOSITORY/$1" > /dev/null 2> "$work/absent.err"; then
+              echo "Distribuição pública 0.54 inesperada: $1" >&2; return 1
+            fi
+            grep -Fq 'HTTP 404' "$work/absent.err"
+          }
+          verify_tag() {
+            local ref type sha
+            ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
+            type=$(jq -r .object.type <<<"$ref"); sha=$(jq -r .object.sha <<<"$ref")
+            for i in {1..8}; do
+              [[ "$type" == tag ]] || break
+              ref=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha")
+              type=$(jq -r .object.type <<<"$ref"); sha=$(jq -r .object.sha <<<"$ref")
+            done
+            test "$type:$sha" = "commit:$HEAD_SHA"
+          }
+          verify_assets() {
+            verify_tag
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$work/release.json"
+            python3 - "$work/release.json" <<'PY'
+          import json,os,sys
+          r=json.load(open(sys.argv[1])); n=os.environ['JAR_NAME']; tag=os.environ['TAG']; repo=os.environ['GITHUB_REPOSITORY']
+          assert r['tag_name']==tag and not r['draft'] and not r['prerelease']
+          jars=[a for a in r['assets'] if a['name']==n]; companions=[a for a in r['assets'] if a['name']==n+'.sha256']
+          assert len(jars)==len(companions)==1
+          a=jars[0]
+          assert a['state']=='uploaded' and a['size']==int(os.environ['JAR_SIZE'])
+          assert a['digest'].lower()=='sha256:'+os.environ['JAR_HASH']
+          assert a['browser_download_url']=='https://github.com/'+repo+'/releases/download/'+tag+'/'+n
+          PY
+            local dl
+            dl=$(mktemp -d "$work/download-XXXX")
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$JAR_NAME" --pattern "$JAR_NAME.sha256" --dir "$dl"
+            cmp "$jar" "$dl/$JAR_NAME"
+            cmp "$jar.sha256" "$dl/$JAR_NAME.sha256"
+          }
+          latest_guard() {
+            gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$work/latest.json"
+            python3 - "$work/latest.json" <<'PY'
+          import json,re,sys
+          tag=json.load(open(sys.argv[1]))['tag_name']
+          m=re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',tag)
+          assert m and tuple(map(int,m.groups()))<=(0,55,0)
+          PY
+          }
+          absent releases/tags/v0.54.0
+          absent git/ref/tags/v0.54.0
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$work/existing.json" 2> "$work/existing.err"; then
+            verify_assets
+            echo "Release exata já publicada; sem alteração."
+            exit 0
+          fi
+          grep -Fq 'HTTP 404' "$work/existing.err"
+          latest_guard
+          # Create-only tag. --target does not retarget a preexisting wrong tag.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$work/tag.json" 2> "$work/tag.err"; then
+            verify_tag
+          else
+            grep -Fq 'HTTP 404' "$work/tag.err"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$HEAD_SHA" > "$work/tag-created.json"
+            verify_tag
+          fi
+          latest_guard
+          absent releases/tags/v0.54.0
+          absent git/ref/tags/v0.54.0
+          gh release create v0.55.0 "$jar" "$jar.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "MineFlux 0.55.0 - O Estalo e Ascensão Suprema" --notes "Release conjunta 0.54 + 0.55 validada pela CI do commit $HEAD_SHA. Estalo articulado com coleta e desintegração comprovadas pelo servidor; Ascensão com pactos, defesas, escolhas de técnicas e provas persistentes separadas. Titã e Manopla no altar; projeção pessoal opcional e local (nenhum vídeo ou áudio incluído). Preserva Estalo, Prova, Guardiões, economia e mapas anteriores. Protocolo 41: cliente e servidor devem usar a mesma versão. Cliente gráfico, duas contas humanas e launcher Windows ainda exigem aceite. Use cópia de seu mundo; atualizador oferece a atualização mediante confirmação."
+          verify_assets
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$TAG"
+          echo "Release normal verificada: $TAG $HEAD_SHA $JAR_HASH"

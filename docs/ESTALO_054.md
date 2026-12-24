@@ -1,6 +1,6 @@
 # O Estalo — 0.54.0 · contrato e critérios de aceite
 
-**Estado:** checkpoint interno em integração isolada após release 0.53 oficial; sem publicação separada, promoção somente na 0.55 conjunta após CI completa. Os testes puros não comprovam gameplay, FPS ou qualidade de render.
+**Estado:** Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
 ## Jogabilidade e identidade
 
@@ -28,4 +28,4 @@ A Manopla original mantém geometria, estágios, encaixes, exigência legítima 
 
 Puros integrados: SnapPresentationTest 686.577; SnapFieldTest 1.245.953; SnapProtocolTest 18.626. Adaptador usa código real e stubs explícitos da fronteira Minecraft, não servidor NeoForge. Revisão geométrica usa caixas originais, não apenas distância entre centros. Testes antigos não devem ser suprimidos; testes históricos permanecem cumulativos.
 
-**Gates pendentes:** build Gradle real, JAR/manifesto/classes/versão; execução NeoForge do Estalo (coleta válida, negação/bolsa, isolamento, wave/cancelamento), todas as técnicas e sinergias, Santuário/Guardiões/Prova e migrações históricas inclusive 0.53→0.54, todos idiomas e recursos, aceite visual 1ª/3ª e multiplayer humano. Não alterar saves pessoais. A 0.54 permanece um checkpoint interno validado; a entrega pública normal será a 0.55.0 conjunta. Testes gráficos e humanos pendentes devem ser declarados.
+**Gates de CI aprovados:** build Gradle, JAR, execução NeoForge do Estalo com atores sintéticos, técnicas/sinergias, Santuário/Guardiões/Prova e migrações históricas inclusive 0.53→0.54, idiomas e recursos. Aceite visual 1ª/3ª, FPS e multiplayer humano ainda pendentes. Não alterar saves pessoais.

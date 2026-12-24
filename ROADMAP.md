@@ -1,6 +1,10 @@
-## 0.54.0 — O Estalo (candidata em integração isolada)
+## 0.55.0 — Ascensão Suprema (pré-integração isolada)
 
-Gesto articulado original, preparação e desintegração comprovada pelo servidor, protocolo 40 e orçamento visual limitado. [Escopo, critérios e gates](docs/ESTALO_054.md). A 0.55 mantém o aprofundamento do endgame e a projeção opcional; nenhuma entrega anterior é descartada.
+Pactos, guardiões adaptativos, Titã e projeção pessoal local. Preserva os gates anteriores; [integração e limitações](docs/ASCENSAO_055_INTEGRACAO.md). Publicação depende do checkpoint interno 0.54 validado e CI cumulativa completa.
+
+## 0.54.0 — O Estalo (checkpoint interno validado)
+
+Gesto articulado original, preparação e desintegração comprovada pelo servidor, protocolo 40 e orçamento visual limitado. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes. [Escopo, critérios e gates](docs/ESTALO_054.md). A 0.55 mantém o aprofundamento do endgame e a projeção opcional; nenhuma entrega anterior é descartada.
 
 ## 0.53.0 — Prova Infinita (release normal publicada)
 

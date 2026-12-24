@@ -23,7 +23,9 @@ public final class Hud {
                 ||mc.screen!=null||!mc.player.isAlive()||mc.player.isSpectator()||g.guiWidth()<80||g.guiHeight()<80)return;
         var dimension=mc.level.dimension();
         var state=ClientHandlers.mining;
-        if(dimension.equals(br.com.mineflux.trial.world.TrialWorld.DIMENSION)){
+        if(br.com.mineflux.client.ascension.AscensionClient.view(mc)!=null){
+            br.com.mineflux.client.ascension.AscensionClient.hud(g,mc,HudSidebar.leftEdge(mc,g.guiWidth()));
+        }else if(dimension.equals(br.com.mineflux.trial.world.TrialWorld.DIMENSION)){
             br.com.mineflux.client.trial.TrialObjectiveHud.render(g,mc,HudSidebar.leftEdge(mc,g.guiWidth()));
         }else if(dimension==HubManager.HUB){
             NexusHud.render(g,mc,state,HudSidebar.leftEdge(mc,g.guiWidth()));

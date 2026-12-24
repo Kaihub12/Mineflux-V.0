@@ -72,6 +72,17 @@ with zipfile.ZipFile(jars[0]) as jar:
                   'core/SnapWire','core/SnapServerEnvelope','core/SnapClientLedger',
                   'mine/SnapWaveAdapter','net/SnapNet','client/SnapCastView'):
         assert 'br/com/mineflux/'+clazz+'.class' in names, clazz
+    # Ascension and local-only projector must both be compiled; never include footage.
+    for clazz in ('core/ascension/AscensionEncounter','core/ascension/AscensionDispatchGate','ascension/AscensionService',
+                  'ascension/AscensionSave','ascension/AscensionGate','net/AscensionNet','client/ascension/AscensionClient',
+                  'client/guardian/AscensionSilhouette','client/guardian/AscensionPactGlyph',
+                  'client/hologram/GauntletProjectionRenderer','client/hologram/GauntletVideoRenderer',
+                  'client/projection/ProjectionVideo','client/projection/ProjectionPlayback'):
+        assert 'br/com/mineflux/'+clazz+'.class' in names, clazz
+    for name in ('gauntlet','gauntlet_min','stage','titan'):
+        resource=f'assets/mineflux/hologram/{name}.json'
+        assert jar.read(resource)==(Path('src/main/resources')/resource).read_bytes(), resource
+    assert not any(re.search(r'\.(zip|7z|rar|mp4|mov|m4v|webm|mkv|avi|mp3|aac|wav|flac|jpe?g)$',name,re.I) for name in names), 'Mídia não autorizada no JAR'
     if jar.testzip() is not None:
         raise SystemExit("JAR corrompido")
     metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())

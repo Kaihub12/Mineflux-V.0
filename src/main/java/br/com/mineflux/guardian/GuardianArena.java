@@ -113,7 +113,11 @@ public final class GuardianArena {
         return new AABB(p.x - half, p.y, p.z - half, p.x + half, p.y + height, p.z + half);
     }
 
-    private static boolean clearBox(ServerLevel level, AABB box, Entity except) {
+    /** Exclusive Ascension only. Visitors have no role in this lease. Do not bypass actual world collision. */
+    private static boolean occupies(Entity actor, ServerPlayer leaseOwner) {
+        return !actor.isRemoved() && (leaseOwner==null || actor==leaseOwner || !(actor instanceof ServerPlayer));
+    }
+    private static boolean clearBox(ServerLevel level, AABB box, Entity except, ServerPlayer leaseOwner) {
         if (!validRectangle(box) || !loaded(level, box.minX, box.minZ, box.maxX, box.maxZ)) return false;
         int x0 = (int) Math.floor(box.minX), x1 = (int) Math.floor(Math.nextDown(box.maxX));
         int z0 = (int) Math.floor(box.minZ), z1 = (int) Math.floor(Math.nextDown(box.maxZ));
@@ -125,7 +129,7 @@ public final class GuardianArena {
         // Includes the world border and actual block/entity collision, after verifying that
         // all touched chunks and adjacent collision lookup columns are already available.
         return level.noCollision(except, box)
-                && level.getEntities(except, box, e -> !e.isRemoved()).isEmpty();
+                && level.getEntities(except, box, e -> occupies(e,leaseOwner)).isEmpty();
     }
 
     /**
@@ -134,10 +138,14 @@ public final class GuardianArena {
      * occupants and nonresident chunks. Calling this method never teleports an entity.
      */
     public static boolean canOccupy(ServerLevel level, Vec3 destination, double width, double height, Entity except) {
+        return canOccupyFor(level,destination,width,height,except,null);
+    }
+    public static boolean canOccupyFor(ServerLevel level, Vec3 destination, double width, double height, Entity except, ServerPlayer leaseOwner) {
+        if(leaseOwner!=null && (leaseOwner.level()!=level || !leaseOwner.isAlive() || except==null)) return false;
         if (!canContinue(level) || !finite(destination) || !dimensions(width, height)
                 || Math.abs(destination.y - FEET_Y) > EPS || !inArena(destination)
                 || (except != null && except.level() != level)) return false;
-        return clearBox(level, body(destination, width, height), except);
+        return clearBox(level, body(destination, width, height), except,leaseOwner);
     }
 
     public static boolean safeFeet(ServerLevel level, BlockPos pos, double width, double height, Entity except) {
@@ -149,6 +157,10 @@ public final class GuardianArena {
      * server-authorized action, with a separate encounter lease and target check.
      */
     public static boolean canStep(ServerLevel level, Entity actor, Vec3 destination) {
+        return canStepFor(level,actor,destination,null);
+    }
+    public static boolean canStepFor(ServerLevel level, Entity actor, Vec3 destination, ServerPlayer leaseOwner) {
+        if(leaseOwner!=null && (leaseOwner.level()!=level || !leaseOwner.isAlive() || !(actor instanceof GuardianEntity))) return false;
         if (actor == null || actor.level() != level || actor.isRemoved() || !finite(destination)
                 || !inArena(actor.position()) || Math.abs(actor.getY() - FEET_Y) > EPS
                 || Math.abs(destination.y - FEET_Y) > EPS || !inArena(destination)
@@ -158,7 +170,7 @@ public final class GuardianArena {
         AABB to = body(destination, actor.getBbWidth(), actor.getBbHeight());
         AABB swept = new AABB(Math.min(from.minX, to.minX), from.minY, Math.min(from.minZ, to.minZ),
                 Math.max(from.maxX, to.maxX), Math.max(from.maxY, to.maxY), Math.max(from.maxZ, to.maxZ));
-        return clearBox(level, swept, actor);
+        return clearBox(level, swept, actor,leaseOwner);
     }
 
     /**
@@ -166,16 +178,23 @@ public final class GuardianArena {
      * encounter, not on every tick; validates all 169 floor columns and 5 clear rows.
      */
     public static boolean safeToStart(ServerLevel level, ServerPlayer owner) {
+        return safeToStart(level,owner,false);
+    }
+    private static boolean safeToStart(ServerLevel level, ServerPlayer owner, boolean privateAscension) {
         if (!canContinue(level) || owner == null || owner.level() != level || !owner.isAlive()
                 || owner.isSpectator() || owner.isCreative() || owner.isPassenger() || !atEntry(owner)) return false;
-        if (!level.getEntities(owner, AREA, e -> !e.isRemoved()).isEmpty()) return false;
+        ServerPlayer leaseOwner=privateAscension?owner:null;
+        if (!level.getEntities(owner, AREA, e -> occupies(e,leaseOwner)).isEmpty()) return false;
         for (int x = MIN_X; x <= MAX_X; x++) for (int z = MIN_Z; z <= MAX_Z; z++) {
             if (!floorMatches(level, new BlockPos(x, FLOOR_Y, z))) return false;
             for (int y = FEET_Y; y <= CLEAR_Y; y++) if (!empty(level, new BlockPos(x, y, z))) return false;
         }
-        return canOccupy(level, owner.position(), owner.getBbWidth(), owner.getBbHeight(), owner);
+        return canOccupyFor(level, owner.position(), owner.getBbWidth(), owner.getBbHeight(), owner,leaseOwner);
     }
 
+    public static boolean canEnterAscension(ServerPlayer p) {
+        return p!=null && safeToStart(p.serverLevel(),p,true);
+    }
     public static boolean canEnter(ServerPlayer p) {
         return p != null && safeToStart(p.serverLevel(), p);
     }

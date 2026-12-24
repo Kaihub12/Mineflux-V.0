@@ -74,6 +74,7 @@ public final class ClientSetup {
 
     public static void init(IEventBus modBus) {
         SanctuaryPresentation.init(modBus);
+        br.com.mineflux.client.hologram.GauntletProjectionRenderer.init(ImpactEffects::nexusMotion, ImpactEffects::intensity);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 ItemProperties.register(ModContent.gearItem(Gear.QUANTUM), MineFlux.id("animation"),
                         (stack, level, entity, seed) -> QuantumAnimation.value(stack, entity))));
@@ -159,11 +160,12 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(ResonanceView::render);
         NeoForge.EVENT_BUS.addListener(br.com.mineflux.client.guardian.GuardianCueView::render);
         NeoForge.EVENT_BUS.addListener(br.com.mineflux.client.trial.TrialWorldCues::render);
+        NeoForge.EVENT_BUS.addListener(br.com.mineflux.client.ascension.AscensionClient::render);
         NeoForge.EVENT_BUS.addListener(InfinityScreen::hand);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect();br.com.mineflux.client.guardian.GuardianCueView.reset();br.com.mineflux.client.trial.TrialWorldCues.reset(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect();br.com.mineflux.client.guardian.GuardianCueView.reset();br.com.mineflux.client.trial.TrialWorldCues.reset();br.com.mineflux.client.ascension.AscensionClient.reset(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
@@ -171,6 +173,7 @@ public final class ClientSetup {
         MineFluxUpdater.tick(mc);
         br.com.mineflux.client.guardian.GuardianCueView.tick(mc,ImpactEffects::sounds);
         br.com.mineflux.client.trial.TrialWorldCues.tick(mc,ImpactEffects.nexusMotion(),ImpactEffects.sounds());
+        br.com.mineflux.client.ascension.AscensionClient.tick(mc);
         // Process every simulation tick, not just drawn frames (e.g. a 12-FPS machine).
         if(GloveEnergy.active())GloveEnergy.maintain(mc,GemTrace.limit(mc));
         CastFieldView.tick(mc);
@@ -183,6 +186,14 @@ public final class ClientSetup {
         FluxAtmosphere.tick(mc);
         Hud.tickTutorial(mc);
         if (mc.player == null) return;
+        // Reuse the user's already-remappable technique and exit keys only in this mode.
+        if(br.com.mineflux.client.ascension.AscensionClient.view(mc)!=null){
+            while(INFINITY_TECH.consumeClick())if(mc.screen==null)br.com.mineflux.client.ascension.AscensionClient.cycle();
+            while(HUB_KEY.consumeClick())if(mc.screen==null)br.com.mineflux.client.ascension.AscensionClient.cancel();
+            for(var key:java.util.List.of(DUO,INFINITY_MENU,INFINITY_CAST,TOOL_POWER_KEY,CARD_POWER_KEY,CARD_INVENTORY_KEY,FRENZY_KEY,ROUND_KEY,MENU_KEY))
+                while(key.consumeClick()){};
+            return;
+        }
         // Trial admission/credit are server-owned. Do not surface unrelated mine actions here.
         if(mc.level!=null&&mc.level.dimension().equals(br.com.mineflux.trial.world.TrialWorld.DIMENSION)){
             while(HUB_KEY.consumeClick())if(mc.screen==null)PacketDistributor.sendToServer(new br.com.mineflux.net.TrialNet.Exit());
