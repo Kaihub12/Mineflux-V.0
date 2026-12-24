@@ -70,11 +70,31 @@ public final class TrialLifecycleSmoke {
     private record Leg(BlockPos at,BlockPos target,int progress,Phase expectedPhase,boolean style) {}
     private static List<Leg> legs=List.of();
     private record State(Profile profile,CompoundTag data,ListTag inventory,int xp) {}
+    // FakePlayer shares an unconnected dummy Connection. NeoForge's real dimension
+    // transfer consults channel attributes; attach one real in-process Netty channel
+    // to this synthetic fixture only. No socket, login, client or negotiated payloads.
+    private static io.netty.channel.embedded.EmbeddedChannel fixtureChannel;
+    private static void closeFixtureChannel(){
+        if(fixtureChannel!=null&&fixtureChannel.isOpen()){
+            boolean pending=fixtureChannel.finishAndReleaseAll();
+            if(pending||fixtureChannel.isOpen())throw new IllegalStateException("fixture transport did not close empty");
+        }
+    }
+    private static void attachFixtureChannel(FakePlayer p){
+        var dummy=p.connection.getConnection();
+        if(dummy.channel()==null){
+            if(fixtureChannel!=null)throw new IllegalStateException("synthetic shared connection changed");
+            fixtureChannel=new io.netty.channel.embedded.EmbeddedChannel(dummy);
+        }
+        if(dummy.channel()!=fixtureChannel || !fixtureChannel.isActive())
+            throw new IllegalStateException("synthetic connection not attached to fixture channel");
+    }
     private static final class Probe extends FakePlayer {
         int transits;
         Probe(ServerLevel l,int n) {
             super(l,new GameProfile(UUID.fromString(String.format("a7c05300-276a-41da-9fc2-0000000000%02d",n)),
                     "TrialQA"+n));
+            attachFixtureChannel(this);
         }
         @Override public void displayClientMessage(Component msg,boolean actionBar) {}
         @Override public void teleportTo(ServerLevel dest,double x,double y,double z,float yaw,float pitch) {
@@ -490,6 +510,7 @@ public final class TrialLifecycleSmoke {
     }
     private static void finish(String file,String marker)throws Exception{
         check(server.saveEverything(false,true,true),"save world");
+        closeFixtureChannel();
         Files.writeString(Path.of(file),marker+"\n");
         System.out.println(marker+" checks="+checks);
         var s=server;server=null;s.halt(false);
@@ -555,6 +576,7 @@ public final class TrialLifecycleSmoke {
     }
     private static void fail(Throwable e){
         System.err.println("INFINITY_TRIAL_LIFECYCLE_FAILED "+e);e.printStackTrace(System.err);
+        try{closeFixtureChannel();}catch(RuntimeException cleanup){e.addSuppressed(cleanup);}
         throw new IllegalStateException("Infinity Trial lifecycle dedicated gate",e);
     }
 }

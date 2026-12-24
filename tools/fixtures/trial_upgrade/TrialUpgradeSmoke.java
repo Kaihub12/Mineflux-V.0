@@ -53,9 +53,28 @@ public final class TrialUpgradeSmoke {
         if(write){s.getPersistentData().putUUID(NONCE,nonce);s.setChanged();}
         check(s.getPersistentData().hasUUID(NONCE)&&s.getPersistentData().getUUID(NONCE).equals(nonce),"existing sign opaque NBT overwritten");
     }
+    // FakePlayer shares an unconnected dummy Connection. NeoForge's real dimension
+    // transfer consults channel attributes; attach one real in-process Netty channel
+    // to this synthetic fixture only. No socket, login, client or negotiated payloads.
+    private static io.netty.channel.embedded.EmbeddedChannel fixtureChannel;
+    private static void closeFixtureChannel(){
+        if(fixtureChannel!=null&&fixtureChannel.isOpen()){
+            boolean pending=fixtureChannel.finishAndReleaseAll();
+            if(pending||fixtureChannel.isOpen())throw new IllegalStateException("fixture transport did not close empty");
+        }
+    }
+    private static void attachFixtureChannel(FakePlayer p){
+        var dummy=p.connection.getConnection();
+        if(dummy.channel()==null){
+            if(fixtureChannel!=null)throw new IllegalStateException("synthetic shared connection changed");
+            fixtureChannel=new io.netty.channel.embedded.EmbeddedChannel(dummy);
+        }
+        if(dummy.channel()!=fixtureChannel || !fixtureChannel.isActive())
+            throw new IllegalStateException("synthetic connection not attached to fixture channel");
+    }
     static final class Probe extends FakePlayer {
         ServerLevel destination;BlockPos feet;int attempts;
-        Probe(ServerLevel level){super(level,new GameProfile(UUID.fromString("a3115a11-51c0-49db-8f00-000000000053"),"TrialUpgradeQA"));}
+        Probe(ServerLevel level){super(level,new GameProfile(UUID.fromString("a3115a11-51c0-49db-8f00-000000000053"),"TrialUpgradeQA"));attachFixtureChannel(this);}
         @Override public void displayClientMessage(Component message,boolean actionBar){}
         @Override public void teleportTo(ServerLevel l,double x,double y,double z,float yaw,float pitch){
             // Execute real server-side transfer, then accommodate FakePlayer not acking network movement.
@@ -117,7 +136,7 @@ public final class TrialUpgradeSmoke {
         chest(server.overworld(),OVER_CHEST,seed);chest(hub,HUB_CHEST,seed);
         check(SanctuaryWorld.ensureScheduled(server),"cannot schedule historical Sanctuary");
         if(!seed)check(SanctuaryWorld.status(sanctuary).equals("VERIFYING"),"historic COMPLETE not reopened read-only");
-    }catch(Exception x){throw new IllegalStateException(x);}}
+    }catch(Exception x){try{closeFixtureChannel();}catch(RuntimeException cleanup){x.addSuppressed(cleanup);}throw new IllegalStateException(x);}}
     public static void tick(ServerTickEvent.Post e){if(server==null||server!=e.getServer())return;try{
         check(++ticks<=8500,"historical/Prova READY timeout");
         var state=SanctuaryWorld.status(sanctuary);
@@ -138,6 +157,7 @@ public final class TrialUpgradeSmoke {
     }catch(Exception x){throw new IllegalStateException(x);}}
     private static void finish()throws Exception{
         check(server.saveEverything(false,true,true),"disk save failed");
+        closeFixtureChannel();
         var line="TRIAL_UPGRADE_OK "+phase+" nonce="+nonce+" sanctuary="+DIGEST;
         Files.writeString(Path.of("passed-"+phase),line+"\n",StandardOpenOption.CREATE_NEW);System.out.println(line);
         var s=server;server=null;s.halt(false);
