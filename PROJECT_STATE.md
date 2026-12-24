@@ -1,3 +1,7 @@
+## 0.53.0 — Prova Infinita (desenvolvimento isolado)
+
+Ondas A/B seis agentes concluídas, revisão C/D em andamento: Atlas sessão/rede e segurança de dimensão, Rio mecânica, Nina terreno, Íris apresentação, Sol NBT/lifecycle e Vega validação independente. Testes puros: 100 percursos/395.252 verificações de Rio, 28 vitórias/106.274 verificações independentes, 7.078.317 verificações de apresentação; CI/Gradle/JAR/runtime NeoForge pendentes. [Contrato](docs/PROVA_INFINITA_053.md). Não publicar até 0.52 oficial e gates cumulativos.
+
 ## 0.52.0 — Guardiões do Infinito (candidata publicada)
 
 Atlas (sessão/entidade), Rio (12 rotas e 173.940 verificações Java incluindo invariantes por tick), Íris (seis rigs), Nina (geometria e validação server-side), Sol (persistência e fixture), Vega (24 percursos e 36 controles independentes, revisão crítica). Root consolidou contratos, protocolo 38, UI/medalhas, idiomas e gates. A CI da PR #80 aprovada e merge da 0.51 `fb6d80c927ea9378ee01889fa5aeadd923486a4b` confirmado; JAR oficial 0.51 publicado e conferido. PR #81 e CI cumulativa main `904d8ff7122ee0b62f7a868dc2150222c8a5df53` aprovadas (run 51470766780). Seis guardiões, doze estilos, lifecycle, migração 0.51→0.52 e regressões anteriores passaram. [Release pública](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0), SHA-256 `30bcc6250933e32b844e2dcb228e87a457111d57d4c91174720e8cf3a166f03c`, JAR/manifesto/ZIP conferidos. Cliente gráfico, FPS e humanos pendentes. Não editar saves pessoais. [Mecânicas e critérios](docs/GUARDIOES_052.md).

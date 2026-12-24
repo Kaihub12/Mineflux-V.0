@@ -31,7 +31,8 @@ public final class SanctuaryService {
     private static final class Session {
         final Map<Gem,Station> stations=new EnumMap<>(Gem.class);
         final Map<Gem,Style> training=new EnumMap<>(Gem.class);
-        String token="",kind="",pending="",feedback="scenario";
+        String token="",kind="",pending="",feedback="scenario",lastTrialStatus="EMPTY";
+        boolean waitingTrial;
         BlockPos pos; long revision; int last=-100; Arena arena;
         void closePanel(){token="";kind="";pending="";pos=null;}
         void close(){closePanel();arena=null;}
@@ -84,7 +85,7 @@ public final class SanctuaryService {
         if(e.getHand()!=InteractionHand.MAIN_HAND||!nearStation(p,e.getPos()))return;
         var s=SESSIONS.computeIfAbsent(p,k->new Session());if(!rate(p,s))return;
         if(id.equals("leave")){SanctuaryWorld.leave(p);return;}
-        if(GuardianService.engaged(p)&&!id.equals("arena")){tell(p,"guardian_engaged");return;}
+        if((GuardianService.engaged(p)||br.com.mineflux.trial.TrialService.engaged(p))&&!id.equals("arena")){tell(p,"guardian_engaged");return;}
         if(!supported(p)){tell(p,"unsupported_save");return;}
         if(id.startsWith("arena/")){tell(p,"arena_walk");return;}
         var k=kind(id);var progress=load(p);
@@ -119,6 +120,18 @@ public final class SanctuaryService {
         if(!rate(p,s))return;
         var progress=load(p);int unlocks=InfinityService.sanctuaryUnlocks(p),mastered=InfinityService.sanctuaryMastery(p);
         var g=gem(req.arg());var style=Style.parse(req.arg());var scenario=Case.parse(req.arg());s.feedback="wrong_input";
+        if(s.kind.equals("arena")&&req.action().equals("infinite_trial")){
+            var selected=br.com.mineflux.trial.TrialService.fromSanctuary(req.arg());
+            boolean canWatch=br.com.mineflux.trial.TrialService.canPrepare(p,selected);
+            if(br.com.mineflux.trial.TrialService.request(p,selected)){s.waitingTrial=false;s.close();closed(p);return;}
+            String status=br.com.mineflux.trial.world.TrialWorld.status(p.server);
+            if(canWatch&&!status.equals("HELD")&&!status.equals("READY")&&!status.equals("EMPTY")){
+                s.waitingTrial=true;s.feedback="trial_preparing";
+            }else if(canWatch&&status.equals("HELD")){s.waitingTrial=false;s.feedback="trial_held";}
+            else s.feedback="trial_denied";
+            send(p,s,false);return;
+        }
+        if(br.com.mineflux.trial.TrialService.engaged(p)){s.feedback="trial_denied";send(p,s,false);return;}
         if(s.kind.equals("arena")&&req.action().equals("guardian")){
             if(g!=null&&GuardianService.request(p,g)){s.close();closed(p);return;}
             s.feedback="guardian_denied";send(p,s,false);return;
@@ -160,14 +173,17 @@ public final class SanctuaryService {
         var prog=load(p);var ar=s.arena;
         return new SanctuaryNet.View(s.token,s.revision,s.kind,open,InfinityService.sanctuaryUnlocks(p),
                 InfinityService.sanctuaryMastery(p),prog.witnessed(),prog.recorded(),encode(prog.equipped()),encode(s.training),
-                s.pending,ar==null?"":ar.challenge().id(),ar==null?-1:ar.phase(),ar==null?0:ar.x(),s.feedback,br.com.mineflux.guardian.GuardianSave.seals(p.getPersistentData()),GuardianService.engaged(p));
+                s.pending,ar==null?"":ar.challenge().id(),ar==null?-1:ar.phase(),ar==null?0:ar.x(),s.feedback,br.com.mineflux.guardian.GuardianSave.seals(p.getPersistentData()),GuardianService.engaged(p),
+                br.com.mineflux.trial.InfinityTrialSave.routes(p.getPersistentData()),br.com.mineflux.trial.TrialService.engaged(p),br.com.mineflux.trial.world.TrialWorld.status(p.server));
     }
     private static void send(ServerPlayer p,Session s,boolean open){
         s.revision=REVISIONS.incrementAndGet();
-        PacketDistributor.sendToPlayer(p,view(p,s,open));
+        var v=view(p,s,open);
+        s.lastTrialStatus=v.trialWorldStatus();
+        PacketDistributor.sendToPlayer(p,v);
     }
     private static void closed(ServerPlayer p){
-        if(!p.hasDisconnected())PacketDistributor.sendToPlayer(p,new SanctuaryNet.View("",REVISIONS.incrementAndGet(),"",false,0,0,0,0,"","","","",-1,0,"closed",0,false));
+        if(!p.hasDisconnected())PacketDistributor.sendToPlayer(p,new SanctuaryNet.View("",REVISIONS.incrementAndGet(),"",false,0,0,0,0,"","","","",-1,0,"closed",0,false,0,false,"EMPTY"));
     }
     private static void forget(ServerPlayer p,boolean notify){
         if(SESSIONS.remove(p)!=null&&notify)closed(p);
@@ -176,6 +192,19 @@ public final class SanctuaryService {
         if(!(e.getEntity() instanceof ServerPlayer p)||p.tickCount%5!=0)return;
         var s=SESSIONS.get(p);if(s==null)return;
         if(!inSanctuary(p)){forget(p,true);return;}
+        // No automatic entry. The user who requested preparation gets a single terminal notice.
+        // Refresh only an authenticated arena panel on status transitions, never every tick.
+        boolean openArena=!s.token.isEmpty()&&s.kind.equals("arena")&&nearStation(p,s.pos);
+        if(s.waitingTrial||openArena){
+            String status=br.com.mineflux.trial.world.TrialWorld.status(p.server);
+            if(s.waitingTrial&&(status.equals("READY")||status.equals("HELD"))){
+                s.waitingTrial=false;String notice=status.equals("READY")?"trial_ready":"trial_held";
+                if(openArena)s.feedback=notice;
+                p.displayClientMessage(Component.translatable("sanctuary.mineflux.feedback."+notice),false);
+            }
+            if(openArena&&!s.lastTrialStatus.equals(status))send(p,s,false);
+            else if(!openArena)s.lastTrialStatus=status;
+        }
         if(!s.token.isEmpty()&&!nearStation(p,s.pos)){s.close();closed(p);}
         else if(s.token.isEmpty()&&s.arena!=null
                 &&p.position().distanceToSqr(SanctuaryPlan.ARENA_STATION.getCenter())>81.0){

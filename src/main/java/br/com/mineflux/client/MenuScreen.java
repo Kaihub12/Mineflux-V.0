@@ -56,7 +56,11 @@ public class MenuScreen extends Screen {
         items.add(item("atlas","guide.mineflux.atlas.title",()->openGuideChild("atlas",new NexusAtlasScreen(this))));
         items.add(item("language",MineFluxLocale.optionKey(),this::switchLanguage));
         boolean inHub=minecraft.level!=null&&minecraft.level.dimension()==HubManager.HUB;
-        if(minecraft.level!=null&&minecraft.level.dimension().equals(br.com.mineflux.sanctuary.SanctuaryWorld.LEVEL)){
+        if(minecraft.level!=null&&minecraft.level.dimension().equals(br.com.mineflux.trial.world.TrialWorld.DIMENSION)){
+            items.clear();
+            items.add(item("trial_leave","trial.mineflux.leave",()->{PacketDistributor.sendToServer(new br.com.mineflux.net.TrialNet.Exit());onClose();}));
+            items.add(item("language",MineFluxLocale.optionKey(),this::switchLanguage));
+        }else if(minecraft.level!=null&&minecraft.level.dimension().equals(br.com.mineflux.sanctuary.SanctuaryWorld.LEVEL)){
             items.add(item("sanctuary_leave","sanctuary.mineflux.leave_hint",()->{
                 minecraft.player.displayClientMessage(Component.translatable("sanctuary.mineflux.leave_hint"),true);onClose();
             }));
@@ -75,7 +79,8 @@ public class MenuScreen extends Screen {
         }else if(ExtractionScreen.inMines(minecraft)){
             items.add(new MenuItem("extract",ExtractionScreen.entryLabel(),()->ExtractionScreen.open(minecraft)));
         }else items.add(item("join","menu.mineflux.go_hub",()->action(HubLayout.Sector.PLAZA.ordinal())));
-        items.add(item("round","round.mineflux.title",()->action(ServerActions.SHOW_ROUND)));
+        if(minecraft.level==null||!minecraft.level.dimension().equals(br.com.mineflux.trial.world.TrialWorld.DIMENSION))
+            items.add(item("round","round.mineflux.title",()->action(ServerActions.SHOW_ROUND)));
         items.add(item("performance","performance.mineflux.menu",()->openGuideChild("performance",new PerformanceScreen(this))));
         items.add(item("notes","guide.mineflux.patch_notes",()->openGuideChild("notes",new GuideScreen(this,false))));
 

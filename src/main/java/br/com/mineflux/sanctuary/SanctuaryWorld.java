@@ -348,7 +348,7 @@ public final class SanctuaryWorld {
         if(id!=null&&Double.isFinite(profile.returnX())&&Double.isFinite(profile.returnY())&&Double.isFinite(profile.returnZ())
                 &&(profile.returnX()!=0||profile.returnY()!=0||profile.returnZ()!=0)){
             var l=p.server.getLevel(ResourceKey.create(Registries.DIMENSION,id));
-            if(l!=null&&!l.dimension().equals(LEVEL)&&!l.dimension().equals(HubManager.HUB)&&!l.dimension().equals(br.com.mineflux.mine.MineManager.MINES)){
+            if(l!=null&&!br.com.mineflux.trial.TrialService.protectedActivity(l.dimension())&&!l.dimension().equals(HubManager.HUB)&&!l.dimension().equals(br.com.mineflux.mine.MineManager.MINES)){
                 var pos=BlockPos.containing(profile.returnX(),profile.returnY(),profile.returnZ());
                 if(land(p,l,pos,p.getYRot()))return true;
             }

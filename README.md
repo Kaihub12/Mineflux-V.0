@@ -47,6 +47,8 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
+**0.53.0 — Prova Infinita:** em desenvolvimento isolado: Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato](docs/PROVA_INFINITA_053.md). Não é download publicado.
+
 **0.52.0 — Guardiões do Infinito:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0); seis encontros opcionais, duas fases e medalhas únicas, preservando a arena do Santuário. [Mecânicas e critérios](docs/GUARDIOES_052.md).
 
 **0.51.0 — Santuário Cósmico:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0); distrito isolado conectado ao Nexus, seis câmaras, altar, arena, 12 especializações com efeitos próprios. [Projeto e critérios](docs/SANTUARIO_EXECUCAO_051.md).

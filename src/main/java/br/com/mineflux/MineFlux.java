@@ -47,6 +47,8 @@ public final class MineFlux {
         br.com.mineflux.sanctuary.SanctuaryWorld.register(NeoForge.EVENT_BUS);
         br.com.mineflux.sanctuary.SanctuaryService.register(NeoForge.EVENT_BUS);
         br.com.mineflux.guardian.GuardianService.register(NeoForge.EVENT_BUS);
+        br.com.mineflux.trial.world.TrialWorld.register(NeoForge.EVENT_BUS);
+        br.com.mineflux.trial.TrialService.register(NeoForge.EVENT_BUS);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             container.registerConfig(ModConfig.Type.CLIENT, br.com.mineflux.client.ImpactEffects.SPEC);
             ClientSetup.init(modBus);

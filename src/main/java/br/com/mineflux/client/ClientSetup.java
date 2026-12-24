@@ -158,17 +158,19 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(GemTrace::render);
         NeoForge.EVENT_BUS.addListener(ResonanceView::render);
         NeoForge.EVENT_BUS.addListener(br.com.mineflux.client.guardian.GuardianCueView::render);
+        NeoForge.EVENT_BUS.addListener(br.com.mineflux.client.trial.TrialWorldCues::render);
         NeoForge.EVENT_BUS.addListener(InfinityScreen::hand);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect();br.com.mineflux.client.guardian.GuardianCueView.reset(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect();br.com.mineflux.client.guardian.GuardianCueView.reset();br.com.mineflux.client.trial.TrialWorldCues.reset(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         MineFluxUpdater.tick(mc);
         br.com.mineflux.client.guardian.GuardianCueView.tick(mc,ImpactEffects::sounds);
+        br.com.mineflux.client.trial.TrialWorldCues.tick(mc,ImpactEffects.nexusMotion(),ImpactEffects.sounds());
         // Process every simulation tick, not just drawn frames (e.g. a 12-FPS machine).
         if(GloveEnergy.active())GloveEnergy.maintain(mc,GemTrace.limit(mc));
         CastFieldView.tick(mc);
@@ -180,6 +182,14 @@ public final class ClientSetup {
         FluxAtmosphere.tick(mc);
         Hud.tickTutorial(mc);
         if (mc.player == null) return;
+        // Trial admission/credit are server-owned. Do not surface unrelated mine actions here.
+        if(mc.level!=null&&mc.level.dimension().equals(br.com.mineflux.trial.world.TrialWorld.DIMENSION)){
+            while(HUB_KEY.consumeClick())if(mc.screen==null)PacketDistributor.sendToServer(new br.com.mineflux.net.TrialNet.Exit());
+            while(MENU_KEY.consumeClick())if(mc.screen==null)mc.setScreen(new MenuScreen(HubLayout.Role.GUIDE));
+            for(var key:java.util.List.of(DUO,INFINITY_MENU,INFINITY_TECH,INFINITY_CAST,TOOL_POWER_KEY,CARD_POWER_KEY,CARD_INVENTORY_KEY,FRENZY_KEY,ROUND_KEY))
+                while(key.consumeClick()){};
+            return;
+        }
         ClientHandlers.openRoundWhenReady(mc);
         while(DUO.consumeClick())if(mc.screen==null && mc.level!=null && mc.level.dimension()==br.com.mineflux.hub.HubManager.HUB)mc.setScreen(new DuoScreen());
         while(INFINITY_MENU.consumeClick())if(mc.screen==null)InfinityScreen.request(0);

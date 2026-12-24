@@ -62,6 +62,11 @@ with zipfile.ZipFile(jars[0]) as jar:
     for stone in ('power','space','reality','soul','time','mind'):
         resource='assets/mineflux/textures/entity/guardian/'+stone+'.png'
         assert jar.read(resource)==(Path('src/main/resources')/resource).read_bytes(), resource
+    # A Prova nova precisa estar no artefato, não apenas na árvore de fontes.
+    for clazz in ('trial/TrialService','trial/InfinityTrialSave','trial/world/TrialWorld','trial/world/TrialPlan','trial/world/TrialJournal','core/trial/ConfluenceTrial','net/TrialNet','client/trial/TrialWorldCues','client/trial/TrialObjectiveHud'):
+        assert 'br/com/mineflux/'+clazz+'.class' in names, clazz
+    for resource in ('data/mineflux/dimension/infinity_trial.json','data/mineflux/dimension_type/infinity_trial.json','data/mineflux/trial/voxels.tsv'):
+        assert jar.read(resource)==(Path('src/main/resources')/resource).read_bytes(), resource
     if jar.testzip() is not None:
         raise SystemExit("JAR corrompido")
     metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())

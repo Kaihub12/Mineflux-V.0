@@ -1,3 +1,7 @@
+## Gate 0.53 — Prova Infinita
+
+Consolidar contratos dos três desafios e seis agentes; revisar autorização de entrada, retorno após reinício, proteção de dimensão, persistência, 12 especializações, nenhum crédito duplicado, migração 0.52→0.53 e Prova clássica intocada. CI e JAR da exata revisão; teste gráfico e humano permanecem pendentes. [Critérios](docs/PROVA_INFINITA_053.md). 0.54 após 0.53 publicada.
+
 ## Gate 0.52.0 — Guardiões (CI concluída)
 
 Após publicar 0.51, revisar os seis encontros, executar matriz pura, poses/atlas, protocolo/medalhas NBT, fixture dedicada com entidade real, 12 rotas, autorizações, encerramento, persistência, migração 0.51→0.52 e regressões anteriores. Manter fingerprint e proteção do Santuário. CI integral PR/main concluída e JAR oficial verificado; manter todos esses gates como regressões. Candidata enquanto cliente/humanos não validados. 0.53 poderá usar medalhas sem remover a Prova atual. [Contrato](docs/GUARDIOES_052.md).

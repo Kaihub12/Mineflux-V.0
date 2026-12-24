@@ -19,7 +19,7 @@ files=(src gradle build.gradle settings.gradle gradle.properties gradlew CHANGEL
 git -C "$gitdir" archive "$OLD" "${files[@]}" tools/fixtures/sanctuary/SanctuaryRuntimeSmoke.java | tar xf - -C "$scratch/seed"
 for f in "${files[@]}"; do cp -a "$ROOT/$f" "$scratch/upgrade/"; done
 grep -qx 'mod_version=0.51.0' "$scratch/seed/gradle.properties"
-grep -qx 'mod_version=0.52.0' "$scratch/upgrade/gradle.properties"
+grep -Eqx 'mod_version=0\.5[23]\.0' "$scratch/upgrade/gradle.properties"
 printf 'MINEFLUX_GUARDIAN_051_TO_052' > "$world/disposable.guard"
 printf 'eula=true\n' > "$world/eula.txt"
 printf '%s\n' 'server-ip=127.0.0.1' 'server-port=0' 'online-mode=false' 'level-type=minecraft:flat' 'generate-structures=false' 'view-distance=2' 'simulation-distance=2' 'max-tick-time=-1' > "$world/server.properties"
@@ -57,5 +57,5 @@ PY
     ) > "$scratch/$ph.log" 2>&1 || { tail -160 "$scratch/$ph.log"; exit 1; }
     grep -qF "GUARDIAN_UPGRADE_OK $ph nonce=" "$world/passed-$ph" || { tail -160 "$scratch/$ph.log"; exit 1; }
 done
-echo "GUARDIAN_MIGRATION_051_052_OK old=$OLD world=$world"
+echo "GUARDIAN_MIGRATION_051_CANDIDATE_OK old=$OLD world=$world"
 

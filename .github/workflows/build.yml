@@ -55,6 +55,12 @@ jobs:
           rm -rf "$OUT"
       - name: Verificar 24 percursos e 36 controles dos Guardiões
         run: bash tools/test_guardian_motion_052.sh
+      - name: Validar geometria e percursos independentes da Prova Infinita
+        run: |
+          python3 tools/generate_trial_layout.py --check
+          python3 tools/validate_trial_layout.py
+          bash tools/test_trial_independent_053.sh .
+          bash tools/test_trial_visual.sh
       - name: Validar geometria Living Nexus e preservar minas, equilíbrio e progresso
         run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 living-nexus
       - run: bash tools/preview_nexus.sh
@@ -97,9 +103,18 @@ jobs:
       - name: Testar seis guardiões, doze estilos e ciclo de vida em servidor dedicado
         timeout-minutes: 90
         run: bash tools/test_guardian_lifecycle_server.sh
-      - name: Reabrir Santuário 0.51 na 0.52 com sentinela e digest intactos
+      - name: Reabrir Santuário 0.51 na candidata com sentinela e digest intactos
         timeout-minutes: 35
         run: bash tools/test_guardian_v051_upgrade.sh .
+      - name: Testar construção, retomada e proteção do Meridiano Partido
+        timeout-minutes: 100
+        run: bash tools/test_trial_world.sh .
+      - name: Testar travessia, lifecycle, retorno e persistência da Prova Infinita
+        timeout-minutes: 90
+        run: bash tools/test_infinity_trial_server.sh
+      - name: Reabrir 0.52 na 0.53 preservando Santuário, Nexus e prova clássica
+        timeout-minutes: 60
+        run: bash tools/test_trial_v052_upgrade.sh .
       - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
         timeout-minutes: 135
         run: bash tools/test_migration_server.sh
@@ -148,4 +163,13 @@ jobs:
             build/guardian-upgrade-*/*.log
             build/guardian-upgrade-*/guardian-upgrade-world/passed-*
             build/guardian-upgrade-*/guardian-upgrade-world/logs/*.log
+            build/trial-world-*/*/*.log
+            build/trial-world-*/*/trial-world/PASSED-*
+            build/trial-world-*/*/trial-world/logs/*.log
+            build/infinity-trial-lifecycle-*/*.log
+            build/infinity-trial-lifecycle-*/project/infinity-trial-world/PASSED-*
+            build/infinity-trial-lifecycle-*/project/infinity-trial-world/logs/*.log
+            build/trial-upgrade-*/*.log
+            build/trial-upgrade-*/trial-upgrade-world/*passed*
+            build/trial-upgrade-*/trial-upgrade-world/logs/*.log
           if-no-files-found: warn
