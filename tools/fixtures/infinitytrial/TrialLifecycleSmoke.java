@@ -60,6 +60,7 @@ public final class TrialLifecycleSmoke {
     private static int ticks,checks,scenario,step,elapsed,ix,clickWait;
     private static int maskBefore,peerMask;
     private static String phase;
+    private static boolean trialScheduled;
     private static ConfluenceTrial.Snapshot previous;
     private static ArrayDeque<BlockPos> path;
     private static BlockPos destination;
@@ -503,7 +504,13 @@ public final class TrialLifecycleSmoke {
                     "disposable guard");
             sanctuary=server.getLevel(SanctuaryWorld.LEVEL);trial=server.getLevel(TrialWorld.DIMENSION);
             check(sanctuary!=null&&trial!=null&&HubManager.ensureBuilt(server)!=null,"separate managed worlds");
-            check(SanctuaryWorld.ensureScheduled(server)&&TrialWorld.ensureScheduled(server),"prepare actual dimensions");
+            // Both managed generators deliberately share a serialized build budget.
+            // TrialWorld refuses a new job while Sanctuary is preparing/verifying.
+            // Exercise that rejection, then start TrialWorld on a later READY tick.
+            trialScheduled=false;
+            check(SanctuaryWorld.ensureScheduled(server),"prepare actual Sanctuary dimension");
+            if(!SanctuaryWorld.isReady(sanctuary))
+                check(!TrialWorld.ensureScheduled(server),"Trial preparation blocked by active Sanctuary job");
         }catch(Exception e1){fail(e1);}
     }
     public static void tick(ServerTickEvent.Post e){
@@ -512,7 +519,12 @@ public final class TrialLifecycleSmoke {
             if(++ticks>45000)throw new IllegalStateException("lifecycle global timeout");
             if(SanctuaryWorld.status(sanctuary).equals("HELD")||TrialWorld.status(server).equals("HELD"))
                 throw new IllegalStateException("world held");
-            if(!SanctuaryWorld.isReady(sanctuary)||!TrialWorld.isReady(server))return;
+            if(!SanctuaryWorld.isReady(sanctuary))return;
+            if(!trialScheduled){
+                check(TrialWorld.ensureScheduled(server),"prepare actual Trial dimension after Sanctuary READY");
+                trialScheduled=true;
+            }
+            if(!TrialWorld.isReady(server))return;
             if(owner==null){
                 // Fixture residency for synthetic actors, no connected clients.
                 for(int x=-1;x<=0;x++)for(int z=-4;z<=-3;z++)sanctuary.getChunk(x,z);
