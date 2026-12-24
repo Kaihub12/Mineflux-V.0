@@ -81,6 +81,10 @@ public final class ModContent {
         }
     }
 
+    public static final Supplier<EntityType<br.com.mineflux.guardian.GuardianEntity>> GUARDIAN = ENTITIES.register("guardian",
+            () -> EntityType.Builder.<br.com.mineflux.guardian.GuardianEntity>of(br.com.mineflux.guardian.GuardianEntity::new, MobCategory.MISC)
+                    .sized(.9F,2.6F).noSave().noSummon().clientTrackingRange(8).updateInterval(2).build("guardian"));
+
     public static final Supplier<EntityType<HubNpc>> HUB_NPC = ENTITIES.register("hub_npc",
             () -> EntityType.Builder.<HubNpc>of(HubNpc::new, MobCategory.MISC)
                     .sized(0.6F, 1.95F).clientTrackingRange(10).build("hub_npc"));

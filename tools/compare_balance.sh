@@ -23,7 +23,8 @@ core=src/main/java/br/com/mineflux/core
 config=src/main/java/br/com/mineflux/mine/MiningConfig.java
 git archive "$base" -- "$core" "$config" | tar -x -C "$tmp/base"
 javac -encoding UTF-8 -d "$tmp/classes-base" "$tmp/base/$core/"*.java tools/BalanceMatrix.java tools/BalanceGeometryCompat.java
-javac -encoding UTF-8 -d "$tmp/classes-atual" "$core/"*.java tools/BalanceMatrix.java tools/BalanceGeometryCompat.java
+mapfile -d '' current_core < <(find "$core" -type f -name '*.java' -print0 | sort -z)
+javac -encoding UTF-8 -d "$tmp/classes-atual" "${current_core[@]}" tools/BalanceMatrix.java tools/BalanceGeometryCompat.java
 java -Xmx384m -cp "$tmp/classes-base" BalanceGeometryCompat > "$tmp/base-layout.sha"
 java -Xmx384m -cp "$tmp/classes-atual" BalanceGeometryCompat > "$tmp/current-layout.sha"
 if [[ "$mode" == first-expedition || "$mode" == living-nexus ]]; then

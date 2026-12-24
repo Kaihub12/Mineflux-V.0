@@ -132,6 +132,17 @@ public final class ClientSetup {
                 e.registerLayerDefinition(HubNpcModel.LAYER, HubNpcModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ModContent.HUB_NPC.get(), HubNpcRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e)->{
+            for(int i=0;i<6;i++){
+                final int gem=i;
+                e.registerLayerDefinition(br.com.mineflux.client.guardian.GuardianModel.layer(gem),
+                        ()->br.com.mineflux.client.guardian.GuardianModel.createLayer(gem));
+            }
+        });
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e)->
+                e.registerEntityRenderer(ModContent.GUARDIAN.get(),context->
+                        new br.com.mineflux.client.guardian.GuardianRenderer(
+                                context,ImpactEffects::nexusMotion)));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerBelow(VanillaGuiLayers.SCOREBOARD_SIDEBAR,MineFlux.id("hud"),Hud::render));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {
             if (e.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen screen)
@@ -146,16 +157,18 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(MindProjection::render);
         NeoForge.EVENT_BUS.addListener(GemTrace::render);
         NeoForge.EVENT_BUS.addListener(ResonanceView::render);
+        NeoForge.EVENT_BUS.addListener(br.com.mineflux.client.guardian.GuardianCueView::render);
         NeoForge.EVENT_BUS.addListener(InfinityScreen::hand);
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect();br.com.mineflux.client.guardian.GuardianCueView.reset(); });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         MineFluxUpdater.tick(mc);
+        br.com.mineflux.client.guardian.GuardianCueView.tick(mc,ImpactEffects::sounds);
         // Process every simulation tick, not just drawn frames (e.g. a 12-FPS machine).
         if(GloveEnergy.active())GloveEnergy.maintain(mc,GemTrace.limit(mc));
         CastFieldView.tick(mc);

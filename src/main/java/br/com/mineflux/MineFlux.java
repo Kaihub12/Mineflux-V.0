@@ -39,11 +39,14 @@ public final class MineFlux {
         modBus.addListener(Network::register);
         modBus.addListener((EntityAttributeCreationEvent e) ->
                 e.put(ModContent.HUB_NPC.get(), HubNpc.createMobAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) ->
+                e.put(ModContent.GUARDIAN.get(),Mob.createMobAttributes().build()));
         HubEvents.register(NeoForge.EVENT_BUS);
         br.com.mineflux.hub.MigrationSmoke.register(NeoForge.EVENT_BUS);
         MineEvents.register(NeoForge.EVENT_BUS);
         br.com.mineflux.sanctuary.SanctuaryWorld.register(NeoForge.EVENT_BUS);
         br.com.mineflux.sanctuary.SanctuaryService.register(NeoForge.EVENT_BUS);
+        br.com.mineflux.guardian.GuardianService.register(NeoForge.EVENT_BUS);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             container.registerConfig(ModConfig.Type.CLIENT, br.com.mineflux.client.ImpactEffects.SPEC);
             ClientSetup.init(modBus);

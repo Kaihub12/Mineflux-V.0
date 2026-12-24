@@ -1,3 +1,10 @@
+## Em integração — 0.52.0: Guardiões do Infinito
+
+- Seis guardiões físicos e opcionais, com dois estilos e dois estágios de prova por Joia, usados por jogadores com especialização legítima.
+- Arena existente e digest do Santuário preservados, entidade temporária não salvável, sessão exclusiva e entrada voluntária; nenhum dano ao visitante, loot ou alteração do terreno.
+- Medalha idempotente por Joia em registro separado, exibida no painel; nenhum FC, XP ou recurso. Modelos articulados próprios e avisos legíveis.
+- Protocolo 38. Candidata exige Gradle/JAR, gates de servidor/transição 0.51 e regressões cumulativas. Cliente gráfico e multiplayer humano não validados.
+
 ## Em integração — 0.51.0: Santuário Cósmico
 
 - Distrito próprio acessado via Nexus, 21.219 blocos em geração incremental protegida; seis câmaras, 24 superfícies, altar e arena. Nenhuma sobrescrita de Nexus antigo.

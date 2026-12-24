@@ -99,3 +99,11 @@ tasks.register('testSanctuaryNbt', JavaExec) {
     mainClass = 'SanctuaryNbtTest'
 }
 tasks.named('check') { dependsOn tasks.named('testSanctuaryNbt') }
+
+// Medalhas dos guardiões: NBT real, bits monotônicos e campos opacos preservados.
+tasks.register('testGuardianNbt', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'GuardianNbtTest'
+}
+tasks.named('check') { dependsOn tasks.named('testGuardianNbt') }

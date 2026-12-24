@@ -59,6 +59,8 @@ public final class SanctuaryScreen extends Screen {
                     items.add(item(t("choose_training"),t("choose_training_tip"),"attune",s.id(),master));
             }
             if(!view.pending().isEmpty())items.add(item(t("cancel"),t("cancel_tip"),"cancel","",true));
+        }else if(view.guardianActive()){
+            items.add(item(t("guardian_cancel"),t("guardian_cancel_tip"),"guardian",gem.name(),true));
         }else{
             for(var c:Case.values())if(c.gem()==gem)items.add(item(t("scenario."+c.id()),t("scenario."+c.id()+".desc"),"scenario",c.id(),true));
             var active=Case.parse(view.scenario());var style=selected(view.training());
@@ -71,6 +73,10 @@ public final class SanctuaryScreen extends Screen {
                 }
             }
             if(active!=null)items.add(item(t("cancel"),t("cancel_tip"),"cancel","",true));
+            // Preserve the existing exercise order. The server owns eligibility and arena reservation.
+            boolean earned=(view.guardianSeals()&bit)!=0;
+            boolean eligible=has&&master&&(view.unlocks()&bit)!=0&&selected(view.equipped())!=null;
+            items.add(item(t(earned?"guardian_repeat":"guardian"),t(eligible?"guardian_tip":"guardian_need_style"),"guardian",gem.name(),eligible));
         }
         int w=Math.min(440,width-16),x=(width-w)/2;
         int y=Math.min(Math.max(62,height-47),Math.min(110,Math.max(104,height/2-9)));

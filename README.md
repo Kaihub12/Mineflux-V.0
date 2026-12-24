@@ -47,6 +47,8 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
+**0.52.0 — Guardiões do Infinito:** candidata em validação, seis encontros opcionais, duas fases e medalhas únicas, preservando a arena do Santuário. [Mecânicas e critérios](docs/GUARDIOES_052.md). Ainda não é download publicado.
+
 **0.51.0 — Santuário Cósmico:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0); distrito isolado conectado ao Nexus, seis câmaras, altar, arena, 12 especializações com efeitos próprios. [Projeto e critérios](docs/SANTUARIO_EXECUCAO_051.md).
 
 **0.50.0 — Sinergias do Infinito:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0); Colapso Cósmico, Paradoxo Temporal, Legião Espectral e Ruptura do Universo. [Mecânicas, limites e matriz das 35 combinações](docs/SINERGIAS_050.md).
