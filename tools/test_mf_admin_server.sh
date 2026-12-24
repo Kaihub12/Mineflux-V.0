@@ -20,7 +20,7 @@ idx=next((l for l in s.splitlines() if 'AdminService.register(NeoForge.EVENT_BUS
 if idx is None:
  idx=next((l for l in s.splitlines() if 'MineEvents.register(NeoForge.EVENT_BUS);' in l),None)
 assert idx and s.count(idx)==1
-main.write_text(s.replace(idx,idx+'\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.mine.MfAdminSmoke::run);\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.mine.MfAdminSmoke::tick);'))
+main.write_text(s.replace(idx,idx+'\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.mine.MfAdminSmoke::run);\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.mine.MfAdminSmoke::tick);\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.mine.MfAdminSmoke::stopping);'))
 with (p/'build.gradle').open('a') as f:
  f.write('''
 neoForge.runs.create("mfAdminSmoke") {

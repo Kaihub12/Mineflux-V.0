@@ -22,7 +22,7 @@ idx=next((l for l in s.splitlines() if 'TestService.register(NeoForge.EVENT_BUS)
 if idx is None:
  idx=next((l for l in s.splitlines() if 'MineEvents.register(NeoForge.EVENT_BUS);' in l),None)
 assert idx and s.count(idx)==1, 'new TESTES root registration absent'
-main.write_text(s.replace(idx,idx+'\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.qa.QaPrintSmoke::run);\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.qa.QaPrintSmoke::tick);'))
+main.write_text(s.replace(idx,idx+'\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.qa.QaPrintSmoke::run);\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.qa.QaPrintSmoke::tick);\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.qa.QaPrintSmoke::stopping);'))
 with (p/'build.gradle').open('a') as f:
  f.write('''
 neoForge.runs.create("qaPrintsSmoke") {

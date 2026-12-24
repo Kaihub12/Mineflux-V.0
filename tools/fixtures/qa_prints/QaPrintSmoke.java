@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.NeoForge;
@@ -45,6 +46,35 @@ public final class QaPrintSmoke {
     private static List<ServerPlayer> fakeOnline;
     private static Map<UUID,ServerPlayer> fakeById;
     private static final List<Probe> ownProbes=new ArrayList<>();
+    // NeoForge 21.1.244 FakePlayerNetHandler uses ONE static dummy Connection.
+    // Registry entries trigger real synchronizeTime/hasChannel. Attach exactly one
+    // in-process channel BEFORE exposing probes in PlayerList. No socket, login,
+    // real client or negotiated mod payloads; test executors remain unchanged.
+    private static io.netty.channel.embedded.EmbeddedChannel fixtureChannel;
+    private static void attachFixtureChannel(FakePlayer probe){
+        var dummy=probe.connection.getConnection();
+        if(fixtureChannel==null){
+            if(dummy.channel()!=null)throw new IllegalStateException("fixture does not own existing fake transport");
+            fixtureChannel=new io.netty.channel.embedded.EmbeddedChannel(dummy);
+            net.neoforged.neoforge.network.registration.ChannelAttributes.setConnectionType(dummy,
+                    net.neoforged.neoforge.network.connection.ConnectionType.OTHER);
+            net.neoforged.neoforge.network.registration.ChannelAttributes.setPayloadSetup(dummy,
+                    net.neoforged.neoforge.network.registration.NetworkPayloadSetup.empty());
+        }
+        if(dummy.channel()!=fixtureChannel||!fixtureChannel.isActive())
+            throw new IllegalStateException("shared synthetic connection is not attached to owned active channel");
+        var setup=net.neoforged.neoforge.network.registration.ChannelAttributes.getPayloadSetup(dummy);
+        if(setup==null||!setup.channels().isEmpty())
+            throw new IllegalStateException("synthetic transport must not advertise negotiated mod channels");
+    }
+    private static void closeFixtureChannel(){
+        if(fixtureChannel!=null&&fixtureChannel.isOpen()){
+            boolean pending=fixtureChannel.finishAndReleaseAll();
+            if(pending||fixtureChannel.isOpen())
+                throw new IllegalStateException("fixture transport did not close empty");
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private static void registry()throws Exception{
         // NeoForge returns an unmodifiable view. Use the actual lists only in this
@@ -56,13 +86,26 @@ public final class QaPrintSmoke {
         check(fakeOnline.isEmpty()&&fakeById.isEmpty(),"no real clients in synthetic registry");
     }
     private static void cleanup(){
+        RuntimeException failure=null;
         for(Probe p:ownProbes){
-            TestService.cancel(p);
+            // Remove global registry entries before closing the shared channel.
             if(fakeOnline!=null)fakeOnline.remove(p);
             if(fakeById!=null)fakeById.remove(p.getUUID(),p);
+            try{
+                TestService.cancel(p);
+                if(p.serverLevel().getEntity(p.getUUID())==p)
+                    p.serverLevel().removePlayerImmediately(p,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }catch(RuntimeException ex){
+                if(failure==null)failure=ex;else failure.addSuppressed(ex);
+            }
         }
         ownProbes.clear();
+        try{closeFixtureChannel();}catch(RuntimeException ex){
+            if(failure==null)failure=ex;else failure.addSuppressed(ex);
+        }
+        if(failure!=null)throw failure;
     }
+    public static void stopping(ServerStoppingEvent e){if(server==e.getServer())cleanup();}
     private static QaViews.View target,other;
     private static int ticks,checks,caseIndex,started,priorTransits;
     private static boolean waiting,checkingCancel,checkingRevocation;
@@ -73,7 +116,7 @@ public final class QaPrintSmoke {
     private record State(Profile profile,CompoundTag persistent,ListTag inventory,int xp,int xpLevel,String disk){}
     private static final class Probe extends FakePlayer {
         int transits;
-        Probe(ServerLevel l,int n){super(l,new GameProfile(UUID.fromString(String.format("a7c05400-276a-41da-9fc2-0000000000%02d",n)),"QaPrint"+n));}
+        Probe(ServerLevel l,int n){super(l,new GameProfile(UUID.fromString(String.format("a7c05400-276a-41da-9fc2-0000000000%02d",n)),"QaPrint"+n));attachFixtureChannel(this);}
         @Override public void displayClientMessage(net.minecraft.network.chat.Component msg,boolean bar){}
         @Override public void teleportTo(ServerLevel l,double x,double y,double z,float yaw,float pitch){
             if(l!=serverLevel())throw new IllegalStateException("fixture only covers same-world transfers");
@@ -99,11 +142,11 @@ public final class QaPrintSmoke {
         p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);
     }
     private static Probe spawn(ServerLevel l,int id,QaViews.View v){
-        var p=new Probe(l,id);p.setGameMode(GameType.ADVENTURE);
+        var p=new Probe(l,id);ownProbes.add(p);p.setGameMode(GameType.ADVENTURE);
         if(v!=null)place(p,v);else {var b=l.getSharedSpawnPos();p.moveTo(b.getX()+.5,b.getY(),b.getZ()+.5,0,0);}
         l.addNewPlayer(p);
         // Actual command/payload code authenticates both the current level and global login identity.
-        ownProbes.add(p);fakeOnline.add(p);fakeById.put(p.getUUID(),p);
+        fakeOnline.add(p);fakeById.put(p.getUUID(),p);
         Profile.save(p,Profile.EMPTY.withCoins(49_123L+id).withVisited().withPreviousMode(GameType.SURVIVAL.getId()));
         var old=p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         old.putString("fixture_other_mod","preserve");
@@ -227,7 +270,7 @@ public final class QaPrintSmoke {
             check(owner.hasPermissions(2)&&outsider.hasPermissions(2)&&!peer.hasPermissions(2),"actual server operator permissions, not mocked");
         }catch(Exception e){failed(e);}
     }
-    private static void failed(Exception e){cleanup();System.err.println("QA_PRINT_FAILED "+e);e.printStackTrace(System.err);throw new IllegalStateException("QA print server fixture",e);}
+    private static void failed(Exception e){try{cleanup();}catch(RuntimeException cleanup){e.addSuppressed(cleanup);}System.err.println("QA_PRINT_FAILED "+e);e.printStackTrace(System.err);throw new IllegalStateException("QA print server fixture",e);}
     public static void tick(ServerTickEvent.Post event){
         try{
             if(server==null||owner==null)return;

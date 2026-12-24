@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Independent parity against the actual Brigadier tree and actual panel executor.
@@ -38,6 +39,36 @@ public final class MfAdminSmoke {
     private static Probe op,secondOp,typed,panel,ordinary;
     private static List<ServerPlayer> online;
     private static Map<UUID,ServerPlayer> byId;
+    private static final List<Probe> ownProbes=new java.util.ArrayList<>();
+    // NeoForge 21.1.244 FakePlayerNetHandler uses ONE static dummy Connection.
+    // Registry entries trigger real synchronizeTime/hasChannel. Attach exactly one
+    // in-process channel BEFORE exposing probes in PlayerList. No socket, login,
+    // real client or negotiated mod payloads; test executors remain unchanged.
+    private static io.netty.channel.embedded.EmbeddedChannel fixtureChannel;
+    private static void attachFixtureChannel(FakePlayer probe){
+        var dummy=probe.connection.getConnection();
+        if(fixtureChannel==null){
+            if(dummy.channel()!=null)throw new IllegalStateException("fixture does not own existing fake transport");
+            fixtureChannel=new io.netty.channel.embedded.EmbeddedChannel(dummy);
+            net.neoforged.neoforge.network.registration.ChannelAttributes.setConnectionType(dummy,
+                    net.neoforged.neoforge.network.connection.ConnectionType.OTHER);
+            net.neoforged.neoforge.network.registration.ChannelAttributes.setPayloadSetup(dummy,
+                    net.neoforged.neoforge.network.registration.NetworkPayloadSetup.empty());
+        }
+        if(dummy.channel()!=fixtureChannel||!fixtureChannel.isActive())
+            throw new IllegalStateException("shared synthetic connection is not attached to owned active channel");
+        var setup=net.neoforged.neoforge.network.registration.ChannelAttributes.getPayloadSetup(dummy);
+        if(setup==null||!setup.channels().isEmpty())
+            throw new IllegalStateException("synthetic transport must not advertise negotiated mod channels");
+    }
+    private static void closeFixtureChannel(){
+        if(fixtureChannel!=null&&fixtureChannel.isOpen()){
+            boolean pending=fixtureChannel.finishAndReleaseAll();
+            if(pending||fixtureChannel.isOpen())
+                throw new IllegalStateException("fixture transport did not close empty");
+        }
+    }
+
     private static State expiryBefore;
     private static Action expiryAction;
     private static String expiryToken;
@@ -46,7 +77,7 @@ public final class MfAdminSmoke {
     private static final String[] GEAR={"industrial","cristal","magma","broca","abissal","canhao"};
 
     private static final class Probe extends FakePlayer {
-        Probe(ServerLevel l,int n){super(l,new GameProfile(UUID.fromString(String.format("a7c05309-276a-41da-9fc2-0000000000%02d",n)),"FluxAdminQA"+n));}
+        Probe(ServerLevel l,int n){super(l,new GameProfile(UUID.fromString(String.format("a7c05309-276a-41da-9fc2-0000000000%02d",n)),"FluxAdminQA"+n));attachFixtureChannel(this);}
         @Override public void displayClientMessage(net.minecraft.network.chat.Component text,boolean actionBar){}
     }
     private static void check(boolean b,String label){
@@ -63,6 +94,26 @@ public final class MfAdminSmoke {
     private static void same(Probe p,State expected,String label){check(state(p).equals(expected),label);}
     private static void online(Probe p){if(!online.contains(p))online.add(p);byId.put(p.getUUID(),p);}
     private static void offline(Probe p){online.remove(p);byId.remove(p.getUUID(),p);}
+    private static void cleanup(){
+        RuntimeException failure=null;
+        for(Probe p:ownProbes){
+            if(online!=null)online.remove(p);
+            if(byId!=null)byId.remove(p.getUUID(),p);
+            try{
+                if(p.serverLevel().getEntity(p.getUUID())==p)
+                    p.serverLevel().removePlayerImmediately(p,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }catch(RuntimeException ex){
+                if(failure==null)failure=ex;else failure.addSuppressed(ex);
+            }
+        }
+        ownProbes.clear();
+        try{closeFixtureChannel();}catch(RuntimeException ex){
+            if(failure==null)failure=ex;else failure.addSuppressed(ex);
+        }
+        if(failure!=null)throw failure;
+    }
+    public static void stopping(ServerStoppingEvent e){if(server==e.getServer())cleanup();}
+
     /** NeoForge's PlayerList.getPlayers() is unmodifiable. Fixture-only reflection
      * populates vanilla registry with synthetic players, not player outcomes or service state.
      * Server's actual getPlayer/name resolution and OP list remain in use. */
@@ -74,7 +125,7 @@ public final class MfAdminSmoke {
         check(online.isEmpty()&&byId.isEmpty(),"disposable server has no real clients");
     }
     private static Probe spawn(int n){
-        var level=server.overworld();var p=new Probe(level,n);p.setGameMode(GameType.SURVIVAL);
+        var level=server.overworld();var p=new Probe(level,n);ownProbes.add(p);p.setGameMode(GameType.SURVIVAL);
         var s=level.getSharedSpawnPos();p.moveTo(s.getX()+n*2+.5,s.getY(),s.getZ()+.5,0,0);
         level.addNewPlayer(p);online(p);
         p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).putString("fixture_other_mod","preserve");
@@ -283,10 +334,10 @@ public final class MfAdminSmoke {
         try{
             check(!"done".equals(request(op,expiryAction,name(panel),true,expiryToken).feedback()),"server expired token after 205 ticks");
             same(panel,expiryBefore,"expiry unchanged");
-            for(var p:List.of(op,secondOp,typed,panel,ordinary)){offline(p);p.serverLevel().removePlayerImmediately(p,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);}
+            cleanup();
             Files.writeString(Path.of("PASSED"),MARKER+"\n");server.halt(false);expiryToken=null;
         }catch(Exception ex){failed(ex);}
     }
-    private static void failed(Exception ex){System.err.println("MF_ADMIN_FAILED "+ex);ex.printStackTrace(System.err);throw new IllegalStateException("mf admin dedicated gate",ex);}
+    private static void failed(Exception ex){try{cleanup();}catch(RuntimeException cleanup){ex.addSuppressed(cleanup);}System.err.println("MF_ADMIN_FAILED "+ex);ex.printStackTrace(System.err);throw new IllegalStateException("mf admin dedicated gate",ex);}
     private MfAdminSmoke(){}
 }
