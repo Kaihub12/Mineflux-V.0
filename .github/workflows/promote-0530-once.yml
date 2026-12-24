@@ -1,0 +1,112 @@
+name: Promote exact MineFlux 0.53.0
+on:
+  push:
+    branches: [ops/promote-0530-a87b1b8]
+    paths: [.github/workflows/promote-0530-once.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mineflux-release-0530
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/ops/promote-0530-a87b1b8'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: Kaihub12/Mineflux-V.0
+      RUN: '51641501861'
+      EXPECTED: a87b1b884adf0bd759a5e8d1db161b49d39d87e1
+      TAG: v0.53.0
+    steps:
+      - name: Verify exact successful main CI, tag and existing bytes; promote metadata only
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cd "$work"
+          export JAR=mineflux-0.53.0.jar
+          gh api "repos/$REPO/actions/runs/$RUN" > run.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('run.json')); repo=os.environ['REPO'].lower()
+          assert str(r['id'])==os.environ['RUN'] and r['name']=='build' and r['workflow_id']==445713218
+          assert r['repository']['full_name'].lower()==repo and r['head_repository']['full_name'].lower()==repo
+          assert r['event']=='push' and r['head_branch']=='main' and r['head_sha']==os.environ['EXPECTED']
+          assert r['status']=='completed' and r['conclusion']=='success'
+          PY
+          # No source checkout and no repository code execution. Peel only the exact remote tag.
+          gh api "repos/$REPO/git/ref/tags/$TAG" > tag-before.json
+          ref=$(cat tag-before.json)
+          type=$(jq -r .object.type <<<"$ref"); sha=$(jq -r .object.sha <<<"$ref")
+          for i in {1..8}; do
+            [[ "$type" == tag ]] || break
+            ref=$(gh api "repos/$REPO/git/tags/$sha")
+            type=$(jq -r .object.type <<<"$ref"); sha=$(jq -r .object.sha <<<"$ref")
+          done
+          test "$type:$sha" = "commit:$EXPECTED"
+          gh api "repos/$REPO/releases/tags/$TAG" > before.json
+          gh api "repos/$REPO/releases/latest" > latest.json
+          python3 - <<'PY'
+          import json,os,re
+          r=json.load(open('before.json')); l=json.load(open('latest.json'))
+          assert r['tag_name']==os.environ['TAG'] and not r['draft']
+          names=[a['name'] for a in r['assets']]
+          assert names.count(os.environ['JAR'])==names.count(os.environ['JAR']+'.sha256')==1
+          m=re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',l['tag_name']); assert m and tuple(map(int,m.groups()))<=(0,53,0)
+          PY
+          gh run download "$RUN" --repo "$REPO" --name "mineflux-0.53.0-$EXPECTED" --dir ci
+          gh release download "$TAG" --repo "$REPO" --pattern "$JAR" --pattern "$JAR.sha256" --dir release
+          cmp "ci/$JAR" "release/$JAR"
+          python3 - <<'PY'
+          import hashlib,json,os,tomllib,zipfile,pathlib
+          p=pathlib.Path('release')/os.environ['JAR']; check=p.with_name(p.name+'.sha256').read_text().split()
+          assert len(check)==2 and check[1]==p.name
+          digest=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert check[0]==digest and 0<p.stat().st_size<=32*1024*1024
+          r=json.load(open('before.json'))
+          asset=next(a for a in r['assets'] if a['name']==p.name)
+          assert asset['size']==p.stat().st_size and asset['state']=='uploaded'
+          assert asset['digest'].lower()=='sha256:'+digest
+          assert asset['browser_download_url']=='https://github.com/'+os.environ['REPO']+'/releases/download/'+os.environ['TAG']+'/'+p.name
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              s=z.read('META-INF/MANIFEST.MF').decode().replace('\r\n ','').replace('\n ','')
+              f=dict(x.split(': ',1) for x in s.splitlines() if ': ' in x)
+              assert f['Implementation-Version']=='0.53.0' and f['MineFlux-Commit']==os.environ['EXPECTED']
+              mods=[m for m in tomllib.loads(z.read('META-INF/neoforge.mods.toml').decode())['mods'] if m['modId']=='mineflux']
+              assert len(mods)==1 and mods[0]['version']=='0.53.0'
+          r=json.load(open('before.json')); notes=r['body'] or ''
+          notes=notes.replace('Candidata validada pela CI','Versão validada pela CI').replace('instale manualmente a candidata.','atualize cliente e servidor juntos.')
+          pathlib.Path('notes.txt').write_text(notes,encoding='utf-8')
+          PY
+          # Revalidate remote metadata after the downloads, before the sole write.
+          gh api "repos/$REPO/releases/tags/$TAG" > before-edit.json
+          gh api "repos/$REPO/releases/latest" > latest-edit.json
+          gh api "repos/$REPO/git/ref/tags/$TAG" > tag-edit.json
+          python3 - <<'PY'
+          import json,os,re
+          a=json.load(open('before.json')); b=json.load(open('before-edit.json')); l=json.load(open('latest-edit.json'))
+          def assets(r): return sorted((x['id'],x['name'],x['size'],x.get('digest'),x.get('state'),x.get('browser_download_url')) for x in r['assets'])
+          assert a['id']==b['id'] and assets(a)==assets(b) and b['tag_name']==os.environ['TAG'] and not b['draft']
+          assert a['body']==b['body'], 'release notes changed during verification'
+          assert json.load(open('tag-before.json'))['object']==json.load(open('tag-edit.json'))['object']
+          m=re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',l['tag_name']); assert m and tuple(map(int,m.groups()))<=(0,53,0)
+          PY
+          # Idempotent: when already normal/latest do not even mutate metadata again.
+          if ! jq -e '.prerelease == false' before-edit.json >/dev/null || [[ "$(jq -r .tag_name latest-edit.json)" != "$TAG" ]]; then
+            gh release edit "$TAG" --repo "$REPO" --prerelease=false --latest --notes-file notes.txt
+          fi
+          gh api "repos/$REPO/releases/tags/$TAG" > after.json
+          gh api "repos/$REPO/releases/latest" > after-latest.json
+          gh api "repos/$REPO/git/ref/tags/$TAG" > tag-after.json
+          python3 - <<'PY'
+          import json,os
+          a=json.load(open('before.json')); b=json.load(open('after.json')); l=json.load(open('after-latest.json'))
+          def assets(r): return sorted((x['id'],x['name'],x['size'],x.get('digest'),x.get('state'),x.get('browser_download_url')) for x in r['assets'])
+          assert b['id']==a['id'] and assets(a)==assets(b) and b['tag_name']==a['tag_name']==os.environ['TAG']
+          assert json.load(open('tag-before.json'))['object']==json.load(open('tag-after.json'))['object']
+          assert not b['draft'] and not b['prerelease'] and l['tag_name']==os.environ['TAG']
+          print('PROMOTED/VERIFIED exact 0.53.0; unchanged tag/assets',b['html_url'])
+          PY
