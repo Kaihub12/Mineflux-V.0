@@ -1,0 +1,70 @@
+{
+  "base": "0f2f593e5c99920244ee2a6b547196b684d25924",
+  "archive_inputs": [
+    {
+      "name": "nina-contract",
+      "archive": "MineFlux_Nexus42_Contrato_Seguranca_Nina.zip",
+      "sha256": "49505b861759bac1073faa2e40d6f6a117b01c3e1b0367f8ef97d188e3efaeae",
+      "library_id": "libfile_fde3_f-84a0ab78c8a48191abcd6686ee8babc5_df239356fdc08191b19507e6dec8e8f5",
+      "files": 12
+    },
+    {
+      "name": "nina-stage1",
+      "archive": "MineFlux_Nexus42_Adapter_Stage1_Nina.zip",
+      "sha256": "9773b33a591b0964ab5aa01142ccad8ea8e3896fb2d49830a2947bbbd4f7bc4e",
+      "library_id": "libfile_fde3_f-53657a8090b48191bed12afe67850321_df239356fdc08191b19507e6dec8e8f5",
+      "files": 12
+    },
+    {
+      "name": "nina-stage2-v2",
+      "archive": "MineFlux_Nexus42_Adapter_Stage2_QA_Nina_v2.zip",
+      "sha256": "f4f27126bd565b04081b368f6b9ee112d1990dac371aaae1c92b0ab8ca4993e3",
+      "library_id": "libfile_fde3_f-eb3bab230a488191b8212c84cb55e115_df239356fdc08191b19507e6dec8e8f5",
+      "files": 13
+    },
+    {
+      "name": "iris-geometry-r2",
+      "archive": "MineFlux_Nexus42_Raizes_Prototipo_Fontes_rh3.zip",
+      "sha256": "697d581fb88f55578bc8bd56722808cd238b2454414bba6ee192ee465cc69134",
+      "library_id": "libfile_fde3_f-2d0ff6d872ec8191a3e8a92940cf5a42_df239356fdc08191b19507e6dec8e8f5",
+      "files": 15
+    },
+    {
+      "name": "iris-adapter-r1",
+      "archive": "MineFlux_Nexus42_NeoForge_Adaptador_Staging_rh2.zip",
+      "sha256": "0224bbcd0d2da22af45143541b17b0dc296f686e428e172ef7e16d7cc6e65cf8",
+      "library_id": "libfile_fde3_f-638f7a63e29c81919cb2ab1aa19e9267_df239356fdc08191b19507e6dec8e8f5",
+      "files": 3
+    },
+    {
+      "name": "sol-historical-adapters",
+      "archive": "MineFlux_Nexus42_QA_Sol.zip",
+      "sha256": "ef6829845ecc76f6a098486c936567dfc10dc6e7738a848c0fec6f06a4b51794",
+      "library_id": "libfile_fde3_f-d195c91030a4819183fff420e8f7d142_df239356fdc08191b19507e6dec8e8f5",
+      "files": 8
+    },
+    {
+      "name": "sol-runtime-stage",
+      "archive": "MineFlux_Nexus42_Staging_Runtime_QA_Sol.zip",
+      "sha256": "4eaaa8779b00cf546d9a87e41c34d9f48eaecce3e3dc43ab32f0b667753c82a6",
+      "library_id": "libfile_fde3_f-004d6f05e27c81919c561ef5871009e4_df239356fdc08191b19507e6dec8e8f5",
+      "files": 5
+    },
+    {
+      "name": "rio-runtime",
+      "archive": "MineFlux_Minas_Piloto_Adapter_Runtime_Rio.zip",
+      "sha256": "f76b3008e7ecb437bbe67ff77e0767fd27dc4bcf8548678e549330c8345f56f6",
+      "library_id": "libfile_fde3_f-16f07dc9a458819182d7f2967e9e12e9_df239356fdc08191b19507e6dec8e8f5",
+      "files": 9
+    },
+    {
+      "name": "rio-rh-v2",
+      "archive": "MineFlux_Minas_Piloto_Adapter_RH_V2_Rio.zip",
+      "sha256": "ff3da2e69f89561bbb5ad2e8d11e5907f2ecb533342b635c305477b4d218c5ba",
+      "library_id": "libfile_fde3_f-3639f83e50a08191bad4fc051a029845_df239356fdc08191b19507e6dec8e8f5",
+      "files": 4
+    }
+  ],
+  "stage": "inactive QA",
+  "rio": "runtime + exact RH V2 4-path delta; Vega approved staging-only scope"
+}

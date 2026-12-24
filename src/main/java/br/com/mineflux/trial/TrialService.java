@@ -347,7 +347,7 @@ public final class TrialService {
         if(id!=null&&Double.isFinite(profile.returnX())&&Double.isFinite(profile.returnY())&&Double.isFinite(profile.returnZ())
                 &&(profile.returnX()!=0||profile.returnY()!=0||profile.returnZ()!=0)){
             var l=server.getLevel(ResourceKey.create(Registries.DIMENSION,id));
-            if(l!=null&&!protectedActivity(l.dimension())&&!l.dimension().equals(HubManager.HUB)&&!l.dimension().equals(MineManager.MINES)){
+            if(l!=null&&br.com.mineflux.core.world.NexusWorldContract.externalReturn(l.dimension().location().toString())){
                 var external=BlockPos.containing(profile.returnX(),profile.returnY(),profile.returnZ());
                 if(loaded(l,external))list.add(new Destination(l,external,p.getYRot(),false));
             }

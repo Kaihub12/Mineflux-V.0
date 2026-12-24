@@ -203,6 +203,14 @@ public record Profile(long coins, boolean visited, int previousMode,
         sync(player);
     }
 
+    /** Server-validated migration source; never expose source or claim id as arbitrary reward payload. */
+    public static br.com.mineflux.core.world.DiscoveryMigrationLedger.Result claimNexusDiscovery(
+            ServerPlayer player,br.com.mineflux.core.world.DiscoveryMigrationLedger.Source source,int id)throws java.io.IOException {
+        var result=ProfileStore.claimDiscovery(player,source,id);
+        if(result.writes())sync(player);
+        return result;
+    }
+
     public static void sync(ServerPlayer player) {
         Profile profile=of(player);
         PacketDistributor.sendToPlayer(player, new Network.ProfileSync(profile.coins(), profile.unlocked(),

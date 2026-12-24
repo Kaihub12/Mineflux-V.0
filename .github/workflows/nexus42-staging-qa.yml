@@ -1,0 +1,170 @@
+name: Nexus 42 inactive staging QA
+on:
+  push:
+    branches: [qa/nexus42-staging]
+  workflow_dispatch:
+    inputs:
+      require_official_history:
+        description: Fail unless official normal v0.55.0 is published; then run historical upgrade gate
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: nexus42-staging-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static-build:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus42-staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Pin reviewed PR83 and preserve legacy masks
+        run: |
+          git merge-base --is-ancestor 0f2f593e5c99920244ee2a6b547196b684d25924 HEAD
+          bash tools/test_nexus42_integration_static.sh
+      - name: Existing pure gameplay regressions
+        run: bash tools/test.sh
+      - name: Compile/build candidate only (never publish)
+        run: bash gradlew --no-daemon --max-workers 2 build
+  adapter-and-stage:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus42-staging' && !inputs.require_official_history
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Reviewed PR83 seed only (NOT a release-compatibility test)
+        id: seed
+        run: |
+          set -euo pipefail
+          bash tools/test_nexus42_pr83_seed.sh "$PWD" | tee "$RUNNER_TEMP/nexus42-pr83-seed.log"
+          path=$(sed -n 's/^NEXUS42_PR83_SEED_ONLY_PATH=//p' "$RUNNER_TEMP/nexus42-pr83-seed.log")
+          test -d "$path"
+          printf 'world=%s\n' "$path" >> "$GITHUB_OUTPUT"
+      - name: Real adapter store/geometry checks on a clone of reviewed seed
+        env:
+          MINEFLUX_NEXUS42_PR83_SEED: '1'
+          SEED_WORLD: ${{ steps.seed.outputs.world }}
+        run: bash tools/test_nexus42_adapters.sh "$PWD" "$SEED_WORLD"
+      - name: Real console, offline backup, stage, crash replay, foreign HOLD, inactive READY
+        env:
+          MINEFLUX_NEXUS42_PR83_SEED: '1'
+          SEED_WORLD: ${{ steps.seed.outputs.world }}
+        run: bash tools/test_nexus42_stage.sh "$PWD" "$SEED_WORLD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus42-staging-logs-${{ github.sha }}
+          path: |
+            build/nexus42-*/**/*.log
+            ${{ runner.temp }}/nexus42-pr83-seed.log
+          if-no-files-found: ignore
+          retention-days: 7
+  pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus42-staging' && !inputs.require_official_history
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Rio RH V2 separate-neoforge-JVM entity residency and pilot collision gates
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_pilot_runtime.sh "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus42-pilot-logs-${{ github.sha }}
+          path: ${{ runner.temp }}/mineflux-pilot-runtime-*/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+  official-history:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus42-staging'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify actual official normal release before pinning historical source
+        id: official
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUIRED: ${{ inputs.require_official_history }}
+        run: |
+          set -euo pipefail
+          result=$(mktemp)
+          status=$(curl -sS --retry 2 --connect-timeout 15 --max-time 90 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            -o "$result" -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v0.55.0")
+          if [[ "$status" == 404 ]]; then
+            echo 'Historical gate NOT RUN: official v0.55.0 release absent' >> "$GITHUB_STEP_SUMMARY"
+            [[ "$REQUIRED" != true ]] || exit 1
+            echo 'available=false' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          [[ "$status" == 200 ]] || { echo "Release probe failed HTTP $status" >&2; exit 1; }
+          jq -e '.tag_name=="v0.55.0" and (.draft==false) and (.prerelease==false) and ([.assets[]|select(.name=="mineflux-0.55.0.jar" and .state=="uploaded" and .size>0)]|length==1)' "$result" >/dev/null || {
+            echo 'Historical gate NOT RUN: release not normal/complete' >> "$GITHUB_STEP_SUMMARY"
+            [[ "$REQUIRED" != true ]] || exit 1
+            echo 'available=false' >> "$GITHUB_OUTPUT"; exit 0
+          }
+          git fetch origin refs/tags/v0.55.0:refs/tags/v0.55.0
+          old=$(git rev-parse 'refs/tags/v0.55.0^{commit}')
+          [[ "$old" =~ ^[0-9a-f]{40}$ ]]
+          git show "$old:gradle.properties" | grep -Fx 'mod_version=0.55.0'
+          printf 'available=true\nsha=%s\n' "$old" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        if: steps.official.outputs.available == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.official.outputs.available == 'true'
+        with:
+          cache-read-only: true
+      - name: Historical official 40 and 41 -> QA candidate -> abrupt restart
+        if: steps.official.outputs.available == 'true'
+        env:
+          MINEFLUX_NEXUS42_BASE_SHA: ${{ steps.official.outputs.sha }}
+        run: bash tools/test_nexus42_legacy_upgrade.sh "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.official.outputs.available == 'true'
+        with:
+          name: nexus42-official-history-logs-${{ github.sha }}
+          path: build/nexus42-legacy-*/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -48,6 +48,8 @@ public final class HubManager {
     public static ServerLevel ensureBuilt(MinecraftServer server) {
         ServerLevel level = server.getLevel(HUB);
         if (level == null) return null;
+        // QA migration must preserve physical legacy 40/41, never use the old generator.
+        if(Boolean.getBoolean("mineflux.nexus42.staging.qa"))return HubRecovery.current(level)?level:null;
         HubData data = HubData.get(level);
         if(!HubRecovery.mayBuild(level,data))return null;
         int origin=data.version();
@@ -148,7 +150,13 @@ public final class HubManager {
         return false;
     }
 
+    /** A preserved invalid legacy entity is not a valid service endpoint. */
+    public static boolean managedInteraction(ServerPlayer player,Entity entity){
+        return entity.level()==player.level()&&inHub(player)&&!entity.isRemoved()&&validManaged(player.serverLevel(),entity);
+    }
+
     static void reconcile(ServerPlayer player){
+        if(Boolean.getBoolean("mineflux.nexus42.staging.qa"))return;
         ServerLevel level=player.serverLevel();if(level.dimension()!=HUB)return;
         HubData data=HubData.get(level);if(!isCurrentHub(level))return;
         for(var a:NexusMaintenance.ANCHORS){
@@ -311,6 +319,12 @@ public final class HubManager {
 
     public static boolean isCurrentHub(ServerLevel level) { return HubRecovery.current(level); }
     private static final Map<ServerPlayer,Integer> lastHoldNotice = new java.util.WeakHashMap<>();
+    /** Staging is not a playable world. Evacuate without writing its blocks or using mine recovery. */
+    static void evacuateStaging(ServerPlayer player){
+        if(!br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(player.level()))return;
+        externalReturn(player,true);
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Nexus em preparação. Retorno ao mundo seguro."));
+    }
     static void heldTravel(ServerPlayer player){
         if(player.level().dimension()==HUB || MineManager.inMines(player)) externalReturn(player,true);
         Integer last=lastHoldNotice.get(player);
@@ -340,7 +354,7 @@ public final class HubManager {
 
     /** Guarda a posição de origem apenas ao vir de fora do MineFlux. */
     public static void rememberReturn(ServerPlayer player) {
-        if (player.level().dimension()==HUB || MineManager.inMines(player) || br.com.mineflux.trial.TrialService.protectedActivity(player)) return;
+        if (!br.com.mineflux.core.world.NexusWorldContract.externalReturn(player.level().dimension().location().toString())) return;
         Profile.save(player, Profile.of(player).withReturn(
                 player.level().dimension().location().toString(), player.getX(), player.getY(), player.getZ()));
     }
@@ -356,7 +370,7 @@ public final class HubManager {
         Profile profile = Profile.of(player);
         ResourceLocation id = ResourceLocation.tryParse(profile.returnDimension());
         ServerLevel target = id == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
-        boolean hasReturn = target != null && target.dimension() != HUB && target.dimension()!=MineManager.MINES && !br.com.mineflux.trial.TrialService.protectedActivity(target.dimension())
+        boolean hasReturn = target != null && br.com.mineflux.core.world.NexusWorldContract.externalReturn(target.dimension().location().toString())
                 && Double.isFinite(profile.returnX()) && Double.isFinite(profile.returnY()) && Double.isFinite(profile.returnZ())
                 && (profile.returnX() != 0 || profile.returnY() != 0 || profile.returnZ() != 0);
         if(hasReturn && recovering) {
