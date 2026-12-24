@@ -1,6 +1,6 @@
 ## Execução 0.52 — 23/12/2026
 
-Seis agentes Astra 6.2 Ultra divididos em arquitetura, mecânicas, arte, terreno, segurança e crítica independente. [Guardiões: contratos, resultados e gates](GUARDIOES_052.md). Preserva mapa, registro do Santuário e Prova Infinita existente; medalha separada e idempotente. CI de runtime, gráficos e humanos são gates distintos.
+Seis agentes Astra 6.2 Ultra divididos em arquitetura, mecânicas, arte, terreno, segurança e crítica independente. [Guardiões: contratos, resultados e gates](GUARDIOES_052.md). Preserva mapa, registro do Santuário e Prova Infinita existente; medalha separada e idempotente. CI final de servidor e regressões aprovada (main 51470766780); [release 0.52](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0), JAR do commit `904d8ff7122ee0b62f7a868dc2150222c8a5df53` SHA-256 `30bcc6250933e32b844e2dcb228e87a457111d57d4c91174720e8cf3a166f03c` conferido. Gráficos/FPS e humanos ainda pendentes.
 
 ## Execução 0.51 — 23/12/2026
 
@@ -24,7 +24,7 @@ Este é o checkpoint técnico da expansão. O [roadmap oficial](../ROADMAP.md) g
 
 ## Retomar daqui
 
-**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.51 publicadas; 0.52 em validação, 0.53–0.55 planejadas. Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
+**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.52 publicadas; 0.53 em desenvolvimento isolado, 0.54–0.55 planejadas. Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
 
 | Versão | Critério que distingue a entrega | Dependência |
 |---|---|---|

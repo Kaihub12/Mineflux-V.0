@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.51.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.51.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0)
+[![Download MineFlux 0.52.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.52.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0)
 
-[0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -35,11 +35,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.51.0**, vá até **Assets** e baixe `mineflux-0.51.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.52.0**, vá até **Assets** e baixe `mineflux-0.52.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A **0.51.0** é a candidata mais recente, publicada após CI completa no commit `fb6d80c`. JAR e SHA-256 conferidos; seis técnicas, quatro sinergias, 12 especializações, construção/retomada do Santuário, migrações e NPCs passaram em servidor dedicado com atores sintéticos. Testes gráficos, duas contas humanas e launcher Windows pendentes. Instale manualmente: o atualizador ignora candidatas. Use uma cópia de seu mundo; protocolo 37 exige a mesma versão no cliente e servidor. As candidatas 0.50.0, 0.49.0 e a 0.48.1 permanecem disponíveis.
+> A **0.52.0** é a candidata mais recente, publicada após CI completa no commit `904d8ff`. JAR e SHA-256 conferidos; seis guardiões, 12 estilos, lifecycle, reabertura do Santuário, migrações e todos os gates anteriores passaram em servidor dedicado com atores sintéticos. Testes gráficos, duas contas humanas e launcher Windows pendentes. Instale manualmente: o atualizador ignora candidatas. Use cópia do mundo; protocolo 38 exige a mesma versão no cliente e servidor. As versões 0.51, 0.50, 0.49 e 0.48.1 permanecem disponíveis.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
@@ -47,7 +47,7 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Em desenvolvimento
 
-**0.52.0 — Guardiões do Infinito:** candidata em validação, seis encontros opcionais, duas fases e medalhas únicas, preservando a arena do Santuário. [Mecânicas e critérios](docs/GUARDIOES_052.md). Ainda não é download publicado.
+**0.52.0 — Guardiões do Infinito:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0); seis encontros opcionais, duas fases e medalhas únicas, preservando a arena do Santuário. [Mecânicas e critérios](docs/GUARDIOES_052.md).
 
 **0.51.0 — Santuário Cósmico:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0); distrito isolado conectado ao Nexus, seis câmaras, altar, arena, 12 especializações com efeitos próprios. [Projeto e critérios](docs/SANTUARIO_EXECUCAO_051.md).
 

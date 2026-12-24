@@ -1,6 +1,6 @@
-## 0.52.0 — Guardiões do Infinito (candidata isolada)
+## 0.52.0 — Guardiões do Infinito (candidata publicada)
 
-Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). Depende da 0.51 oficial e CI cumulativa própria.
+Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). CI cumulativa aprovada e [release publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0). Próxima 0.53; validação gráfica/humana pendente.
 
 ## 0.51.0 — Santuário Cósmico (candidata publicada)
 
@@ -24,7 +24,7 @@ Nova estabilização nesta rodada: resgate físico independente de poderes, desc
 
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.51.0 já estão publicadas como candidatas; 0.52.0 está em validação de integração e 0.53.0–0.55.0 continuam planejadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 em desenvolvimento isolado e 0.54.0–0.55.0 planejadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|

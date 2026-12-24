@@ -1,16 +1,16 @@
-## Em integração — 0.52.0: Guardiões do Infinito
+## Candidata publicada — 0.52.0: Guardiões do Infinito
 
 - Seis guardiões físicos e opcionais, com dois estilos e dois estágios de prova por Joia, usados por jogadores com especialização legítima.
 - Arena existente e digest do Santuário preservados, entidade temporária não salvável, sessão exclusiva e entrada voluntária; nenhum dano ao visitante, loot ou alteração do terreno.
 - Medalha idempotente por Joia em registro separado, exibida no painel; nenhum FC, XP ou recurso. Modelos articulados próprios e avisos legíveis.
-- Protocolo 38. Candidata exige Gradle/JAR, gates de servidor/transição 0.51 e regressões cumulativas. Cliente gráfico e multiplayer humano não validados.
+- Protocolo 38. CI main 51470766780 aprovada (Gradle/JAR, servidor/transição 0.51 e regressões cumulativas), JAR publicado e conferido. Cliente gráfico e multiplayer humano não validados.
 
-## Em integração — 0.51.0: Santuário Cósmico
+## Candidata publicada — 0.51.0: Santuário Cósmico
 
 - Distrito próprio acessado via Nexus, 21.219 blocos em geração incremental protegida; seis câmaras, 24 superfícies, altar e arena. Nenhuma sobrescrita de Nexus antigo.
 - 12 especializações legítimas, testemunho, inscrição, treino e prova por Joia; escolha exclusiva com confirmação e persistência separada. As variantes modificam as técnicas individuais, preservam as sinergias da 0.50.
 - 48 modelos, quatro fases confirmadas pelo servidor, bancada revisada e efeitos limitados para PCs modestos.
-- Novo protocolo 37. Candidata isolada, CI e JAR ainda pendentes; sem teste gráfico, FPS ou multiplayer humano.
+- Novo protocolo 37. CI e JAR oficiais verificados; sem teste gráfico, FPS ou multiplayer humano.
 
 ## Em validação — 0.50.0: Sinergias do Infinito
 
