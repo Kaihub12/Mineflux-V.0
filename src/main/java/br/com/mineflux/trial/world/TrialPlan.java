@@ -58,7 +58,7 @@ public final class TrialPlan {
             if(!HexFormat.of().formatHex(sha.digest(vox)).equals(GEOMETRY_SHA))
                 throw new IllegalStateException("authored trial geometry fingerprint changed");
             sha.update("mineflux-trial-meridiano-v1:y64:floor-up\n".getBytes(StandardCharsets.UTF_8));
-            for(var a:ACTIONS.stream().sorted(Comparator.comparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getX)).toList())
+            for(var a:ACTIONS.stream().sorted(Comparator.comparingInt((BlockPos p)->p.getZ()).thenComparingInt(p->p.getX())).toList())
                 sha.update((a.getX()+","+a.getY()+","+a.getZ()+"\n").getBytes(StandardCharsets.UTF_8));
             sha.update(vox);String hash=HexFormat.of().formatHex(sha.digest());
             Map<BlockPos,Cell> cells=new HashMap<>();

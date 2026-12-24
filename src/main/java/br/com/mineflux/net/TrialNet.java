@@ -36,7 +36,7 @@ public final class TrialNet {
             b.writeVarInt(v.resets);b.writeUtf(v.notice,48);b.writeByte(v.routeMedals);
         },b->new View(b.readUtf(36),b.readLong(),b.readBoolean(),b.readBoolean(),
                 b.readUtf(24),b.readUtf(8),b.readUtf(8),b.readUtf(24),b.readBoolean(),
-                List.of(b.readUnsignedByte(),b.readUnsignedByte(),b.readUnsignedByte(),b.readUnsignedByte()),
+                List.of((int)b.readUnsignedByte(),(int)b.readUnsignedByte(),(int)b.readUnsignedByte(),(int)b.readUnsignedByte()),
                 b.readUnsignedByte(),b.readUnsignedByte(),b.readBoolean(),b.readUtf(8),
                 b.readBoolean(),b.readBoolean(),b.readBoolean(),
                 b.readInt(),b.readInt(),b.readInt(),b.readInt(),
