@@ -64,7 +64,7 @@ public final class HubEvents {
                     HubManager.travel(player,HubLayout.Sector.PLAZA);
                 if(!Profile.of(player).visited()) Profile.save(player,Profile.of(player).withVisited());
             }
-        } else if (!MineManager.inMines(player) && !br.com.mineflux.sanctuary.SanctuaryWorld.inSanctuary(player) && !Profile.of(player).round().active() && !Profile.of(player).visited()) {
+        } else if (!MineManager.inMines(player) && !br.com.mineflux.trial.TrialService.protectedActivity(player) && !Profile.of(player).round().active() && !Profile.of(player).visited()) {
             HubManager.travel(player, HubLayout.Sector.PLAZA);
             if(HubManager.inHub(player)) Profile.save(player, Profile.of(player).withVisited());
         }
@@ -78,7 +78,7 @@ public final class HubEvents {
     private static void applyGameMode(ServerPlayer player) {
         Profile profile = Profile.of(player);
         GameType mode = player.gameMode.getGameModeForPlayer();
-        boolean sanctuary = br.com.mineflux.sanctuary.SanctuaryWorld.inSanctuary(player);
+        boolean sanctuary = br.com.mineflux.trial.TrialService.protectedActivity(player);
         boolean inside = sanctuary || HubManager.inHub(player) || MineManager.inMines(player);
         if (mode == GameType.CREATIVE || mode == GameType.SPECTATOR) {
             if (!inside && profile.previousMode() >= 0) Profile.save(player, profile.withPreviousMode(-1));

@@ -117,6 +117,7 @@ public final class Curator {
         public Type<Move> type(){return TYPE;}
     }
     private static void move(ServerPlayer player,Move request){
+        if(br.com.mineflux.trial.TrialService.inTrial(player))return;
         Profile profile=Profile.of(player);CardAlbum album=profile.cards();CardAlbum next=album;
         if(!profile.round().active()&&request.revision()==album.revision()){
             int limit=Math.min(album.slots(),ProgressionService.maximumCardSlots(profile.progression()));

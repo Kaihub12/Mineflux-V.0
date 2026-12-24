@@ -62,6 +62,12 @@ public final class SanctuaryScreen extends Screen {
         }else if(view.guardianActive()){
             items.add(item(t("guardian_cancel"),t("guardian_cancel_tip"),"guardian",gem.name(),true));
         }else{
+            // The classical Flux trial remains under J. This is voluntary entry to a distinct environment.
+            boolean six=(view.unlocks()&63)==63;
+            var activeStyle=selected(view.equipped());
+            boolean equippedStyle=(view.mastered()&bit)!=0&&has&&activeStyle!=null;
+            items.add(item(t("trial_enter",Integer.bitCount(view.trialRoutes()&3)),t(six?(view.trialWorldStatus().equals("HELD")?"trial_held_tip":"trial_enter_tip"):"trial_need_stones"),"infinite_trial","none",six&&!view.trialActive()&&!view.trialWorldStatus().equals("HELD")));
+            if(equippedStyle)items.add(item(t("trial_style",name(activeStyle)),t("trial_style_tip"),"infinite_trial",activeStyle.id(),six&&!view.trialActive()&&!view.trialWorldStatus().equals("HELD")));
             for(var c:Case.values())if(c.gem()==gem)items.add(item(t("scenario."+c.id()),t("scenario."+c.id()+".desc"),"scenario",c.id(),true));
             var active=Case.parse(view.scenario());var style=selected(view.training());
             if(active!=null&&active.gem()==gem&&has&&master&&style!=null){

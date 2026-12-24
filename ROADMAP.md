@@ -1,3 +1,7 @@
+## 0.53.0 — Prova Infinita (em desenvolvimento isolado)
+
+Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). Próximas 0.54 Estalo e 0.55 Ascensão.
+
 ## 0.52.0 — Guardiões do Infinito (candidata publicada)
 
 Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). CI cumulativa aprovada e [release publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0). Próxima 0.53; validação gráfica/humana pendente.

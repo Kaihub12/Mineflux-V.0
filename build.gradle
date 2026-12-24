@@ -107,3 +107,11 @@ tasks.register('testGuardianNbt', JavaExec) {
     mainClass = 'GuardianNbtTest'
 }
 tasks.named('check') { dependsOn tasks.named('testGuardianNbt') }
+
+// Selos da Prova Infinita: NBT real, idempotência e preservação dos dados anteriores.
+tasks.register('testInfinityTrialNbt', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'InfinityTrialNbtTest'
+}
+tasks.named('check') { dependsOn tasks.named('testInfinityTrialNbt') }
