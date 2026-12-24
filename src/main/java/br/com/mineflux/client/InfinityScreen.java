@@ -123,7 +123,7 @@ public final class InfinityScreen extends Screen {
             boolean mirror=side>0;
             pose.scale(mirror?-.32f:.32f,.32f,.32f);
             var rig=GloveEnergy.handRig(pose,e.getMultiBufferSource(),e.getPackedLight(),mirror,e.getPartialTick());
-            ArsenalMotion.glove(rig,stage,prepared,gesture,age,tick,commanding,motion);
+            ArsenalMotion.glove(rig,stage,prepared,gesture,age,tick,commanding,motion,SnapCastView.confirmedEffects(mc));
         }finally{pose.popPose();}
     }
     private GauntletGallery layout;

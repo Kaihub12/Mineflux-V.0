@@ -36,7 +36,7 @@ final class CastFieldView {
     }
     static void trace(Minecraft mc,Trace v){
         // Delayed Trace describes a selected block. A zero-delay Trace is a mined block, never a new cast.
-        if(v.delay()<=0 || (v.gem()!=Infinity.POWER && v.gem()!=Infinity.ALL) || !v.round().equals(currentRound(mc)))return;
+        if(v.delay()<=0 || v.gem()!=Infinity.POWER || !v.round().equals(currentRound(mc)))return;
         long now=mc.level.getGameTime();
         // The normal server order is Trace → View. Still tolerate a short reversed delivery,
         // only for the currently confirmed cast, before release, in this exact world/round.
@@ -52,7 +52,7 @@ final class CastFieldView {
     }
     static void confirm(Minecraft mc,int next,int limit){
         // A seating animation can supersede a cast, but is never a second cast.
-        if(next<=0 || limit==0){reset();return;}
+        if(next<=0 || next==Infinity.ALL || limit==0){reset();return;}
         String id=currentRound(mc);
         if(id==null){reset();return;}
         long now=mc.level.getGameTime();
@@ -84,16 +84,18 @@ final class CastFieldView {
     /** Only replace the overlapping wind-up particles. All delay-zero mining receipts remain drawn. */
     static boolean replaces(Trace v,Minecraft mc){return v==contact && visible(mc);}
 
-    static void render(RenderLevelStageEvent e,int oldTraceCost){
+    static int frameLimit(Minecraft mc){
+        boolean high=GemTrace.limit(mc)>=16 && mc.options.particles().get()!=ParticleStatus.DECREASED;
+        return high?PowerField.MAX:PowerField.LOW;
+    }
+    static int render(RenderLevelStageEvent e,int available){
         var mc=Minecraft.getInstance();
-        if(!visible(mc))return;
+        if(!visible(mc))return 0;
         double age=mc.level.getGameTime()-start+e.getPartialTick().getGameTimeDeltaPartialTick(false);
         int bit=ArsenalMotion.gesture(mask,age);
-        if(bit==0)return;
+        if(bit==0)return 0;
         double phase=age*(mask==Infinity.ALL?1:Integer.bitCount(mask))%ArsenalMotion.LENGTH;
-        boolean high=GemTrace.limit(mc)>=16 && mc.options.particles().get()!=ParticleStatus.DECREASED;
-        int available=(high?PowerField.MAX:PowerField.LOW)-oldTraceCost;
-        if(available<=0)return;
+        if(available<=0)return 0;
         if(segment!=bit){segment=bit;released=null;}
         Anchor anchor=released;
         if(anchor==null){
@@ -113,6 +115,8 @@ final class CastFieldView {
             if(phase>=(bit==Infinity.ALL?18:12))released=anchor;
         }
         PowerFieldRenderer.draw(e,anchor.origin,anchor.forward,UP,bit,phase,available,anchor.axialScale,anchor.impactNormal);
+        return available; // Conservatively charge the existing field's whole reservation.
     }
     private CastFieldView(){}
 }
+

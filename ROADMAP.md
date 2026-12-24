@@ -1,10 +1,14 @@
+## 0.54.0 — O Estalo (candidata em integração isolada)
+
+Gesto articulado original, preparação e desintegração comprovada pelo servidor, protocolo 40 e orçamento visual limitado. [Escopo, critérios e gates](docs/ESTALO_054.md). A 0.55 mantém o aprofundamento do endgame e a projeção opcional; nenhuma entrega anterior é descartada.
+
 ## 0.53.0 — Prova Infinita (release normal publicada)
 
 Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). CI cumulativa aprovada; [release 0.53.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Próxima entrega pública única 0.55.0 (Estalo + Ascensão); 0.54 é checkpoint interno sem distribuição separada.
 
 ## 0.52.0 — Guardiões do Infinito (candidata publicada)
 
-Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). CI cumulativa aprovada e [release publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0). Próxima 0.53; validação gráfica/humana pendente.
+Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). CI cumulativa aprovada e [release publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0). 0.53 publicada; validação gráfica/humana pendente.
 
 ## 0.51.0 — Santuário Cósmico (candidata publicada)
 
@@ -28,7 +32,7 @@ Nova estabilização nesta rodada: resgate físico independente de poderes, desc
 
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 em desenvolvimento isolado e 0.54.0–0.55.0 planejadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 publicada como release normal e 0.54.0–0.55.0 em preparação conjunta; 0.54 é checkpoint interno. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|

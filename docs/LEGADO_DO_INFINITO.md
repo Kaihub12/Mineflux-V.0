@@ -1,3 +1,7 @@
+## Execução 0.54 — 24/12/2026 (integração isolada)
+
+[Contrato completo](ESTALO_054.md). A equipe preparou núcleo, adaptador servidor, codec/ledger e coreografia específica; RH exigiu revisão de reposição de jogador, contato das falanges e autorização real de coleta. Não confundir verificações sintéticas com a execução NeoForge/cliente. 0.55 continua em trabalho independente sem antecipar publicação.
+
 ## Execução 0.53 — 23/12/2026
 
 Seis agentes Astra 6.2 Ultra: inspeções independentes concluídas, proposta Meridiano Partido/Travessia da Confluência escolhida. Onda B entregue, revisão cruzada de retorno, drops e avisos de pressão; [contratos, responsabilidades e critérios](PROVA_INFINITA_053.md). Prova clássica preservada e nova recompensa separada. Gates puros e CI cumulativa do servidor aprovados (run 51641501861, commit `a87b1b884adf0bd759a5e8d1db161b49d39d87e1`). [Release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0), SHA-256 `43108778a702111555d9008ddf0a8f7368f6271c2e8cf72fb9d230f65a9f4ff3`, JAR/manifesto verificados; promoveu metadados sem substituir o asset. Sem teste gráfico/humano ou launcher. Não validar gameplay por render.
@@ -28,7 +32,7 @@ Este é o checkpoint técnico da expansão. O [roadmap oficial](../ROADMAP.md) g
 
 ## Retomar daqui
 
-**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.52 publicadas; 0.53 em desenvolvimento isolado, 0.54–0.55 planejadas. Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
+**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.52 publicadas; 0.53 publicada como release normal, 0.54–0.55 em preparação conjunta (0.54 checkpoint interno). Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
 
 | Versão | Critério que distingue a entrega | Dependência |
 |---|---|---|

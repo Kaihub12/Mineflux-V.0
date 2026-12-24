@@ -126,11 +126,17 @@ public final class ArsenalMotion {
     }
     /** Stage owns the physical sockets. Preparation is local; the active gesture comes from the server. */
     public static void glove(Draw d,int stage,int preparedMask,int mask,double age,double tick,boolean commanding,boolean motion){
+        glove(d,stage,preparedMask,mask,age,tick,commanding,motion,0);
+    }
+    /** Only the owner of a validated private Estalo session may show its actual applied-channel light. */
+    public static void glove(Draw d,int stage,int preparedMask,int mask,double age,double tick,boolean commanding,boolean motion,int confirmedSnapEffects){
+        if(mask==ALL && stage!=6)mask=0;
         int action=gesture(mask,motion?age:(age>=0&&age<LENGTH?0:-1));
         double t=action==0?0:motion?(age*(mask==ALL?1:Integer.bitCount(mask)))%LENGTH:16;
         if(!motion)tick=0;
         boolean sustained=action==0 && commanding;
         if(sustained){action=MIND;t=16;}
+        SnapChoreography.Frame snap=action==ALL?SnapChoreography.sample(t):null;
         double prep=pulse(t,0,5,11),reach=ease((t-7)/5)*ease((32-t)/11);
         double breath=sin(tick*.095);
         double still=action==0?1:1-hold(t,0,5,24,32);
@@ -146,7 +152,7 @@ public final class ArsenalMotion {
         d.part(8+clamp(stage,0,6));
         // Two raised prongs bracket a prepared stone; the socket stays readable without colour,
         // movement or full-brightening the whole gauntlet. At most six tiny cubes for one player.
-        int selected=GauntletReadout.preparedMask(stage,preparedMask);
+        int selected=action==ALL?0:GauntletReadout.preparedMask(stage,preparedMask);
         for(int i=0;i<6;i++)if((selected&(1<<i))!=0){
             double spread=i==5?2.3:.72;
             for(int side=-1;side<=1;side+=2){
@@ -169,14 +175,15 @@ public final class ArsenalMotion {
                 case ALL -> j==2?-4.6*hold(t,0,8,17,19)+4*hold(t,17,19,22,32):0;
                 default -> 0;
             };
+            if(snap!=null)spread=snap.digit(j,0);
             double x=(j-1.5)*2.71;
             d.push();
             pivot(d,x,3.6,0,2,spread);
-            if(action==ALL && j==2)pivot(d,x,3.6,0,1,-25*hold(t,1,8,17,19));
-            double idleBend=(7+4*sin(tick*.10-j*.65))*still;
+            if(snap!=null)pivot(d,x,3.6,0,1,snap.digit(j,1));
+            double idleBend=(7+4*sin(tick*.10-j*.65))*(snap!=null?snap.idle():still);
             for(int k=0;k<3;k++){
-                double bend=idleBend*(k==0?.77:k==1?.95:.60)+joint(action,j,k,t);
-                pivot(d,x,3.6+k*LENGTHS[j]/3,-.23*k,0,-bend);
+                double bend=idleBend*(k==0?.77:k==1?.95:.60)+(snap==null?joint(action,j,k,t):snap.digit(j,k+2));
+                pivot(d,x,3.6+k*LENGTHS[j]/3,snap==null?-.23*k:-.23*k+snap.flexZ(j,bend),0,-bend);
                 d.part(15+j*3+k);
             }
             d.pop();
@@ -192,14 +199,20 @@ public final class ArsenalMotion {
             case ALL -> 74*hold(t,1,8,17,19)-12*hold(t,17,18.65,20,31.5);
             default -> 0;
         };
-        pivot(d,5.8,.2,0,2,thumb+3*breath*still);
-        if(action==ALL)pivot(d,5.8,.2,0,1,28*hold(t,1,8,17,19));
-        pivot(d,5.8,.2,0,0,-thumb*(action==ALL?.71:.64));
+        if(snap!=null){
+            double[] p=snap.thumbPivot(t);
+            pivot(d,p[0],p[1],p[2],2,snap.thumbZ()+3*breath*snap.idle());
+            pivot(d,p[0],p[1],p[2],1,snap.thumbY());
+            pivot(d,p[0],p[1],p[2],0,snap.thumbX());
+        }else{
+            pivot(d,5.8,.2,0,2,thumb+3*breath*still);
+            pivot(d,5.8,.2,0,0,-thumb*.64);
+        }
         d.part(27);
         d.pop();
         // Light travels through the socket before release. These are opaque baked facets
         // on this hand, not world particles. At most six, none in reduced motion.
-        if(motion && action!=0 && !sustained && t>=2 && t<27){
+        if(motion && action!=0 && action!=ALL && !sustained && t>=2 && t<27){
             int stone=Integer.numberOfTrailingZeros(action);
             double beat=action==ALL?18:12;
             for(int i=0;i<6;i++){
@@ -234,7 +247,17 @@ public final class ArsenalMotion {
                 d.push();d.move(x,y,z);d.turn(2,45+20*(t/32+f));d.part(34+id);d.pop();
             }
         }
-        int lit=motion?d.energySocket():-1;
+        // No local wave/ash: actual accepted-cell effects belong exclusively to the private server ledger.
+        if(motion&&snap!=null&&confirmedSnapEffects>0&&(confirmedSnapEffects&~ALL)==0&&t>=2&&t<21){
+            for(int i=0;i<6;i++)if((confirmedSnapEffects&(1<<i))!=0){
+                double start=2+i*1.2,k=ease((t-start)/(16-start))*(1-ease((t-18)/3));
+                if(k<=.012)continue;
+                d.push();
+                d.move(STONE_X[i]+((i&1)==0?1:-1)*.65*(1-k),STONE_Y[i]-.36*(1-k),STONE_Z[i]+1.3+.30*k);
+                d.turn(2,45);d.part(34+i);d.pop();
+            }
+        }
+        int lit=motion&&action!=ALL?d.energySocket():-1;
         if(lit>=0 && lit<clamp(stage,0,6)){
             d.push();d.move(STONE_X[lit],STONE_Y[lit],STONE_Z[lit]+1.02);d.energyAtSocket();d.pop();
         }

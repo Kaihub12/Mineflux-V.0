@@ -67,6 +67,11 @@ with zipfile.ZipFile(jars[0]) as jar:
         assert 'br/com/mineflux/'+clazz+'.class' in names, clazz
     for resource in ('data/mineflux/dimension/infinity_trial.json','data/mineflux/dimension_type/infinity_trial.json','data/mineflux/trial/voxels.tsv'):
         assert jar.read(resource)==(Path('src/main/resources')/resource).read_bytes(), resource
+    # O Estalo precisa estar no JAR, incluindo o contrato real de recibos e o renderizador privado.
+    for clazz in ('core/SnapAcceptedBatch','core/SnapMotion','core/SnapField','core/SnapChoreography',
+                  'core/SnapWire','core/SnapServerEnvelope','core/SnapClientLedger',
+                  'mine/SnapWaveAdapter','net/SnapNet','client/SnapCastView'):
+        assert 'br/com/mineflux/'+clazz+'.class' in names, clazz
     if jar.testzip() is not None:
         raise SystemExit("JAR corrompido")
     metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())

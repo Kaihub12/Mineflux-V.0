@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [main]
+    branches: [main, qa/054-checkpoint]
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -14,6 +14,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Validar documentação do checkpoint interno 0.54
+        if: github.ref == 'refs/heads/qa/054-checkpoint'
+        run: bash tools/check_docs.sh "$(cat tools/qa_053_release_sha)"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,6 +39,16 @@ jobs:
       - name: Validar 48 modelos do Santuário
         run: python3 tools/validate_sanctuary_models.py
       - run: bash tools/test.sh
+      - name: Auditar articulação do Estalo contra a geometria histórica
+        timeout-minutes: 25
+        run: |
+          OUT=$(mktemp -d)
+          cp tools/fixtures/snap_rig/* "$OUT/"
+          git archive --prefix=baseline/ "$(cat tools/qa_053_release_sha)" src/main/java/br/com/mineflux/core src/main/resources/assets/mineflux/models/item | gzip > "$OUT/baseline.tar.gz"
+          python3 -m venv "$OUT/venv"
+          "$OUT/venv/bin/pip" install --disable-pip-version-check numpy==2.3.5
+          PATH="$OUT/venv/bin:$PATH" bash "$OUT/run_rig_qa.sh" "$PWD" "$OUT/baseline.tar.gz"
+          rm -rf "$OUT"
       - name: Validar arena e fingerprint preservado dos Guardiões
         run: |
           python3 tools/validate_guardian_arena.py
@@ -91,6 +104,9 @@ jobs:
       - name: Testar as seis técnicas em servidor NeoForge descartável
         timeout-minutes: 18
         run: bash tools/test_gem_mastery_server.sh
+      - name: Testar Estalo real, recibos, veto, bolsa e dois participantes sintéticos
+        timeout-minutes: 25
+        run: bash tools/test_snap_server.sh
       - name: Testar quatro sinergias em servidor NeoForge descartável
         timeout-minutes: 20
         run: bash tools/test_synergy_server.sh
@@ -115,6 +131,9 @@ jobs:
       - name: Reabrir 0.52 na 0.53 preservando Santuário, Nexus e prova clássica
         timeout-minutes: 60
         run: bash tools/test_trial_v052_upgrade.sh .
+      - name: Reabrir diretamente a 0.53 oficial na candidata 0.54
+        timeout-minutes: 120
+        run: MINEFLUX_053_SHA="$(cat tools/qa_053_release_sha)" bash tools/test_trial_v053_upgrade.sh
       - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
         timeout-minutes: 135
         run: bash tools/test_migration_server.sh
@@ -134,9 +153,16 @@ jobs:
         with:
           name: migration-smoke-logs
           path: |
+            build/trial-direct-053-054-*/phase-*.log
+            build/trial-direct-053-054-*/infinity-trial-world/PASSED-*
+            build/trial-direct-053-054-*/infinity-trial-world/DIRECT-PASSED-*
+            build/trial-direct-053-054-*/infinity-trial-world/logs/*.log
+            build/trial-direct-053-054-*/infinity-trial-world/crash-reports/*.txt
             build/migration-smoke-v*/*.log
             build/migration-smoke-v*/*.ok
             build/hub-recovery-*/*.log
+            build/snap-wave-*/*.log
+            build/snap-wave-*/project/snap-wave-world/PASSED
             build/hub-recovery-*/*.ok
             build/npc-repair-smoke/*.log
             build/npc-repair-smoke/*.ok

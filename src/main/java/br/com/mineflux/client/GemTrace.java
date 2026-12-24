@@ -55,7 +55,7 @@ public final class GemTrace {
     private static void clearTraces(){
         pulses.clear();budget.reset();traceCostTick=Long.MIN_VALUE;lastContactSound=Long.MIN_VALUE;traceCost=0;materialCost=0;pulseWorld.clear();
     }
-    public static void reset(){clearTraces();GloveEnergy.reset();CastFieldView.reset();}
+    public static void reset(){clearTraces();GloveEnergy.reset();CastFieldView.reset();SnapCastView.reset();}
     static void confirmed(boolean hadView,int oldStage,int newStage,boolean pulse,int gesture){
         int next=GemSignature.confirmed(hadView,oldStage,newStage,pulse,gesture);
         if(next==0)return;
@@ -65,6 +65,7 @@ public final class GemTrace {
         CastFieldView.confirm(mc,next,detail);
     }
     public static void receive(Trace v){
+        if(v.gem()==ALL)return; // Estalo is rendered only from its session and accepted batches.
         var mc=Minecraft.getInstance();
         var level=mc.level;
         if(level==null || level.dimension()!=MineManager.MINES || limit(mc)==0)return;
@@ -188,7 +189,10 @@ public final class GemTrace {
             if(mc.level!=null){
                 long now=mc.level.getGameTime();
                 materialFrame(e,mc,now);
-                CastFieldView.render(e,now==traceCostTick?traceCost:0);
+                int residual=Math.max(0,CastFieldView.frameLimit(mc)-(now==traceCostTick?traceCost:0));
+                int legacyReserve=SnapCastView.visible(mc)?residual/2:residual;
+                int legacySpent=CastFieldView.render(e,legacyReserve);
+                SnapCastView.render(e,residual-legacySpent);
             }
             return;
         }
@@ -204,7 +208,7 @@ public final class GemTrace {
         String round=m.round().id();
         pulses.removeIf(p->!round.equals(p.trace.round()) || now<p.start || now-p.start>=lifespan(p.trace));
         int count=0;
-        boolean field=CastFieldView.visible(mc);
+        boolean field=CastFieldView.visible(mc)||SnapCastView.visible(mc);
         for(var p:pulses)needs[count++]=field&&CastFieldView.replaces(p.trace,mc)?0:demand(p.trace);
         // One shared envelope per frame. Give the actual mined blocks a fair, bounded share even while casting.
         traceCostTick=now;traceCost=budget.distribute(needs,quotas,count,field?Math.max(1,limit/2):limit);
@@ -221,3 +225,4 @@ public final class GemTrace {
     }
     private GemTrace(){}
 }
+

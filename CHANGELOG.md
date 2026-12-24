@@ -1,3 +1,9 @@
+## 0.54.0 — O Estalo (candidata, não publicada)
+
+- Articulação do Estalo no modelo original, sincronizada ao contato de tick 18.
+- Efeitos privados por recibos de coleta DERIVED e remoção real, com limites e cancelamento; sem alteração de alcance, cooldown ou recompensa.
+- Protocolo 40, redução de movimento e preservação das técnicas individuais. Gates reais ainda pendentes.
+
 ## Publicada — 0.53.0: Prova Infinita
 
 - Meridiano Partido: ambiente próprio, escolha de rota, puzzle de energia e êxodo com eco.

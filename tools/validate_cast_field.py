@@ -47,10 +47,11 @@ static void ok(boolean b){if(!b)throw new AssertionError("case "+(cases+1));case
 static Trace trace(int g,int d){return new Trace("r1",new BlockPos(0,0,3),new Direction(new BlockPos(0,0,-1)),g,d);}
 static void init(){CastFieldView.reset();mc.level=new ClientLevel();mc.player.alive=true;mc.player.hidden=false;mc.options.mode=ParticleStatus.ALL;ClientHandlers.mining.id="r1";GemTrace.detail=24;GemTrace.hand=new Vec3(0,0,0);PowerFieldRenderer.calls=0;}
 static void confirm(int m){CastFieldView.confirm(mc,m,GemTrace.limit(mc));}
-static void frame(){CastFieldView.render(e,6);}
+static void frame(){CastFieldView.render(e,CastFieldView.frameLimit(mc)-6);}
 public static void main(String[] argv){
 init();var t=trace(1,12);CastFieldView.trace(mc,t);frame();ok(PowerFieldRenderer.calls==0);confirm(1);ok(CastFieldView.replaces(t,mc));frame();ok(PowerFieldRenderer.bit==1&&PowerFieldRenderer.budget==90);mc.level.now+=12;frame();var dst=PowerFieldRenderer.origin.add(PowerFieldRenderer.forward.scale(3*PowerFieldRenderer.s));ok(Math.abs(dst.z-2.96)<1e-6 && Math.abs(dst.x-.5)<1e-6);GemTrace.hand=new Vec3(5,2,0);frame();ok(PowerFieldRenderer.origin.x==0);
-init();t=trace(63,18);CastFieldView.trace(mc,t);confirm(63);mc.level.now+=18;frame();ok(Math.abs(PowerFieldRenderer.origin.add(PowerFieldRenderer.forward.scale(2.1*PowerFieldRenderer.s)).z-2.96)<1e-6);
+// Estalo now exclusively consumes the private validated Snap ledger, never the legacy Trace ALL.
+init();t=trace(63,18);CastFieldView.trace(mc,t);confirm(63);mc.level.now+=18;frame();ok(PowerFieldRenderer.calls==0&&!CastFieldView.replaces(t,mc));
 init();t=trace(1,6);CastFieldView.trace(mc,t);confirm(3);frame();ok(CastFieldView.replaces(t,mc)&&PowerFieldRenderer.forward.z>.8);mc.level.now+=17;frame();ok(PowerFieldRenderer.bit==2 && PowerFieldRenderer.forward.x==1&&PowerFieldRenderer.s==1);
 init();t=trace(1,0);CastFieldView.trace(mc,t);confirm(1);frame();ok(!CastFieldView.replaces(t,mc)&&PowerFieldRenderer.forward.x==1);
 init();t=trace(1,12);CastFieldView.trace(mc,t);mc.level.now+=3;CastFieldView.tick(mc);confirm(1);ok(!CastFieldView.replaces(t,mc));
@@ -79,12 +80,13 @@ for(int[] xyz:new int[][]{{1,0,0},{-1,0,0},{0,0,-1},{0,0,1},{0,1,0},{0,-1,0}}){
     GemTrace.hand=new Vec3(5,0,-1);mc.level.now++;frame();
     ok(PowerFieldRenderer.normal.subtract(expected).lengthSqr()<1e-12 && PowerFieldRenderer.origin.x==-1.25);
 }
-init();t=trace(63,18);CastFieldView.trace(mc,t);confirm(63);frame();ok(PowerFieldRenderer.normal==null);
+init();t=trace(63,18);CastFieldView.trace(mc,t);confirm(63);frame();ok(PowerFieldRenderer.calls==0&&!CastFieldView.visible(mc)&&!CastFieldView.replaces(t,mc));
 init();t=trace(1,6);CastFieldView.trace(mc,t);confirm(3);frame();ok(PowerFieldRenderer.normal!=null);
 mc.level.now+=17;frame();ok(PowerFieldRenderer.bit==2 && PowerFieldRenderer.normal==null);
 init();confirm(1);frame();ok(PowerFieldRenderer.normal==null);
 init();t=new Trace("r1",new BlockPos(50,0,3),new Direction(new BlockPos(0,0,-1)),1,12);
 CastFieldView.trace(mc,t);confirm(1);frame();ok(PowerFieldRenderer.normal==null && PowerFieldRenderer.s==1);
+init();confirm(1);ok(CastFieldView.render(e,0)==0&&PowerFieldRenderer.calls==0);
 System.out.println("PASS coordinator: "+cases+" checks (isolated visual lifecycle harness)");}}''')
 subprocess.run([javac,'-d',str(folder),*map(str,folder.rglob('*.java'))],check=True)
 subprocess.run([java,'-cp',str(folder),C+'Driver'],check=True)

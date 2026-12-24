@@ -1,3 +1,7 @@
+## 0.54.0 — O Estalo (integração isolada; sem publicação)
+
+Frentes de pose (Íris), domínio/render (Rio), servidor (Atlas), rede (Sol), 0.55 independente (Nina) e revisão RH (Vega). Local: 686.577 + 1.245.953 + 18.626 verificações de núcleo/field/codec, teste do adaptador com stubs. Articulação, regressão cumulativa, CI e cliente real ainda exigem aceite. [Contrato](docs/ESTALO_054.md).
+
 ## 0.53.0 — Prova Infinita (release normal publicada)
 
 Ondas A/B seis agentes concluídas, revisão C/D em andamento: Atlas sessão/rede e segurança de dimensão, Rio mecânica, Nina terreno, Íris apresentação, Sol NBT/lifecycle e Vega validação independente. Testes puros: 100 percursos/395.252 verificações de Rio, 28 vitórias/106.274 verificações independentes, 7.078.317 verificações de apresentação; PR #82 e CI cumulativa main `a87b1b884adf0bd759a5e8d1db161b49d39d87e1` aprovadas (run 51641501861, 50 etapas), incluindo retorno, lifecycle, duas rotas, reabertura 0.52→0.53, históricos v29–v39, recuperação do Nexus e NPC. [Release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0), SHA-256 `43108778a702111555d9008ddf0a8f7368f6271c2e8cf72fb9d230f65a9f4ff3`, 10.122.983 bytes, 1.653 entradas ZIP, manifesto conferido; promoção de metadados verificada sem alterar os assets (run 51650881651). Cliente gráfico, FPS, duas pessoas reais e launcher Windows não testados. [Contrato](docs/PROVA_INFINITA_053.md).

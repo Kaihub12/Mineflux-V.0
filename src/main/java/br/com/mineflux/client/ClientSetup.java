@@ -174,6 +174,7 @@ public final class ClientSetup {
         // Process every simulation tick, not just drawn frames (e.g. a 12-FPS machine).
         if(GloveEnergy.active())GloveEnergy.maintain(mc,GemTrace.limit(mc));
         CastFieldView.tick(mc);
+        SnapCastView.tick(mc);
         ImpactEffects.tick();
         ImpactEffects.dockPulse(mc);
         CardWall.tick(mc);

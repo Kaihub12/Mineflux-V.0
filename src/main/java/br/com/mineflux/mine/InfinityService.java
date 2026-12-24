@@ -41,6 +41,7 @@ public final class InfinityService {
         PacketDistributor.sendToPlayer(viewer,wire(actor,view));
     }
     static void refreshAppearance(ServerPlayer actor){
+        cancelSnapVisual(actor);
         APPEARANCE.remove(actor);
         sync(actor,false,false);
     }
@@ -54,11 +55,21 @@ public final class InfinityService {
         APPEARANCE.put(actor,view);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor,wire(actor,view));
     }
-    private record Wave(String round,ArrayDeque<BlockPos> blocks,int due,int gem){}
+    private record Wave(String round,ArrayDeque<BlockPos> blocks,int due,int gem,boolean snap,SnapWaveAdapter.Session visual){}
     static void impact(ServerPlayer p,String round,BlockPos pos,int gem){
         PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round,pos,net.minecraft.core.Direction.UP,gem,0));
     }
     private static final Map<ServerPlayer,Wave> WAVES=new WeakHashMap<>();
+    /** Visual-only cleanup can be used on dimension/respawn/death transitions. */
+    static void cancelSnapVisual(ServerPlayer p){
+        var wave=WAVES.get(p);
+        if(wave!=null&&wave.visual()!=null)wave.visual().end(p,true);
+        SnapWaveAdapter.cancelCurrent(p);
+    }
+    private static void cancelWave(ServerPlayer p){
+        cancelSnapVisual(p);
+        WAVES.remove(p);
+    }
     private static final Map<ServerPlayer,net.minecraft.server.level.ServerBossEvent> BARS=new WeakHashMap<>();
     static void forget(ServerPlayer p){
         MindSwarm.stop(p);
@@ -66,7 +77,7 @@ public final class InfinityService {
         SynergyService.forget(p);
         var bar=BARS.remove(p);
         if(bar!=null)bar.removeAllPlayers();
-        WAVES.remove(p);
+        cancelWave(p);
     }
     static void advance(ServerPlayer p){
         if(!MineManager.inMines(p)){forget(p);return;}
@@ -85,12 +96,14 @@ public final class InfinityService {
             var r=Profile.of(p).round();
             if(p.isSpectator() || p.isCreative() || c.powers().cosmic.blocked(System.currentTimeMillis()) || !r.active() || !r.id().equals(wave.round()) || !MineManager.validLoan(p,p.getMainHandItem())
                     ||r.used()>=r.capacity() || System.currentTimeMillis()>=r.endsAt()
-                    ||c.powers().aspect.suppressDerived(System.currentTimeMillis()))WAVES.remove(p);
+                    ||c.powers().aspect.suppressDerived(System.currentTimeMillis()))cancelWave(p);
             else if(p.tickCount>=wave.due()){
                 List<BlockPos> batch=new ArrayList<>(6);
                 while(batch.size()<6&&!wave.blocks().isEmpty())batch.add(wave.blocks().removeFirst());
-                if(wave.blocks().isEmpty())WAVES.remove(p);
-                GearMining.breakActive(p,c,batch,wave.gem());
+                boolean last=wave.blocks().isEmpty();
+                if(last)WAVES.remove(p); // preserve original final-batch timing
+                if(wave.snap())SnapWaveAdapter.breakBatch(p,c,wave.round(),batch,wave.visual(),last);
+                else GearMining.breakActive(p,c,batch,wave.gem());
             }
         }
         if(p.tickCount%20!=0)return;
@@ -275,7 +288,7 @@ public final class InfinityService {
             GemMasteryService.normal(p,mask);
             if((mask&REALITY)!=0)d.remove("reality");
             if((mask&SOUL)!=0)d.remove("soul");
-            if((mask&POWER)!=0)WAVES.remove(p);
+            if((mask&POWER)!=0)cancelWave(p);
             if((mask&MIND)!=0)MindSwarm.stop(p);
             d.putInt("used",d.getInt("used")|art.once());
             d.putLong("until",now+1000L*art.cooldown());
@@ -290,7 +303,7 @@ public final class InfinityService {
             // A specialized use shares the normal cooldown and the once-per-round options.
             if(mask==REALITY)d.remove("reality");
             if(mask==SOUL)d.remove("soul");
-            if(mask==POWER)WAVES.remove(p);
+            if(mask==POWER)cancelWave(p);
             d.putInt("used",d.getInt("used")|(mask&(SPACE|TIME)));
             int wait=cooldown(mask);d.putLong("until",now+1000L*wait);
             tell(p,"mastery.used"+Integer.numberOfTrailingZeros(mask),wait);
@@ -299,6 +312,7 @@ public final class InfinityService {
             MineManager.show(p,false);return;
         }
         List<BlockPos> targets=List.of();
+        BlockPos origin=null;
         net.minecraft.core.Direction face=net.minecraft.core.Direction.UP;
         if((effects&POWER)!=0){
             if(!(p.pick(p.blockInteractionRange(),1,false) instanceof BlockHitResult hit)
@@ -306,6 +320,7 @@ public final class InfinityService {
                 MineManager.hint(p,"power_invalid_target");return;
             }
             var center=hit.getBlockPos();
+            origin=center.immutable();
             face=hit.getDirection();
             int blast=radius(rank(n[0]));
             if((effects&(SPACE|TIME))!=0)blast++;
@@ -334,8 +349,12 @@ public final class InfinityService {
         if(!targets.isEmpty()){
             int delay=cast.impactTicks();
             int gem=snap?ALL:POWER;
-            WAVES.put(p,new Wave(round.id(),new ArrayDeque<>(targets),tick+delay,gem));
-            PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round.id(),targets.getFirst(),face,gem,delay));
+            // A replacement keeps the original single wave slot; only action 8
+            // has a bounded server-confirmed presentation envelope.
+            cancelWave(p);
+            var visual=snap?SnapWaveAdapter.begin(p,c,round.id(),origin,face,effects,tick):null;
+            WAVES.put(p,new Wave(round.id(),new ArrayDeque<>(targets),tick+delay,gem,snap,visual));
+            if(!snap)PacketDistributor.sendToPlayer(p,new InfinityNet.Trace(round.id(),targets.getFirst(),face,gem,delay));
         }
         // O gesto confirmado e os traços locais obedecem às preferências de movimento.
         // Um segundo jato vanilla aqui duplicaria a emissão, fora da cota do cliente.
