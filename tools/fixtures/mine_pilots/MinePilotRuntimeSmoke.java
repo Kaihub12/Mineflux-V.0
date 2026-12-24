@@ -207,17 +207,34 @@ public final class MinePilotRuntimeSmoke {
         int quick=start.get(m.quickFace()),entry=start.get(m.lowerEntry()),mate=peer.get(m.lowerEntry()),worst=0;
         var fromHatches=new ArrayList<Map<MinePilotLayout.Foot,Integer>>();var costs=new ArrayList<Integer>();
         for(var h:m.hatches()){
-            require(lower.containsKey(h.base())&&start.containsKey(h.approach()),"two independent exits");
-            int end=exit(dist(p,h.approach(),cache),m),climb=(int)(h.top().y()-h.base().y())+1;
-            require(end<1000,"hatch upper to exit");
-            int total=lower.get(h.base())+climb+end;require(total<=45,"each hatch return "+total);worst=Math.max(worst,total);
+            String context="mine="+m.mineId()+" ore="+state+" hatch="+h;
+            require(lower.containsKey(h.base())&&start.containsKey(h.approach()),"two independent exits "+context);
+            var upper=dist(p,h.approach(),cache);
+            var exitFoot=m.exits().stream().min(Comparator.comparingInt(f->upper.getOrDefault(f,100000))).orElseThrow();
+            int end=upper.getOrDefault(exitFoot,100000),climb=(int)(h.top().y()-h.base().y())+1;
+            require(end<1000,"hatch upper to exit "+context);
+            int total=lower.get(h.base())+climb+end;
+            String detail=context+" lower="+lower.get(h.base())+" climb+mouth="+climb+" upper="+end+" total="+total
+                +" lowerPath="+routePath(p,lower,h.base())+" upperPath="+routePath(p,upper,exitFoot);
+            System.out.println("PILOT_HATCH_METRIC "+detail);
+            require(total<=45,"each hatch return "+detail);worst=Math.max(worst,total);
             fromHatches.add(dist(p,h.base(),cache));costs.add(climb+end);
         }
         int worstFace=0;
         for(var f:m.lowerFaces()){
-            int best=100000;
-            for(int i=0;i<fromHatches.size();i++)best=Math.min(best,fromHatches.get(i).getOrDefault(f,100000)+costs.get(i));
-            require(best<=45,"every face return "+f);worstFace=Math.max(worstFace,best);}
+            int best=100000,bestHatch=-1;
+            for(int i=0;i<fromHatches.size();i++){
+                int candidate=fromHatches.get(i).getOrDefault(f,100000)+costs.get(i);
+                if(candidate<best){best=candidate;bestHatch=i;}
+            }
+            if(best>45){
+                String path=bestHatch<0?"unreachable":routePath(p,fromHatches.get(bestHatch),f).toString();
+                require(false,"every face return mine="+m.mineId()+" ore="+state+" face="+f+" best="+best
+                    +" hatchIndex="+bestHatch+" hatchToFace="+path);
+            }
+            // Retain an individual assertion for every face, no acceptance weakening.
+            require(best<=45,"bounded working face "+f);worstFace=Math.max(worstFace,best);
+        }
         for(int z:new int[]{-8,8}){
             require(MinePilotCollision.safeFoot(level,p,new MinePilotLayout.Foot(0,106,z)),"old pit ladder base");
             for(int y=53;y<=64;y++)require(MinePilotCollision.ladder(level,p,0,y,z,z<0?"south":"north"),"old pit ladder");
@@ -241,7 +258,24 @@ public final class MinePilotRuntimeSmoke {
         require(deep==2,"two marked deep approaches");
         report+="mine="+m.mineId()+" ore="+state+" quick="+quick+" lower="+entry+" peer="+mate+" return="+worst+" worstFace="+worstFace+"\n";
     }
-    private static int exit(Map<MinePilotLayout.Foot,Integer> d,MinePilotLayout.Manifest m){return m.exits().stream().mapToInt(f->d.getOrDefault(f,100000)).min().orElseThrow();}
+    /** Reconstruct the exact physically traversable shortest route for CI diagnostics.
+     * Uses the existing BFS distance map, not an independent relaxed traversal. */
+    private static List<MinePilotLayout.Foot> routePath(MinePilotPlan p,Map<MinePilotLayout.Foot,Integer> d,MinePilotLayout.Foot target){
+        if(!d.containsKey(target))return List.of();
+        var path=new ArrayList<MinePilotLayout.Foot>();var at=target;path.add(at);
+        while(d.get(at)>0){
+            MinePilotLayout.Foot prev=null;
+            scan: for(int[] v:new int[][]{{1,0},{-1,0},{0,1},{0,-1}})for(int dy=-1;dy<=1;dy++){
+                var candidate=new MinePilotLayout.Foot(at.x()+v[0],at.feet2()+dy,at.z()+v[1]);
+                if(d.getOrDefault(candidate,-1)==d.get(at)-1&&MinePilotCollision.step(level,p,candidate,at)){
+                    prev=candidate;break scan;
+                }
+            }
+            if(prev==null)throw new IllegalStateException("cannot reconstruct real path "+at+" distance="+d.get(at));
+            at=prev;path.add(at);
+        }
+        Collections.reverse(path);return List.copyOf(path);
+    }
     private static Map<MinePilotLayout.Foot,Integer> dist(MinePilotPlan p,MinePilotLayout.Foot origin,Map<MinePilotLayout.Foot,Boolean> cache){
         var out=new HashMap<MinePilotLayout.Foot,Integer>();var q=new ArrayDeque<MinePilotLayout.Foot>();out.put(origin,0);q.add(origin);
         while(!q.isEmpty()){

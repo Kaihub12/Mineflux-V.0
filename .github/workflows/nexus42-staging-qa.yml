@@ -34,6 +34,7 @@ jobs:
         run: |
           git merge-base --is-ancestor 0f2f593e5c99920244ee2a6b547196b684d25924 HEAD
           bash tools/test_nexus42_integration_static.sh
+          python3 tools/fixtures/nexus42_stage/test_anvil_oracle.py
       - name: Existing pure gameplay regressions
         run: bash tools/test.sh
       - name: Compile/build candidate only (never publish)
@@ -79,6 +80,9 @@ jobs:
           name: nexus42-staging-logs-${{ github.sha }}
           path: |
             build/nexus42-*/**/*.log
+            build/nexus42-stage-*/**/stage-legacy-diff-*.json
+            build/nexus42-stage-*/**/stage-legacy-bytes.json
+            build/nexus42-stage-*/**/stage-legacy-backup-physical.json
             ${{ runner.temp }}/nexus42-pr83-seed.log
           if-no-files-found: ignore
           retention-days: 7

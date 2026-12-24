@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Parse every state, validate footprint and historical mask before requesting chunks. */
 public final class MinePilotPlan {
     private static final String IRON="ed543d543ece0c457bb0e2ecf1750741971c6f2411d9c68e5de2205d3b979617";
-    private static final String CRYSTAL="25d5a61ac922559f7156a7f739af74a13e09cbf3368735750ab116c970c0b329";
+    private static final String CRYSTAL="d4a9058072897f7a5612797ebdc3996e4a5226a1d275d12ffafd7857c08b26be";
     public record Cell(BlockPos pos,BlockState state,boolean ore){}
     public record Sector(ChunkPos chunk,List<Cell> cells,int nonAir){public Sector{cells=List.copyOf(cells);}}
     private final MinePilotLease lease;

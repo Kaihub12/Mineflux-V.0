@@ -28,13 +28,29 @@ python3 "$fix/prepare_overlay.py" "$project" "$fix/NexusStagingSmoke.java"
 export MINEFLUX_NEXUS42_STAGE_NONCE="$(python3 -c 'import uuid;print(uuid.uuid4())')";printf '%s\n' "$MINEFLUX_NEXUS42_STAGE_NONCE" > "$world/stage.guard"
 python3 "$fix/legacy_hashes.py" "$world" seed
 args=(--max-workers 2);if [[ -n "${MINEFLUX_QA_INIT:-}" ]];then args+=(-I "$MINEFLUX_QA_INIT" --offline);fi
-run(){ local ph="$1" w="$2" log="$3"
+run_server(){ local ph="$1" w="$2" log="$3"
  (cd "$project";export MINEFLUX_NEXUS42_STAGE_PHASE="$ph" MINEFLUX_NEXUS42_STAGE_WORLD="$w"
   if [[ -n "${GRADLE_BIN:-}" ]];then timeout 7200 "$GRADLE_BIN" "${args[@]}" runNexus42StagingSmoke;else timeout 7200 bash ./gradlew "${args[@]}" runNexus42StagingSmoke;fi) > "$log" 2>&1 || { tail -160 "$log";exit 1; }
  grep -Fx "NEXUS42_STAGE_OK phase=$ph nonce=$MINEFLUX_NEXUS42_STAGE_NONCE" "$w/STAGE-$ph"
- grep -Fc NEXUS42_STAGE_CHECK_OK "$log";python3 "$fix/legacy_hashes.py" "$w" compare
+ grep -Fc NEXUS42_STAGE_CHECK_OK "$log"
 }
-run denied "$world" "$scratch/denied.log"
+run(){ local ph="$1" w="$2" log="$3"
+ run_server "$ph" "$w" "$log"
+ python3 "$fix/legacy_hashes.py" "$w" compare "$ph"
+ python3 "$fix/legacy_hashes.py" "$w" verify-backup "$consent"
+}
+# Clone the same original closed fixture before either candidate JVM. The control
+# starts no migration command, but waits the exact denied tick count and saves/halt identically.
+control="$(mktemp -d "$ROOT/build/nexus42-stage-control-XXXXXX")";cp -a "$world" "$control/nexus42-stage-world"
+run_server denied "$world" "$scratch/denied.log"
+cp "$world/STAGE-TICKS-denied" "$control/nexus42-stage-world/CONTROL_TARGET_TICKS"
+run_server control "$control/nexus42-stage-world" "$control/control.log"
+test "$(cat "$world/STAGE-TICKS-denied")" = "$(cat "$control/nexus42-stage-world/STAGE-TICKS-control")"
+# Always emit BOTH semantic diffs even if one is substantive/unclassified; do not rebaseline.
+status=0
+python3 "$fix/legacy_hashes.py" "$control/nexus42-stage-world" compare control || status=1
+python3 "$fix/legacy_hashes.py" "$world" compare denied || status=1
+[[ "$status" == 0 ]] || { echo 'Legacy preservation gate failed; compare matched-control and denied semantic diagnostics' >&2;exit 1; }
 grep -Fq 'MineFlux Nexus42 HOLD:' "$scratch/denied.log" # actual runtime rejected missing backup, not merely an unfinished job
 # Genuine offline CLI. Same Java 21 source as candidate, no mock backup flags.
 java_bin="${JAVA_BIN:-java}"
@@ -44,6 +60,7 @@ cmp "$scratch/backup-create.log" "$scratch/backup-verify.log"
 read -r tag world_id consent MINEFLUX_NEXUS42_STAGE_BACKUP nfiles nbytes < "$scratch/backup-create.log"
 [[ "$tag" == BACKUP_VERIFIED && "$MINEFLUX_NEXUS42_STAGE_BACKUP" =~ ^[0-9a-f]{64}$ && "$nfiles" -gt 10 && "$nbytes" -gt 0 ]]
 export MINEFLUX_NEXUS42_STAGE_BACKUP
+python3 "$fix/legacy_hashes.py" "$world" backup "$consent"
 # Negative verified-copy test: tamper only a clone's backup snapshot, never the original.
 bad="$(mktemp -d "$ROOT/build/nexus42-stage-bad-backup-XXXXXX")";cp -a "$world" "$bad/nexus42-stage-world"
 backup_copy="$bad/nexus42-stage-world/.mineflux-nexus42-backups/world-$consent/level.dat"

@@ -130,7 +130,8 @@ public final class MinePilotLayout {
             for(int z=-8;z<=5;z++)faces.add(new Foot(9,lower,z));
             for(int x=3;x<=8;x++)faces.add(new Foot(x,lower,-9));
             lowerEntry=new Foot(11,lower,-8);
-            hatches.add(hatch(b,6,-11,floor,"south",rock));
+            // Northern escape at the L elbow avoids a long upper detour (includes 8-step climb).
+            hatches.add(hatch(b,9,-9,floor,"south",rock));
             hatches.add(hatch(b,10,10,floor,"west",rock));
             crystalScenery(b);
         }

@@ -66,12 +66,13 @@ public final class NexusStagingSmoke {
         server=e.getServer();phase=System.getenv("MINEFLUX_NEXUS42_STAGE_PHASE");nonce=System.getenv("MINEFLUX_NEXUS42_STAGE_NONCE");UUID.fromString(nonce);
         var cwd=Path.of(".").toRealPath();check(server.isDedicatedServer()&&Boolean.getBoolean("mineflux.nexus42.staging.qa")&&cwd.getFileName().toString().equals("nexus42-stage-world")
                 &&cwd.getParent().getFileName().toString().startsWith("nexus42-stage-")&&Files.readString(Path.of("stage.guard")).equals(nonce+"\n")
-                &&Set.of("denied","tampered","partial","resume","reopen","foreign").contains(phase)&&!Files.exists(Path.of("STAGE-"+phase)),"guarded disposable clone with explicit QA flag");
+                &&Set.of("control","denied","tampered","partial","resume","reopen","foreign").contains(phase)&&!Files.exists(Path.of("STAGE-"+phase)),"guarded disposable clone with explicit QA flag");
         hub=server.getLevel(HUB);stage=server.getLevel(STAGE);check(hub!=null&&stage!=null&&Set.of(40,41).contains(HubData.get(hub).version()),"actual existing legacy and new stage dimensions");inactive();
         journal=new NexusJournalStore(root().resolve("data"));original=journal.read().orElse(null);
         var cmd=server.getCommands().getDispatcher().getRoot().getChild("mf_nexus42");var console=server.createCommandSourceStack();
         var p=new FakePlayer(server.overworld(),new GameProfile(UUID.fromString("42fa0000-1234-5678-9000-000000000002"),"FluxStagePermissionQA"));
         check(cmd!=null&&cmd.canUse(console)&&!cmd.canUse(console.withPermission(0))&&!cmd.canUse(p.createCommandSourceStack().withPermission(4)),"actual Brigadier console-only level-four permission; even OP player cannot invoke");
+        if(phase.equals("control")){check(original==null&&!Nexus42StagingRuntime.qaBusy(server)&&HubStorageProtection.virginStorage(storage()),"matched no-command control starts virgin");return;}
         if(phase.equals("denied")||phase.equals("tampered")){
             check(original==null&&HubStorageProtection.virginStorage(storage()),"unrequested stage still virgin");
             boolean absent=false;try{Nexus42Backup.verify(root());}catch(java.io.IOException x){absent=true;}check(absent,"real backup absent or tampered, as intended");startCommand();return;
@@ -89,6 +90,7 @@ public final class NexusStagingSmoke {
     }catch(Exception ex){throw new IllegalStateException("Nexus42 stage start",ex);}}
     private static void finish(boolean abrupt)throws Exception{
         inactive();unpin();check(server.saveEverything(false,true,true),"forced real durable world checkpoint");
+        Files.writeString(Path.of("STAGE-TICKS-"+phase),Integer.toString(ticks),StandardOpenOption.CREATE_NEW);
         Files.writeString(Path.of("STAGE-"+phase),marker(phase)+"\n",StandardOpenOption.CREATE_NEW);
         System.out.println(marker(phase));System.out.flush();done=true;
         if(abrupt)Runtime.getRuntime().halt(0);server.halt(false);
@@ -96,6 +98,7 @@ public final class NexusStagingSmoke {
     public static void tick(ServerTickEvent.Post event){if(server==null||event.getServer()!=server||done)return;try{
         if(++ticks>LIMIT)throw new IllegalStateException("actual staging job timeout");
         Snapshot s=journal.read().orElse(null);
+        if(phase.equals("control")){check(s==null&&!Nexus42StagingRuntime.qaBusy(server),"control no command or job");int target=Integer.parseInt(Files.readString(Path.of("CONTROL_TARGET_TICKS")));check(target>=2&&target<=3000,"bounded matched denial ticks");if(ticks>=target){check(HubStorageProtection.virginStorage(storage()),"control remained staging-virgin");finish(false);}return;}
         if(phase.equals("denied")||phase.equals("tampered")){check(s==null,"invalid backup cannot reserve");if(ticks>=2&&!Nexus42StagingRuntime.qaBusy(server)){check(HubStorageProtection.virginStorage(storage()),"completed real invalid-backup rejection cannot generate staging");finish(false);}else if(ticks>=3000)throw new IllegalStateException("invalid-backup worker did not resolve");return;}
         if(phase.equals("partial")&&!started){check(s==null,"busy-player request cannot reserve");if(ticks>=40)startCommand();return;}
         if((phase.equals("resume")||phase.equals("foreign"))&&!started){
