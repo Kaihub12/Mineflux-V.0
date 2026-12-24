@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.52.0 candidata](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.52.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0)
+[![Download MineFlux 0.53.0](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.53.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0)
 
-[0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[0.52.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0) · [0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -35,19 +35,21 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.52.0**, vá até **Assets** e baixe `mineflux-0.52.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.53.0**, vá até **Assets** e baixe `mineflux-0.53.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A **0.52.0** é a candidata mais recente, publicada após CI completa no commit `904d8ff`. JAR e SHA-256 conferidos; seis guardiões, 12 estilos, lifecycle, reabertura do Santuário, migrações e todos os gates anteriores passaram em servidor dedicado com atores sintéticos. Testes gráficos, duas contas humanas e launcher Windows pendentes. Instale manualmente: o atualizador ignora candidatas. Use cópia do mundo; protocolo 38 exige a mesma versão no cliente e servidor. As versões 0.51, 0.50, 0.49 e 0.48.1 permanecem disponíveis.
+> A **0.53.0** é a release normal mais recente, publicada após 50 etapas de CI aprovadas na main (`a87b1b8`). JAR e SHA-256 conferidos, Prova Infinita, retorno, persistência, migração e gates anteriores validados em servidor dedicado com atores sintéticos. Cliente gráfico, duas pessoas reais e launcher Windows ainda pendentes. Use cópia do mundo. Protocolo 39 exige a mesma versão no cliente e servidor; o atualizador consulta releases normais e pede confirmação. As versões anteriores permanecem disponíveis.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
 Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, atualizador e HUD. [Baixar pela página da versão](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1) · [Resultados e pendências de validação](docs/REVISAO_PENDENCIAS.md). A primeira instalação do atualizador exige baixar o JAR manualmente; atualizações compatíveis posteriores são oferecidas no jogo mediante confirmação.
 
-## Em desenvolvimento
+## Atualizações
 
-**0.53.0 — Prova Infinita:** em desenvolvimento isolado: Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato](docs/PROVA_INFINITA_053.md). Não é download publicado.
+**Próxima entrega: 0.55.0 — Estalo e Ascensão Suprema.** A 0.54 será um checkpoint interno validado; não haverá release separado. Painel `/mf` completo com TESTES virá depois, sem atrasar as duas entregas.
+
+**0.53.0 — Prova Infinita:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0); Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato e resultados](docs/PROVA_INFINITA_053.md).
 
 **0.52.0 — Guardiões do Infinito:** [candidata publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0); seis encontros opcionais, duas fases e medalhas únicas, preservando a arena do Santuário. [Mecânicas e critérios](docs/GUARDIOES_052.md).
 

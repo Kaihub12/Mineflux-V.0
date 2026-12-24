@@ -1,6 +1,6 @@
 ## Execução 0.53 — 23/12/2026
 
-Seis agentes Astra 6.2 Ultra: inspeções independentes concluídas, proposta Meridiano Partido/Travessia da Confluência escolhida. Onda B entregue, revisão cruzada de retorno, drops e avisos de pressão; [contratos, responsabilidades e critérios](PROVA_INFINITA_053.md). Prova clássica preservada e nova recompensa separada. Gates puros aprovados; CI de servidor e JAR ainda pendentes. Não validar gameplay por render.
+Seis agentes Astra 6.2 Ultra: inspeções independentes concluídas, proposta Meridiano Partido/Travessia da Confluência escolhida. Onda B entregue, revisão cruzada de retorno, drops e avisos de pressão; [contratos, responsabilidades e critérios](PROVA_INFINITA_053.md). Prova clássica preservada e nova recompensa separada. Gates puros e CI cumulativa do servidor aprovados (run 51641501861, commit `a87b1b884adf0bd759a5e8d1db161b49d39d87e1`). [Release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0), SHA-256 `43108778a702111555d9008ddf0a8f7368f6271c2e8cf72fb9d230f65a9f4ff3`, JAR/manifesto verificados; promoveu metadados sem substituir o asset. Sem teste gráfico/humano ou launcher. Não validar gameplay por render.
 
 ## Execução 0.52 — 23/12/2026
 

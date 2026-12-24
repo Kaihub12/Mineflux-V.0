@@ -1,8 +1,8 @@
-## Em desenvolvimento — 0.53.0: Prova Infinita
+## Publicada — 0.53.0: Prova Infinita
 
 - Meridiano Partido: ambiente próprio, escolha de rota, puzzle de energia e êxodo com eco.
 - Especializações opcionais e selos de travessia separados da Prova clássica; nenhuma recompensa econômica adicional.
-- Protocolo 39; gates Java e geometria aprovados, Gradle/CI/servidor e validações gráficas pendentes. [Contrato](docs/PROVA_INFINITA_053.md).
+- Protocolo 39; Gradle, JAR, 50 etapas da CI cumulativa main e servidor dedicado aprovados. Validações gráficas, humanas e launcher pendentes. [Contrato](docs/PROVA_INFINITA_053.md). [Release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0).
 
 ## Candidata publicada — 0.52.0: Guardiões do Infinito
 

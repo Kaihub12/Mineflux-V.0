@@ -1,6 +1,6 @@
-## 0.53.0 — Prova Infinita (em desenvolvimento isolado)
+## 0.53.0 — Prova Infinita (release normal publicada)
 
-Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). Próximas 0.54 Estalo e 0.55 Ascensão.
+Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). CI cumulativa aprovada; [release 0.53.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Próxima entrega pública única 0.55.0 (Estalo + Ascensão); 0.54 é checkpoint interno sem distribuição separada.
 
 ## 0.52.0 — Guardiões do Infinito (candidata publicada)
 

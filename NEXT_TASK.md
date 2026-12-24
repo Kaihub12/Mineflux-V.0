@@ -1,6 +1,6 @@
-## Gate 0.53 — Prova Infinita
+## Gate 0.53 — Prova Infinita (concluído e publicado)
 
-Consolidar contratos dos três desafios e seis agentes; revisar autorização de entrada, retorno após reinício, proteção de dimensão, persistência, 12 especializações, nenhum crédito duplicado, migração 0.52→0.53 e Prova clássica intocada. CI e JAR da exata revisão; teste gráfico e humano permanecem pendentes. [Critérios](docs/PROVA_INFINITA_053.md). 0.54 após 0.53 publicada.
+Consolidar contratos dos três desafios e seis agentes; revisar autorização de entrada, retorno após reinício, proteção de dimensão, persistência, 12 especializações, nenhum crédito duplicado, migração 0.52→0.53 e Prova clássica intocada. CI e JAR verificados para `a87b1b884adf0bd759a5e8d1db161b49d39d87e1`; [release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Teste gráfico e humano permanecem pendentes. [Critérios](docs/PROVA_INFINITA_053.md). Validar 0.54 como checkpoint interno; lançar Estalo e Ascensão juntos na 0.55.
 
 ## Gate 0.52.0 — Guardiões (CI concluída)
 
