@@ -2,12 +2,15 @@ package br.com.mineflux.trial.world;
 
 import java.nio.file.*;
 import java.util.UUID;
+import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +24,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Test-only scratch-world restart/reservation checks. Never packaged in the public JAR. */
 public final class TrialWorldSmoke {
     private static final BlockPos SENTINEL=new BlockPos(0,100,0), CONFLICT=new BlockPos(15,64,60), CHEST=new BlockPos(15,65,59);
+    // Hold the exact witness chunk at entity-ticking strength in this disposable fixture.
+    // Block audit synchronously loads chunks, but entity storage is asynchronous.
+    private static final ChunkPos DROP_CHUNK=new ChunkPos(30>>4,60>>4);
+    private static final TicketType<ChunkPos> DROP_TICKET=TicketType.create("mineflux_trial_drop_fixture",Comparator.comparingLong(ChunkPos::toLong),200);
     private static Run active;
     private static void check(boolean b,String m){if(!b)throw new IllegalStateException("trial fixture "+m);}
     private static String block(ServerLevel l,BlockPos p){return BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).toString();}
@@ -43,14 +50,14 @@ public final class TrialWorldSmoke {
         check(l.addFreshEntity(drop),"item entity not spawned");
         Files.writeString(Path.of("item-witness"),drop.getUUID().toString());
     }
-    private static void verifyDrop(ServerLevel l)throws Exception{
+    private static boolean dropPresent(ServerLevel l)throws Exception{
         UUID id=UUID.fromString(Files.readString(Path.of("item-witness")));
         long matching=0;
         for(var entity:l.getAllEntities()) if(entity.getUUID().equals(id)){
             check(entity instanceof ItemEntity drop&&drop.getItem().is(Items.DIAMOND)&&drop.getItem().getCount()==3,
                     "dropped stack changed");matching++;
         }
-        check(matching==1,"persisted dropped item missing/duplicated");
+        check(matching<=1,"persisted dropped item duplicated");return matching==1;
     }
     private static void writeWitness(ServerLevel l)throws Exception{
         var c=TrialPlan.get().blocks().values().stream().filter(cell->
@@ -64,7 +71,8 @@ public final class TrialWorldSmoke {
     }
     private static final class Run {
         final MinecraftServer server;final ServerLevel level;final String c,phase,wanted;
-        int ticks,heldTicks,heldCursor,operations,writes;
+        int ticks,heldTicks,heldCursor,operations,writes,dropTicks;
+        boolean audited,dropSeeded;
         Run(MinecraftServer server,ServerLevel level,String c,String phase,String wanted){
             this.server=server;this.level=level;this.c=c;this.phase=phase;this.wanted=wanted;
         }
@@ -97,11 +105,25 @@ public final class TrialWorldSmoke {
                     check(t.getString("state").equals("COMPLETE")&&t.getInt("cursor")==6856&&
                         t.getString("digest").equals(TrialWorldAudit.DIGEST),"READY before durable COMPLETE");
                     check(Files.readString(dir.resolve("data/mineflux_trial.owner")).equals("mineflux-trial-reservation-1\n"+TrialWorldAudit.DIGEST+"\n"),"owner marker");
-                    TrialWorldAudit.verify(level);verifyWitness(level);
-                    if(phase.equals("verify")&&c.equals("resume"))seedDrop(level);
-                    if(phase.equals("reopen")){
-                        check(writes==0,"COMPLETE reopening modified geometry");
-                        verifyDrop(level);conflict(level);verifyConflict(level);
+                    if(!audited){TrialWorldAudit.verify(level);verifyWitness(level);audited=true;}
+                    if(phase.equals("verify")&&c.equals("resume")||phase.equals("reopen")){
+                        // Keep this ticket until save/halt. Do not create a replacement witness after reopen.
+                        level.getChunkSource().addRegionTicket(DROP_TICKET,DROP_CHUNK,2,DROP_CHUNK);
+                        ++dropTicks;
+                        if(phase.equals("verify")&&!dropSeeded){
+                            // Allow the chunk and its entity section to become ticking before injecting a real item.
+                            if(dropTicks<40)return;
+                            seedDrop(level);dropSeeded=true;dropTicks=0;return;
+                        }
+                        if(dropTicks<20)return;
+                        if(!dropPresent(level)){
+                            check(dropTicks<160,"persisted dropped item missing after bounded entity-load wait");
+                            return;
+                        }
+                        if(phase.equals("reopen")){
+                            check(writes==0,"COMPLETE reopening modified geometry");
+                            conflict(level);verifyConflict(level);
+                        }
                     }
                     finish();
                 }
