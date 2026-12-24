@@ -1,0 +1,105 @@
+name: Verify internal MineFlux 0.54.0 checkpoint
+on:
+  push:
+    branches: [ops/verify-054-checkpoint]
+    paths: [.github/workflows/verify-054-checkpoint-once.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mineflux-checkpoint-0540
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/ops/verify-054-checkpoint'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: Kaihub12/Mineflux-V.0
+      # Replace ONLY after the exact branch push CI is green. Placeholders fail before any API call.
+      RUN: '51651314998'
+      EXPECTED: 'c7d00d94da22a7b35e10d2b362019dc84d0c7e47'
+      CHECKPOINT_BRANCH: qa/054-checkpoint
+      CHECKPOINT_TAG: qa/mineflux-0.54.0-verified
+    steps:
+      - name: Verify CI and JAR, create only the internal immutable checkpoint tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[1-9][0-9]+$ && "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" != 0000000000000000000000000000000000000000 ]]
+          work=$(mktemp -d)
+          cd "$work"
+          export JAR=mineflux-0.54.0.jar
+          gh api "repos/$REPO/actions/runs/$RUN" > run.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('run.json')); repo=os.environ['REPO'].lower()
+          assert str(r['id'])==os.environ['RUN'] and r['name']=='build' and r['workflow_id']==445713218
+          assert r['repository']['full_name'].lower()==repo and r['head_repository']['full_name'].lower()==repo
+          assert r['event']=='push' and r['head_branch']==os.environ['CHECKPOINT_BRANCH'] and r['head_sha']==os.environ['EXPECTED']
+          assert r['status']=='completed' and r['conclusion']=='success'
+          PY
+          # Fail on any preexisting public release (including draft/prerelease), not just "latest".
+          # 404 is required; never treat an auth/network error as absence.
+          absent() {
+            if gh api "repos/$REPO/$1" > /dev/null 2> absent.err; then
+              echo "Unexpected existing public 0.54.0 release or tag: $1" >&2
+              return 1
+            fi
+            grep -Fq 'HTTP 404' absent.err
+          }
+          exact_branch() {
+            gh api "repos/$REPO/git/ref/heads/$CHECKPOINT_BRANCH" > branch.json
+            python3 - <<'PY'
+          import json,os
+          r=json.load(open('branch.json'))
+          assert r['ref']=='refs/heads/'+os.environ['CHECKPOINT_BRANCH']
+          assert r['object']['type']=='commit' and r['object']['sha']==os.environ['EXPECTED']
+          PY
+          }
+          absent releases/tags/v0.54.0
+          absent git/ref/tags/v0.54.0
+          exact_branch
+          gh run download "$RUN" --repo "$REPO" --name "mineflux-0.54.0-$EXPECTED" --dir ci
+          python3 - <<'PY'
+          import hashlib,os,tomllib,zipfile,pathlib
+          p=pathlib.Path('ci')/os.environ['JAR']; assert p.is_file() and 0<p.stat().st_size<=32*1024*1024
+          assert sorted(q.name for q in pathlib.Path('ci').iterdir())==[p.name]
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              s=z.read('META-INF/MANIFEST.MF').decode().replace('\r\n ','').replace('\n ','')
+              f=dict(x.split(': ',1) for x in s.splitlines() if ': ' in x)
+              assert f['Implementation-Version']=='0.54.0' and f['MineFlux-Commit']==os.environ['EXPECTED']
+              mods=[m for m in tomllib.loads(z.read('META-INF/neoforge.mods.toml').decode())['mods'] if m['modId']=='mineflux']
+              assert len(mods)==1 and mods[0]['version']=='0.54.0'
+              assert 'br/com/mineflux/core/SnapWire.class' in z.namelist() and 'br/com/mineflux/mine/SnapWaveAdapter.class' in z.namelist()
+          print('CHECKPOINT_JAR_SHA256',hashlib.sha256(p.read_bytes()).hexdigest(),p.stat().st_size)
+          PY
+          # Revalidate branch and absence of public distribution before the sole mutation.
+          exact_branch
+          absent releases/tags/v0.54.0
+          absent git/ref/tags/v0.54.0
+          ref_path="repos/$REPO/git/ref/tags/$CHECKPOINT_TAG"
+          if gh api "$ref_path" > existing.json 2> get.err; then
+            # Idempotent only for our precise lightweight tag.
+            python3 - <<'PY'
+          import json,os
+          r=json.load(open('existing.json'))
+          assert r['ref']=='refs/tags/'+os.environ['CHECKPOINT_TAG']
+          assert r['object']['type']=='commit' and r['object']['sha']==os.environ['EXPECTED']
+          PY
+          else
+            grep -Fq 'HTTP 404' get.err
+            # Create ref only. No force, update, delete, release or upload.
+            gh api --method POST "repos/$REPO/git/refs" -f "ref=refs/tags/$CHECKPOINT_TAG" -f "sha=$EXPECTED" > created.json
+          fi
+          gh api "$ref_path" > verified.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('verified.json'))
+          assert r['ref']=='refs/tags/'+os.environ['CHECKPOINT_TAG']
+          assert r['object']['type']=='commit' and r['object']['sha']==os.environ['EXPECTED']
+          print('CHECKPOINT_TAG_VERIFIED',r['ref'],r['object']['sha'],'build run',os.environ['RUN'])
+          PY
+          absent releases/tags/v0.54.0
+          absent git/ref/tags/v0.54.0
