@@ -1,3 +1,7 @@
+## 0.55.1 — Painel /mf e testes visuais (candidata separada)
+
+Depois da entrega conjunta 0.54/0.55, fornecer painel equivalente aos oito comandos administrativos existentes e aba TESTES com roteiro fotográfico autorizado, sem antecipar a reconstrução do mapa 0.56. Preservar progressão, saves, poder, Nexus e todos os gates acumulativos. Administração só OP2 com confirmação autoritativa; visita fotográfica sem progresso, separando locais fixos e manuais. Protocolo 42. [Contrato e critérios](docs/QA_MF_0551.md).
+
 ## 0.55.0 — Ascensão Suprema (pré-integração isolada)
 
 Pactos, guardiões adaptativos, Titã e projeção pessoal local. Preserva os gates anteriores; [integração e limitações](docs/ASCENSAO_055_INTEGRACAO.md). Publicação depende do checkpoint interno 0.54 validado e CI cumulativa completa.

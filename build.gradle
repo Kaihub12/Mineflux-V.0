@@ -112,6 +112,19 @@ tasks.register('verifyProjectionJar') {
 }
 tasks.named('check') { dependsOn tasks.named('testProjectionLifecycle'), tasks.named('verifyProjectionJar') }
 
+// /mf presentation and correlation pure tests are part of every cumulative check.
+tasks.register('testMfUiLayout', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.mineflux.client.TestsLayoutContractTest'
+}
+tasks.register('testMfRequestIdentity', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.mineflux.core.qa.AdminRequestIdentityTest'
+}
+tasks.named('check') { dependsOn tasks.named('testMfUiLayout'), tasks.named('testMfRequestIdentity') }
+
 // Perfil legado sintético: rank zero nunca compra talentos ou reembolsa pontos.
 tasks.register('testProgressionLegacyCodec', JavaExec) {
     dependsOn tasks.named('testClasses')

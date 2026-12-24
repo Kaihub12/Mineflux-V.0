@@ -36,6 +36,9 @@ jobs:
       - name: Validar 48 modelos do Santuário
         run: python3 tools/validate_sanctuary_models.py
       - run: bash tools/test.sh
+      - name: Validar catálogo TESTES, ângulos, painel e correlação de pedidos
+        timeout-minutes: 18
+        run: bash tools/test_qa_prints_geometry.sh
       - name: Auditar articulação histórica do Estalo e geometria do projetor
         timeout-minutes: 25
         run: |
@@ -104,6 +107,12 @@ jobs:
       - name: Validar JAR final
         id: release
         run: python3 tools/validate_release.py
+      - name: Testar TESTES real, cancelamento correlacionado, posição e isolamento
+        timeout-minutes: 25
+        run: bash tools/test_qa_prints_server.sh
+      - name: Testar paridade dos oito comandos /mf, autorização e confirmação
+        timeout-minutes: 20
+        run: bash tools/test_mf_admin_server.sh
       - name: Testar as seis técnicas em servidor NeoForge descartável
         timeout-minutes: 18
         run: bash tools/test_gem_mastery_server.sh

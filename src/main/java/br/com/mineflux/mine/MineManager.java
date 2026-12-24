@@ -97,6 +97,10 @@ public final class MineManager {
         return false;
     }
 
+    /** No new chamber is created for a photographer. */
+    public static boolean qaHasChamber(ServerPlayer player){
+        var live=CHAMBERS.get(player.server);return live!=null&&live.containsKey(player.getUUID());
+    }
     public static boolean inMines(ServerPlayer player) {
         return player.level().dimension().equals(MINES);
     }

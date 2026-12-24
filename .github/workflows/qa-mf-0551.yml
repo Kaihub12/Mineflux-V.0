@@ -1,0 +1,132 @@
+# QA only: never publish this branch or its artifact as a stable release.
+# The full cumulative build.yml and docs.yml remain mandatory on the official PR.
+name: QA /mf 0.55.1 (isolado)
+on:
+  push:
+    branches: ['qa/mf-0551']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-mf-0551
+  cancel-in-progress: true
+
+jobs:
+  qa-mf:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mf-0551'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_BASE: '0f2f593e5c99920244ee2a6b547196b684d25924'
+      QA_EXPECTED_VERSION: '0.55.1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirmar ancestral oficial do PR83, branch e protocolo candidato
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa/mf-0551
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_SHA" != "$QA_BASE"
+          test "$(git rev-parse "$QA_BASE^{commit}")" = "$QA_BASE"
+          git merge-base --is-ancestor "$QA_BASE" HEAD
+          grep -Fx "mod_version=$QA_EXPECTED_VERSION" gradle.properties
+          grep -F 'event.registrar("42")' src/main/java/br/com/mineflux/net/Network.java
+          git diff "$QA_BASE"...HEAD --exit-code -- tools/qa_053_release_sha tools/qa_054_release_sha
+          # QA branch cannot silently rewrite historical gates or the world/save sources.
+          git diff "$QA_BASE"...HEAD --name-only | grep -E '^src/main/resources/data/|^src/main/java/br/com/mineflux/player/' > forbidden.txt || test "$?" -eq 1
+          test ! -s forbidden.txt
+          git diff "$QA_BASE"...HEAD --check
+          bash tools/check_docs.sh "$QA_BASE"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Conferir scripts, paridade de idiomas e registro dos serviços
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n tools/test_qa_prints_geometry.sh tools/test_qa_prints_server.sh tools/test_mf_admin_server.sh tools/ci_gradle_build.sh
+          python3 tools/validate_locales.py
+          grep -F 'TestService.register(bus);' src/main/java/br/com/mineflux/mine/MineEvents.java
+          grep -F 'AdminService.register(bus);' src/main/java/br/com/mineflux/mine/MineEvents.java
+          grep -F 'TestNet.register(registrar);' src/main/java/br/com/mineflux/net/Network.java
+          grep -F 'AdminNet.register(registrar);' src/main/java/br/com/mineflux/net/Network.java
+      - name: Testes puros específicos do painel e das 80 vistas
+        timeout-minutes: 18
+        run: bash tools/test_qa_prints_geometry.sh
+      - name: Compilação real Gradle e check (retry somente HTTP transitório)
+        timeout-minutes: 35
+        run: bash tools/ci_gradle_build.sh
+      - name: Validar JAR da revisão, sem publicar
+        id: jar
+        run: python3 tools/validate_release.py
+      - name: Conferir funções e mensagens /mf dentro do JAR
+        env:
+          QA_JAR: ${{ steps.jar.outputs.jar }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          jar=Path(os.environ["QA_JAR"])
+          assert jar.name=="mineflux-0.55.1.jar" and jar.is_file(), jar
+          with zipfile.ZipFile(jar) as z:
+              names=set(z.namelist())
+              classes=("client/AdminScreen","client/TestsScreen","client/TestsLayout","core/qa/QaViews",
+                       "core/qa/AdminPolicy","core/qa/AdminRequestIdentity","core/qa/TestPolicy",
+                       "net/AdminNet","net/TestNet","mine/AdminService","mine/MineCommands","qa/TestService")
+              for clazz in classes:
+                  assert "br/com/mineflux/"+clazz+".class" in names, clazz
+              for loc in ("pt_br","en_us"):
+                  path=f"assets/mineflux/lang/{loc}.json"
+                  data=z.read(path)
+                  assert data==Path("src/main/resources",path).read_bytes(), path
+                  labels=json.loads(data)
+                  for key in ("qa.mineflux.ui.tab","qa.mineflux.ui.status.cancelling",
+                              "admin.mineflux.panel.status.unknown","admin.mineflux.panel.status.review_required"):
+                      assert key in labels, (loc,key)
+          print("QA-only JAR SHA256",hashlib.sha256(jar.read_bytes()).hexdigest())
+          PY
+      - name: Servidor NeoForge descartável - TESTES, posição, cancelamento e replay correlacionados
+        timeout-minutes: 25
+        run: bash tools/test_qa_prints_server.sh
+      - name: Servidor NeoForge descartável - paridade dos oito comandos e confirmação administrativa
+        timeout-minutes: 20
+        run: bash tools/test_mf_admin_server.sh
+      - name: Registrar limites desta validação
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## QA isolado /mf 0.55.1'
+            echo 'O status deste job descreve somente os gates específicos apresentados acima.'
+            echo 'Migração após release oficial 0.55.0, CI histórica cumulativa, cliente gráfico e dois jogadores humanos: NÃO EXECUTADOS por este workflow.'
+            echo 'Nos smokes, cenários opcionais de chunk frio permanecem NÃO EXECUTADOS se todos os chunks estiverem residentes.'
+            echo 'Nenhum release/tag oficial foi criado. O JAR é somente candidato QA.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Logs dos servidores descartáveis, inclusive em falha
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-mf-0551-server-logs-${{ github.sha }}
+          path: |
+            build/qa-prints-*/server.log
+            build/mf-admin-*/server.log
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: JAR de QA (somente após gates específicos verdes; não é release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-only-mineflux-0551-${{ github.sha }}
+          path: ${{ steps.jar.outputs.jar }}
+          if-no-files-found: error
+          retention-days: 3

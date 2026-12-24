@@ -92,6 +92,10 @@ public final class GuardianService {
         });
     }
 
+    /** Observational guard for QA visits: protect both legacy and Ascension reservations. */
+    public static boolean qaArenaReserved(ServerLevel level){
+        return level!=null&&(LEASES.containsKey(level)||br.com.mineflux.ascension.AscensionService.busy(level));
+    }
     public static boolean engaged(ServerPlayer p){
         ServerLevel level=p.server.getLevel(SanctuaryWorld.LEVEL);
         var lease=level==null?null:LEASES.get(level);

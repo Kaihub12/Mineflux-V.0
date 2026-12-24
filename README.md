@@ -47,6 +47,8 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Atualizações
 
+**0.55.1 — Painel /mf e TESTES (candidata em validação):** painel de administração para as oito funções existentes e roteiro de 80 pontos de fotografia. Digite `/mf` (ou `/mineflux`), abra TESTES, selecione o ponto, use F1 para ocultar a interface e F2 para salvar o print. Inclua o código exibido. A administração altera progresso real somente após permissão OP2 e confirmação explícita. 31 locais autorizáveis para teleporte e 49 visitas legítimas manuais. [Guia e critérios](docs/QA_MF_0551.md). Esta candidata não é release disponível; aguarda a 0.55.0 oficial e os gates próprios.
+
 **0.54.0 — O Estalo:** checkpoint interno validado em CI (tag `qa/mineflux-0.54.0-verified`) com coreografia articulada e efeitos confirmados pelo servidor. A distribuição pública será conjunta com a **0.55.0 — Ascensão Suprema**, após aprovação de todos os gates; não há download separado da 0.54. O painel `/mf` completo, com todas as funções existentes e a aba TESTES, terá lançamento separado após a entrega conjunta.
 
 **0.53.0 — Prova Infinita:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0); Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato e resultados](docs/PROVA_INFINITA_053.md).

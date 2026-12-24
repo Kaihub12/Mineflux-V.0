@@ -1,3 +1,7 @@
+## Gate 0.55.1 — Painel /mf e roteiro visual
+
+Após confirmar merge, CI e release oficial 0.55.0, rebasear esta candidata no commit publicado, confirmar todos os pins históricos e manter gate cumulativo. Não fingir SHA/tag 0.55 antes da publicação. Reproduzir 80 vistas, paridade oito ações/6 ferramentas, late ACK/cancel, replay nonce, permissões, visita e ângulo reais no servidor descartável, JAR protocolo 42 e transição de saves. Validar no cliente painel PT-BR/EN, escala de GUI, F1/F2, solo sem cheats vs OP e dois jogadores. Publicar somente se toda CI e JAR do commit aprovarem; não confundir com 0.56. [Detalhes](docs/QA_MF_0551.md).
+
 ## Gate 0.55.0 — Ascensão Suprema (pendente)
 
 **Gates adicionais da entrega conjunta:** migração direta 0.53→0.55, checkpoint interno 0.54→0.55 e salto real 0.48.1→0.55 em três JVMs NeoForge descartáveis. O último roda em job paralelo no mesmo workflow build, sem `continue-on-error`; a publicação exige sucesso de todos os jobs. Os oráculos semânticos dos recibos são gravados pelas versões históricas antes da atualização (saldo, ID, valor, recursos e progressão), com venda única e reabertura comparadas. Não substituem login, launcher, gráficos ou multiplayer humano. [0.48.1](docs/QA_STABLE_0481_055.md) · [0.54](docs/QA_DIRECT_054_055.md).

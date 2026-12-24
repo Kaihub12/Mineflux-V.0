@@ -1,3 +1,11 @@
+## Em desenvolvimento — 0.55.1: Painel /mf e roteiro TESTES
+
+- Administração no /mf e /mineflux: status, nível, XP, moedas, mochila, seis ferramentas, minas e Joias; subcomandos escritos preservados.
+- Revisão explícita do alvo, operação e valor antes de qualquer alteração real, nonce de uso único emitido pelo servidor e correlação UUID de cada pedido. Erro indeterminado exige consultar status antes de repetir.
+- Roteiro TESTES: 80 pontos, 31 enquadramentos fixos e 49 visitas manuais; nome, objetivo, categoria, posição/ângulo quando estáveis, código copiável e F1/F2. Não altera evolução, não entra em mina/prova privada sem sessão e nunca carrega/constrói mundo novo.
+- Cancelamento associado à requisição original, replay terminal limitado por ator, não fechar outra tela nem alegar chegada sem confirmação. Protocolo 42; atualização de cliente/servidor em conjunto.
+- Candidata isolada após 0.55.0; gate cumulativo, JAR oficial e testes gráficos/humanos pendentes. [Contrato de QA](docs/QA_MF_0551.md).
+
 ## 0.55.0 — Ascensão Suprema (pré-integração, não publicada)
 
 - Pactos e defesas adaptativas, provas independentes, poses e sinais privados.

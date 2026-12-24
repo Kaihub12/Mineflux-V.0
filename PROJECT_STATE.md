@@ -1,3 +1,7 @@
+## 0.55.1 — Painel /mf + TESTES (candidata isolada)
+
+Base de integração: PR83 commit exato 0f2f593e5c99920244ee2a6b547196b684d25924 (0.55.0 candidata). O lançamento separado 0.55.1 só pode integrar depois de 0.55.0 oficial; não é o roadmap 0.56 de reconstrução do mapa. Backend Nina, catálogo Íris, fixtures Sol e UI/integração Atlas; revisão RH Vega. Protocolo 42, sem alterações de NBT, economia normal, mapas ou progressão. 80 vistas, 31 TPs seguros/49 rotas manuais; 70 provas no gerador, 56 raios independentes, 1.394.081 asserções de layout, 80.000 de correlação, 5.303 de políticas/contratos/geometria. Validação gráfica, CI e servidor integrado ainda pendentes. [Contrato](docs/QA_MF_0551.md).
+
 ## 0.55.0 — Ascensão Suprema (pré-integração isolada)
 
 **Preparação de migração complementar (ainda sem runtime):** Rio e Vega revisaram e reforçaram as duas provas 0.48.1→0.55 e 0.54 interna→0.55; quatro testes estáticos por gate passaram. Oráculo independente da versão de origem congela recibo, saldo, recursos, XP/equipamento, perfil canônico e peer; candidata compara antes/depois de venda única, replay e reinício, sem fingir login real. CI cumulativa e todos jobs ainda obrigatórios. [0.48.1](docs/QA_STABLE_0481_055.md) · [0.54](docs/QA_DIRECT_054_055.md).
