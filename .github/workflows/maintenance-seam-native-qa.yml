@@ -1,0 +1,75 @@
+name: MineFlux real maintenance native proof (isolated QA)
+on:
+  push:
+    branches: [qa/maintenance-seam-native]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: maintenance-seam-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-maintenance:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/maintenance-seam-native'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONOPTIMIZE: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact candidate and add-only native harness
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          root="ccd0fb41e06ff0792bd85830650bc752c28bb481"
+          paths={
+            "A\ttools/fixtures/nexus42_maintenance_real/MaintenanceNativeProbe.java",
+            "A\ttools/fixtures/nexus42_maintenance_real/closed_readback.py",
+            "A\ttools/fixtures/nexus42_maintenance_real/run.py",
+            "A\ttools/fixtures/nexus42_maintenance_real/pins.json",
+            "A\ttools/fixtures/nexus42_maintenance_real/synthetic_test.py",
+            "A\ttools/fixtures/nexus42_maintenance_real/README.md",
+            "A\t.github/workflows/maintenance-seam-native-qa.yml",
+          }
+          assert set(subprocess.check_output(["git","diff","--name-status",root,"HEAD"],text=True).splitlines())==paths
+          PY
+          git worktree add --detach "$RUNNER_TEMP/real-main" ccd0fb41e06ff0792bd85830650bc752c28bb481
+          git worktree add --detach "$RUNNER_TEMP/real-history" bade9a55c2094cd6e631218a58c297f440b3e143
+          git worktree add --detach "$RUNNER_TEMP/real-prior" 4a2cc9996eb75a4a3b1dab3f80bb4e564887a148
+          mkdir "$RUNNER_TEMP/real-maint-results"
+      - name: Forty real JVMs, native admission and writer fence including readback
+        run: |
+          set -euo pipefail
+          python3 tools/fixtures/nexus42_maintenance_real/run.py "$RUNNER_TEMP/real-main" "$RUNNER_TEMP/real-history" "$RUNNER_TEMP/real-prior" "$RUNNER_TEMP/real-maint-results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-maintenance-native-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/real-maint-results/history.log
+            ${{ runner.temp }}/real-maint-results/release-identity.json
+            ${{ runner.temp }}/real-maint-results/matrix.json
+            ${{ runner.temp }}/real-maint-results/origin-*.json
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/*.log
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/*.json
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-PASS-*
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-CLOCK-*
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-WITNESS
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-GOAL-*
+          if-no-files-found: ignore
+          retention-days: 7

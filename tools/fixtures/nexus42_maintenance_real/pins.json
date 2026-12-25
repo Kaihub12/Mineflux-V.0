@@ -1,0 +1,474 @@
+{
+  "base": "498b652968e0a642957c24d6cda18254f39c7494",
+  "candidate": "ccd0fb41e06ff0792bd85830650bc752c28bb481",
+  "stage": "bade9a55c2094cd6e631218a58c297f440b3e143",
+  "prior": "4a2cc9996eb75a4a3b1dab3f80bb4e564887a148",
+  "historical": "2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29",
+  "oracle_path": "tools/fixtures/nexus42_stage/anvil_oracle.py",
+  "oracle_sha256": "0cc93f8cbdeee467db2b6d0df8c616223a641060d0127cc635a3aa0023bc3f6d",
+  "prior_file_path": "tools/fixtures/nexus42_maintenance/world_witness.py",
+  "prior_file_sha256": "4c18837aec76aae9cb72c9d1e4acd14a6833aa6488f1ce1e50c00f9ead6b8658",
+  "probe_sha256": "a70097674c0140d11006eb50245aa76dbede5c2ed409254f695df193891745b9",
+  "paths": [
+    {
+      "path": "src/main/java/br/com/mineflux/ascension/AscensionService.java",
+      "operation": "replace",
+      "before_blob": "cbca1dfc873f21a35b548960bee2cb1e55eea347",
+      "before_sha256": "db289873ca3b012eedcccfe8822f86fa4a1f71f72c28fd1622feb1447138b92a",
+      "after_blob": "497dbb8f455f521bc7edb291b97421747f6ba9b3",
+      "after_sha256": "1ef13a499ecca05fc6ab7b46fb228b490bca2f5345c041f94b3d7b1df6208abb",
+      "bytes": 19244,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/core/DuoInvites.java",
+      "operation": "replace",
+      "before_blob": "9a275ebbfc429074a928d453705121444562ed2f",
+      "before_sha256": "47d9473a4166bbc304362c804426ca1028a86d3459b69d6f1a1f806d57ca027d",
+      "after_blob": "92bfb2ef70594df153345972dd17a532f8087686",
+      "after_sha256": "17b08a801f9156d5d0f7e07713cba3a16f8050660b19b4b805402f1c65d23399",
+      "bytes": 2225,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/entity/HubNpc.java",
+      "operation": "replace",
+      "before_blob": "b041aeebe8bb0619d1a0b72973d087d268da6136",
+      "before_sha256": "0e5e4bc99288922b28310ea2e494eb08e4c510b96a36b92320253770b0b2e37e",
+      "after_blob": "705aacbc72247c269b12ce484a74dc3fb9d76ef1",
+      "after_sha256": "8ac9093066001d26f04e773fa801bb9dfb7e1b8ee3e4a2f1ba9cbc5684797403",
+      "bytes": 7242,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/guardian/GuardianEntity.java",
+      "operation": "replace",
+      "before_blob": "4e2b2e16e1becb5901495b1db3b2c3b6a4c8979b",
+      "before_sha256": "1db51ad83020f27a4cefbdcf4a71f7231939d84243d9e48da039067e57a59e22",
+      "after_blob": "66c49c70e1552a18149c3296f5099b733cdbee35",
+      "after_sha256": "78b127d635d6479b9c6dc51e5bcf5b28166fea4b1943adf257b38456819999c7",
+      "bytes": 7158,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/guardian/GuardianService.java",
+      "operation": "replace",
+      "before_blob": "62daa100252d147b59f1938aec226a2fd5870cf8",
+      "before_sha256": "b622f856a5a4ea41ccc3e575c43f9f3d7e45b25907d8a9a14bc18c86a1f64ec2",
+      "after_blob": "a0cdc0289952438e1d61e07d80bbccf57993f2f2",
+      "after_sha256": "3b5aa675952c59d3d4c68b3d779482d52d7692fc40c67487679706d3e2de99d7",
+      "bytes": 16607,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/ArenaTraining.java",
+      "operation": "replace",
+      "before_blob": "1da087338b66db47451b8ec2c2b4c93e59154790",
+      "before_sha256": "d1019705a6fdc001a1f5c376561c9115a356df78562ccfeb6e6d7a47dcbc8642",
+      "after_blob": "16345ba57c30f81dd3d4bc710e6afbfd279f3aea",
+      "after_sha256": "9bcd51b2ca9321c2cd9d249a2eaeadac7b6c5a618d0d8d628d6edf0a4634ceac",
+      "bytes": 5139,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/HiddenNexusData.java",
+      "operation": "replace",
+      "before_blob": "1e52806caaa517c9036687e0a0ebbe0ca4984f5d",
+      "before_sha256": "de5750a602c3e27b23fd7286e0766dc6885fe3b01252760fee91b6363cbb085f",
+      "after_blob": "c65a780c90dc94a09946e88bece3deda90723d80",
+      "after_sha256": "9e27c2eb5feab0b2b938bc51fab505ae87c83318a22e5853ab789bfbf3baa12f",
+      "bytes": 1639,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/HubData.java",
+      "operation": "replace",
+      "before_blob": "373f992c38706d080385aff3af190780fdf4af40",
+      "before_sha256": "b0824f11adda68ab73ff8341e17e4613e21912cf954b76d507bc5ba292457a4d",
+      "after_blob": "647e54b5831fa3373e77e67ae695a175c769a247",
+      "after_sha256": "21f56145ede28430a0a9139bcf6701fb0919f6edc01303ec4c1bdb97e904dbde",
+      "bytes": 2733,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/HubEvents.java",
+      "operation": "replace",
+      "before_blob": "6b2ea89e2a0c8c90fa5f2dd2a3cd109ada288387",
+      "before_sha256": "a0ddee1ba1f3a5d4c113416de5e582f4b7f968bb3e9bded3db4a4e228c5ae238",
+      "after_blob": "0ef8daed18eeda32c2abb5d678602f8556369053",
+      "after_sha256": "65af637c34a6b13c3f4153d515f2840726f3c78e86e1eee47b08191a98aa05fe",
+      "bytes": 13985,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/HubManager.java",
+      "operation": "replace",
+      "before_blob": "b2fd41a48e62d83969b4b1ebc7ccff3d16deaf73",
+      "before_sha256": "afd1c2d45ee86e6df1cc65a02377cb2ab24393012c055fd0bd64f91dc598f46e",
+      "after_blob": "d3202d7315f42c82ebf2a3cf99bb438f6f2a8308",
+      "after_sha256": "ad26c568580571d1ddda521b629ff25a59299af6b48f7e88126032161b5457ed",
+      "bytes": 24875,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/LegacyMaintenanceFence.java",
+      "operation": "add",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "b4acab7562902a4d9a327030474bd411be570216",
+      "after_sha256": "0deecab04913022fcbb856c966b91c9105ff20b2367974ee31a4088c1f9e7866",
+      "bytes": 4583,
+      "mode": "100644"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/MaintenanceLatch.java",
+      "operation": "add",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "ad15f1a54747a08f61b8076127f8f4a9c2a20347",
+      "after_sha256": "32ef6c59370bbb7754482d7aabd5130f8f08ad77a3118d3c34d53cf3c3f4a613",
+      "bytes": 1414,
+      "mode": "100644"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/hub/NexusInteractions.java",
+      "operation": "replace",
+      "before_blob": "7ffcba1004361ab10ee20c0c128bd56ed424f964",
+      "before_sha256": "dcb6283137abee079b310a12564b14727cf43581b8bfd0eca618cb54c5d387db",
+      "after_blob": "78cc21381a711c5a0559645c8374224515c7106e",
+      "after_sha256": "d9db531bbd3f341ac0baea08eab0faf3253262e9a4f6a62af5668a5b67805faf",
+      "bytes": 6700,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/AdminService.java",
+      "operation": "replace",
+      "before_blob": "e217f72b363898a1926d4b888c883fa7fc079c26",
+      "before_sha256": "eb8c4804642ab65f63634d597880dfadad84e3f9eea3ca1a9cde4fdcbd336fa1",
+      "after_blob": "f3dbb84365541ef65aa9e2ca754e9ba621771bb3",
+      "after_sha256": "b5e1a1c52ae13ffc08d885b55585207a9f61cec07b2a55f7a87fa180098ce52a",
+      "bytes": 8218,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/DuoService.java",
+      "operation": "replace",
+      "before_blob": "5ba92207ff8f2f9dac205ae6d652ac5b4855882b",
+      "before_sha256": "9fdcf533886b894243e4880087f42be48e5e972e3cce238c33066e6cf4a29a93",
+      "after_blob": "cbdf9d0cede581585fe0502b85fdb723f6c8cc18",
+      "after_sha256": "cc5072ee186a26cd45c68fa37bff2a47262e2515f32e01ca2480be5d96b218de",
+      "bytes": 3983,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/FrenzyService.java",
+      "operation": "replace",
+      "before_blob": "837be72eae138bdd36eb11d2f0b727973c082fb6",
+      "before_sha256": "69b337bb17f1db38613c6ed6409ae616256c5243183949449bfc882444ac2e89",
+      "after_blob": "eba4505d48e7642b1dbb52d5f1687f76bc3e26b8",
+      "after_sha256": "ebfc42c13b5df2ebc10fafcb04794ce33c7a8654e7b60c7ffac0859f530b50d8",
+      "bytes": 4940,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/GemMasteryService.java",
+      "operation": "replace",
+      "before_blob": "cc22051661a2a335ad23a6e198c346e7f936d6eb",
+      "before_sha256": "0eec24f420b893474773b2e500cd502fc2017cac90960039df35816fea84610a",
+      "after_blob": "a4a1d47bf6f48a53c39048956cc33d07d04dd9bd",
+      "after_sha256": "deec969ecab26e4623abe5dba865a2b588075ab6c635ef9d78688716941f8727",
+      "bytes": 14827,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/InfinityService.java",
+      "operation": "replace",
+      "before_blob": "59d0ae6e306f2ecde13778aa1ee0b393b2a2c331",
+      "before_sha256": "a675a3a6df40efacaf9ed4c3b9cd297f7c8041be08f87122f9b16385ead2d943",
+      "after_blob": "2cc500c53e9a032aad48d583654d3163566e7381",
+      "after_sha256": "b7876acf729333f9a2b86d077ecd8d0a942c9fa879638a5c74461db744c0de4b",
+      "bytes": 20976,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/MindSwarm.java",
+      "operation": "replace",
+      "before_blob": "e765f16c51e889d2c8c3a133a8e5ba0d20ae2724",
+      "before_sha256": "571f2f434ef56f7fa32a3c4b980d088ddfc97df1ed528c1877714b01ed0e2a59",
+      "after_blob": "f8994d14d79edef68a636d861f0a33d65753e58d",
+      "after_sha256": "b37400f5ae907a9720f7fe87e942e00eb56714960f4a74ec58917cf0759d29aa",
+      "bytes": 5342,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/MineCommands.java",
+      "operation": "replace",
+      "before_blob": "19f1bdf9a20ea57bee53a4e60060585789c6a0cf",
+      "before_sha256": "5ad05cc7f3a73f3b61298c2be4c8d2ee3d813e361f01d4db38cdb83f5113e325",
+      "after_blob": "a971532e9c78ade7fdf6e463ca261775573f2337",
+      "after_sha256": "6f36c0c4ad2a53aa4dab632986d7d3030559a0a64620216c85ee24346c587d67",
+      "bytes": 5649,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/MineEvents.java",
+      "operation": "replace",
+      "before_blob": "761ab198fe508ffb1ce15db39dc11ec7d7094202",
+      "before_sha256": "72dc7e9f2ec0181a83e68090c64755f76c5471ee1a136ba94008a7c15b98d7c1",
+      "after_blob": "055c2262798a3791b4e5850833dbec850b525f91",
+      "after_sha256": "0f52a28ef71f3d4c457e89f5f4cd3524c0845c9afd058bd332976088fe364b64",
+      "bytes": 23289,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/MineManager.java",
+      "operation": "replace",
+      "before_blob": "f4bfb6c51ba1baecf403f0199cd788e47965d40f",
+      "before_sha256": "1c58bf63bef5364905b83391f83176eb7baf83b5812e89eb25620536702afb83",
+      "after_blob": "b9794cf7e0de7010075604b7bc9082e2a6b2b35d",
+      "after_sha256": "1143f76e80888b47a76266c221abfceeaa4a84e80c58c4841245f7813960c4a9",
+      "bytes": 48880,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/ResonanceService.java",
+      "operation": "replace",
+      "before_blob": "002c55deb848509f874ed98dd268917123804ce3",
+      "before_sha256": "1a43fed7666deae3bd39f41a0dad2223262decd04d7a4f71ece2dabc0d161471",
+      "after_blob": "cd67f87ecbb0852469efe96d2137d982d0bca038",
+      "after_sha256": "cf72bcbfbefcdd8822ff31dc0825a2b93c2e57fea3177099e1db291c8b6e0223",
+      "bytes": 7755,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mine/SynergyService.java",
+      "operation": "replace",
+      "before_blob": "8717363b7673f024a2c27cbd05ddafc939361c45",
+      "before_sha256": "ba0d8559f45bf2f7cd20ad690af6bd39db54e6f48a01e14f2c0806f2d00b1923",
+      "after_blob": "148126657dcd9451abddfd5ea2119245a0d7f2d5",
+      "after_sha256": "77fa0dcac5a1027da42aa61913e3f712651d5603cc434fb02f582ed38fed41ae",
+      "bytes": 11453,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/mixin/server/PlayerListAdmissionMixin.java",
+      "operation": "add",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "b3f9a99f4300ab6bc676729af9bef9a6210aa703",
+      "after_sha256": "55e73f5d78be03cc09035395738c34bf7c926237947dd7586149f36546e5a516",
+      "bytes": 1240,
+      "mode": "100644"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/AdminNet.java",
+      "operation": "replace",
+      "before_blob": "b20e4d914c4e1f7659ffa9a3e42d9add5bca87d3",
+      "before_sha256": "a80af5ad655a2641f7e64018741036d26b2bf309d74a26302a155fc2e8ec0a67",
+      "after_blob": "398dca17fabab8b540dec8ff104e2ccc92e037ca",
+      "after_sha256": "7021f9d982da85f2f45b879a8e5669d0067ef33b2d89889c239c6165a98d1ea3",
+      "bytes": 3628,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/AscensionNet.java",
+      "operation": "replace",
+      "before_blob": "c18e42f3b02602f02eb958eaefce5a9b39277d2e",
+      "before_sha256": "fce4240a18f9c000460b4ff12c917d8d45201bade05d6f2d9a131e5185202f61",
+      "after_blob": "62bd3f5db895ecda14ac2177f366a396a628c00d",
+      "after_sha256": "344b6b243b4dfac875f0ee4369ba8f0560ed74f65fb3a1018e07875e383fdb55",
+      "bytes": 7213,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/Curator.java",
+      "operation": "replace",
+      "before_blob": "082389e75ade371b568eaa3277cd0a8fa4f02ec8",
+      "before_sha256": "28a85a0bf4c81931fa989a07e3e0e27c3b956ccac189fbd06f1396a8f4da5698",
+      "after_blob": "3151ecc11e5040f50f3d8a1ec280b32f76daf04c",
+      "after_sha256": "ba182c43fd8cf4304d69ec7f3902fa5271dd7ce073ebc992aef5195dc488e093",
+      "bytes": 20101,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/DuoNet.java",
+      "operation": "replace",
+      "before_blob": "4aabfbd39e7a7dc95d3b63ef6e480d4d646df1db",
+      "before_sha256": "eda2f31a81b45068d77241ca85dec8f7c829ba8593863ea4f69777d9d577de19",
+      "after_blob": "135b0932eec6fd3f0e1de096bb269650f0b7fe32",
+      "after_sha256": "4c155d5f8d8fd48f0ba19e0a947cdcd2341fb89e943daec91e5d25bec8c6f023",
+      "bytes": 1865,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/InfinityNet.java",
+      "operation": "replace",
+      "before_blob": "946478ed03f0ac818d92f7aee9310460f13c0be9",
+      "before_sha256": "1c7f5ce2421d425b8f031652d2c34585e8022343bca348d614a89407f429eea8",
+      "after_blob": "953da4151a52c3929027f71142052290bd1ef7c4",
+      "after_sha256": "9d60f15b40a743d004b3ea8c2a1864018784b708642ded6df7773d28a5533e11",
+      "bytes": 6247,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/Network.java",
+      "operation": "replace",
+      "before_blob": "cabf33a28d2f7a88846e088e885c327ae090456e",
+      "before_sha256": "75cc44204dcbebd8c18374c344969824568d615982efd32670db43786ecbb396",
+      "after_blob": "e03855bc52cae63291ac88a02db28ed9cdfcc913",
+      "after_sha256": "021908461e8bca55744f0310e045eb651eeebd30141cd4f0e53e01d62b27d22a",
+      "bytes": 20394,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/ProgressionService.java",
+      "operation": "replace",
+      "before_blob": "5b36215452156a356d1fd92f920cd1d594ff1dae",
+      "before_sha256": "ca3b5c2f99a8e93afae9110ebfb5bfe7e03c79a827d5d1e20d52ebcd1a4c7c8a",
+      "after_blob": "0c938ff4ab49991de347042d307e851ee659bb2a",
+      "after_sha256": "aad1b5b308cc6cc603c6ccb705489f688dd1db6ef9cd06e30aadb03f88691a9d",
+      "bytes": 7088,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/SanctuaryNet.java",
+      "operation": "replace",
+      "before_blob": "936eaee46d59e0fd576f54242c4981dc2a7a2f1a",
+      "before_sha256": "87f56080f145d0aebb8c16c6796f37ba2d9571dd0395c9fcd5d6bbfd561ed868",
+      "after_blob": "861230b46d1148da4c666f8bcdb1f301b720769e",
+      "after_sha256": "73efd779be58aa1f89c124da096ec463323a364eab618283540d867c9f5452a5",
+      "bytes": 2904,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/ServerActions.java",
+      "operation": "replace",
+      "before_blob": "7b5d76d3921ba4da8bb631c72ad5bbea3ff10f83",
+      "before_sha256": "efddb182a4f2a7f1426c22ba5d816d76abd597b1af9e4e986c407409cd10be42",
+      "after_blob": "40490670c4f0f401d1bb7729ae80abeca5f84792",
+      "after_sha256": "b58038e1c4e55a8a676777baed631a5a54d517ee3fdf6277121b263fdad7e717",
+      "bytes": 4591,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/TestNet.java",
+      "operation": "replace",
+      "before_blob": "8050b4bac80ff143339c0bb2ad9ffae4ea604c4c",
+      "before_sha256": "8eaff2d3b52ef7dda6a2744e35bcd75ac63c286d854eae6e48e49017ec662b3f",
+      "after_blob": "0bdf0d77134a32efb6b61a681c330fb0de633ae3",
+      "after_sha256": "240c67aef4241251ca0e1e7591fde3dea2194dafa76cf917cc146e31299ef1e6",
+      "bytes": 2597,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/TrialNet.java",
+      "operation": "replace",
+      "before_blob": "fcd8461d71b19224de4c3a0e70f15fce1e2a6b09",
+      "before_sha256": "84c288e746b53322c5b3adea6289f38233845f43855052750658f0e87de6e430",
+      "after_blob": "8bd8f9d97cdb28264be0afe2793829caa768cfd1",
+      "after_sha256": "b5ab7d2b3d5ae82439eafb3302550656433c8c4e28a84aedc13b6df2dc7bc98f",
+      "bytes": 3973,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/net/Workshop.java",
+      "operation": "replace",
+      "before_blob": "28cfc6c50058474eca47e3faaa9146078022dacb",
+      "before_sha256": "8c1c8f6d78193ea55097dd2f34f5d3d295b71d6421253dd304615132e6b33885",
+      "after_blob": "0906d50ec0526cbeedf66fa3f983022ee057ca4d",
+      "after_sha256": "34e0ca192179f841f1cacd5f71703371da09ac41b262e74f34b0fe458f60416d",
+      "bytes": 6752,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/player/ProfileStore.java",
+      "operation": "replace",
+      "before_blob": "cf4829f0fceca159b688798f57c7f18c21ad06ca",
+      "before_sha256": "698f6cb8bf76cccd4f000f5d44bc5dc11f0599cce9387ef1e698287c9ce2052f",
+      "after_blob": "6c2e14c0c4d15607e62a8892d1d27db14c901478",
+      "after_sha256": "8377407bdbc042eeb6bb518e5f2378c64a88468c2431b22a9637100de8c149f9",
+      "bytes": 3214,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/qa/TestService.java",
+      "operation": "replace",
+      "before_blob": "3379006c3bf4e3a97ca8b31bfec5a7a7ccd7d80a",
+      "before_sha256": "d046b7e699c0e463ce4c59bda95ce1d0273fe2e56e46ce6b917c471f2d58545e",
+      "after_blob": "c1fd021b5f7bc2e5ba71957c41e4909343ef16ef",
+      "after_sha256": "b15c2740f12b4af3b93102dc217a3ef88aa4afc7c028ca8cabd4bf057a9bbe32",
+      "bytes": 16386,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/registry/ServiceBlock.java",
+      "operation": "replace",
+      "before_blob": "7eb6cd15daf0583cf2a7361370f35228885ff8bd",
+      "before_sha256": "63f68b5236feb7e3b06f450a6546b8345a868a8f5a021fa8c58f85f87e16ec90",
+      "after_blob": "b0c4ed5d5fc08d239fd56920e9873e2c80e92189",
+      "after_sha256": "4ba14f4853843a71af641e233a15f345825cba2b30e93f9272b65141f9b04809",
+      "bytes": 2363,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/sanctuary/SanctuaryService.java",
+      "operation": "replace",
+      "before_blob": "469a7b5892640417787d23f92e80afb3f9814d84",
+      "before_sha256": "b8d3956b69a41556b642ae017f73c620ddae30c83aa7f99fb56803c9a065431c",
+      "after_blob": "897c3a746e7d11d5ba22d40a324750d72fcf137e",
+      "after_sha256": "2584b4d5b22d710f4b70b238960c295e9df0c8855454a3aa09998ae7b7328c2e",
+      "bytes": 14962,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/sanctuary/SanctuaryWorld.java",
+      "operation": "replace",
+      "before_blob": "594fd8955ed6aa6a767d158fcef2a76b1eedc274",
+      "before_sha256": "1e899c34e348923fa6f25cb1dbd93cf8b20f6e826c04e72ab7755c5dd341c11e",
+      "after_blob": "56bb8078ac92be5fe9ea9407b02c786a0f53a515",
+      "after_sha256": "2f5fe9c98b481f2960d36159507dcb524f4ee9dab6d3c4099d1523fa003e4bfa",
+      "bytes": 26596,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/trial/TrialService.java",
+      "operation": "replace",
+      "before_blob": "673a5d6e7417705b05efc90f4b26c0e765347587",
+      "before_sha256": "45024e7fd8f83ca9ae05f2c304736ff04d0523ec3c67a14cbafb26231e688d48",
+      "after_blob": "bf8ed80f63931f200b6d31d6bfd054ca52dc0eb4",
+      "after_sha256": "2f6015682a7b815a19bf0386fe091b353d0eddf3c6d0fd38585d912f3b0bb983",
+      "bytes": 25695,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/java/br/com/mineflux/trial/world/TrialWorld.java",
+      "operation": "replace",
+      "before_blob": "5b426dbf59e394d7d86b24b31a3efdf24d515131",
+      "before_sha256": "2d41fc6134d2b29cc13cdff8b56beed122bcf506af0d9965223fede65cecc71c",
+      "after_blob": "40abeb582524bb261496a581efb06ee95164c6ed",
+      "after_sha256": "09eb7d24bb3da3a9e9372a28260548fb9ac8c273e5fe0e76a467c496a9203cec",
+      "bytes": 19135,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/resources/META-INF/neoforge.mods.toml",
+      "operation": "replace",
+      "before_blob": "9791aba06d89ee1a07a958e3f4fb555864c02cc1",
+      "before_sha256": "a0ae9e14edc453ef697c4a86436e8bffd9c95995870da3ac23912c12bd62884a",
+      "after_blob": "c95e2a75c64cb1bf0d1731b7de9b928b90c9e49e",
+      "after_sha256": "e3daf2ecc2907c3e3fcf10b75acca0f6c44b65b96bb9894c6c1273eb5c269726",
+      "bytes": 577,
+      "mode": "preserve existing"
+    },
+    {
+      "path": "src/main/resources/mineflux.maintenance.mixins.json",
+      "operation": "add",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "6ecb9cbc7fcb3e1d91d93ef283aa99319f7c73ab",
+      "after_sha256": "594729ce4485d315f0a64a4da9d03f94074b33f2b272d310f269c5235fef95ff",
+      "bytes": 206,
+      "mode": "100644"
+    }
+  ]
+}
