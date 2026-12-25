@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+version = '1.0'
+group = 'br.com.mineflux.migration0551'
+base { archivesName = 'mineflux-direct0551-fixture' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge { version = '21.1.244' }
+def oldJar = providers.environmentVariable('MINEFLUX_DIRECT0551_COMPILE_JAR')
+if (!oldJar.isPresent() || !file(oldJar.get()).isFile()) throw new GradleException('Exact official 0.55.0 JAR required for fixture compilation')
+dependencies { compileOnly files(oldJar.get()) }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

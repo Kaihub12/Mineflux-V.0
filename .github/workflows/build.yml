@@ -36,6 +36,11 @@ jobs:
       - name: Validar 48 modelos do Santuário
         run: python3 tools/validate_sanctuary_models.py
       - run: bash tools/test.sh
+      - name: Validar catálogo TESTES, ângulos, painel e correlação de pedidos
+        timeout-minutes: 18
+        run: bash tools/test_qa_prints_geometry.sh
+      - name: Validar gate de publicação e integridade /mf (testes unitários)
+        run: python3 -B tools/test_release_0551_gate.py
       - name: Auditar articulação histórica do Estalo e geometria do projetor
         timeout-minutes: 25
         run: |
@@ -104,6 +109,18 @@ jobs:
       - name: Validar JAR final
         id: release
         run: python3 tools/validate_release.py
+      - name: Testar TESTES real, cancelamento correlacionado, posição e isolamento
+        timeout-minutes: 25
+        run: bash tools/test_qa_prints_server.sh
+      - name: Testar paridade dos oito comandos /mf, autorização e confirmação
+        timeout-minutes: 20
+        run: bash tools/test_mf_admin_server.sh
+      - name: Reabrir diretamente a 0.55.0 oficial na 0.55.1
+        if: steps.release.outputs.version == '0.55.1'
+        timeout-minutes: 115
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/test_mf_v055_upgrade.sh .
       - name: Testar as seis técnicas em servidor NeoForge descartável
         timeout-minutes: 18
         run: bash tools/test_gem_mastery_server.sh
@@ -155,6 +172,13 @@ jobs:
       - name: Testar reparo do NPC antigo em servidor dedicado
         timeout-minutes: 15
         run: bash tools/test_progression_npc_server.sh
+      - name: Confirmar SHA do JAR exercitado na migração direta
+        if: steps.release.outputs.version == '0.55.1'
+        run: |
+          shopt -s nullglob
+          evidence=(build/direct0551-*/ci-candidate.sha256)
+          test "${#evidence[@]}" = 1
+          sha256sum -c "${evidence[0]}"
       - uses: actions/upload-artifact@v4
         with:
           name: mineflux-${{ steps.release.outputs.version }}-${{ github.sha }}
@@ -165,6 +189,21 @@ jobs:
         with:
           name: migration-smoke-logs
           path: |
+            build/qa-prints-*/server.log
+            build/mf-admin-*/server.log
+            build/qa-prints-*/project/qa-print-world/PASSED
+            build/qa-prints-*/project/qa-print-world/crash-reports/*.txt
+            build/mf-admin-*/project/mf-admin-world/PASSED
+            build/mf-admin-*/project/mf-admin-world/crash-reports/*.txt
+            build/direct0551-*/*.log
+            build/direct0551-*/direct0551-server/PASSED-*
+            build/direct0551-*/direct0551-server/disposable.guard
+            build/direct0551-*/direct0551-server/crash-reports/*.txt
+            build/direct0551-*/logs-*/*.log
+            build/direct0551-*/prior-release.json
+            build/direct0551-*/prior-tag.json
+            build/direct0551-*/ci-candidate.sha256
+            build/direct0551-*/verified-migration.txt
             build/ascension-lease-*/server.log
             build/ascension-lease-*/project/ascension-lease-world/logs/*.log
             build/ascension-lease-*/project/ascension-lease-world/crash-reports/*.txt

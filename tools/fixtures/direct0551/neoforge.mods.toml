@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="mineflux_directqa"
+version="1.0"
+displayName="MineFlux direct migration witness (CI only)"
+description="Disposable server QA fixture; never distributed."
+[[dependencies.mineflux_directqa]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="SERVER"
+[[dependencies.mineflux_directqa]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.244,21.1.245)"
+ordering="NONE"
+side="SERVER"
+[[dependencies.mineflux_directqa]]
+modId="mineflux"
+type="required"
+versionRange="[0.55.0,0.55.2)"
+ordering="AFTER"
+side="SERVER"

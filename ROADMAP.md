@@ -1,5 +1,7 @@
 ## Próximas frentes independentes
 
+O painel 0.55.1 segue como candidato separado, com catálogo e GUI entregues na branch de avaliação; a nova geometria não faz parte desta versão.
+
 - **0.55.1 — painel /mf completo + TESTES:** todas as operações dos comandos existentes com permissões preservadas, 80 cenários (31 teletransportes seguros, 49 orientações manuais); protocolo 42, CI cumulativa e migração direta da 0.55.0 ainda necessários antes do lançamento.
 - **Reconstrução do mapa:** novo Nexus e minas com paleta Minecraft vanilla, circulação clara e identidade própria. Protótipos separados e validação de saves legados, sem ativação até os gates de integridade e aprovação visual; Git histórico preservado, sem destruir mundos antigos.
 

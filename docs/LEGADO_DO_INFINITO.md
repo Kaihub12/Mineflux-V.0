@@ -1,3 +1,9 @@
+## Pós-Legado — painel /mf 0.55.1 (candidata)
+
+**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+
+Frente independente do novo mapa. [Registro de QA e contratos](QA_MF_0551.md). Preserva todos os checkpoints e critérios de migração históricos; usa JAR oficial 0.55.0 para prova direta. Não declarar release antes da CI da candidata e da main e verificação do JAR público.
+
 ## Execução 0.55 — integrada e publicada em 25/12/2026
 
 **Compatibilidade cumulativa adicional:** auditoria mostrou que a fonte do snapshot v39 é a própria 0.48.1 mais README; a nova prova executa servidor histórico e candidato no mesmo mundo descartável. Oráculos históricos revisados por RH também na 0.54 interna evitam falsa aprovação quando a candidata reinterpreta valores. [Salto estável](QA_STABLE_0481_055.md) · [Migração interna](QA_DIRECT_054_055.md).

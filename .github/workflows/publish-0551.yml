@@ -1,0 +1,149 @@
+name: Publish MineFlux 0.55.1
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mineflux-release-0551
+  cancel-in-progress: false
+jobs:
+  release:
+    if: >-
+      github.repository == 'Kaihub12/Mineflux-V.0' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check exact version
+        id: gate
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          if grep -qx 'mod_version=0.55.1' gradle.properties; then
+            test "$(grep -c '^mod_version=' gradle.properties)" = 1
+            grep -qx 'neo_version=21.1.244' gradle.properties
+            grep -Fq 'event.registrar("42")' src/main/java/br/com/mineflux/net/Network.java
+            echo candidate=true >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify and publish immutable 0.55.1
+        if: steps.gate.outputs.candidate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$repo" = Kaihub12/Mineflux-V.0
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$RUN_ID" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ ]]
+          python3 -B tools/test_release_0551_gate.py
+          work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+          gate="$PWD/tools/release_0551_gate.py"
+          jar="$work/mineflux-0.55.1.jar"
+          tag=v0.55.1; previous=v0.55.0
+          api() { gh api "repos/$repo/$1"; }
+          # Exact successful push/attempt; not a similarly named PR run.
+          api "actions/runs/$RUN_ID/attempts/$ATTEMPT" > "$work/run.json"
+          api "actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" > "$work/jobs.json"
+          api "actions/runs/$RUN_ID/artifacts?per_page=100" > "$work/artifacts.json"
+          python3 "$gate" select "$work/run.json" "$work/jobs.json" "$work/artifacts.json" "$HEAD_SHA" "$RUN_ID" "$ATTEMPT" > "$work/artifact.json"
+          artifact_id=$(jq -er .id "$work/artifact.json")
+          # The API ZIP itself is digest-checked before reading its single JAR.
+          api "actions/artifacts/$artifact_id/zip" > "$work/artifact.zip"
+          JAR_HASH=$(python3 "$gate" extract "$work/artifact.zip" "$work/artifact.json" "$jar" "$HEAD_SHA" "$PWD")
+          (cd "$work" && sha256sum mineflux-0.55.1.jar > mineflux-0.55.1.jar.sha256)
+          # Documentation is separate. Require exact successful push.
+          api "actions/workflows/docs.yml/runs?head_sha=$HEAD_SHA&event=push&branch=main&per_page=100" > "$work/docs.json"
+          jq -e --arg sha "$HEAD_SHA" --arg repo "$repo" '
+            [.workflow_runs[]|select(.head_sha==$sha and .event=="push" and .head_branch=="main"
+              and .head_repository.full_name==$repo and .status=="completed" and .conclusion=="success")] | length>0
+          ' "$work/docs.json" > /dev/null
+          remote_tag_commit() {
+            local name=$1 ref type sha
+            ref=$(api "git/ref/tags/$name")
+            type=$(jq -er .object.type <<<"$ref"); sha=$(jq -er .object.sha <<<"$ref")
+            for i in {1..8}; do
+              [[ "$type" == tag ]] || break
+              ref=$(api "git/tags/$sha")
+              type=$(jq -er .object.type <<<"$ref"); sha=$(jq -er .object.sha <<<"$ref")
+            done
+            [[ "$type" == commit && "$sha" =~ ^[0-9a-f]{40}$ ]]
+            echo "$sha"
+          }
+          verify_tag() { test "$(remote_tag_commit "$1")" = "$2"; }
+          verify_local_tag() { test "$(git rev-parse "refs/tags/$1^{commit}")" = "$2"; }
+          # Record this pin ONLY after 0.55.0 normal release verification.
+          # Never pin PR83 or the internal 0.54 checkpoint as a surrogate.
+          old=$(cat tools/qa_055_release_sha)
+          [[ "$old" =~ ^[0-9a-f]{40}$ && "$old" != "$HEAD_SHA" ]]
+          verify_tag "$previous" "$old"
+          verify_local_tag "$previous" "$old"
+          git merge-base --is-ancestor "$old" "$HEAD_SHA"
+          api "releases/tags/$previous" > "$work/prior.json"
+          mkdir "$work/prior"
+          gh release download "$previous" --repo "$repo" --pattern mineflux-0.55.0.jar --pattern mineflux-0.55.0.jar.sha256 --dir "$work/prior"
+          test "$old" = 2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29
+          test "$(stat -c %s "$work/prior/mineflux-0.55.0.jar")" = 10338080
+          printf '%s  %s\n' 1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010 "$work/prior/mineflux-0.55.0.jar" 703303cadef819cd9ad7c9f04443313c6cedd005283d063ee88cc60d24b55290 "$work/prior/mineflux-0.55.0.jar.sha256" | sha256sum -c -
+          test "$(python3 "$gate" release "$work/prior.json" 0.55.0 "$old" "$work/prior")" = 1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010
+          # Read-only idempotence. Differences or an incomplete draft fail;
+          # never edit a release, retag, replace an asset or use --clobber.
+          verify_target() {
+            verify_tag "$tag" "$HEAD_SHA"
+            api "releases/tags/$tag" > "$work/release.json"
+            local dst
+            dst=$(mktemp -d "$work/published-XXXXXX")
+            gh release download "$tag" --repo "$repo" --pattern mineflux-0.55.1.jar --pattern mineflux-0.55.1.jar.sha256 --dir "$dst"
+            python3 "$gate" release "$work/release.json" 0.55.1 "$HEAD_SHA" "$dst"
+            cmp "$jar" "$dst/mineflux-0.55.1.jar"
+            cmp "$jar.sha256" "$dst/mineflux-0.55.1.jar.sha256"
+          }
+          if api "releases/tags/$tag" > "$work/existing.json" 2> "$work/release.err"; then
+            verify_target
+            echo "Release normal exata já existe; nenhuma alteração."
+            exit 0
+          fi
+          grep -Fq 'HTTP 404' "$work/release.err"
+          new_release_guard() {
+            # Never promote an older run or supersede a newer/latest normal release.
+            test "$(api git/ref/heads/main | jq -er .object.sha)" = "$HEAD_SHA"
+            api releases/latest > "$work/latest.json"
+            jq -e '.tag_name=="v0.55.0" and .draft==false and .prerelease==false' "$work/latest.json" >/dev/null
+            verify_tag "$previous" "$old"
+          }
+          new_release_guard
+          # Create-only tag. Re-run may reuse exact existing tag, never a wrong one.
+          if api "git/ref/tags/$tag" > "$work/tag.json" 2> "$work/tag.err"; then
+            verify_tag "$tag" "$HEAD_SHA"
+          else
+            grep -Fq 'HTTP 404' "$work/tag.err"
+            gh api --method POST "repos/$repo/git/refs" -f "ref=refs/tags/$tag" -f "sha=$HEAD_SHA" > "$work/tag-created.json"
+            verify_tag "$tag" "$HEAD_SHA"
+          fi
+          new_release_guard
+          if api "releases/tags/$tag" >/dev/null 2> "$work/racing.err"; then
+            verify_target
+            exit 0
+          fi
+          grep -Fq 'HTTP 404' "$work/racing.err"
+          gh release create "$tag" "$jar" "$jar.sha256" --repo "$repo" --verify-tag --latest \
+            --title "MineFlux 0.55.1 - Painel /mf e TESTES" \
+            --notes "Painel /mf com oito operações administrativas, ferramentas e aba TESTES com vistas de QA; validação de permissões, confirmação e pedidos correlacionados. Commit: $HEAD_SHA. Protocolo 42: cliente e servidor precisam usar a mesma versão. Migrações e NeoForge dedicado validados na CI; aceite gráfico, dois jogadores humanos e reinício no launcher Windows permanecem pendentes. Faça uma cópia de seu mundo antes de atualizar."
+          verify_target
+          test "$(api releases/latest | jq -er .tag_name)" = "$tag"
+          echo "Release normal verificada: $tag $HEAD_SHA $JAR_HASH"

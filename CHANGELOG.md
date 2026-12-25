@@ -1,3 +1,11 @@
+## Candidata — 0.55.1: Painel /mf e TESTES
+
+**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+
+- UI e backend das operações existentes, com confirmação de alvo/argumentos e nonce autoritativo; uma resposta indeterminada exige STATUS antes de nova mutação.
+- Roteiro de 80 pontos com objetivo, ângulo e validação de sessão, piso, colisões e permissão; não abre mundos nem concede progresso.
+- Códigos de vistoria, tradução PT-BR/EN-US e compatibilidade de protocolos explícita; preserva conteúdo e saves da 0.55.0. CI cumulativa e validação do JAR pendentes nesta candidata.
+
 ## Publicada — 0.55.0: O Estalo + Ascensão Suprema
 
 - Pactos e defesas adaptativas, provas independentes, poses e sinais privados.

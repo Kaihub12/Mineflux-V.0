@@ -47,6 +47,8 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Atualizações
 
+**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+
 **0.55.0 — O Estalo + Ascensão Suprema:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0); gesto articulado, efeitos confirmados pelo servidor, três pactos e defesas adaptativas, Titã e Manopla no altar. Projeção pessoal opcional apenas com pacote local do jogador, sem mídia no JAR. [Contrato e validação](docs/ASCENSAO_055_INTEGRACAO.md). A 0.54 permanece checkpoint interno validado, sem download separado. O painel `/mf` completo + TESTES segue em desenvolvimento independente; o novo mapa segue isolado, sem alteração de saves.
 
 **0.53.0 — Prova Infinita:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0); Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato e resultados](docs/PROVA_INFINITA_053.md).

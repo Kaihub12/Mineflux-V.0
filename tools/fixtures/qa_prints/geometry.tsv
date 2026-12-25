@@ -1,0 +1,69 @@
+id	layout	feetX block	feetY	feetZ block	floor	targetX	targetY	targetZ	obstructing cells before target-2m
+nexus_arrival	v40	0	65	33	minecraft:amethyst_block	0.5	78	0.5	0
+nexus_arrival	v41	0	65	33	minecraft:amethyst_block	0.5	78	0.5	0
+nexus_panorama	v40	21	97	-112	minecraft:andesite	0.5	89	0.5	0
+nexus_panorama	v41	21	97	-112	minecraft:andesite	0.5	89	0.5	0
+nexus_tree	v40	26	65	-6	minecraft:stripped_dark_oak_wood[axis=z]	32.5	80	-15.5	0
+nexus_tree	v41	26	65	-6	minecraft:stripped_dark_oak_wood[axis=z]	32.5	80	-15.5	0
+nexus_tree_orbit	v40	26	65	-8	minecraft:stripped_dark_oak_wood[axis=z]	32.5	75.5	-15.5	0
+nexus_tree_orbit	v41	26	65	-8	minecraft:stripped_dark_oak_wood[axis=z]	32.5	75.5	-15.5	0
+nexus_market	v40	43	65	44	mineflux:flux_steel_tiles	43.5	72	35.5	0
+nexus_market	v41	43	65	44	mineflux:flux_steel_tiles	43.5	72	35.5	0
+nexus_market_services	v40	39	65	38	minecraft:polished_basalt	28.5	66.5	40.5	0
+nexus_market_services	v41	39	65	38	minecraft:polished_basalt	28.5	66.5	40.5	0
+nexus_archive	v40	-22	66	8	minecraft:polished_andesite	-31	69	8.5	0
+nexus_archive	v41	-22	66	8	minecraft:polished_andesite	-31	69	8.5	0
+nexus_card_gallery	v40	-37	66	8	minecraft:polished_andesite	-42.5	69	21.5	0
+nexus_card_gallery	v41	-37	66	8	minecraft:polished_andesite	-42.5	69	21.5	0
+nexus_workshop	v40	-74	66	0	mineflux:flux_reinforced_frame	-90	76	6	0
+nexus_workshop	v41	-74	66	0	mineflux:flux_reinforced_frame	-90	76	6	0
+nexus_aurora_tools	v40	-98	66	0	mineflux:flux_reinforced_frame	-104.5	67	0.5	0
+nexus_aurora_tools	v41	-98	66	0	mineflux:flux_reinforced_frame	-104.5	67	0.5	0
+nexus_portals	v40	82	65	0	mineflux:flux_steel_tiles	82.5	70	-13	0
+nexus_portals	v41	82	65	0	mineflux:flux_steel_tiles	82.5	70	-13	0
+nexus_evolution	v40	65	65	-61	mineflux:flux_steel_tiles	68.5	66.5	-63.5	0
+nexus_evolution	v41	65	65	-61	mineflux:flux_steel_tiles	68.5	66.5	-63.5	0
+portal_iron	v40	70	65	-4	mineflux:flux_steel_tiles	70.5	69	-12.5	0
+portal_iron	v41	70	65	-4	mineflux:flux_steel_tiles	70.5	69	-12.5	0
+mine_iron_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_iron_gallery	mine-local	-10	59	5	minecraft:polished_andesite	-10.5	60	-4.5	0
+portal_crystal	v40	82	65	-4	mineflux:flux_steel_tiles	82.5	69	-12.5	0
+portal_crystal	v41	82	65	-4	mineflux:flux_steel_tiles	82.5	69	-12.5	0
+mine_crystal_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_crystal_gallery	mine-local	10	57	2	minecraft:smooth_basalt	10.5	58	-10.5	0
+portal_magma	v40	94	65	-4	mineflux:flux_steel_tiles	94.5	69	-12.5	0
+portal_magma	v41	94	65	-4	mineflux:flux_steel_tiles	94.5	69	-12.5	0
+mine_magma_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_magma_gallery	mine-local	-12	59	4	minecraft:polished_blackstone_bricks	-12.5	60	-5.5	0
+portal_glacial	v40	106	65	-4	mineflux:flux_steel_tiles	106.5	69	-12.5	0
+portal_glacial	v41	106	65	-4	mineflux:flux_steel_tiles	106.5	69	-12.5	0
+mine_glacial_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_glacial_gallery	mine-local	-4	60	-9	minecraft:smooth_quartz	5.5	61	-10.5	0
+portal_radioactive	v40	70	65	4	mineflux:flux_steel_tiles	70.5	69	13.5	0
+portal_radioactive	v41	70	65	4	mineflux:flux_steel_tiles	70.5	69	13.5	0
+mine_radioactive_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_radioactive_gallery	mine-local	12	58	4	minecraft:smooth_stone	12.5	59	-5.5	0
+portal_abyssal	v40	82	65	4	mineflux:flux_steel_tiles	82.5	69	13.5	0
+portal_abyssal	v41	82	65	4	mineflux:flux_steel_tiles	82.5	69	13.5	0
+mine_abyssal_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_abyssal_gallery	mine-local	-10	55	9	minecraft:deepslate_tiles	-10.5	56	0.5	0
+portal_cosmic	v40	94	65	4	mineflux:flux_steel_tiles	94.5	69	13.5	0
+portal_cosmic	v41	94	65	4	mineflux:flux_steel_tiles	94.5	69	13.5	0
+mine_cosmic_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_cosmic_gallery	mine-local	8	56	-10	minecraft:smooth_basalt	0.5	57	-10.5	0
+portal_flux	v40	106	65	4	mineflux:flux_steel_tiles	106.5	69	13.5	0
+portal_flux	v41	106	65	4	mineflux:flux_steel_tiles	106.5	69	13.5	0
+mine_flux_deck	mine-local	0	65	10	mineflux:steel_floor	0.5	70	0.5	0
+mine_flux_gallery	mine-local	10	57	5	minecraft:waxed_cut_copper	10.5	58	-5.5	0
+sanctuary_arrival	sanctuary runtime	0	65	49	stone_bricks	0.5	67.5	0.5	0
+sanctuary_altar	sanctuary runtime	0	65	6	polished_andesite	0.5	67.5	0.5	0
+sanctuary_arena	sanctuary runtime	0	65	-44	stone_bricks	0.5	67.5	-53.5	0
+sanctuary_power	sanctuary runtime	-25	65	-13	stone_bricks	-35.5	66.6	-12.5	0
+sanctuary_space	sanctuary runtime	25	65	-15	stone_bricks	36.5	66.6	-14.5	0
+sanctuary_reality	sanctuary runtime	22	65	11	stone_bricks	33.5	66.6	11.5	0
+sanctuary_soul	sanctuary runtime	-22	65	13	stone_bricks	-32.5	66.6	13.5	0
+sanctuary_time	sanctuary runtime	-15	65	29	stone_bricks	-14.5	66.6	40.5	0
+sanctuary_mind	sanctuary runtime	16	65	29	stone_bricks	16.5	66.6	40.5	0
+trial_entry	trial	15	65	4	waxed_oxidized_cut_copper	15.5	65.5	7.5	0
+trial_network	trial	15	65	23	pearlescent_froglight	15.5	66.5	31.5	0
+trial_escape	trial	15	65	41	pearlescent_froglight	15.5	66.5	49.5	0

@@ -83,6 +83,7 @@ public class MenuScreen extends Screen {
             items.add(item("round","round.mineflux.title",()->action(ServerActions.SHOW_ROUND)));
         items.add(item("performance","performance.mineflux.menu",()->openGuideChild("performance",new PerformanceScreen(this))));
         items.add(item("notes","guide.mineflux.patch_notes",()->openGuideChild("notes",new GuideScreen(this,false))));
+        items.add(item("tests","qa.mineflux.ui.tab",()->openGuideChild("tests",new TestsScreen(this))));
 
         int slots=guideLayout.slots();
         for(int i=0;i<items.size();i++)if(items.get(i).id().equals(guideFocus))guidePage=i/slots;

@@ -1,3 +1,9 @@
+## Aceite da candidata 0.55.1
+
+**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+
+Aguardar execução real dos gates cumulativos, incluindo a migração direta 0.55.0, admin/TESTES, protocolo, assets/idiomas e JAR. Corrigir falhas P0/P1 e não publicar se algum gate obrigatório estiver ausente/reprovado. Não mudar o Nexus nesta release.
+
 ## Próximo gate: /mf 0.55.1
 
 Reconciliar candidato QA com a main oficial, preservar todas as funções e permissões, verificar correlação e nonce; validar os 80 cenários (31 TP/49 manuais), protocolo 42, migração direta 0.55.0, regressões históricas e JAR. Só publicar normal após CI cumulativa verde. Sem alteração de mapa. Em paralelo, continuar QA de reconstrução do Nexus/minas sem ativação; corrigir corrida de leitura de região e não sobrescrever saves.

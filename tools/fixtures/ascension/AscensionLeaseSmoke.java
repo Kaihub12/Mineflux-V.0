@@ -279,6 +279,7 @@ public final class AscensionLeaseSmoke {
                 require(InfinityService.sanctuaryUnlocks(owner)==63,"six legitimate stones seeded");
                 press(owner,"ascension","normal");
                 require(AscensionService.engaged(owner)&&!AscensionService.engaged(visitor)&&actors().isEmpty(),"real panel armed owner only");
+                require(GuardianService.qaArenaReserved(level),"QA transport guard sees real Ascension reservation before spawn");
                 // Verify same owner cannot enter the separate 0.53 trial concurrently even from a fresh panel.
                 press(owner,"infinite_trial","none");
                 require(!TrialService.engaged(owner)&&AscensionService.engaged(owner),"same owner cannot start overlapping trial");
@@ -303,11 +304,13 @@ public final class AscensionLeaseSmoke {
                 require(AscensionService.engaged(owner)&&actors().size()==1,"stale session and guest cannot close owner lease");
                 NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(owner));
                 require(!AscensionService.busy(level)&&actors().isEmpty(),"owner logout removes lease and guardian");
+                require(!GuardianService.qaArenaReserved(level),"QA transport guard releases only when actual lease closed");
                 require(beforeOwner.equals(owner.getPersistentData())&&beforeVisitor.equals(visitor.getPersistentData()),"no proof/resources changed on interruption");
                 require(expectedVisitor.equals(visitor.position()),"cleanup does not move visitor");
                 // Panel reentry tests actual availability, not a reflection of lease bookkeeping.
                 press(visitor,"ascension","accessible");
                 require(AscensionService.engaged(visitor)&&!AscensionService.engaged(owner),"peer can acquire freed arena");
+                require(GuardianService.qaArenaReserved(level),"QA transport guard follows new real participant");
                 AscensionService.cancel(visitor);
                 require(!AscensionService.busy(level)&&actors().isEmpty(),"final cleanup");
                 finish();
