@@ -6,7 +6,7 @@ Gates cumulativos aprovados e publicação conferida. Não mudar o Nexus nesta r
 
 ## Próximo gate: reconstrução do mapa, separada da release
 
-Validar Magma/Glacial no servidor dedicado, depois Radioativa/Abissal e Cósmica/Fluxo. Preservar Ferro/Cristal e staging já aprovado, manter saves legados intactos; não ativar até gates de integridade e aprovação visual. Medir desempenho real quando possível.
+Magma/Glacial aprovadas em QA dedicada (run 51812607586). Validar Radioativa/Abissal e Cósmica/Fluxo por overlays descartáveis independentes, preservar as quatro minas anteriores e os gates de staging/histórico. Em paralelo, definir integração segura de ativação e instrumentação real de desempenho; não ativar até gates de integridade, aprovação visual e validação das oito minas. Preservar saves legados. A revisão visual do pavilhão está em avaliação, não aprovada.
 
 ## Gate 0.55.0 — Estalo + Ascensão Suprema (concluído e publicado)
 

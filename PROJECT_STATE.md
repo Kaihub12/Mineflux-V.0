@@ -6,7 +6,7 @@ Nina: backend; Íris: catálogo; Sol: fixtures; Atlas: GUI e integração; Vega:
 
 ## 25/12 — estado das frentes pós-0.55
 
-Painel /mf 0.55.1 publicado e conferido. Nexus 42 e pilotos Ferro/Cristal seguem em QA isolada, staging e histórico v40/v41 aprovados; Magma/Glacial ainda em validação da fixture, sem ativação. Nenhum save pessoal alterado.
+Painel /mf 0.55.1 publicado e conferido. Nexus 42 segue em QA isolada com staging e histórico v40/v41 aprovados, sem ativação. Em 25/12/2026, [QA isolada 51812607586](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51812607586), commit `bade9a55c2094cd6e631218a58c297f440b3e143`, passou nos cinco jobs, incluindo Ferro/Cristal, Magma/Glacial, staging e histórico. A fixture Magma/Glacial conferiu 770.341 assertivas no servidor dedicado, 3.444 células do minério por mina, máscaras cheia/parcial/vazia, rotas e colisões nativas, isolamento e reabertura. Artefato de logs 17859301624, SHA-256 `e2820d72f21c0cfd115c085550bebf04ca55deca863a9db2045bdf5689522c2c`, conferido. Quatro minas restantes em preparação de fixtures reais independentes; revisão visual do Nexus e integração de ativação/persistência ainda pendentes. Nenhum save pessoal alterado; não houve teste gráfico, FPS, launcher nem multiplayer humano.
 
 ## 0.55.0 — Estalo + Ascensão Suprema (release normal publicada)
 
