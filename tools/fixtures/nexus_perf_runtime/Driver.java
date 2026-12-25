@@ -50,6 +50,7 @@ public final class Driver {
  public static void chunkOut(ChunkEvent.Unload e){quiet("chunk unload");}
  public static void quiet(String why){if(monitoring){violation.compareAndSet(null,why);throw new IllegalStateException("NEXUS PERF quiet guard: "+why);}}
  private static final TicketWitness endWitness=new TicketWitness(Driver::quiet);
+ private static final EndSchedule settling=new EndSchedule(why->violation.compareAndSet(null,why));
  private static int absentEndCalls,warmEndCalls;
  private static boolean clear(ChunkInventory.TicketMap stores,TickingTracker sim,long pos){
   // No computeIfAbsent/getTickets: the observer must not create native buckets, even empty ones.
@@ -60,12 +61,15 @@ public final class Driver {
   if(!monitoring){source.removeRegionTicket(type,pos,radius,key);return;}
   if(!server.isSameThread() || server.getLevel(Level.END)==null || source!=server.getLevel(Level.END).getChunkSource()
       || type!=(Object)TicketType.DRAGON || pos.x!=0 || pos.z!=0 || radius!=9 || key!=Unit.INSTANCE)quiet("foreign End ticket request");
+  // The original no-op is admitted exclusively in monitored settling, never warmup/measurement.
+  if(!mode.equals("settle"))quiet("native End release outside settling");
+  int tick=server.getTickCount();settling.beforeCall(tick);
   DistanceManager dm=source.chunkMap.getDistanceManager();var stores=(ChunkInventory.TicketMap)dm;
   TickingTracker sim=stores.perfQA$simulation();long at=pos.toLong();
   endWitness.open(true,clear(stores,sim,at),dm,sim);
   try{
    source.removeRegionTicket(type,pos,radius,key); // exactly once, identical receiver and arguments
-   endWitness.close(clear(stores,sim,at));absentEndCalls++;
+   endWitness.close(clear(stores,sim,at));settling.record(tick);absentEndCalls++;
   }catch(RuntimeException|Error ex){violation.compareAndSet(null,"native End ticket transaction failed");throw ex;}
   finally{endWitness.discard();}
  }
@@ -143,11 +147,14 @@ public final class Driver {
    int state=sample(selected,k);require(state==expected[k],"baseline cell changed");good++;sum=advance(sum,k,state);}}
  private static void reset(){idx=good=attempt=absentEndCalls=0;sum=FNV;}
  private static void checkWork(int ticks){int target=phase.equals("probe")?K*ticks:0;
+  require(absentEndCalls==0,"native End call in warm/measure");
   require(attempt==target&&good==target&&sum==(phase.equals("probe")?expectedSum:FNV),"probe accounting/checksum drift");}
  private static void arm(MinecraftServer s)throws Exception{
   verify(s);reset();expectedSum=phase.equals("probe")?reference(N):FNV;
   rec=new Recording();rec.enable(Timed.class).withoutStackTrace().withThreshold(Duration.ZERO);rec.setToDisk(true);rec.start();
-  wid=env(phase.toUpperCase(Locale.ROOT));nextAbs=s.getTickCount();var t=Thread.currentThread();var info=new JsonObject();
+  wid=env(phase.toUpperCase(Locale.ROOT));nextAbs=s.getTickCount();
+  require(nextAbs==EndSchedule.END+W+(phase.equals("probe")?N+W:0),"wrong fixed window start");
+  var t=Thread.currentThread();var info=new JsonObject();
   info.addProperty("firstAbsoluteTick",nextAbs);info.addProperty("javaThreadId",t.threadId());info.addProperty("osThreadId",Long.parseLong(Path.of("/proc/thread-self").toRealPath().getFileName().toString()));
   info.addProperty("javaThreadName",t.getName());info.addProperty("heapMaxBytes",Runtime.getRuntime().maxMemory());info.addProperty("seed",Long.toString(s.overworld().getSeed()));
   info.addProperty("planSha256",plan);info.addProperty("residentLayoutSha256",baseline);info.addProperty("pid",ProcessHandle.current().pid());var runtime=new JsonObject();runtime.addProperty("version",Runtime.version().toString());runtime.addProperty("vendor",System.getProperty("java.vendor"));runtime.addProperty("javaHome",System.getProperty("java.home"));runtime.addProperty("viewDistance",s.getPlayerList().getViewDistance());runtime.addProperty("simulationDistance",s.getPlayerList().getSimulationDistance());runtime.addProperty("processors",Runtime.getRuntime().availableProcessors());runtime.addProperty("heap",Runtime.getRuntime().maxMemory());runtime.add("arguments",new Gson().toJsonTree(java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments()));info.add("runtime",runtime);info.addProperty("clockToleranceNs",clockTolerance);
@@ -163,11 +170,26 @@ public final class Driver {
   require(s.isSameThread()&&s.getPlayerList().getPlayerCount()==0&&!Nexus42StagingRuntime.qaBusy(s),"unexpected player, job or thread");
   if(mode.equals("prep")){
    require(++prepTicks<=1800,"residency never stabilized");
+   require(s.getTickCount()<=EndSchedule.ALIGN,"resident preparation missed settling alignment");
    if(!ready()){prepStable=0;return;}if(++prepStable<100)return;
    baseline=digestInventory(s);for(int i=0;i<K;i++)expected[i]=sample(selected,i);
    if(Arrays.stream(expected).distinct().count()<2)throw new IllegalStateException("degenerate probe all same state");
    fresh(dir.resolve("state-ids.json"),new Gson().toJson(expected));
-   preparing=false;monitoring=true;mode="warm";reset();return;
+   settling.begin(s.getTickCount());
+   preparing=false;monitoring=true;mode="settle";reset();return;
+  }
+  if(mode.equals("settle")){
+   settling.finishTick(s.getTickCount());
+   if(!settling.done())return;
+   verify(s);require(ready(),"lost residency in settling");
+   for(int i=0;i<K;i++)require(sample(selected,i)==expected[i],"settled state changed");
+   require(absentEndCalls==settling.releases.size(),"native End witness count drift");
+   var receipt=new JsonObject();receipt.addProperty("schema","mineflux-end-settle/v1");receipt.addProperty("runId",run);
+   receipt.addProperty("guardStartTick",settling.start);receipt.addProperty("settleEndTick",s.getTickCount());
+   receipt.add("releaseTicks",new Gson().toJsonTree(settling.releases));receipt.add("quietTicks",new Gson().toJsonTree(settling.quiet));
+   receipt.addProperty("residentLayoutSha256",baseline);receipt.addProperty("journalSha256",baselineFile);
+   fresh(dir.resolve("settle.done"),receipt.toString());
+   mode="warm";reset();return;
   }
   workload(); // real block read inside server tick, before Timed.end()
   if(mode.equals("measure")){
@@ -214,4 +236,32 @@ final class TicketWitness {
   check(owner==Thread.currentThread()&&step==7&&clear,"missing native results or changed stores");
  }
  public void discard(){step=0;owner=null;distance=simulation=ticket=null;}
+}
+
+/** Pure schedule checker for actual native witnesses, NOT a simulation of the dragon.
+ * tickServer increments its counter before world ticks. For a playerless,
+ * unforced 1.21.1 End, ServerLevel.emptyTime++ < 300 includes tick 300.
+ * Divergence of readiness, tick counts or the native sequence refuses the run.
+ */
+final class EndSchedule {
+ static final int ALIGN=200,CUTOFF=300,END=400,MIN_READY=100;
+ final java.util.ArrayList<Integer> releases=new java.util.ArrayList<>(),quiet=new java.util.ArrayList<>();
+ int start=-1;private int next=-1;private boolean witnessed;
+ private final java.util.function.Consumer<String> reject;
+ EndSchedule(java.util.function.Consumer<String> reject){this.reject=reject;}
+ private void check(boolean ok,String why){if(!ok){reject.accept("End settling: "+why);throw new IllegalStateException("NEXUS PERF End settling: "+why);}}
+ void begin(int tick){
+  check(start==-1 && MIN_READY<=tick && tick<=ALIGN,"late/invalid preparation");start=tick;next=tick+1;
+ }
+ void beforeCall(int tick){
+  check(start!=-1 && tick==next && tick<=CUTOFF && !witnessed,"unexpected or repeated native release");
+ }
+ void record(int tick){beforeCall(tick);releases.add(tick);witnessed=true;}
+ void finishTick(int tick){
+  check(start!=-1 && tick==next && tick<=END,"missing/extra/out-of-order tick");
+  check(witnessed==(tick<=CUTOFF),"missing release or contaminated quiet tick");
+  if(tick>CUTOFF)quiet.add(tick);
+  witnessed=false;next++;
+ }
+ boolean done(){return next==END+1;}
 }

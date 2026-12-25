@@ -74,19 +74,37 @@ def checkwork(phase,receipt,ids):
  ck(receipt['attempts']==receipt['successes']==n and receipt['checksum']==format(v,'x') and receipt['ticks']==6000,'independent receipt rejected')
 def endcounts(receipt):
  vals=[receipt.get(k) for k in ('warmAbsentEndReleases','absentEndReleases')]
- ck(all(type(v) is int and 0<=v<=limit for v,limit in zip(vals,(1200,6000))),'invalid native End accounting')
+ ck(all(type(v) is int and v==0 for v in vals),'native End call in matched warm/measurement')
  return tuple(vals)
+def checksettle(receipt,run,layout,journal):
+ ck(set(receipt)=={'schema','runId','guardStartTick','settleEndTick','releaseTicks','quietTicks','residentLayoutSha256','journalSha256'},'invalid settling receipt keys')
+ ck(receipt['schema']=='mineflux-end-settle/v1' and receipt['runId']==run and receipt['residentLayoutSha256']==layout and receipt['journalSha256']==journal,'settling identity drift')
+ start=receipt['guardStartTick'];end=receipt['settleEndTick']
+ ck(type(start) is int and 100<=start<=200 and type(end) is int and end==400,'resident alignment/cutoff mismatch')
+ # Validate every actual post-readiness callback index, including the variable prefix.
+ # 201..300 and 301..400 are mandatory shared exact sequences.
+ for k,wanted in [('releaseTicks',list(range(start+1,301))),('quietTicks',list(range(301,401)))]:
+  seq=receipt[k];ck(isinstance(seq,list) and all(type(i) is int for i in seq) and seq==wanted,'missing/extra/out-of-order settle tick: '+k)
+ fixed={'nativeReleaseTicks':receipt['releaseTicks'][200-start:],'quietTicks':receipt['quietTicks']}
+ ck(fixed['nativeReleaseTicks']==list(range(201,301)),'vacuous/misaligned fixed native window')
+ raw=digest(payload(fixed).encode());ck(raw==strict.FIXED_SETTLE_SHA256,'fixed native settling pin mismatch');return raw
+def readsettle(path,base,layout):
+ raw=sh(path);receipt=strict.strict_json(path,raw)
+ fixed=checksettle(receipt,base['runId'],layout,base['postReopenJournalSha256'])
+ return raw,fixed,receipt['guardStartTick']
 def execute(argv,project,d,env,base):
  log=d/'server.log'
  with log.open('x') as out:
   p=subprocess.Popen(argv+['runNexusPerfRuntime'],cwd=project,env=env,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
   try:
-   sealed={};pid=None;end=time.monotonic()+2100
+   sealed={};pid=None;settle=None;end=time.monotonic()+2100
    while time.monotonic()<end and p.poll() is None:
     for ph in ('idle','probe'):
      marker=d/(ph+'.arm')
      if ph in sealed or not marker.is_file():continue
-     facts=json.loads(marker.read_text());ck(type(facts['pid']) is int and facts['pid']>0 and (pid is None or pid==facts['pid']),'server PID drift');pid=facts.pop('pid')
+     facts=json.loads(marker.read_text());ck(facts.get('firstAbsoluteTick')==(1600 if ph=='idle' else 8800),'wrong aligned first absolute tick')
+     observed=readsettle(d/'settle.done',base,facts['residentLayoutSha256']);ck(settle is None or settle==observed,'settling evidence changed between windows');settle=observed
+     ck(type(facts['pid']) is int and facts['pid']>0 and (pid is None or pid==facts['pid']),'server PID drift');pid=facts.pop('pid')
      runtime=facts.pop('runtime');args=runtime['arguments'];ck(all(x.lower() in [v.lower() for v in args] for x in CFG) and runtime['heap']==facts['heapMaxBytes']==2147483648 and runtime['processors']==2,'wrong JVM/heap settings')
      actual_java=Path(f'/proc/{pid}/exe').resolve(strict=True);ck(actual_java==Path(runtime['javaHome'],'bin','java').resolve(strict=True),'different executable vs reported Java home');runtime['javaSha256']=sh(actual_java);runtime['cpuAffinity']=sorted(os.sched_getaffinity(pid));ck(runtime['viewDistance']>=2 and runtime['simulationDistance']>=2,'invalid effective distances')
      # Only normalize the known, unique disposable game directory; any other unexplained difference blocks.
@@ -102,7 +120,7 @@ def execute(argv,project,d,env,base):
      ck(set(facts)=={'firstAbsoluteTick','javaThreadId','osThreadId','javaThreadName','heapMaxBytes','seed','planSha256','residentLayoutSha256','clockToleranceNs'},'unknown arm data')
      # Independently tie reported Linux TID/name to the live server JVM.
      task=Path(f'/proc/{pid}/task/{facts["osThreadId"]}/comm');ck(task.read_text().strip()==facts['javaThreadName'][:15] and facts['javaThreadName']=='Server thread','OS/Java thread mismatch')
-     expect={**base,**facts,'liveJvm':jvm,'rawJvmSha256':raw_jvm,'calibrationSha256':raw_cal,'windowId':env['MF_PERF_'+ph.upper()],'phase':ph,'lookupsPerTick':96 if ph=='probe' else 0,'notBefore':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+     expect={**base,**facts,'settleSha256':settle[0],'settleFixedSha256':settle[1],'liveJvm':jvm,'rawJvmSha256':raw_jvm,'calibrationSha256':raw_cal,'windowId':env['MF_PERF_'+ph.upper()],'phase':ph,'lookupsPerTick':96 if ph=='probe' else 0,'notBefore':datetime.datetime.now(datetime.timezone.utc).isoformat()}
      strict.expectations(expect);q=d/(ph+'.expected.json');write(q,payload(expect))
      pin=sh(q);sealed[ph]=pin
      tmp=d/(ph+'.go.tmp');write(tmp,pin+'\n');tmp.rename(d/(ph+'.go'))
@@ -117,9 +135,12 @@ def execute(argv,project,d,env,base):
   for ph,pin in sealed.items():
    rec=json.loads((d/(ph+'.done')).read_text());checkwork(ph,rec,ids)
    expect=json.loads((d/(ph+'.expected.json')).read_text());ck(rec['postLayout']==expect['residentLayoutSha256'],'residency changed')
+   ck(expect['firstAbsoluteTick']==(1600 if ph=='idle' else 8800),'wrong aligned absolute tick')
+   observed=readsettle(d/'settle.done',base,expect['residentLayoutSha256'])
+   ck(observed==settle and (expect['settleSha256'],expect['settleFixedSha256'])==observed[:2],'settle receipt/pin drift')
    raw=d/(ph+'.jfr');rawpin=sh(raw)
    actual=json.loads(subprocess.check_output([sys.executable,str(HERE/'strict.py'),str(raw),'--strict','--expectation',str(d/(ph+'.expected.json')),'--expectation-sha256',pin,'--raw-sha256',rawpin]))
-   write(d/(ph+'.summary.json'),payload(actual));ret.append(dict(phase=ph,pid=pid,window=expect['windowId'],run=expect['runId'],arm=expect['arm'],nativeEnd=endcounts(rec),layout=rec['postLayout'],plan=expect['planSha256'],seed=expect['seed'],jvm=expect['liveJvm'],states=sh(d/'state-ids.json'),checksum=rec['checksum'],raw=rawpin,expected=pin))
+   write(d/(ph+'.summary.json'),payload(actual));ret.append(dict(phase=ph,pid=pid,window=expect['windowId'],run=expect['runId'],arm=expect['arm'],nativeEnd=endcounts(rec),settle=settle[0],settleFixed=settle[1],guardStartTick=settle[2],firstAbsoluteTick=expect['firstAbsoluteTick'],layout=rec['postLayout'],plan=expect['planSha256'],seed=expect['seed'],jvm=expect['liveJvm'],states=sh(d/'state-ids.json'),checksum=rec['checksum'],raw=rawpin,expected=pin))
   return ret
 def main():
  a=argparse.ArgumentParser();a.add_argument('--repo',required=True,type=Path);a.add_argument('--source',required=True,type=Path);a.add_argument('--output-parent',required=True,type=Path);a.add_argument('--qa-commit',required=True);arg=a.parse_args()
@@ -165,7 +186,7 @@ def main():
  campaign=str(uuid.uuid4());results=[];host=[platform.platform(),platform.machine(),platform.node(),Path('/proc/sys/kernel/random/boot_id').read_text().strip(),os.sched_getaffinity(0).__str__()]
  cfg={'args':CFG,'properties':sh(src/'server.properties'),'java':subprocess.run(['java','-version'],capture_output=True,text=True,check=True).stderr}
  reference=env.get('GITHUB_RUN_ID','local')+'/'+env.get('GITHUB_RUN_ATTEMPT','1')+'/'+campaign;driver_sha=sh(HERE/'Driver.java')
- common=dict(schema='mineflux-nexus-perf-window/v3',baseCommit=BASE,qaCommit=qa,campaignId=campaign,activeWorld='mineflux:hub',warmupTicks=1200,measuredTicks=6000,runReference=reference,jarSha256=sh(jars[0]),sourceTreeSha256=origin,cloneTreeSha256=origin,postReopenJournalSha256=journal,fixtureTreeSha256=fixture_sha,workloadSpecSha256=driver_sha,jvmConfigSha256=digest(payload(cfg).encode()),hostFingerprintSha256=digest(payload(host).encode()),jfrConfigSha256=digest((sh(HERE/'Timed.java')+driver_sha).encode()))
+ common=dict(schema='mineflux-nexus-perf-window/v4',baseCommit=BASE,qaCommit=qa,campaignId=campaign,activeWorld='mineflux:hub',warmupTicks=1200,measuredTicks=6000,runReference=reference,jarSha256=sh(jars[0]),sourceTreeSha256=origin,cloneTreeSha256=origin,postReopenJournalSha256=journal,fixtureTreeSha256=fixture_sha,workloadSpecSha256=driver_sha,jvmConfigSha256=digest(payload(cfg).encode()),hostFingerprintSha256=digest(payload(host).encode()),jfrConfigSha256=digest((sh(HERE/'Timed.java')+driver_sha).encode()))
  write(root/'common.json',payload(common))
  for i,arm in enumerate(ORDER):
   rid=str(uuid.uuid4());d=root/('run-'+rid);ck(seed(src)==origin,'source changed before clone');shutil.copytree(src,d,symlinks=True);ck(tree(d)==origin,'not exact separate clone');write(d/'perf.guard',rid+'\n')
@@ -176,7 +197,9 @@ def main():
   write(root/f'run-{i+1}-receipt.json',payload(results[-2:]))
  ck(len(results)==12 and len({r['pid'] for r in results})==6 and len({r['run'] for r in results})==6 and len({r['window'] for r in results})==12,'not twelve windows/six fresh JVMs')
  for k in ('layout','plan','seed','jvm'):ck(len({r[k] for r in results})==1,'unmatched across six real JVMs: '+k)
- ck(any(sum(r['nativeEnd'])>0 for r in results),'no verified native End release during any warm or measured period')
+ # Each of six distinct runs has a receipt with 100 exact native witnesses and 100 quiet ticks.
+ ck(len({r['settle'] for r in results})==6 and len({r['settleFixed'] for r in results})==1,'unmatched/missing native settling sequence')
+ ck(all(r['nativeEnd']==(0,0) for r in results),'native End call in compared windows or warmups')
  for ph in ('idle','probe'):
   ck(len({r['nativeEnd'] for r in results if r['phase']==ph})==1,'unmatched native End release counts across JVM arms')
  for arm in 'AB':

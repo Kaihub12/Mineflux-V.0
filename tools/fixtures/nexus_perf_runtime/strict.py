@@ -13,6 +13,8 @@ INT_MAX=2**31-1
 HEX64=re.compile(r"[a-f0-9]{64}\Z")
 HEX40=re.compile(r"[a-f0-9]{40}\Z")
 BASE="bade9a55c2094cd6e631218a58c297f440b3e143"
+# Exact deterministic native-proof/quiet schedule; controller also verifies raw settle.done.
+FIXED_SETTLE_SHA256=hashlib.sha256(json.dumps({"nativeReleaseTicks":list(range(201,301)),"quietTicks":list(range(301,401))},sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
 def number(value,maximum=LONG_MAX,minimum=0):
     if type(value) is not int or not minimum<=value<=maximum:
@@ -53,14 +55,17 @@ def stats(vals):
     return {"n":len(vals),"available":True,"p50":p(.50),"p95":p(.95),"p99":p(.99),"max":vals[-1]}
 def expectations(e):
     if not isinstance(e,dict):raise ValueError("expectation must be an object")
-    if e.get("schema")!="mineflux-nexus-perf-window/v3" or e.get("baseCommit")!=BASE:raise ValueError("unexpected schema/base")
+    if e.get("schema")!="mineflux-nexus-perf-window/v4" or e.get("baseCommit")!=BASE:raise ValueError("unexpected schema/base")
     for k in ("campaignId","runId","windowId"):identifier(e[k])
     for k in ("jarSha256","sourceTreeSha256","cloneTreeSha256","postReopenJournalSha256","planSha256","workloadSpecSha256","residentLayoutSha256","jvmConfigSha256","hostFingerprintSha256","jfrConfigSha256"):digest(e[k])
     for k in ("liveJvm","rawJvmSha256","calibrationSha256","fixtureTreeSha256"):digest(e[k])
+    digest(e["settleSha256"])
+    if digest(e["settleFixedSha256"])!=FIXED_SETTLE_SHA256:raise ValueError("unmatched fixed native settling digest")
     number(e["clockToleranceNs"],100000,2000)
     digest(e["qaCommit"],HEX40)
     if e["sourceTreeSha256"]!=e["cloneTreeSha256"]:raise ValueError("clone source mismatch")
     if e["arm"] not in ("A","B") or e["phase"] not in ("idle","probe"):raise ValueError("invalid arm/phase")
+    if type(e["firstAbsoluteTick"]) is not int or e["firstAbsoluteTick"]!=(1600 if e["phase"]=="idle" else 8800):raise ValueError("invalid fixed absolute tick")
     if e["activeWorld"]!="mineflux:hub" or e["selectedWorld"]!=("mineflux:hub" if e["arm"]=="A" else "mineflux:nexus_v2"):raise ValueError("unexpected rollout/selection")
     if (e["warmupTicks"],e["measuredTicks"],e["lookupsPerTick"])!=(1200,N,96 if e["phase"]=="probe" else 0):raise ValueError("unexpected workload counters")
     for k,minimum,maximum in (("warmupTicks",1200,1200),("measuredTicks",N,N),("lookupsPerTick",0,96),("firstAbsoluteTick",0,INT_MAX-N),("javaThreadId",1,LONG_MAX),("osThreadId",1,LONG_MAX),("heapMaxBytes",1,LONG_MAX)):number(e[k],maximum,minimum)
