@@ -1,8 +1,8 @@
 ## Próximas frentes independentes
 
-O painel 0.55.1 segue como candidato separado, com catálogo e GUI entregues na branch de avaliação; a nova geometria não faz parte desta versão.
+O painel 0.55.1 foi publicado; a nova geometria permanece isolada.
 
-- **0.55.1 — painel /mf completo + TESTES:** todas as operações dos comandos existentes com permissões preservadas, 80 cenários (31 teletransportes seguros, 49 orientações manuais); protocolo 42, CI cumulativa e migração direta da 0.55.0 ainda necessários antes do lançamento.
+- **0.55.1 — painel /mf completo + TESTES:** todas as operações dos comandos existentes com permissões preservadas, 80 cenários (31 teletransportes seguros, 49 orientações manuais); protocolo 42, CI cumulativa e migração direta da 0.55.0 aprovadas. [Release normal 0.55.1](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1), commit `1d2ca5a8d9ed93bb4997da77f9715ba7fe0226d9`; [CI cumulativa 51798034292](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51798034292) (62 etapas e 10 no job direto 0.48.1), [publicação 51806387496](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51806387496). JAR 10.423.553 bytes, SHA-256 `dea6a91a725ecea65a563d792c194a8a7d6332033af6521881234f35d3cc8c7e`, idêntico ao artefato da CI; 1.783 entradas ZIP íntegras. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 - **Reconstrução do mapa:** novo Nexus e minas com paleta Minecraft vanilla, circulação clara e identidade própria. Protótipos separados e validação de saves legados, sem ativação até os gates de integridade e aprovação visual; Git histórico preservado, sem destruir mundos antigos.
 
 ## 0.55.0 — Estalo + Ascensão Suprema (release normal publicada)

@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.55.0](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.55.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0)
+[![Download MineFlux 0.55.1](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.55.1-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1)
 
-[0.53.0 (release anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0) · [0.52.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0) · [0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[0.55.0 (release anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0) · [0.53.0 (release anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0) · [0.52.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0) · [0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -35,11 +35,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.55.0**, vá até **Assets** e baixe `mineflux-0.55.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.55.1**, vá até **Assets** e baixe `mineflux-0.55.1.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A **0.55.0** é a release normal mais recente: Estalo + Ascensão Suprema, CI cumulativa e JAR conferidos. Migrações diretas da 0.48.1, 0.53 e checkpoint interno 0.54 passaram em servidor NeoForge dedicado com atores sintéticos. Cliente gráfico, FPS, duas pessoas reais e launcher Windows ainda pendentes. Use cópia do seu mundo; protocolo 41 exige a mesma versão no cliente e servidor. O atualizador consulta releases normais e pede confirmação.
+> A **0.55.1** é a release normal mais recente: Estalo + Ascensão Suprema e painel `/mf` completo com TESTES. CI cumulativa, migrações diretas e JAR conferidos. Cliente gráfico, FPS, duas pessoas reais e launcher Windows ainda pendentes. Use cópia do save; protocolo 42 exige atualizar cliente e servidor juntos. O atualizador consulta releases normais e pede confirmação.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
@@ -47,9 +47,9 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Atualizações
 
-**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+**0.55.1 — painel /mf + TESTES (publicada):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 aprovadas. [Release normal 0.55.1](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1), commit `1d2ca5a8d9ed93bb4997da77f9715ba7fe0226d9`; [CI cumulativa 51798034292](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51798034292) (62 etapas e 10 no job direto 0.48.1), [publicação 51806387496](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51806387496). JAR 10.423.553 bytes, SHA-256 `dea6a91a725ecea65a563d792c194a8a7d6332033af6521881234f35d3cc8c7e`, idêntico ao artefato da CI; 1.783 entradas ZIP íntegras. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
-**0.55.0 — O Estalo + Ascensão Suprema:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0); gesto articulado, efeitos confirmados pelo servidor, três pactos e defesas adaptativas, Titã e Manopla no altar. Projeção pessoal opcional apenas com pacote local do jogador, sem mídia no JAR. [Contrato e validação](docs/ASCENSAO_055_INTEGRACAO.md). A 0.54 permanece checkpoint interno validado, sem download separado. O painel `/mf` completo + TESTES segue em desenvolvimento independente; o novo mapa segue isolado, sem alteração de saves.
+**0.55.0 — O Estalo + Ascensão Suprema:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0); gesto articulado, efeitos confirmados pelo servidor, três pactos e defesas adaptativas, Titã e Manopla no altar. Projeção pessoal opcional apenas com pacote local do jogador, sem mídia no JAR. [Contrato e validação](docs/ASCENSAO_055_INTEGRACAO.md). A 0.54 permanece checkpoint interno validado, sem download separado. O painel `/mf` completo + TESTES foi publicado na 0.55.1; o novo mapa segue isolado, sem alteração de saves.
 
 **0.53.0 — Prova Infinita:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0); Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato e resultados](docs/PROVA_INFINITA_053.md).
 

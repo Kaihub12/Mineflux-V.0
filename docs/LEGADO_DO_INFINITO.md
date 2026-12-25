@@ -1,8 +1,8 @@
-## Pós-Legado — painel /mf 0.55.1 (candidata)
+## Pós-Legado — painel /mf 0.55.1 (publicada)
 
-**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+**0.55.1 — painel /mf + TESTES (publicada):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 aprovadas. [Release normal 0.55.1](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1), commit `1d2ca5a8d9ed93bb4997da77f9715ba7fe0226d9`; [CI cumulativa 51798034292](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51798034292) (62 etapas e 10 no job direto 0.48.1), [publicação 51806387496](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51806387496). JAR 10.423.553 bytes, SHA-256 `dea6a91a725ecea65a563d792c194a8a7d6332033af6521881234f35d3cc8c7e`, idêntico ao artefato da CI; 1.783 entradas ZIP íntegras. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
-Frente independente do novo mapa. [Registro de QA e contratos](QA_MF_0551.md). Preserva todos os checkpoints e critérios de migração históricos; usa JAR oficial 0.55.0 para prova direta. Não declarar release antes da CI da candidata e da main e verificação do JAR público.
+Frente independente do novo mapa. [Registro de QA e contratos](QA_MF_0551.md). Preserva todos os checkpoints e critérios de migração históricos; usa JAR oficial 0.55.0 para prova direta. CI da candidata, main e JAR público verificados.
 
 ## Execução 0.55 — integrada e publicada em 25/12/2026
 

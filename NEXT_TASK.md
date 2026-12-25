@@ -1,12 +1,12 @@
-## Aceite da candidata 0.55.1
+## 0.55.1 — aceite concluído e publicada
 
-**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+**0.55.1 — painel /mf + TESTES (publicada):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 aprovadas. [Release normal 0.55.1](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1), commit `1d2ca5a8d9ed93bb4997da77f9715ba7fe0226d9`; [CI cumulativa 51798034292](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51798034292) (62 etapas e 10 no job direto 0.48.1), [publicação 51806387496](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51806387496). JAR 10.423.553 bytes, SHA-256 `dea6a91a725ecea65a563d792c194a8a7d6332033af6521881234f35d3cc8c7e`, idêntico ao artefato da CI; 1.783 entradas ZIP íntegras. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
-Aguardar execução real dos gates cumulativos, incluindo a migração direta 0.55.0, admin/TESTES, protocolo, assets/idiomas e JAR. Corrigir falhas P0/P1 e não publicar se algum gate obrigatório estiver ausente/reprovado. Não mudar o Nexus nesta release.
+Gates cumulativos aprovados e publicação conferida. Não mudar o Nexus nesta release. Preservar regressões de segurança e persistência, inclusive o /mf.
 
-## Próximo gate: /mf 0.55.1
+## Próximo gate: reconstrução do mapa, separada da release
 
-Reconciliar candidato QA com a main oficial, preservar todas as funções e permissões, verificar correlação e nonce; validar os 80 cenários (31 TP/49 manuais), protocolo 42, migração direta 0.55.0, regressões históricas e JAR. Só publicar normal após CI cumulativa verde. Sem alteração de mapa. Em paralelo, continuar QA de reconstrução do Nexus/minas sem ativação; corrigir corrida de leitura de região e não sobrescrever saves.
+Validar Magma/Glacial no servidor dedicado, depois Radioativa/Abissal e Cósmica/Fluxo. Preservar Ferro/Cristal e staging já aprovado, manter saves legados intactos; não ativar até gates de integridade e aprovação visual. Medir desempenho real quando possível.
 
 ## Gate 0.55.0 — Estalo + Ascensão Suprema (concluído e publicado)
 

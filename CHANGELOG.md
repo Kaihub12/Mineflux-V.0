@@ -1,10 +1,10 @@
-## Candidata — 0.55.1: Painel /mf e TESTES
+## Publicada — 0.55.1: Painel /mf e TESTES
 
-**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+**0.55.1 — painel /mf + TESTES (publicada):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 aprovadas. [Release normal 0.55.1](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1), commit `1d2ca5a8d9ed93bb4997da77f9715ba7fe0226d9`; [CI cumulativa 51798034292](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51798034292) (62 etapas e 10 no job direto 0.48.1), [publicação 51806387496](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51806387496). JAR 10.423.553 bytes, SHA-256 `dea6a91a725ecea65a563d792c194a8a7d6332033af6521881234f35d3cc8c7e`, idêntico ao artefato da CI; 1.783 entradas ZIP íntegras. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
 - UI e backend das operações existentes, com confirmação de alvo/argumentos e nonce autoritativo; uma resposta indeterminada exige STATUS antes de nova mutação.
 - Roteiro de 80 pontos com objetivo, ângulo e validação de sessão, piso, colisões e permissão; não abre mundos nem concede progresso.
-- Códigos de vistoria, tradução PT-BR/EN-US e compatibilidade de protocolos explícita; preserva conteúdo e saves da 0.55.0. CI cumulativa e validação do JAR pendentes nesta candidata.
+- Códigos de vistoria, tradução PT-BR/EN-US e compatibilidade de protocolos explícita; preserva conteúdo e saves da 0.55.0. CI cumulativa e validação do JAR aprovadas.
 
 ## Publicada — 0.55.0: O Estalo + Ascensão Suprema
 

@@ -1,12 +1,12 @@
-## 0.55.1 — painel /mf e roteiro visual (candidata em integração)
+## 0.55.1 — painel /mf e roteiro visual (release normal publicada)
 
-**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+**0.55.1 — painel /mf + TESTES (publicada):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 aprovadas. [Release normal 0.55.1](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.1), commit `1d2ca5a8d9ed93bb4997da77f9715ba7fe0226d9`; [CI cumulativa 51798034292](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51798034292) (62 etapas e 10 no job direto 0.48.1), [publicação 51806387496](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51806387496). JAR 10.423.553 bytes, SHA-256 `dea6a91a725ecea65a563d792c194a8a7d6332033af6521881234f35d3cc8c7e`, idêntico ao artefato da CI; 1.783 entradas ZIP íntegras. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
-Nina: backend; Íris: catálogo; Sol: fixtures; Atlas: GUI e integração; Vega: revisão independente; Rio: auditoria dos gates cumulativos. CI isolada 51673522611 aprovada. Gate direto 0.55.0 → 0.55.1 usa o JAR histórico oficial real e o JAR candidato exato em três JVMs; manter todos os gates e verificar a publicação. Gráficos, FPS e pessoas reais ainda pendentes.
+Nina: backend; Íris: catálogo; Sol: fixtures; Atlas: GUI e integração; Vega: revisão independente; Rio: auditoria dos gates cumulativos. CI isolada 51673522611 aprovada. Gate direto 0.55.0 → 0.55.1 aprovado com JAR histórico oficial e JAR exato; preservar como regressão. Gráficos, FPS e pessoas reais ainda pendentes.
 
 ## 25/12 — estado das frentes pós-0.55
 
-O painel /mf v0.55.1 tem candidato QA separado (80 cenários, preservação das permissões e correlação de pedidos). CI isolada passou, mas integração, gate de migração da release oficial e regressões cumulativas ainda não foram aprovados. Nexus 42 e pilotos Ferro/Cristal seguem em QA isolada: histórico de saves v40/v41 aprovado em NeoForge, staging completo ainda bloqueado por leitura concorrente de arquivo de região. Nenhum mapa novo ativado, nenhum save pessoal alterado.
+Painel /mf 0.55.1 publicado e conferido. Nexus 42 e pilotos Ferro/Cristal seguem em QA isolada, staging e histórico v40/v41 aprovados; Magma/Glacial ainda em validação da fixture, sem ativação. Nenhum save pessoal alterado.
 
 ## 0.55.0 — Estalo + Ascensão Suprema (release normal publicada)
 
