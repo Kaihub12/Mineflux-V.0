@@ -58,6 +58,12 @@ def build(base,out,verify=True):
     a=out/'pins.json';p=json.loads(a.read_text());assert p['probe_sha256']==oldsha
     p['probe_sha256']=hashlib.sha256(f.read_bytes()).hexdigest();a.write_text(json.dumps(p,indent=2)+'\n')
     f=out/'run.py';s=f.read_text();anchor="    run_py(HERE/'closed_readback.py','check-original',src,OUT,layout)\n    status='PASS'"
+    # The workflow reads this response in a separate step; no tokens reach the native harness.
+    s=once(s,"""h={'Accept':'application/vnd.github+json'}
+if os.environ.get('GH_TOKEN'):h['Authorization']='Bearer '+os.environ['GH_TOKEN']
+with urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/Kaihub12/Mineflux-V.0/releases/tags/v0.55.0',headers=h),timeout=60) as response:
+ r=json.load(response)""","""with (OUT.parent/'focus-v3-release-0550.json').open('rb') as response:
+ r=json.load(response)""")
     s=once(s,anchor,"    if (layout,mode) not in (('40','admission-before'),('41','plan')):continue\n"+anchor)
     s=once(s,"assert len(results)==10 and all(r['status']=='PASS' for r in results),results","assert [(r['layout'],r['mode']) for r in results]==[('40','admission-before'),('41','plan')]\nprint('FOCUSED_DIAGNOSTIC_EVIDENCE_ONLY (never matrix acceptance)',results,flush=True)\nassert all(r['status']=='PASS' for r in results),results")
     s=once(s,"print('NEXUS42_REAL_MAINT_MATRIX_PASS 40 JVMs, 5 modes x 2 layouts x 2 sides x 2 phases. Scoped QA only. NO ACTIVATION.')","print('Both selected diagnostics completed; NOT a full test result.')")

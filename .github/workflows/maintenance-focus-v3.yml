@@ -48,6 +48,32 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/real-history" bade9a55c2094cd6e631218a58c297f440b3e143
           git worktree add --detach "$RUNNER_TEMP/real-prior" 4a2cc9996eb75a4a3b1dab3f80bb4e564887a148
           mkdir "$RUNNER_TEMP/real-maint-results"
+      - name: Read official 0.55.0 release metadata (read-only, no redirects)
+        env:
+          FOCUS_READ_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import http.client, os
+          from pathlib import Path
+          token = os.environ.pop("FOCUS_READ_TOKEN")
+          if not token:
+              raise SystemExit("Missing read-only Actions token")
+          conn = http.client.HTTPSConnection("api.github.com", timeout=60)
+          try:
+              conn.request("GET", "/repos/Kaihub12/Mineflux-V.0/releases/tags/v0.55.0",
+                           headers={"Authorization": "Bearer " + token,
+                                    "Accept": "application/vnd.github+json",
+                                    "User-Agent": "MineFlux-focused-QA"})
+              res = conn.getresponse()
+              if res.status != 200:
+                  raise SystemExit(f"Release metadata HTTP {res.status}; stopping before native QA")
+              payload = res.read(2_000_001)
+              if not 0 < len(payload) <= 2_000_000:
+                  raise SystemExit("Invalid release metadata size")
+          finally:
+              conn.close()
+          with (Path(os.environ["RUNNER_TEMP"]) / "focus-v3-release-0550.json").open("xb") as f:
+              f.write(payload)
       - name: Focused diagnostics only (40 admission-before and 41 plan), no new release or activation
         run: |
           set -euo pipefail
