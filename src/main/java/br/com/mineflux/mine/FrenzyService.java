@@ -39,6 +39,7 @@ public final class FrenzyService {
         var next=get(player,event.roundId).charge(MiningFrenzy.gainForManualHit(combo,rank));put(player,next);sync(player,next);
     }
     public static boolean activate(ServerPlayer player,String roundId){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return false;
         if(!MineManager.inMines(player)||!player.isAlive()||player.isCreative()||player.isSpectator())return false;
         var profile=Profile.of(player);var chamber=MineManager.chamber(player);
         if(!profile.round().active()||!profile.round().id().equals(roundId)||System.currentTimeMillis()>=profile.round().endsAt()

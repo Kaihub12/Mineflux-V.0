@@ -134,7 +134,9 @@ public final class TrialWorld {
         com.mojang.logging.LogUtils.getLogger().warn("MineFlux trial HELD: {}. No automatic replacement.",reason);
     }
     /** Schedules only, never blocks for chunks. First boot and restart both validate before entry. */
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return JOBS.entrySet().stream().anyMatch(e->e.getKey().getServer()==server&&e.getValue().phase!=Phase.READY&&e.getValue().phase!=Phase.HELD);}
     public static boolean ensureScheduled(MinecraftServer server){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(server))return false;
         var level=server.getLevel(DIMENSION);
         if(level==null||!server.isSameThread()||sanctuaryBusy(server))return false;
         var old=JOBS.get(level);if(old!=null)return old.phase!=Phase.HELD;
@@ -193,6 +195,7 @@ public final class TrialWorld {
         return n[0]==matched;
     }
     public static void tick(ServerLevel level){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(level.getServer()))return;
         var j=JOBS.get(level);if(j==null||!level.dimension().equals(DIMENSION))return;
         j.operations=j.writes=0;
         if(j.phase==Phase.HELD||j.phase==Phase.READY)return;

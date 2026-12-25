@@ -28,7 +28,7 @@ public final class TestNet {
     }
     public static void register(PayloadRegistrar r){
         r.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{
-            if(ctx.player() instanceof ServerPlayer p&&p.server.isSameThread()&&TestPolicy.validId(req.id())&&AdminRequestIdentity.canonical(req.requestId()))
+            if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.server.isSameThread()&&TestPolicy.validId(req.id())&&AdminRequestIdentity.canonical(req.requestId()))
                 TestService.request(p,req);
         });
         r.playToClient(View.TYPE,View.CODEC,(view,ctx)->{

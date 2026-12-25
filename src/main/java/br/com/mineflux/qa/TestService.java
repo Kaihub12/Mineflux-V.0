@@ -45,8 +45,9 @@ public final class TestService {
     private record Job(QaViews.View view,ServerLevel origin,Vec3 start,ServerLevel target,ChunkPos chunk,long since,UUID actor,String requestId){
         void release(){target.getChunkSource().removeRegionTicket(TICKET,chunk,1,actor);}
     }
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return JOBS.keySet().stream().anyMatch(p->p.server==server);}
     public static boolean allowed(ServerPlayer p){
-        if(p==null)return false;
+        if(p==null||!br.com.mineflux.hub.LegacyMaintenanceFence.allows(p.server))return false;
         return p.server.isSameThread()&&TestPolicy.permitted(p.hasPermissions(2),p.server.isDedicatedServer(),p.server.isPublished(),
                 p.server.isSingleplayerOwner(p.getGameProfile()),p.server.getPlayerList().getPlayerCount());
     }
@@ -68,6 +69,7 @@ public final class TestService {
         if(connected(p)&&allowed(p))send(p,response("open"));
     }
     public static void request(ServerPlayer p,TestNet.Request request){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!connected(p)||request==null)return;
         long now=p.server.overworld().getGameTime();
         Wire prev=WIRE.get(p);
@@ -118,6 +120,7 @@ public final class TestService {
         return false;
     }
     public static TestNet.View execute(ServerPlayer p,TestNet.Request req){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return denied().correlate(req==null?"":req.requestId());
         String id=req==null?null:req.id(),rid=req==null?"":req.requestId();
         if(!AdminRequestIdentity.canonical(rid))return new TestNet.View(false,"invalid","","");
         if(!connected(p)||!allowed(p)){if(p!=null&&p.server.isSameThread())cancel(p);return denied().correlate(rid);}
@@ -224,6 +227,7 @@ public final class TestService {
     private static void send(ServerPlayer p,TestNet.View v){if(!p.hasDisconnected())PacketDistributor.sendToPlayer(p,v);}
     public static void cancel(ServerPlayer p){var j=JOBS.remove(p);if(j!=null)j.release();}
     private static void tick(MinecraftServer server){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(server))return;
         long now=server.overworld().getGameTime();
         for(var p:new ArrayList<>(JOBS.keySet())){
             if(p.server!=server)continue;

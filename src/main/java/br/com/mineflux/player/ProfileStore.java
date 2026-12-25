@@ -39,6 +39,7 @@ final class ProfileStore {
     }
 
     static void write(ServerPlayer player, Profile profile) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))throw new IllegalStateException("MineFlux exclusive maintenance: profile write refused");
         if (profile.equals(load(player))) return;
         Path target = path(player);
         try {

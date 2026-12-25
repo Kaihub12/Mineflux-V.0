@@ -85,7 +85,7 @@ public final class AscensionNet {
     }
     public static void register(PayloadRegistrar registrar){
         registrar.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{
-            if(ctx.player() instanceof ServerPlayer p&&p.server.isSameThread())AscensionService.request(p,req);
+            if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.server.isSameThread())AscensionService.request(p,req);
         });
     }
     private AscensionNet(){}

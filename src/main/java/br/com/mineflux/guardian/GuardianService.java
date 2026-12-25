@@ -52,6 +52,7 @@ public final class GuardianService {
         Lease(ServerPlayer owner,Style style,long now){this.owner=owner;this.style=style;this.armedAt=now;}
     }
 
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return LEASES.keySet().stream().anyMatch(l->l.getServer()==server);}
     public static void register(IEventBus bus){
         br.com.mineflux.ascension.AscensionService.register(bus,new br.com.mineflux.ascension.AscensionService.Hooks(
                 InfinityService::sanctuarySelected,LEASES::containsKey,GuardianEntity::poseAscension));
@@ -74,7 +75,7 @@ public final class GuardianService {
         });
         // No summons, stale unloaded copies or externally spawned duplicate manifestations.
         bus.addListener((EntityJoinLevelEvent e)->{
-            if(e.getLevel() instanceof ServerLevel l&&e.getEntity() instanceof GuardianEntity g&&!owns(l,g))
+            if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.LegacyMaintenanceFence.allows(l.getServer())&&e.getEntity() instanceof GuardianEntity g&&!owns(l,g))
                 e.setCanceled(true);
         });
         // Block normal entity/item interactions (leash, nametag, bucket, offhand...) even for spectators.
@@ -134,6 +135,7 @@ public final class GuardianService {
     }
     /** Called from the existing arena panel's authenticated SanctuaryService request. */
     public static boolean request(ServerPlayer p,Gem gem){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return false;
         var l=p.serverLevel();
         if(!p.server.isSameThread()||!l.dimension().equals(SanctuaryWorld.LEVEL)
                 ||!eligiblePlayer(p,l)||!atStation(p))return false;
@@ -187,6 +189,7 @@ public final class GuardianService {
     }
     /** Real entity interaction only. Client hit vector is deliberately ignored. */
     public static void interact(ServerPlayer p,GuardianEntity g){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         var l=p.serverLevel();
         if(br.com.mineflux.ascension.AscensionService.owns(l,g)){br.com.mineflux.ascension.AscensionService.interact(p,g);return;}
         var s=LEASES.get(l);
@@ -266,6 +269,7 @@ public final class GuardianService {
         }else tell(p,"unverified",false);
     }
     private static void tick(ServerLevel l){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(l.getServer()))return;
         var s=LEASES.get(l);if(s==null)return;
         var p=s.owner;long now=l.getGameTime();
         if(!eligiblePlayer(p,l)||!authorized(p,s.style)){end(l,s,"cancelled");return;}

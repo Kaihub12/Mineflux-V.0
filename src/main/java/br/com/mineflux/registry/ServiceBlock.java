@@ -28,17 +28,23 @@ public final class ServiceBlock extends Block {
     }
 
     public static void engage(ServerLevel level,int x,int y,int z) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(level.getServer()))return;
         var pos=new BlockPos(x,y,z);
         var state=level.getBlockState(pos);
         var id=NexusDevices.at(x,y,z);
         if(id==null || !(state.getBlock() instanceof ServiceBlock block)
                 || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString().equals("mineflux:"+id)
                 || state.getValue(ACTIVE)) return;
-        level.setBlock(pos,state.setValue(ACTIVE,true),Block.UPDATE_CLIENTS);
-        level.scheduleTick(pos,block,12);
+        try(var write=br.com.mineflux.hub.LegacyMaintenanceFence.beginWrite(level.getServer())){
+            level.setBlock(pos,state.setValue(ACTIVE,true),Block.UPDATE_CLIENTS);
+            level.scheduleTick(pos,block,12);
+        }
     }
 
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
-        if(state.getValue(ACTIVE)) level.setBlock(pos,state.setValue(ACTIVE,false),Block.UPDATE_CLIENTS);
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(level.getServer()))return;
+        if(state.getValue(ACTIVE))try(var write=br.com.mineflux.hub.LegacyMaintenanceFence.beginWrite(level.getServer())){
+            level.setBlock(pos,state.setValue(ACTIVE,false),Block.UPDATE_CLIENTS);
+        }
     }
 }

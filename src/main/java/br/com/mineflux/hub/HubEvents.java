@@ -26,6 +26,7 @@ public final class HubEvents {
         bus.addListener(HubEvents::onDamage);
         bus.addListener(HubEvents::onUseBlock);
         bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
+            if(e.getLevel() instanceof ServerLevel scope&&scope.dimension()==HubManager.HUB&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(scope.getServer())){e.setCanceled(true);return;}
             if (e.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
                     && frame.getTags().contains("mineflux_nexus_gear_display")){
                 if(e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p
@@ -37,15 +38,17 @@ public final class HubEvents {
             }
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
-            if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&HubManager.isCurrentHub(level)&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
+            if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&br.com.mineflux.hub.LegacyMaintenanceFence.allows(level.getServer())&&HubManager.managed(e.getEntity())&&HubManager.isCurrentHub(level)&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
         });
         bus.addListener(HubEvents::onTick);
         bus.addListener((BlockEvent.BreakEvent e) -> {
+            if(e.getLevel() instanceof ServerLevel scope&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(scope.getServer())&&scope.dimension()==HubManager.HUB){e.setCanceled(true);return;}
             if (e.getPlayer() instanceof ServerPlayer p && p.level().dimension()==HubManager.HUB && (!HubManager.inHub(p) || !p.isCreative())) {
                 e.setCanceled(true);
             }
         });
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
+            if(e.getLevel() instanceof ServerLevel scope&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(scope.getServer())&&scope.dimension()==HubManager.HUB){e.setCanceled(true);return;}
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == HubManager.HUB
                     && (!HubManager.isCurrentHub(level) || !(e.getEntity() instanceof ServerPlayer p && p.isCreative()))) {
                 e.setCanceled(true);
@@ -55,6 +58,7 @@ public final class HubEvents {
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)){player.connection.disconnect(br.com.mineflux.hub.LegacyMaintenanceFence.deniedLogin());return;}
         if (player.level().dimension()==HubManager.HUB) {
             boolean migrate = !HubManager.inHub(player);
             if(HubManager.ensureBuilt(player.server)==null) HubManager.heldTravel(player);
@@ -100,6 +104,7 @@ public final class HubEvents {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if(event.getLevel() instanceof ServerLevel scope&&scope.dimension()==HubManager.HUB&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(scope.getServer())){event.setCanceled(true);return;}
         if (event.getLevel().dimension() != HubManager.HUB) return;
         if(event.getLevel() instanceof ServerLevel l && !HubManager.isCurrentHub(l)) { event.setCanceled(true);return; }
         var pos = event.getPos();
@@ -140,6 +145,7 @@ public final class HubEvents {
 
     private static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         // Cobre qualquer forma de entrar ou sair da dimensão (menu, atalho, renascimento).
         if (player.tickCount % 5 == 0) applyGameMode(player);
         if (player.level().dimension()!=HubManager.HUB) return;
@@ -155,6 +161,7 @@ public final class HubEvents {
     }
 
     private static void discover(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if(player.tickCount%10!=0)return;
         int[][] sites=HubLayout.secretSites();long[] rewards={2500,5000,7500,15000};
         int x=player.getBlockX(),z=player.getBlockZ();

@@ -143,7 +143,9 @@ public final class SanctuaryWorld {
         // remains evidence. A restart rechecks it and fails closed again.
         com.mojang.logging.LogUtils.getLogger().warn("MineFlux Sanctuary HELD: {}. No automatic replacement.",reason);
     }
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return JOBS.entrySet().stream().anyMatch(e->e.getKey().getServer()==server&&e.getValue().phase!=Phase.READY&&e.getValue().phase!=Phase.HELD);}
     public static boolean ensureScheduled(MinecraftServer server){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(server))return false;
         var level=server.getLevel(LEVEL);if(level==null)return false;
         if(!server.isSameThread())return false;
         var existing=JOBS.get(level);if(existing!=null)return existing.phase!=Phase.HELD;
@@ -222,6 +224,7 @@ public final class SanctuaryWorld {
         return n[0]==j.matched&&c.getBlockEntitiesPos().equals(j.signPositions);
     }
     public static void tick(ServerLevel level){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(level.getServer()))return;
         var j=JOBS.get(level);if(j==null||!level.dimension().equals(LEVEL))return;
         j.operations=0;if(j.phase==Phase.HELD||j.phase==Phase.READY)return;
         var plan=SanctuaryPlan.get();var data=SanctuaryJournal.get(level);
@@ -295,6 +298,7 @@ public final class SanctuaryWorld {
         }catch(RuntimeException|IOException e){hold(level,j,e.getMessage());}
     }
     public static boolean enter(ServerPlayer p){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return false;
         if(!p.isAlive()||!HubManager.inHub(p)||Profile.of(p).round().active()||Profile.of(p).round().pending())return false;
         if(!ensureScheduled(p.server)){p.displayClientMessage(Component.translatable("msg.mineflux.sanctuary.held"),false);return false;}
         var level=p.server.getLevel(LEVEL);
@@ -335,6 +339,7 @@ public final class SanctuaryWorld {
         return level.noCollision(box)&&level.getEntitiesOfClass(ServerPlayer.class,box,q->q!=p).isEmpty();
     }
     public static boolean leave(ServerPlayer p){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return false;
         if(!inSanctuary(p))return false;
         var hub=p.server.getLevel(HubManager.HUB);
         if(hub!=null&&HubManager.isCurrentHub(hub)){
@@ -367,6 +372,7 @@ public final class SanctuaryWorld {
         p.displayClientMessage(Component.translatable("msg.mineflux.sanctuary.return_held"),false);return false;
     }
     private static void checkVisitor(ServerPlayer p){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!inSanctuary(p)){RETRY_EVICTION.remove(p);return;}
         if(!isReady(p.serverLevel())){
             // Login/admin teleport into partial or untrusted map never permits exploration.

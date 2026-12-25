@@ -61,9 +61,9 @@ public final class MineEvents {
             if(e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer actor)
                 InfinityService.startedTracking(viewer,actor);
         });
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
-        bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p) InfinityService.sync(p,false,false);});
+        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))InfinityService.refreshAppearance(p);});
+        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))InfinityService.refreshAppearance(p);});
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)) InfinityService.sync(p,false,false);});
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level
                     && level.dimension().equals(MineManager.MINES)) e.setCanceled(true);
@@ -77,6 +77,7 @@ public final class MineEvents {
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if(event.getEntity() instanceof ServerPlayer p&&!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MineManager.tick(player);
         DuoService.tick(player);
@@ -138,6 +139,7 @@ public final class MineEvents {
     }
 
     static boolean allowed(ServerPlayer player, BlockPos pos) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return false;
         MineManager.Chamber chamber = MineManager.chamber(player);
         var round = Profile.of(player).round();
         return !NOTIFYING.contains(player.getUUID()) && !player.isCreative() && !player.isSpectator() && chamber != null && chamber.contains(player)
@@ -147,6 +149,7 @@ public final class MineEvents {
     }
 
     private static void onCollectCombo(MiningResultEvent event) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(event.miner.server))return;
         var chamber = MineManager.chamber(event.miner);
         if (chamber == null || !Profile.of(event.miner).round().id().equals(event.roundId)) return;
         var combo = chamber.combo();
@@ -370,6 +373,7 @@ public final class MineEvents {
     }
 
     private static void onDeath(LivingDeathEvent event) {
+        if(event.getEntity() instanceof ServerPlayer p&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(p.server))return;
         if (event.getEntity() instanceof ServerPlayer player && MineManager.inMines(player)) {
             event.setCanceled(true);
             player.setHealth(player.getMaxHealth());
@@ -381,6 +385,7 @@ public final class MineEvents {
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if(event.getEntity() instanceof ServerPlayer p&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(p.server))return;
         if (event.getEntity() instanceof ServerPlayer player) {
             PORTAL_CONTACT.remove(player);
             InfinityService.forget(player);

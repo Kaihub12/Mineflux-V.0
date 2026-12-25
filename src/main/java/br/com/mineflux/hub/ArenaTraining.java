@@ -22,6 +22,7 @@ final class ArenaTraining {
         long lastAction=Long.MIN_VALUE;
         void reset(){session=new TrainingSession(gear,rank,card<0?List.of():List.of(TrainingSession.CARDS.get(card)),42);}
     }
+    static boolean maintenanceBusy(){return !sessions.isEmpty();}
     static void clear(ServerPlayer p){sessions.remove(p.getUUID());}
     private static boolean allowed(ServerPlayer p){
         return HubManager.inHub(p)&&p.isAlive()&&!p.isSpectator()
@@ -36,6 +37,7 @@ final class ArenaTraining {
     }
     private static State get(ServerPlayer p){return sessions.computeIfAbsent(p.getUUID(),id->new State());}
     static void control(ServerPlayer p,NexusStations.Station station){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!allowed(p)||!station.near(p.getX(),p.getY(),p.getZ()))return;
         var s=get(p);
         switch(TrainingArena.Control.values()[station.index()]){
@@ -48,6 +50,7 @@ final class ArenaTraining {
         status(p,s);
     }
     static void target(ServerPlayer p,int index){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!allowed(p)||index<0||index>=TrainingSession.COUNT||
             p.getEyePosition().distanceToSqr(TrainingArena.x(index)+.5,TrainingArena.y(index)+.5,TrainingArena.Z+.5)>36)return;
         var s=get(p);long now=p.serverLevel().getGameTime();

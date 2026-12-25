@@ -13,6 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class DuoService {
     private static final Map<MinecraftServer,DuoInvites> books=new WeakHashMap<>();
     private static final Map<ServerPlayer,Integer> last=new WeakHashMap<>();
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return books.containsKey(server)&&books.get(server).maintenanceBusy();}
     private static DuoInvites book(ServerPlayer p){return books.computeIfAbsent(p.server,s->new DuoInvites());}
     private static boolean available(ServerPlayer p){
         return p!=null && p.isAlive() && !p.isRemoved() && HubManager.inHub(p) && !p.isSpectator()
@@ -42,6 +43,7 @@ public final class DuoService {
         }
     }
     public static void handle(ServerPlayer p,DuoNet.Action msg){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         var b=book(p);
         var players=p.server.getPlayerList();
         long now=p.server.overworld().getGameTime();

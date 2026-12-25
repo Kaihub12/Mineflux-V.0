@@ -46,6 +46,7 @@ public final class HubManager {
     /** Returns null when a missing/unsupported baseline makes rebuilding unsafe. Never edits a held world. */
     @javax.annotation.Nullable
     public static ServerLevel ensureBuilt(MinecraftServer server) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(server))return null;
         ServerLevel level = server.getLevel(HUB);
         if (level == null) return null;
         HubData data = HubData.get(level);
@@ -54,13 +55,17 @@ public final class HubManager {
         // HubRecovery returned false above unless disk AND live dimension prove a new origin.
         int target=NexusLayoutPolicy.target(origin,origin==0);
         if (origin != target) {
-            build(level, origin,target);
-            data.markBuilt(target);
-            // Alguns chunks antigos carregam durante a colocação, antes de a geração avançar.
-            // Não dependa da distância às novas âncoras para retirar projeções e NPCs antigos.
-            List<Entity> obsolete=new java.util.ArrayList<>();
-            for(Entity entity:level.getAllEntities())if(managed(entity)&&!validManaged(level,entity))obsolete.add(entity);
-            obsolete.forEach(Entity::discard);
+            try(var write=LegacyMaintenanceFence.beginWrite(server)){
+                build(level, origin,target);
+                LegacyMaintenanceFence.requireOpen(server);
+                data.markBuilt(target);
+                // Alguns chunks antigos carregam durante a colocação, antes de a geração avançar.
+                // Não dependa da distância às novas âncoras para retirar projeções e NPCs antigos.
+                List<Entity> obsolete=new java.util.ArrayList<>();
+                for(Entity entity:level.getAllEntities())if(managed(entity)&&!validManaged(level,entity))obsolete.add(entity);
+                LegacyMaintenanceFence.requireOpen(server);
+                obsolete.forEach(Entity::discard);
+            }
         }
         // Serviços são reconciliados perto dos jogadores, após o carregamento dos chunks.
         // Flags históricas permanecem no save, mas não impedem reparar entidades ausentes.
@@ -77,6 +82,7 @@ public final class HubManager {
                 if(!(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign))
                     throw new IllegalStateException("Missing gallery plaque at "+pos);
                 var text=sign.getFrontText().setMessage(1,net.minecraft.network.chat.Component.translatable(label.translation()));
+                LegacyMaintenanceFence.requireOpen(level.getServer());
                 sign.setText(text,true);sign.setWaxed(true);sign.setChanged();
             }
             return;
@@ -97,6 +103,7 @@ public final class HubManager {
 
     /** Coloca no mundo um desenho produzido pelo núcleo (HUB ou minas). */
     public static void place(ServerLevel level, Consumer<HubLayout.Sink> layout) {
+        br.com.mineflux.hub.LegacyMaintenanceFence.requireOpen(level.getServer());
         Map<String, BlockState> parsed = new HashMap<>();
         Map<Long,Map<BlockPos,BlockState>> chunks=new TreeMap<>();
         // Valida todos os estados antes da primeira escrita; última escrita por coordenada vence.
@@ -104,21 +111,26 @@ public final class HubManager {
             long key=((long)(x>>4)<<32)|((z>>4)&0xffffffffL);
             chunks.computeIfAbsent(key,k->new LinkedHashMap<>()).put(new BlockPos(x,y,z),parsed.computeIfAbsent(text,HubManager::parse));
         });
-        long started=System.nanoTime();int writes=0,skipped=0;
-        for(var chunk:chunks.values())for(var e:chunk.entrySet()){
-            var pos=e.getKey();var state=e.getValue();
-            if(level.getBlockState(pos).equals(state)){skipped++;continue;}
-            level.setBlock(pos,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);writes++;
-        }
-        // Mantém uma segunda passada global: fronteiras entre chunks já existem.
-        for(var chunk:chunks.values())for(var e:chunk.entrySet()){
-            var pos=e.getKey();var state=e.getValue();if(state.isAir())continue;
-            BlockState shaped=Block.updateFromNeighbourShapes(state,level,pos);
-            if(!shaped.isAir()&&!level.getBlockState(pos).equals(shaped)){
-                level.setBlock(pos,shaped,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);writes++;
+        br.com.mineflux.hub.LegacyMaintenanceFence.requireOpen(level.getServer()); // Caller Consumer may have re-entered maintenance.
+        try(var write=LegacyMaintenanceFence.beginWrite(level.getServer())){
+            long started=System.nanoTime();int writes=0,skipped=0;
+            for(var chunk:chunks.values())for(var e:chunk.entrySet()){
+                var pos=e.getKey();var state=e.getValue();
+                if(level.getBlockState(pos).equals(state)){skipped++;continue;}
+                br.com.mineflux.hub.LegacyMaintenanceFence.requireOpen(level.getServer());
+                level.setBlock(pos,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);writes++;
             }
+            // Mantém uma segunda passada global: fronteiras entre chunks já existem.
+            for(var chunk:chunks.values())for(var e:chunk.entrySet()){
+                var pos=e.getKey();var state=e.getValue();if(state.isAir())continue;
+                BlockState shaped=Block.updateFromNeighbourShapes(state,level,pos);
+                if(!shaped.isAir()&&!level.getBlockState(pos).equals(shaped)){
+                    br.com.mineflux.hub.LegacyMaintenanceFence.requireOpen(level.getServer());
+                    level.setBlock(pos,shaped,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);writes++;
+                }
+            }
+            if(level.dimension()==HUB)com.mojang.logging.LogUtils.getLogger().info("MineFlux HUB: {} chunks, {} escritas, {} blocos inalterados, {} ms",chunks.size(),writes,skipped,(System.nanoTime()-started)/1_000_000);
         }
-        if(level.dimension()==HUB)com.mojang.logging.LogUtils.getLogger().info("MineFlux HUB: {} chunks, {} escritas, {} blocos inalterados, {} ms",chunks.size(),writes,skipped,(System.nanoTime()-started)/1_000_000);
     }
 
     static BlockState parse(String text) {
@@ -149,6 +161,7 @@ public final class HubManager {
     }
 
     static void reconcile(ServerPlayer player){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         ServerLevel level=player.serverLevel();if(level.dimension()!=HUB)return;
         HubData data=HubData.get(level);if(!isCurrentHub(level))return;
         for(var a:NexusMaintenance.ANCHORS){
@@ -330,6 +343,7 @@ public final class HubManager {
     }
 
     private static void travelTo(ServerPlayer player,HubLayout.Point p) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         ServerLevel hub = ensureBuilt(player.server);
         if(hub==null){heldTravel(player);return;}
         rememberReturn(player);
@@ -340,6 +354,7 @@ public final class HubManager {
 
     /** Guarda a posição de origem apenas ao vir de fora do MineFlux. */
     public static void rememberReturn(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (player.level().dimension()==HUB || MineManager.inMines(player) || br.com.mineflux.trial.TrialService.protectedActivity(player)) return;
         Profile.save(player, Profile.of(player).withReturn(
                 player.level().dimension().location().toString(), player.getX(), player.getY(), player.getZ()));
@@ -347,6 +362,7 @@ public final class HubManager {
 
     /** Volta para onde o jogador estava antes de entrar no HUB. */
     public static void leave(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (player.level().dimension()!=HUB) return;
         externalReturn(player,false);
     }

@@ -9,8 +9,11 @@ import net.minecraft.world.level.saveddata.SavedData;
 /** Descobertas individuais persistidas no mundo, sem alterar o formato dos perfis antigos. */
 public final class HiddenNexusData extends SavedData {
     private final CompoundTag claims=new CompoundTag();
+    private net.minecraft.server.MinecraftServer owner;
     public static HiddenNexusData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HiddenNexusData::new,HiddenNexusData::load),"mineflux_hidden_nexus");
+        var data=level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HiddenNexusData::new,HiddenNexusData::load),"mineflux_hidden_nexus");
+        if(data.owner!=null&&data.owner!=level.getServer())throw new IllegalStateException("SavedData owner changed");
+        data.owner=level.getServer();return data;
     }
     private static HiddenNexusData load(CompoundTag tag,HolderLookup.Provider provider) {
         HiddenNexusData data=new HiddenNexusData();
@@ -18,6 +21,7 @@ public final class HiddenNexusData extends SavedData {
         return data;
     }
     public boolean claim(UUID player,int discovery) {
+        if(owner==null||!br.com.mineflux.hub.LegacyMaintenanceFence.allows(owner))return false;
         String key=player.toString();int mask=claims.getInt(key),bit=1<<discovery;
         if((mask&bit)!=0)return false;
         claims.putInt(key,mask|bit);setDirty();return true;

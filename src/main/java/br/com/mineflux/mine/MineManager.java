@@ -79,6 +79,7 @@ public final class MineManager {
         }
     }
 
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return (CHAMBERS.containsKey(server)&&!CHAMBERS.get(server).isEmpty())||InfinityService.maintenanceBusy(server)||MindSwarm.maintenanceBusy(server)||SynergyService.maintenanceBusy(server)||ResonanceService.maintenanceBusy(server)||GemMasteryService.maintenanceBusy(server);}
     private static Map<UUID, Chamber> chambers(MinecraftServer server) {
         return CHAMBERS.computeIfAbsent(server, key -> new HashMap<>());
     }
@@ -115,6 +116,7 @@ public final class MineManager {
 
     /** Pisar no portal só tenta entrar; a compra é outra ação, no Operador. */
     static void enterFromPortal(ServerPlayer player, Mine mine, MineAdmission.PortalContact contact) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if(!contact.duo(mine,player.isShiftKeyDown())){
             enter(player,mine,false,contact);
             return;
@@ -137,6 +139,7 @@ public final class MineManager {
     }
 
     static void startPair(ServerPlayer player,ServerPlayer other,Mine mine){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         start(player,mine,false,null);
         start(other,mine,false,chamber(player));
         hint(player,"duo_start",other.getName());
@@ -177,6 +180,7 @@ public final class MineManager {
     }
 
     private static void enter(ServerPlayer player, Mine mine, boolean strataSample, MineAdmission.PortalContact contact) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (!HubManager.inHub(player) || player.isCreative() || player.isSpectator()) return;
         Profile profile = Profile.of(player);
         var access = access(profile, mine);
@@ -197,6 +201,7 @@ public final class MineManager {
     }
 
     private static void start(ServerPlayer player,Mine mine,boolean strataSample,Chamber shared) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         DuoService.cancel(player);
         clearLoans(player);
         Profile profile=Profile.of(player);
@@ -284,6 +289,7 @@ public final class MineManager {
     }
 
     static int collect(ServerPlayer player, Map<String, Integer> drops,BlockPos manualOre,SynergyService.Contact contact) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return 0;
         Profile profile = Profile.of(player);
         long now = System.currentTimeMillis();
         var chamber = chamber(player);
@@ -331,6 +337,7 @@ public final class MineManager {
     }
 
     static void tick(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         MiningRound round = Profile.of(player).round();
         Chamber chamber = chamber(player);
         long now = System.currentTimeMillis();
@@ -457,6 +464,7 @@ public final class MineManager {
     }
 
     static boolean acceptVein(ServerPlayer player, BlockPos target) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return false;
         Chamber chamber = chamber(player);
         if (!player.isAlive() || player.isCreative() || player.isSpectator()
                 || !inMines(player) || chamber == null || chamber.vein() == null || !chamber.contains(player)) return false;
@@ -544,6 +552,7 @@ public final class MineManager {
 
     /** Ação explícita, validada a partir do jogador do pacote. Não encerra, coleta, paga ou escava. */
     public static void returnToRim(ServerPlayer player,String requestedRound) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if(!inMines(player) || !player.isAlive() || player.isRemoved() || player.isCreative()
                 || player.isSpectator() || player.isPassenger())return;
         var room=chamber(player);
@@ -577,6 +586,7 @@ public final class MineManager {
 
     /** Nunca chamado pelo menu: o servidor confirma o ponto físico no instante do fechamento. */
     static void finishExit(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         Chamber chamber = chamber(player);
         BlockPos pos = player.blockPosition();
         if (!inMines(player) || chamber == null || !chamber.contains(player)
@@ -587,19 +597,23 @@ public final class MineManager {
 
     /** Ação explícita do jogador na interface, distinta de resgate, morte e logout. */
     public static void finishRequested(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         finish(player,true,FerroUnstableVein.End.OTHER,true);
     }
 
     public static void finish(ServerPlayer player, boolean returnToHub) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         finish(player,returnToHub,FerroUnstableVein.End.OTHER,false);
     }
 
     private static void finish(ServerPlayer player,boolean returnToHub,FerroUnstableVein.End end,boolean normalCompletion) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         finish(player, returnToHub, end, normalCompletion, true);
     }
 
     private static void finish(ServerPlayer player,boolean returnToHub,FerroUnstableVein.End end,
                                boolean normalCompletion,boolean announceReturn) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         long now = System.currentTimeMillis();
         Chamber chamber = chamber(player);
         settleShadow(player,chamber,now);
@@ -645,6 +659,7 @@ public final class MineManager {
     }
 
     public static void activatePower(ServerPlayer player, String roundId, Slot slot) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (!inMines(player) || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
         var round = Profile.of(player).round();
         Chamber chamber = chamber(player);
@@ -735,9 +750,11 @@ public final class MineManager {
         hint(player, "power_activated", Component.translatable(power.nameKey()));
     }
 
-    public static void activateFrenzy(ServerPlayer player,String roundId){FrenzyService.activate(player,roundId);}
+    public static void activateFrenzy(ServerPlayer player,String roundId){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;FrenzyService.activate(player,roundId);}
 
     public static void recover(ServerPlayer player) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         // Após reconectar, sincroniza o recibo sem tomá-lo como pedido de abrir a tela.
         if (inMines(player) || Profile.of(player).round().active())
             finish(player, true, FerroUnstableVein.End.OTHER, false, false);
@@ -745,6 +762,7 @@ public final class MineManager {
     }
 
     public static void sell(ServerPlayer player, String id) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         Profile profile = Profile.of(player);
         MiningRound sold = profile.round().sell(id);
         if (sold == profile.round()) {
@@ -759,6 +777,7 @@ public final class MineManager {
     }
 
     public static void upgrade(ServerPlayer player, int expectedTier) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         Profile profile = Profile.of(player);
         if (profile.tier() != expectedTier || profile.tier() >= MiningConfig.MAX_TIER) return;
         long cost = MiningConfig.upgradeCost(profile.tier());
@@ -772,6 +791,7 @@ public final class MineManager {
     }
 
     public static void unlock(ServerPlayer player, Mine mine) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         Profile profile = Profile.of(player);
         var access = access(profile, mine);
         if (access.unlocked()) return;

@@ -41,6 +41,7 @@ public final class InfinityService {
         PacketDistributor.sendToPlayer(viewer,wire(actor,view));
     }
     static void refreshAppearance(ServerPlayer actor){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(actor))return;
         cancelSnapVisual(actor);
         APPEARANCE.remove(actor);
         sync(actor,false,false);
@@ -71,6 +72,7 @@ public final class InfinityService {
         WAVES.remove(p);
     }
     private static final Map<ServerPlayer,net.minecraft.server.level.ServerBossEvent> BARS=new WeakHashMap<>();
+    static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return WAVES.keySet().stream().anyMatch(p->p.server==server)||BARS.keySet().stream().anyMatch(p->p.server==server);}
     static void forget(ServerPlayer p){
         MindSwarm.stop(p);
         GemMasteryService.forget(p);
@@ -80,6 +82,7 @@ public final class InfinityService {
         cancelWave(p);
     }
     static void advance(ServerPlayer p){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!MineManager.inMines(p)){forget(p);return;}
         MindSwarm.tick(p);
         SynergyService.tickPlayer(p);
@@ -141,6 +144,7 @@ public final class InfinityService {
         return keep.getCompound(KEY);
     }
     static boolean grantGems(ServerPlayer player,int target){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return false;
         var d=data(player);
         var values=counts(d);
         boolean first=stage(values)==0;
@@ -177,6 +181,7 @@ public final class InfinityService {
         p.displayClientMessage(Component.translatable("infinity.mineflux."+key,args),true);
     }
     public static void sync(ServerPlayer p,boolean open,boolean pulse){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         sync(p,open,pulse,0);
     }
     private static void sync(ServerPlayer p,boolean open,boolean pulse,int gesture){
@@ -195,6 +200,7 @@ public final class InfinityService {
 
     }
     static void collect(ServerPlayer p,MiningRound r,String block,BlockPos pos,boolean transmuted){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         var d=data(p);
         var counts=counts(d);
         int i=Infinity.next(counts,r.mine());
@@ -233,6 +239,7 @@ public final class InfinityService {
         }
     }
     static boolean transmute(ServerPlayer p,MiningRound r,Map<String,Integer> drops){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return false;
         var d=data(p);
         if(!r.id().equals(d.getString("activeRound")) || d.getInt("reality")<=0 || drops.isEmpty())return false;
         d.putInt("reality",d.getInt("reality")-1);
@@ -240,6 +247,7 @@ public final class InfinityService {
         return true;
     }
     public static void handle(ServerPlayer p,InfinityNet.Request request){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         int tick=p.tickCount;
         Integer last=LAST.get(p);
         if(last!=null && tick-last<3)return;

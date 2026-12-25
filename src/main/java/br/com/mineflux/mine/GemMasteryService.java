@@ -19,6 +19,7 @@ import static br.com.mineflux.core.Infinity.*;
 
 /** Ephemeral server state only; no item grants, rewind of inventories, chunk tickets or new packets. */
 final class GemMasteryService {
+    static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return SESSIONS.keySet().stream().anyMatch(p->p.server==server);}
     private static final Map<ServerPlayer,Session> SESSIONS=new WeakHashMap<>();
     private static final class Session {
         final String round; final int room, generation; final GemMastery.Trail trail=new GemMastery.Trail();

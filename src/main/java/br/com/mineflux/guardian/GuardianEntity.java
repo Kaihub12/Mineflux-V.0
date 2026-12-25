@@ -93,6 +93,7 @@ public final class GuardianEntity extends PathfinderMob {
         entityData.set(CX,6F);entityData.set(CZ,6F);
     }
     @Override public void tick(){
+        if(level() instanceof ServerLevel l&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(l.getServer()))return;
         if(level() instanceof ServerLevel l && !GuardianService.owns(l,this)){discard();return;}
         setDeltaMovement(Vec3.ZERO);
         super.tick();
@@ -102,6 +103,7 @@ public final class GuardianEntity extends PathfinderMob {
         return mobInteract(p,hand);
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand){
+        if(p instanceof ServerPlayer sp&&!br.com.mineflux.hub.LegacyMaintenanceFence.actor(sp))return InteractionResult.PASS;
         if(p instanceof ServerPlayer sp&&hand==InteractionHand.MAIN_HAND)
             GuardianService.interact(sp,this);
         return InteractionResult.sidedSuccess(level().isClientSide);

@@ -37,6 +37,7 @@ public final class SanctuaryService {
         void closePanel(){token="";kind="";pending="";pos=null;}
         void close(){closePanel();arena=null;}
     }
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return SESSIONS.keySet().stream().anyMatch(p->p.server==server);}
     public static void register(IEventBus bus){
         bus.addListener(SanctuaryService::use);
         bus.addListener(SanctuaryService::tick);
@@ -77,6 +78,7 @@ public final class SanctuaryService {
     }
     private static String kind(String id){return id.startsWith("altar/")?"altar":id.equals("arena")?"arena":"";}
     private static void use(PlayerInteractEvent.RightClickBlock e){
+        if(e.getEntity() instanceof ServerPlayer p&&!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)){e.setCanceled(true);return;}
         if(!e.getLevel().dimension().equals(SanctuaryWorld.LEVEL))return;
         var id=SanctuaryPlan.stationAt(e.getPos());
         if(id==null)return;
@@ -105,6 +107,7 @@ public final class SanctuaryService {
         tell(p,next.feedback());
     }
     public static void request(ServerPlayer p,SanctuaryNet.Request req){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(req.action().equals("enter")){
             var last=ENTRIES.get(p);if(last!=null&&p.tickCount-last<20)return;
             ENTRIES.put(p,p.tickCount);
@@ -198,6 +201,7 @@ public final class SanctuaryService {
         if(SESSIONS.remove(p)!=null&&notify)closed(p);
     }
     private static void tick(PlayerTickEvent.Post e){
+        if(e.getEntity() instanceof ServerPlayer p&&!br.com.mineflux.hub.LegacyMaintenanceFence.allows(p.server))return;
         if(!(e.getEntity() instanceof ServerPlayer p)||p.tickCount%5!=0)return;
         var s=SESSIONS.get(p);if(s==null)return;
         if(!inSanctuary(p)){forget(p,true);return;}

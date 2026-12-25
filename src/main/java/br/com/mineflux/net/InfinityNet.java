@@ -86,7 +86,7 @@ public final class InfinityNet {
         registrar.playToClient(Appearance.TYPE,Appearance.CODEC,(v,ctx)->br.com.mineflux.client.GauntletLayer.receive(v));
         registrar.playToClient(Mark.TYPE,Mark.CODEC,(v,ctx)->br.com.mineflux.client.ResonanceView.receive(v));
         registrar.playToServer(Request.TYPE,Request.CODEC,(p,ctx)->{
-            if(ctx.player() instanceof ServerPlayer player&&!br.com.mineflux.trial.TrialService.inTrial(player))InfinityService.handle(player,p);
+            if(ctx.player() instanceof ServerPlayer player&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)&&!br.com.mineflux.trial.TrialService.inTrial(player))InfinityService.handle(player,p);
         });
         registrar.playToClient(Trace.TYPE,Trace.CODEC,(v,ctx)->br.com.mineflux.client.GemTrace.receive(v));
         registrar.playToClient(Flight.TYPE,Flight.CODEC,(v,ctx)->br.com.mineflux.client.MindProjection.receive(v));

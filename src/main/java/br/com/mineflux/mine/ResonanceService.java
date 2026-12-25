@@ -17,6 +17,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Um alvo por jogador. Não grava blocos auxiliares no mapa ou no save. */
 final class ResonanceService {
+    static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return states.keySet().stream().anyMatch(p->p.server==server);}
     private static final Map<ServerPlayer,State> states=new WeakHashMap<>();
     private static final class State {
         final String round;

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Um voo por jogador, com alvos exclusivamente escolhidos e revalidados pelo servidor. */
 final class MindSwarm {
     private static final Map<ServerPlayer,MindSwarm> ACTIVE=new WeakHashMap<>();
+    static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return ACTIVE.keySet().stream().anyMatch(p->p.server==server);}
     private static final List<BlockPos> NEAR=offsets();
     private final String round;
     private final List<String> tools;

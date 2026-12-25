@@ -1,0 +1,119 @@
+name: MineFlux real maintenance seam candidate (isolated compile QA)
+on:
+  push:
+    branches: [qa/maintenance-seam]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: maintenance-seam-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile-candidate:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/maintenance-seam'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact reviewed candidate scope, no activation caller
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess,pathlib
+          root="498b652968e0a642957c24d6cda18254f39c7494"
+          expected={
+            "M\tsrc/main/java/br/com/mineflux/ascension/AscensionService.java",
+            "M\tsrc/main/java/br/com/mineflux/core/DuoInvites.java",
+            "M\tsrc/main/java/br/com/mineflux/entity/HubNpc.java",
+            "M\tsrc/main/java/br/com/mineflux/guardian/GuardianEntity.java",
+            "M\tsrc/main/java/br/com/mineflux/guardian/GuardianService.java",
+            "M\tsrc/main/java/br/com/mineflux/hub/ArenaTraining.java",
+            "M\tsrc/main/java/br/com/mineflux/hub/HiddenNexusData.java",
+            "M\tsrc/main/java/br/com/mineflux/hub/HubData.java",
+            "M\tsrc/main/java/br/com/mineflux/hub/HubEvents.java",
+            "M\tsrc/main/java/br/com/mineflux/hub/HubManager.java",
+            "A\tsrc/main/java/br/com/mineflux/hub/LegacyMaintenanceFence.java",
+            "A\tsrc/main/java/br/com/mineflux/hub/MaintenanceLatch.java",
+            "M\tsrc/main/java/br/com/mineflux/hub/NexusInteractions.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/AdminService.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/DuoService.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/FrenzyService.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/GemMasteryService.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/InfinityService.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/MindSwarm.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/MineCommands.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/MineEvents.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/MineManager.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/ResonanceService.java",
+            "M\tsrc/main/java/br/com/mineflux/mine/SynergyService.java",
+            "A\tsrc/main/java/br/com/mineflux/mixin/server/PlayerListAdmissionMixin.java",
+            "M\tsrc/main/java/br/com/mineflux/net/AdminNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/AscensionNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/Curator.java",
+            "M\tsrc/main/java/br/com/mineflux/net/DuoNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/InfinityNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/Network.java",
+            "M\tsrc/main/java/br/com/mineflux/net/ProgressionService.java",
+            "M\tsrc/main/java/br/com/mineflux/net/SanctuaryNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/ServerActions.java",
+            "M\tsrc/main/java/br/com/mineflux/net/TestNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/TrialNet.java",
+            "M\tsrc/main/java/br/com/mineflux/net/Workshop.java",
+            "M\tsrc/main/java/br/com/mineflux/player/ProfileStore.java",
+            "M\tsrc/main/java/br/com/mineflux/qa/TestService.java",
+            "M\tsrc/main/java/br/com/mineflux/registry/ServiceBlock.java",
+            "M\tsrc/main/java/br/com/mineflux/sanctuary/SanctuaryService.java",
+            "M\tsrc/main/java/br/com/mineflux/sanctuary/SanctuaryWorld.java",
+            "M\tsrc/main/java/br/com/mineflux/trial/TrialService.java",
+            "M\tsrc/main/java/br/com/mineflux/trial/world/TrialWorld.java",
+            "M\tsrc/main/resources/META-INF/neoforge.mods.toml",
+            "A\tsrc/main/resources/mineflux.maintenance.mixins.json",
+            "A\t.github/workflows/maintenance-seam-compile-qa.yml",
+          }
+          rows=subprocess.check_output(["git","diff","--name-status",root,"HEAD"],text=True).splitlines()
+          assert set(rows)==expected,rows
+          main=pathlib.Path("src/main/java")
+          usages=[(str(p),n,l) for p in main.rglob("*.java") for n,l in enumerate(p.read_text().splitlines(),1) if "tryArm(" in l]
+          assert len(usages)==1 and usages[0][0].endswith("LegacyMaintenanceFence.java"),usages
+          PY
+          grep -Fx 'mod_version=0.55.1' gradle.properties
+      - name: Existing cumulative pure regressions
+        run: bash tools/test.sh
+      - name: NeoForge Java 21 compile and JAR structure
+        run: |
+          set -euo pipefail
+          bash gradlew --no-daemon --max-workers 2 build
+          python3 - <<'PY'
+          import pathlib,zipfile,json
+          jars=list(pathlib.Path("build/libs").glob("*.jar"))
+          assert len(jars)==1,jars
+          with zipfile.ZipFile(jars[0]) as z:
+            assert z.testzip() is None
+            n=set(z.namelist())
+            required={"br/com/mineflux/hub/LegacyMaintenanceFence.class","br/com/mineflux/hub/MaintenanceLatch.class","br/com/mineflux/mixin/server/PlayerListAdmissionMixin.class","mineflux.maintenance.mixins.json"}
+            assert required<=n,required-n
+            cfg=json.loads(z.read("mineflux.maintenance.mixins.json"))
+            assert cfg["required"] is True
+            assert "data/mineflux/dimension/mines_v2.json" not in n
+            assert not any("NativeProbe" in f or "MaintenanceSmoke" in f for f in n)
+          print("MAINTENANCE_SEAM_COMPILE_ONLY_OK (not runtime, no activation or publication)")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maintenance-seam-compile-reports-${{ github.sha }}
+          path: |
+            build/reports/
+            build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

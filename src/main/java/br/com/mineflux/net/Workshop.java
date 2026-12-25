@@ -37,6 +37,7 @@ public final class Workshop {
     }
 
     static void handle(ServerPlayer player, Network.WorkshopAction request) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (!player.isAlive() || player.isSpectator() || !ServerActions.near(player, HubLayout.Role.ENGINEER)) return;
         Profile profile = Profile.of(player);
         if (profile.round().active()) return;
@@ -82,6 +83,7 @@ public final class Workshop {
     }
 
     static void handleModule(ServerPlayer player, Network.ModuleAction request) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (!player.isAlive() || player.isSpectator() || !ServerActions.near(player, HubLayout.Role.ENGINEER)) return;
         Profile profile = Profile.of(player);
         GearLoadout loadout = profile.gear();

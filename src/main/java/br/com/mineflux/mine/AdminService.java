@@ -21,6 +21,7 @@ public final class AdminService {
     private record Wire(long since,int count){}
     private static final Map<ServerPlayer,Pending> PENDING=new HashMap<>();
     private static final Map<ServerPlayer,Wire> WIRE=new WeakHashMap<>();
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return PENDING.keySet().stream().anyMatch(p->p.server==server);}
     private static boolean online(ServerPlayer p){
         return p!=null&&p.server.isSameThread()&&!p.hasDisconnected()&&!p.isRemoved()
                 &&p.server.getPlayerList().getPlayer(p.getUUID())==p&&p.serverLevel().getEntity(p.getUUID())==p;
@@ -41,6 +42,7 @@ public final class AdminService {
                 progress.skillPoints(),profile.tier(),token);
     }
     public static void request(ServerPlayer p,AdminNet.Request req){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!online(p))return;
         long now=p.server.overworld().getGameTime();
         Wire prior=WIRE.get(p);boolean window=prior!=null&&now>=prior.since&&now-prior.since<2;
@@ -56,6 +58,7 @@ public final class AdminService {
         if(!p.hasDisconnected())PacketDistributor.sendToPlayer(p,execute(p,req));
     }
     public static AdminNet.View execute(ServerPlayer actor,AdminNet.Request req){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(actor))return empty(false,"denied","").correlate(req==null?"":req.requestId());
         String id=req==null?"":req.requestId();
         if(!br.com.mineflux.core.qa.AdminRequestIdentity.canonical(id)){
             boolean allowed=op(actor);
@@ -123,6 +126,7 @@ public final class AdminService {
         PENDING.remove(p);PENDING.entrySet().removeIf(e->e.getValue().target==p);WIRE.remove(p);
     }
     private static void tick(MinecraftServer server){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(server))return;
         long now=server.overworld().getGameTime();
         PENDING.entrySet().removeIf(e->e.getKey().server==server&&(!op(e.getKey())||!online(e.getValue().target)
                 ||now<e.getValue().since||now-e.getValue().since>=AdminPolicy.CONFIRM_TICKS));

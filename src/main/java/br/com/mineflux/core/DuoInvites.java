@@ -17,6 +17,7 @@ public final class DuoInvites {
         public UUID other(UUID id){return host.equals(id)?guest:host;}
     }
     private final Map<UUID,Offer> pending=new HashMap<>();
+    public boolean maintenanceBusy(){return !pending.isEmpty();}
     public Offer get(UUID id){return pending.get(id);}
     public Offer create(UUID host,UUID guest,int mine,long now){
         if(host.equals(guest)||mine<0||mine>=MineLayout.Mine.values().length

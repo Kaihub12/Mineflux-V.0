@@ -48,7 +48,7 @@ public final class TrialNet {
     }
     public static void register(PayloadRegistrar r){
         r.playToServer(Exit.TYPE,Exit.CODEC,(req,ctx)->{
-            if(ctx.player() instanceof ServerPlayer p&&p.server.isSameThread()&&TrialService.inTrial(p))TrialService.cancel(p);
+            if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.server.isSameThread()&&TrialService.inTrial(p))TrialService.cancel(p);
         });
     }
     private TrialNet(){}

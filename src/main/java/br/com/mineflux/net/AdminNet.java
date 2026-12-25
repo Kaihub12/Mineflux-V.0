@@ -40,7 +40,7 @@ public final class AdminNet {
     }
     public static void register(PayloadRegistrar r){
         r.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{
-            if(ctx.player() instanceof ServerPlayer p&&p.server.isSameThread())AdminService.request(p,req);
+            if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.server.isSameThread())AdminService.request(p,req);
         });
         r.playToClient(View.TYPE,View.CODEC,(view,ctx)->{
             // playToClient uses the registrar's MAIN thread; never read ctx.player() on a network thread.

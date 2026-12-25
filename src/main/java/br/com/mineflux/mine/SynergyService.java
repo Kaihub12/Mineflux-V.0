@@ -19,6 +19,7 @@ import static br.com.mineflux.core.Infinity.*;
 /** Adapter for 0.50. All coordinates and confirmations are derived on the server. No persistent world edits
  * except ordinary mining resolved by GearMining. One live session per participant; no per-tick global scans. */
 final class SynergyService {
+    static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return ROUNDS.keySet().stream().anyMatch(p->p.server==server);}
     private static final Map<ServerPlayer,Live> ROUNDS=new WeakHashMap<>();
     record Contact(UUID session,long seq,P where,String ore){}
     private static final class Live implements World{

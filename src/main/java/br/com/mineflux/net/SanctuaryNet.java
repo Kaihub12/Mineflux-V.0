@@ -28,7 +28,7 @@ public final class SanctuaryNet {
         },b->new View(b.readUtf(36),b.readLong(),b.readUtf(12),b.readBoolean(),b.readUnsignedByte(),b.readUnsignedByte(),b.readUnsignedByte(),b.readUnsignedByte(),b.readUtf(80),b.readUtf(80),b.readUtf(32),b.readUtf(24),b.readByte(),b.readUnsignedByte(),b.readUtf(36),b.readUnsignedByte(),b.readBoolean(),b.readUnsignedByte(),b.readBoolean(),b.readUtf(24)));
     }
     public static void register(PayloadRegistrar r){
-        r.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{if(ctx.player() instanceof ServerPlayer p)SanctuaryService.request(p,req);});
+        r.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))SanctuaryService.request(p,req);});
         r.playToClient(View.TYPE,View.CODEC,(v,ctx)->br.com.mineflux.client.SanctuaryScreen.receive(v));
     }
     private SanctuaryNet(){}

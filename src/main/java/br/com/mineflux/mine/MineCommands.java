@@ -60,6 +60,7 @@ final class MineCommands {
     }
     /** The one authoritative executor for both written commands and confirmed panel actions. */
     static Result applyTyped(CommandSourceStack source,ServerPlayer p,Op op,Gear gear,int value){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return Result.DENIED;
         if(!source.hasPermission(2))return Result.DENIED;
         if(op==null||!op.valid(value,gear==null?-1:gear.ordinal(),MiningConfig.MAX_TIER))return Result.INVALID;
         var old=Profile.of(p);

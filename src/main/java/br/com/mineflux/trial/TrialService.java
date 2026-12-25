@@ -142,6 +142,7 @@ public final class TrialService {
 
     /** Authenticated Sanctuary arena panel calls this only after token+revision validation. */
     public static boolean request(ServerPlayer p,Style style){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return false;
         if(!p.server.isSameThread()||!atStation(p))return false;
         if(LEASES.containsKey(p.server)){tell(p,"busy");return false;}
         if(InfinityService.sanctuaryUnlocks(p)!=63){tell(p,"need_gems");return false;}
@@ -159,6 +160,7 @@ public final class TrialService {
         LEASES.put(p.server,s); tell(p,"armed");return true;
     }
 
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return LEASES.containsKey(server)||RETURNS.keySet().stream().anyMatch(p->p.server==server);}
     public static void register(IEventBus bus){
         bus.addListener((ServerTickEvent.Post e)->tick(e.getServer()));
         bus.addListener((PlayerInteractEvent.RightClickBlock e)->{
@@ -188,6 +190,7 @@ public final class TrialService {
     }
 
     private static void changed(ServerPlayer p){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         var s=LEASES.get(p.server);
         // teleportTo emits a dimension event synchronously. It grants no ACTIVE state itself.
         if(s!=null&&s.owner==p&&s.state==Lifecycle.ENTERING&&inTrial(p))return;
@@ -206,6 +209,7 @@ public final class TrialService {
                 InfinityTrialSave.routes(s.owner.getPersistentData())));
     }
     public static void cancel(ServerPlayer p){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!p.server.isSameThread())return;
         int last=EXITS.getOrDefault(p,-1000);
         if(p.tickCount>=last&&p.tickCount-last<4)return;
@@ -221,6 +225,7 @@ public final class TrialService {
         beginReturn(p,s!=null&&s.owner==p?s.token:null);
     }
     private static void beginReturn(ServerPlayer p,String token){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!inTrial(p)||RETURNS.containsKey(p)||!p.isAlive()||p.hasDisconnected())return;
         long now=p.server.overworld().getGameTime();
         RETURNS.put(p,new ReturnJob(p,token==null?UUID.randomUUID().toString():token,now));
@@ -237,6 +242,7 @@ public final class TrialService {
     }
     /** Only caller is physical block event; repeated ray, hand and coordinate validation. */
     public static void interact(ServerPlayer p,BlockPos target,Direction face){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         if(!p.server.isSameThread())return;
         var s=LEASES.get(p.server);
         if(s==null||s.owner!=p||s.state!=Lifecycle.ACTIVE||!inTrial(p)||!legitimate(p,s.style)
@@ -273,6 +279,7 @@ public final class TrialService {
         }
     }
     private static void tick(MinecraftServer server){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(server))return;
         long now=server.overworld().getGameTime();
         var s=LEASES.get(server);var level=server.getLevel(TrialWorld.DIMENSION);
         if(s!=null){

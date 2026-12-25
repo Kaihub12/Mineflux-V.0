@@ -25,6 +25,7 @@ public final class ServerActions {
     public static final int UNLOCK_MINE = 300;
 
     public static void handle(ServerPlayer player, int action) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (!player.isAlive() || player.isSpectator() || br.com.mineflux.trial.TrialService.protectedActivity(player)) return;
         HubLayout.Sector[] sectors = HubLayout.Sector.values();
         if (action == SHOW_ROUND) {
@@ -44,6 +45,7 @@ public final class ServerActions {
     }
 
     public static void roundAction(ServerPlayer player, Network.RoundAction request) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if (!player.isAlive() || player.isSpectator() || br.com.mineflux.trial.TrialService.inTrial(player)) return;
         if(request.action()==RETURN_TO_RIM){MineManager.returnToRim(player,request.roundId());return;}
         if (request.action() == FINISH) {

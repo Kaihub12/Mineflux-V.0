@@ -7,13 +7,16 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Estado do mapa salvo no mundo. generation muda a cada construção. */
 public class HubData extends SavedData {
+    private net.minecraft.server.MinecraftServer owner;
     private int version;
     private int generation;
     private boolean gearDisplaysMounted;
     private boolean portalDisplaysMounted;
 
     public static HubData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HubData::new, HubData::load), "mineflux_hub");
+        var data=level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HubData::new, HubData::load), "mineflux_hub");
+        if(data.owner!=null&&data.owner!=level.getServer())throw new IllegalStateException("SavedData owner changed");
+        data.owner=level.getServer();return data;
     }
 
     private static HubData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -40,17 +43,23 @@ public class HubData extends SavedData {
 
     boolean gearDisplaysMounted() { return gearDisplaysMounted; }
     void markGearDisplaysMounted() {
+        if(owner==null)throw new IllegalStateException("HubData has no server owner");
+        LegacyMaintenanceFence.requireOpen(owner);
         gearDisplaysMounted = true;
         setDirty();
     }
 
     boolean portalDisplaysMounted() { return portalDisplaysMounted; }
     void markPortalDisplaysMounted() {
+        if(owner==null)throw new IllegalStateException("HubData has no server owner");
+        LegacyMaintenanceFence.requireOpen(owner);
         portalDisplaysMounted = true;
         setDirty();
     }
 
     void markBuilt(int newVersion) {
+        if(owner==null)throw new IllegalStateException("HubData has no server owner");
+        LegacyMaintenanceFence.requireOpen(owner);
         gearDisplaysMounted = false;
         portalDisplaysMounted = false;
         version = newVersion;

@@ -76,7 +76,15 @@ public class HubNpc extends PathfinderMob {
 
     @Override
     public void tick() {
+        if(level() instanceof ServerLevel scope && !br.com.mineflux.hub.LegacyMaintenanceFence.allows(scope.getServer()))return;
         if(level() instanceof ServerLevel l && l.dimension()==br.com.mineflux.hub.HubManager.HUB && !br.com.mineflux.hub.HubManager.isCurrentHub(l))return;
+        // Native super.tick may invoke mod callbacks reentrantly. Do not allow a fence
+        // to be armed between that native update and this tick's managed writes.
+        if(level() instanceof ServerLevel serverLevel&&br.com.mineflux.hub.LegacyMaintenanceFence.needsWriteScope(serverLevel.getServer())){
+            try(var write=br.com.mineflux.hub.LegacyMaintenanceFence.beginWrite(serverLevel.getServer())){tickUnheld();}
+        }else tickUnheld();
+    }
+    private void tickUnheld(){
         super.tick();
         if (level() instanceof ServerLevel server) {
             if (hubGeneration > 0 && tickCount % 40 == 0 && HubData.get(server).generation() != hubGeneration) {
@@ -109,6 +117,7 @@ public class HubNpc extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(serverPlayer))return InteractionResult.PASS;
             if(level().dimension()==br.com.mineflux.hub.HubManager.HUB && !br.com.mineflux.hub.HubManager.inHub(serverPlayer))return InteractionResult.PASS;
             swing(InteractionHand.MAIN_HAND, true);
             serverPlayer.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(),

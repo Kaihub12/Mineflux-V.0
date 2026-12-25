@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "br.com.mineflux.mixin.server",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PlayerListAdmissionMixin"],
+  "injectors": {"defaultRequire": 1}
+}

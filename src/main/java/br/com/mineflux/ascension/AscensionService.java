@@ -57,6 +57,7 @@ public final class AscensionService {
             this.armed=now;this.assisted=assisted;
         }
     }
+    public static boolean maintenanceBusy(net.minecraft.server.MinecraftServer server){return LEASES.keySet().stream().anyMatch(l->l.getServer()==server);}
     public static void register(IEventBus bus,Hooks dependencies){
         Objects.requireNonNull(dependencies);Objects.requireNonNull(dependencies.selectedMask());
         Objects.requireNonNull(dependencies.legacyBusy());Objects.requireNonNull(dependencies.poses());
@@ -131,6 +132,7 @@ public final class AscensionService {
     }
     /** Only the existing SanctuaryService may invoke after token, revision, station and owner check. */
     public static boolean request(ServerPlayer p,boolean assisted){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return false;
         var level=p.serverLevel();
         if(!eligible(p,level)||!station(p))return false;
         if(LEASES.containsKey(level)){tell(p,"busy");return false;}
@@ -186,6 +188,7 @@ public final class AscensionService {
     }
     /** Called ONLY by GuardianService's main-hand verified real entity interaction. */
     public static void interact(ServerPlayer p,GuardianEntity guardian){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         var s=lease(p);
         if(!legalInput(s,p)||s.guardian!=guardian||!settled(s)||!lookingAtGuard(p,guardian))return;
         s.lastInput=s.level.getGameTime();
@@ -194,6 +197,7 @@ public final class AscensionService {
     }
     /** Only selects a technique or cancels. No packet can cast, move, seal or award. */
     public static void request(ServerPlayer p,AscensionNet.Request packet){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(p))return;
         var s=lease(p);if(s==null||!p.server.isSameThread()||!packet.valid()||!sameLoadout(s)
                 ||!AscensionGate.owns(s.id,p.getUUID(),s.token,packet.token())
                 ||!AscensionGate.requestFresh(s.revision,packet.revision(),s.lastSequence,packet.sequence()))return;
@@ -237,6 +241,7 @@ public final class AscensionService {
         return ok;
     }
     private static void tick(ServerLevel level){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.allows(level.getServer()))return;
         var s=LEASES.get(level);if(s==null)return;
         long now=level.getGameTime();var p=s.owner;
         if(!sameLoadout(s)){end(s,"cancelled",true);return;}

@@ -117,6 +117,7 @@ public final class Curator {
         public Type<Move> type(){return TYPE;}
     }
     private static void move(ServerPlayer player,Move request){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if(br.com.mineflux.trial.TrialService.inTrial(player))return;
         Profile profile=Profile.of(player);CardAlbum album=profile.cards();CardAlbum next=album;
         if(!profile.round().active()&&request.revision()==album.revision()){
@@ -137,6 +138,7 @@ public final class Curator {
         show(player,false);
     }
     private static void build(ServerPlayer player,BuildRequest request) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         Profile profile=Profile.of(player);
         CardAlbum album=profile.cards();
         FluxBuilds builds=album.builds();
@@ -186,6 +188,7 @@ public final class Curator {
         show(player,false);
     }
     private static void useStand(ServerPlayer player, Request request) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         Profile profile = Profile.of(player);
         var album = profile.cards();
         if (profile.round().active() || player.isSpectator()) return;
@@ -262,13 +265,13 @@ public final class Curator {
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
         registrar.playToClient(Reveal.TYPE,Reveal.CODEC,(v,ctx)->br.com.mineflux.client.ArcanaReveal.receive(v.card(),v.shadow()));
-        registrar.playToServer(Open.TYPE,Open.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())show(p,true);});
-        registrar.playToServer(Move.TYPE,Move.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())move(p,r);});
+        registrar.playToServer(Open.TYPE,Open.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.isAlive()&&!p.isSpectator())show(p,true);});
+        registrar.playToServer(Move.TYPE,Move.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.isAlive()&&!p.isSpectator())move(p,r);});
         registrar.playToServer(BuildRequest.TYPE,ByteBufCodecs.fromCodec(BuildRequest.CODEC),(r,ctx)->{
-            if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())build(p,r);
+            if(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)&&p.isAlive()&&!p.isSpectator())build(p,r);
         });
         registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC),(r,ctx)->{
-            if(!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
+            if(!(ctx.player() instanceof ServerPlayer p&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(p)) || !p.isAlive() || p.isSpectator()) return;
             Profile profile=Profile.of(p);
             if(profile.round().active()) return;
             CardAlbum.Action action = CardAlbum.Action.values()[r.action()];

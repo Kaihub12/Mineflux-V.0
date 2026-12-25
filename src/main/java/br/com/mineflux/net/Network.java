@@ -320,14 +320,14 @@ public final class Network {
         FrenzyState.register(registrar);
         registrar.playToClient(WorkshopState.TYPE, WorkshopState.CODEC, (p, ctx) -> ClientHandlers.workshop(p));
         registrar.playToServer(WorkshopAction.TYPE, WorkshopAction.CODEC, (p, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) Workshop.handle(player, p);
+            if (ctx.player() instanceof ServerPlayer player&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)) Workshop.handle(player, p);
         });
         registrar.playToServer(ModuleAction.TYPE, ModuleAction.CODEC, (p, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) Workshop.handleModule(player, p);
+            if (ctx.player() instanceof ServerPlayer player&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)) Workshop.handleModule(player, p);
         });
         registrar.playToClient(ProgressionView.TYPE,ProgressionView.CODEC,(p,ctx)->ClientHandlers.progression(p));
         registrar.playToServer(ProgressionAction.TYPE,ProgressionAction.CODEC,(p,ctx)->{
-            if(ctx.player() instanceof ServerPlayer player) ProgressionService.handle(player,p);
+            if(ctx.player() instanceof ServerPlayer player&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)) ProgressionService.handle(player,p);
         });
         registrar.playToClient(ProfileSync.TYPE, ProfileSync.CODEC,
                 (p, ctx) -> ClientHandlers.profile(p.coins(), p.unlocked(),p.level(),p.experience(),p.nextExperience(),p.skillPoints()));
@@ -335,10 +335,10 @@ public final class Network {
         registrar.playToClient(StationFocus.TYPE,StationFocus.CODEC,(p,ctx)->ClientHandlers.stationFocus(p.station()));
         registrar.playToClient(OpenMenu.TYPE, OpenMenu.CODEC, (p, ctx) -> ClientHandlers.openMenu(p.role()));
         registrar.playToServer(RoundAction.TYPE, RoundAction.CODEC, (p, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) ServerActions.roundAction(player, p);
+            if (ctx.player() instanceof ServerPlayer player&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)) ServerActions.roundAction(player, p);
         });
         registrar.playToServer(Action.TYPE, Action.CODEC, (p, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) ServerActions.handle(player, p.action());
+            if (ctx.player() instanceof ServerPlayer player&&br.com.mineflux.hub.LegacyMaintenanceFence.actor(player)) ServerActions.handle(player, p.action());
         });
     }
 

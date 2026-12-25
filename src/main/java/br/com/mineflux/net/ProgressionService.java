@@ -44,6 +44,7 @@ public final class ProgressionService {
     }
 
     public static void handle(ServerPlayer player,Network.ProgressionAction request) {
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return;
         if(!player.isAlive()||player.isSpectator()||!HubManager.inHub(player)) return;
         Profile profile=Profile.of(player);
         if(profile.round().active()) return;

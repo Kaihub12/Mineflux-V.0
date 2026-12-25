@@ -13,6 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Só consulta o perfil ou abre serviços existentes. Nenhuma compra implícita ao clicar. */
 final class NexusInteractions {
     static boolean use(ServerPlayer player,NexusStations.Station s){
+        if(!br.com.mineflux.hub.LegacyMaintenanceFence.actor(player))return false;
         if(!HubManager.inHub(player)||!player.isAlive()||player.isSpectator()
                 ||!s.near(player.getX(),player.getY(),player.getZ()))return false;
         if(!NexusLayoutPolicy.usable(HubData.get(player.serverLevel()).version()))return false;
