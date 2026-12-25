@@ -75,10 +75,16 @@ def JVM(side,phase,nonce,d,mode,layout,src):
  assert 'BUILD SUCCESSFUL' in log and 'Stopping server' in log and 'All dimensions are saved' in log,'missing completed native stop/build'
  crash=re.compile(r"exception in server tick loop|encountered an unexpected exception|crash report saved|reportedexception|couldn.t place player in world|failed to save (?:chunk|world)|error while (?:saving|stopping)|\[Server thread/ERROR\]|\[Server thread/FATAL\]",re.IGNORECASE)
  assert not crash.search(log),'native crash/shutdown/save error; marker alone insufficient'
- run_py(HERE/'closed_readback.py','record',src,d,layout,mode,side,phase)
+ print('NEXUS42_REAL_MAINT_NATIVE_MARKER_CLEAN',layout,mode,side,phase,nonce,flush=True)
+class RecordHold(RuntimeError):pass
+def checked_record(side,phase,d,mode,layout,src):
+ try:run_py(HERE/'closed_readback.py','record',src,d,layout,mode,side,phase)
+ except Exception as ex:raise RecordHold(f'{layout} {mode} {side} {phase}: closed evidence HOLD') from ex
 results=[];targets={}
 for layout,src in origins.items():
- run_py(HERE/'closed_readback.py','anchor',src,OUT,layout)
+ try:run_py(HERE/'closed_readback.py','anchor',src,OUT,layout)
+ except Exception:
+    print('REAL_MAINT_ORIGIN_PRESERVATION_HOLD',layout,'before any native probe',flush=True);raise
 for layout,src in origins.items():
  for mode in ('admission-before','busy','plan','control','hold'):
     run_py(HERE/'closed_readback.py','check-original',src,OUT,layout)
@@ -91,8 +97,13 @@ for layout,src in origins.items():
     for phase in ('exercise','reopen'):
       try:
         JVM('probe',phase,na,a,mode,layout,src)
-        run_py(HERE/'closed_readback.py','goal',a,b,layout,mode,phase)
+        checked_record('probe',phase,a,mode,layout,src)
+        try:run_py(HERE/'closed_readback.py','goal',a,b,layout,mode,phase)
+        except Exception as e:raise RecordHold(f'{layout} {mode} {phase}: evidence pairing HOLD') from e
         JVM('passive',phase,nb,b,mode,layout,src)
+        checked_record('passive',phase,b,mode,layout,src)
+      except RecordHold as e:
+        print(f'REAL_MAINT_RECORD_HOLD {e}',flush=True);status='PRESERVATION_HOLD';break
       except (Exception,subprocess.SubprocessError) as e:
         print(f'REAL_MAINT_NATIVE_FAIL {layout} {mode} {phase} {e}',flush=True);status='NATIVE_FAIL';break
       if phase=='exercise' and mode in ('control','hold'):

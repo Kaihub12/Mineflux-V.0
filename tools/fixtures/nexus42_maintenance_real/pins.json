@@ -8,7 +8,7 @@
   "oracle_sha256": "0cc93f8cbdeee467db2b6d0df8c616223a641060d0127cc635a3aa0023bc3f6d",
   "prior_file_path": "tools/fixtures/nexus42_maintenance/world_witness.py",
   "prior_file_sha256": "4c18837aec76aae9cb72c9d1e4acd14a6833aa6488f1ce1e50c00f9ead6b8658",
-  "probe_sha256": "a70097674c0140d11006eb50245aa76dbede5c2ed409254f695df193891745b9",
+  "probe_sha256": "21f02f5853eef9d67f6856cfdcfa9d37f80ee4cb41a3cdef775b1725f4297fa7",
   "paths": [
     {
       "path": "src/main/java/br/com/mineflux/ascension/AscensionService.java",

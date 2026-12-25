@@ -27,6 +27,9 @@ public final class MaintenanceNativeProbe {
     private static boolean passive,reopen;
     private static long beginning;
     private static int goalTicks=-1,goalArm=-1,armAt=-1,generation;
+    // Native peer scheduling jitter was observed at ticks 19/20 in CI 51833268955.
+    // The predeclared fence is identical across independently booted probes: never slip/retime.
+    private static final int FULL_BY=120, PRIME_AT=160, CALLBACK_END=180, REOPEN_END=160;
     private static String guideId,target="-",deviceId="-";
     private static net.minecraft.nbt.CompoundTag originalMeta,originalClaims;
     private static final List<BlockPos> sites=new ArrayList<>();
@@ -89,7 +92,9 @@ public final class MaintenanceNativeProbe {
             if(passive){
                 var g=Files.readAllLines(Path.of("REAL-MAINT-GOAL-"+phase));check(g.size()==9&&g.subList(0,4).equals(List.of(nonce.toString(),mode,phase,Integer.toString(layout)))&&UUID.fromString(g.get(4)).toString().equals(g.get(4))&&!nonce.toString().equals(g.get(4)),"matched sibling clock goal");
                 goalTicks=Integer.parseInt(g.get(5));goalArm=Integer.parseInt(g.get(6));
-                check(goalTicks>=0&&goalTicks<=1600&&goalArm>=-1&&goalArm<=goalTicks&&(!reopen||goalArm==0),"exact bounded goal");
+                int wantTicks=reopen?REOPEN_END:Set.of("admission-before","busy").contains(mode)?0:mode.equals("plan")?PRIME_AT:CALLBACK_END;
+                int wantArm=reopen?0:Set.of("hold","plan").contains(mode)?PRIME_AT:-1;
+                check(goalTicks==wantTicks&&goalArm==wantArm,"predeclared exact sibling boundary");
                 if(reopen)check(target.equals(g.get(7))&&deviceId.equals(g.get(8)),"same peer service witness");else{target=g.get(7);deviceId=g.get(8);}
                 if(!reopen&&goalTicks==0){check(goalArm==-1,"startup-only no-command peer");finish();return;}
             }
@@ -164,10 +169,14 @@ public final class MaintenanceNativeProbe {
         var c=new ChunkPos(p);
         if(chunks.add(c))hub.getChunkSource().addRegionTicket(TICKET,c,2,c);
     }
-    private static boolean ready(){
-        for(var c:chunks)if(hub.getChunkSource().getChunkNow(c.x,c.z)==null||!hub.areEntitiesLoaded(c.toLong())
-            ||!hub.isPositionEntityTicking(new BlockPos(c.getMinBlockX()+8,65,c.getMinBlockZ()+8)))return false;
-        return true;
+    private static String residencyProblem(){
+        for(var c:chunks){
+            boolean full=hub.getChunkSource().getChunkNow(c.x,c.z)!=null;
+            boolean entities=hub.areEntitiesLoaded(c.toLong());
+            boolean ticking=hub.isPositionEntityTicking(new BlockPos(c.getMinBlockX()+8,65,c.getMinBlockZ()+8));
+            if(!full||!entities||!ticking)return "chunk="+c.x+","+c.z+" full="+full+" entities="+entities+" ticking="+ticking;
+        }
+        return null;
     }
     private static void heldChecks()throws Exception{
         var answer=login();
@@ -193,13 +202,15 @@ public final class MaintenanceNativeProbe {
         try{
             if(done||e.getServer()!=server)return;
             if(++ticks>1600)throw new IllegalStateException("REAL-MAINT timeout");
-            if(!ready()){if(armed||passive&&(ticks>=goalTicks||!reopen&&goalArm>=0&&ticks>=goalArm))throw new IllegalStateException("missed FULL/entity residency");return;}
+            String problem=residencyProblem();
+            if(problem!=null){if(ticks>=FULL_BY)throw new IllegalStateException("missed continuous FULL/entity residency at fixed tick "+ticks+" "+problem);return;}
+            if(ticks==FULL_BY)check(true,"FULL/entity residency achieved by fixed tick "+FULL_BY+" ("+chunks.size()+" chunks), required continuously");
             if(reopen){
-                if(!armed){armed=true;startTicks=hub.getGameTime();}
-                if(passive&&ticks<goalTicks||!passive&&hub.getGameTime()<startTicks+16)return;
-                if(passive)check(ticks==goalTicks,"exact reopen peer clock");
+                if(ticks<REOPEN_END)return;
+                check(ticks==REOPEN_END&&(!passive||ticks==goalTicks),"exact predeclared reopen boundary");
                 readbackWitness();finish();return;
             }
+            if(ticks<PRIME_AT)return;
             if(passive){
                 if(goalArm>=0&&ticks==goalArm){explicitArm();armAt=ticks;}
                 if(goalArm>=0&&ticks>goalArm)check(armAt==goalArm,"matched arm boundary");
@@ -207,6 +218,7 @@ public final class MaintenanceNativeProbe {
                 return;
             }
             if(!armed){
+                check(ticks==PRIME_AT,"predeclared native setup tick");
                 if(mode.equals("plan")){
                     var pos=new BlockPos(0,64,0);var before=hub.getBlockState(pos);
                     check(!before.isAir(),"non-empty historical witness");
@@ -241,7 +253,8 @@ public final class MaintenanceNativeProbe {
                 }
                 armed=true;return;
             }
-            if(hub.getGameTime()<startTicks+20)return;
+            if(ticks<CALLBACK_END)return;
+            check(ticks==CALLBACK_END&&hub.getGameTime()==startTicks+20,"fixed native callback observation window");
             check(!hub.getBlockTicks().hasScheduledTick(device,deviceType),"actual native scheduled tick consumed");
             check(ServiceBlock.isEngaged(hub.getBlockState(device))==mode.equals("hold"),"real scheduled block mutation refused vs default");
             check(guide.isRemoved()!=mode.equals("hold"),"real native stale guide cleanup refused vs default");
@@ -255,7 +268,9 @@ public final class MaintenanceNativeProbe {
         check(server.saveEverything(false,true,true),"disk checkpoint only in disposable fixture");
         virginCandidates();
         long end=server.overworld().getGameTime();
-        check(end-beginning==ticks,"complete native clock");
+        int wantTicks=reopen?REOPEN_END:Set.of("admission-before","busy").contains(mode)?0:mode.equals("plan")?PRIME_AT:CALLBACK_END;
+        int wantArm=reopen?0:Set.of("hold","plan").contains(mode)?PRIME_AT:-1;
+        check(end-beginning==ticks&&ticks==wantTicks&&armAt==wantArm,"complete predeclared native clock");
         if(passive)check(ticks==goalTicks&&armAt==goalArm,"exact replicated elapsed and arm");
         if(!reopen)Files.writeString(Path.of("REAL-MAINT-WITNESS"),String.join("\n",nonce.toString(),mode,side,Integer.toString(generation),guideId,target,deviceId)+"\n",StandardOpenOption.CREATE_NEW);
         Files.writeString(Path.of("REAL-MAINT-CLOCK-"+phase),String.join("\n",nonce.toString(),mode,side,phase,Integer.toString(layout),Integer.toString(ticks),Long.toString(beginning),Long.toString(end),Integer.toString(armAt))+"\n",StandardOpenOption.CREATE_NEW);

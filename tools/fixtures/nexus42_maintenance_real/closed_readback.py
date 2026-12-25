@@ -15,6 +15,7 @@ prior=Path(os.environ['MINEFLUX_REAL_PRIOR']);raw=prior.read_bytes();assert sha(
 needle=b'\nop=sys.argv[1];';assert raw.count(needle)==1
 p=types.ModuleType('prior_closed_helpers');exec(compile(raw.split(needle)[0],str(prior),'exec'),p.__dict__)
 api=p.oracle_api()
+structural_api=p.oracle_api()
 assert sha(Path(os.environ['MINEFLUX_MAINT_ORACLE']).read_bytes())==pins['oracle_sha256']
 OMIT=('world/session.lock',)
 MODES=('admission-before','busy','plan','control','hold')
@@ -61,11 +62,11 @@ def native(d,layout,mode,side,phase):
  x=(w/f'REAL-MAINT-CLOCK-{phase}').read_text().splitlines();assert len(x)==9 and x[:5]==[n,mode,side,phase,layout]
  assert all(re.fullmatch(r'0|[1-9][0-9]{0,18}',v) for v in x[5:8]) and re.fullmatch(r'-1|0|[1-9][0-9]{0,5}',x[8])
  ticks,start,end,arm=map(int,x[5:]);assert 0<=ticks<=1600 and 0<=start<=end and ticks==end-start
- if phase=='reopen':assert 1<=ticks and arm==0
+ if phase=='reopen':assert ticks==160 and arm==0
  elif mode in ('admission-before','busy'):assert ticks==0 and arm==-1
- elif mode=='plan':assert ticks>0 and arm==ticks
- elif mode=='hold':assert ticks>=20 and 0<arm<=ticks-20
- else:assert ticks>=20 and arm==-1
+ elif mode=='plan':assert ticks==160 and arm==160
+ elif mode=='hold':assert ticks==180 and arm==160
+ else:assert ticks==180 and arm==-1
  return {'nonce':n,'ticks':ticks,'start':start,'end':end,'arm':arm,'phase':phase,'mode':mode,'side':side}
 def raid(w,k,inv):
  f=w/k;raw=f.read_bytes();assert len(raw)<=4096 and sha(raw)==inv[k]
@@ -85,10 +86,90 @@ def raid_records(w,inv):
  return out
 def protected(k):return k.startswith('world/playerdata/') or k.startswith('world/dimensions/mineflux/') and Path(k).name.startswith('mineflux_') and not k.endswith('.mca')
 def scoped(k):return k.startswith(('world/dimensions/mineflux/','world/playerdata/','world/data/'))
+# Prior native OPEN/flush proof: staging CI 51812607586, artifact 17860539827
+# (native 8329/12288, close pads; Java Nexus42RegionExtent blob 213a7afc...). This is
+# NOT evidence that an unknown closed file has the same shape. Only independently
+# observed complete EOF-exact payload + all directory/typed constraints can qualify.
+SECTOR=4096;HEADER=8192
+def region_evidence(path,key,want_sha):
+    """Inspect actual bytes/identity in a locked disposable world. Return evidence/raw, never write padding."""
+    report={'path':key,'file_sha256_expected':want_sha}
+    raw=b''
+    try:
+        import stat
+        before=path.stat(follow_symlinks=False)
+        assert stat.S_ISREG(before.st_mode) and before.st_size<=api.MAX_FILE,'unsafe region identity or size'
+        raw=path.read_bytes();after=path.stat(follow_symlinks=False)
+        def token(st):return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+        report.update(file_bytes=len(raw),file_sha256=sha(raw),header_sha256=sha(raw[:HEADER]),identity_before=list(token(before)),identity_after=list(token(after)))
+        assert token(before)==token(after) and len(raw)==before.st_size and report['file_sha256']==want_sha,'region bytes/identity differ from closed inventory'
+        m=re.fullmatch(r'r\.(-?\d+)\.(-?\d+)\.mca',path.name);assert m,'noncanonical region filename'
+        rx,rz=map(int,m.groups());assert path.name==f'r.{rx}.{rz}.mca'
+        kind=path.parent.name;dimension=path.parent.parent.name
+        assert kind in ('region','entities','poi'),'unsupported region kind'
+        if not raw:
+            report['classification']='exact_empty_stub';return report,raw
+        assert len(raw)>=HEADER,'short Anvil header'
+        slots=[]
+        for slot in range(1024):
+            h=int.from_bytes(raw[4*slot:4*slot+4],'big')
+            if not h:continue
+            off,count=h>>8,h&255;start=off*SECTOR;end=(off+count)*SECTOR
+            slots.append({'slot':slot,'cx':rx*32+(slot&31),'cz':rz*32+(slot>>5),'offset':off,'sectors':count,'start':start,'reserved_end':end})
+        slots.sort(key=lambda v:v['start']);report['occupied_slots']=len(slots)
+        tail=[v for v in slots if v['reserved_end']>len(raw)]
+        if tail or len(raw)%SECTOR:
+            # Bounded metadata: 8 KiB Anvil header, plus each problematic slot's exact prefix/payload if small.
+            report['header_base64']=base64.b64encode(raw[:HEADER]).decode()
+            report['crossing_slots']=tail
+        assert len(tail)<=1,'multiple extents cross EOF'
+        prev=HEADER
+        for v in slots:
+            start,end,off,count=v['start'],v['reserved_end'],v['offset'],v['sectors']
+            report['checked_slot']=v
+            assert off>=2 and count>0 and start>=prev,'invalid/overlapping Anvil location'
+            v['available_prefix_hex']=raw[start:min(start+5,len(raw))].hex() if start<len(raw) else ''
+            assert start+5<=len(raw),'missing chunk payload prefix'
+            length=int.from_bytes(raw[start:start+4],'big');comp=raw[start+4];payload_end=start+4+length
+            v.update(prefix_hex=raw[start:start+5].hex(),length=length,compression=comp,payload_end=payload_end)
+            assert 2<=length<=count*SECTOR-4 and payload_end<=len(raw),'payload outside allocated extent or EOF'
+            assert comp in (1,2,3),'unsupported/external compression'
+            if end>len(raw):
+                data=raw[start+5:payload_end]
+                v.update(payload_sha256=sha(data),actual_payload_bytes=len(data),missing_padding=end-len(raw))
+                if len(data)<=65536:v['payload_base64']=base64.b64encode(data).decode()
+                # This is narrower than previous Java open-region reader: EXACT EOF at
+                # payload boundary, minimum allocation count, partial FINAL sector only.
+                assert v is slots[-1] and end==((len(raw)+SECTOR-1)//SECTOR)*SECTOR and (length+4+SECTOR-1)//SECTOR==count and 0<end-len(raw)<SECTOR and payload_end==len(raw),'not canonical EOF-exact final padding-only extent'
+                if comp==1:assert len(data)>=18 and data[:4]==b'\x1f\x8b\x08\x00','unsupported native gzip header'
+                nbt_bytes=structural_api.inflate(data,comp)
+                assert len(nbt_bytes)<=16_777_216,'native tail NBT budget'
+                nbt_name,nbt=structural_api.decode(nbt_bytes)
+                root=structural_api.compound(nbt)
+                assert not nbt_name and structural_api.iv(structural_api.field(root,b'DataVersion',3))==3955,'not exact Minecraft 1.21.1 root schema'
+                decoded=structural_api.decode_chunk(data,comp,v['cx'],v['cz'],kind,dimension)
+                v['typed_semantic_sha256']=decoded['semantic_sha256'];v['data_version']=3955
+                v['typed_nbt']='complete typed NBT, strict native coordinates' if kind in ('region','entities') else 'complete typed POI NBT; coordinates not inferred'
+            prev=end
+        report.pop('checked_slot',None)
+        if tail:
+            report['classification']='proven_complete_payload_missing_final_padding_only'
+            report['padding_bytes_for_strict_in_memory_decoder']=tail[0]['reserved_end']-len(raw)
+        else:
+            assert len(raw)%SECTOR==0,'nonaligned EOF not explained by final occupied payload'
+            report['classification']='all_extents_physically_complete'
+        return report,raw
+    except Exception as exc:
+        report.update(classification='HOLD_unverified_extent',error=str(exc) or type(exc).__name__)
+        if raw:
+            report.setdefault('header_base64',base64.b64encode(raw[:HEADER]).decode())
+        return report,raw
+def region_records(w,inv):
+    return {k:region_evidence(w/k,k,inv[k])[0] for k in sorted(inv) if scoped(k) and not k.startswith(p.CANDIDATES) and k.endswith('.mca')}
 def content(w,inv,expected,mode,side):
  """Typed hashed terrain/entity/POI. Normalize exactly one expected target cell and one guide generation only.
  All raw diffs retained, and normalization is coupled with independently verified identity, position, tag and generation."""
- originalTerrain,originalEntities=api.terrain,api.entity_map
+ originalTerrain,originalEntities,originalRegion=api.terrain,api.entity_map,api.region
  target=expected['xyz'];target_name=expected['device'];guide=expected['guide'];gen=expected['generation'];seen={'device':[],'guide':[]}
  key=['']
  def terrain(c,cx,cz,dimension):
@@ -131,7 +212,20 @@ def content(w,inv,expected,mode,side):
         if mode=='control':arr.pop(u,None) # verified target only, control expected absent
         else:arr[u]=stable[u]
     return arr,details
- api.terrain,api.entity_map=terrain,entities
+ # The pinned decoder retains all its structural, type, payload, overlap and
+ # trailing-data assertions. Only synthesize the *proven* missing padding in a
+ # read-only in-memory path facade; file_raw continues to hash actual disk bytes.
+ class SnapshotBytes:
+    def __init__(self,path,b):self.name=path.name;self.b=b
+    def stat(self):return types.SimpleNamespace(st_size=len(self.b))
+    def read_bytes(self):return self.b
+ def strict_region(path,kind,dimension):
+    evidence,raw=region_evidence(path,key[0],inv[key[0]])
+    assert evidence['classification']!='HOLD_unverified_extent',f"{key[0]}: {evidence.get('error')}"
+    count=evidence.get('padding_bytes_for_strict_in_memory_decoder',0)
+    assert 0<=count<SECTOR and len(raw)+count<=api.MAX_FILE
+    return originalRegion(SnapshotBytes(path,raw+bytes(count)),kind,dimension)
+ api.terrain,api.entity_map,api.region=terrain,entities,strict_region
  try:
     files={}
     for k in sorted(inv):
@@ -141,7 +235,7 @@ def content(w,inv,expected,mode,side):
     assert len(seen['guide'])==expect_guide,'guide missing/duplicated'
     assert len(seen['device'])==(1 if target is not None else 0),'service target missing/duplicated'
     return files,seen
- finally:api.terrain,api.entity_map=originalTerrain,originalEntities
+ finally:api.terrain,api.entity_map,api.region=originalTerrain,originalEntities,originalRegion
 def compare_typed(a,b):
  result=[]
  for k in sorted(set(a)|set(b)):
@@ -161,8 +255,10 @@ def record(src,d,layout,mode,side,phase):
  with locks(src,w):
     orig=original_check(src,d,layout);after=p.inventory(w,OMIT)
     x=native(d,layout,mode,side,phase);y=witness(d,layout,mode,side)
-    report={'clock':x,'witness':y,'history':(src/'disposable.guard').read_text(),'raw':p.delta(orig,after),'files':after,'raids':raid_records(w,after)}
+    extents=region_records(w,after)
+    report={'clock':x,'witness':y,'history':(src/'disposable.guard').read_text(),'raw':p.delta(orig,after),'files':after,'raids':raid_records(w,after),'anvil_extents':extents}
     dump(d/f'real-disk-{phase}.json',report)
+    assert all(r['classification']!='HOLD_unverified_extent' for r in extents.values()),'unverified closed Anvil extent; see exact path and header forensic'
     assert time_of(w,after)==x['end'],'closed disk Time differs from native clock'
 def goal(a,b,layout,mode,phase):
  a,b=run_dir(a),run_dir(b);assert a.parent==b.parent and a!=b
@@ -219,6 +315,9 @@ def compare(src,a,b,layout,mode,phase):
             assert u['rest']==v['rest']==z['rest'] and v['tick']==z['tick']==u['tick']+elapsed,'unproven typed RaidManager clock'
             clocks[k]={'before':u,'probe':v,'passive':z,'elapsed':elapsed}
         elif protected(k):problems.append({'file':k,'classification':'protected bytes changed','before':o,'probe':m,'passive':n})
+    ea,eb,e0=region_records(A,aa),region_records(B,bb),region_records(src,orig)
+    assert ea==rec_a['anvil_extents'] and eb==rec_b['anvil_extents'] and e0==load(a.parent/f'origin-anvil-{layout}.json'),'closed Anvil extent witness changed'
+    assert all(r['classification']!='HOLD_unverified_extent' for group in (e0,ea,eb) for r in group.values()),'unverified closed Anvil extent'
     # Every loaded target gets an independent typed witness even if its raw bytes happen to match.
     expected=dict(wa,history_nonce=h.splitlines()[2])
     # Source baseline and no-gameplay sibling are normalized by the same exact target rules as the probe;
@@ -232,7 +331,7 @@ def compare(src,a,b,layout,mode,phase):
     problems.extend(dict(q,comparison='origin_to_passive') for q in compare_typed(f0,fp))
     problems.extend(dict(q,comparison='passive_to_probe') for q in compare_typed(fp,fa))
     report={'phase':phase,'mode':mode,'layout':layout,'history':h,'elapsed':elapsed,'native_probe':x,'native_peer':y,
-        'target':expected,'typed_targets':{'original':w0,'passive':wp,'probe':w1},'raid_proofs':clocks,'failures':problems,
+        'target':expected,'typed_targets':{'original':w0,'passive':wp,'probe':w1},'raid_proofs':clocks,'anvil_tail_proofs':{name:{k:v for k,v in d.items() if v['classification']=='proven_complete_payload_missing_final_padding_only'} for name,d in (('origin',e0),('probe',ea),('passive',eb))},'failures':problems,
         'raw_origin_to_probe':p.delta(orig,aa),'raw_origin_to_passive':p.delta(orig,bb)}
     dump(a/f'real-preservation-{phase}.json',report)
     assert not problems,'unclassified scoped legacy semantic/protected change'
@@ -245,7 +344,10 @@ if __name__=='__main__':
     with locks(src):
         v=p.inventory(src,OMIT)
         if op=='anchor':
+            extents=region_records(src,v)
             dump(out/f'origin-{layout}.json',v);dump(out/f'origin-raids-{layout}.json',raid_records(src,v))
+            dump(out/f'origin-anvil-{layout}.json',extents)
+            assert all(r['classification']!='HOLD_unverified_extent' for r in extents.values()),'unverified historical closed Anvil origin; exact path/header retained; no probe launched'
         else:assert load(out/f'origin-{layout}.json')==v,'HISTORICAL SOURCE TRULY CHANGED; abort all modes'
  elif op=='record':
     src,d,layout,mode,side,phase=args;record(Path(src).resolve(),Path(d),layout,mode,side,phase)
