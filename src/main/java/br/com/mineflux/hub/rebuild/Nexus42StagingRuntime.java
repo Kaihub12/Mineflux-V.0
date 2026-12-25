@@ -46,8 +46,13 @@ public final class Nexus42StagingRuntime {
         Snapshot snapshot;Pass pass=Pass.PRE_SCAN;Nexus42GeometryAdapter.ScanCursor scan=Nexus42GeometryAdapter.ScanCursor.start();
         int cursor,wait,verifyCursor;ChunkPos ticket;boolean sourceCheck=true;
         CompletableFuture<Boolean> disk;CompletableFuture<Nexus42Backup.Verified> finalBackup;
+        // Distinct per-phase/sector retry budgets survive ticket WAIT,
+        // visitor pauses and verification cursor rewind.
+        final Nexus42RegionExtent.RetryBudget buildRetry,verifyRetry;
         Job(ServerLevel l,Nexus42GeometryAdapter.PlanData p,NexusJournalStore j,Nexus42Backup.Verified b,DiscoveryMigrationLedger.Source src,Snapshot s){
-            level=l;plan=p;journal=j;backup=b;source=src;snapshot=s;if(s.phase()==Phase.VERIFYING)pass=Pass.POST_SCAN;
+            level=l;plan=p;journal=j;backup=b;source=src;snapshot=s;
+            buildRetry=new Nexus42RegionExtent.RetryBudget(p.sectorCount());verifyRetry=new Nexus42RegionExtent.RetryBudget(p.sectorCount());
+            if(s.phase()==Phase.VERIFYING)pass=Pass.POST_SCAN;
         }
         int sector(){return snapshot.phase()==Phase.BUILDING?snapshot.committed():verifyCursor;}
     }
@@ -158,11 +163,16 @@ public final class Nexus42StagingRuntime {
         try{if(j!=null&&j.snapshot.phase()!=Phase.HOLD)transition(j,NexusMigrationJournal.hold(j.snapshot,HoldReason.IO));}catch(IOException|RuntimeException ignored){}
         stop(s);notices.put(s,"HOLD: "+reason);com.mojang.logging.LogUtils.getLogger().warn("MineFlux Nexus42 HOLD: {}",reason);
     }
+    private static Pass afterWait(Job j){
+        // Once the authored cells have been applied, loss of a ticket or an
+        // unstable disk sample must revalidate exact content, never write again.
+        return j.snapshot.phase()==Phase.BUILDING&&j.pass!=Pass.POST_SCAN&&j.pass!=Pass.DISK?Pass.PRE_SCAN:Pass.POST_SCAN;
+    }
     private static void pauseForVisitors(Job j){
         release(j);j.sourceCheck=true;
         if(j.disk!=null){j.disk.cancel(false);j.disk=null;}if(j.finalBackup!=null){j.finalBackup.cancel(false);j.finalBackup=null;}
         if(j.snapshot.phase()==Phase.VERIFYING)j.verifyCursor=0;
-        reset(j,j.snapshot.phase()==Phase.BUILDING?Pass.PRE_SCAN:Pass.POST_SCAN);
+        reset(j,afterWait(j));
     }
     private static void tick(MinecraftServer s){
         var pendingJob=pending.get(s);
@@ -189,7 +199,7 @@ public final class Nexus42StagingRuntime {
             int i=j.sector();
             if(!renew(j,i)){
                 if(++j.wait>600)throw new IOException("Ticket timeout");if(j.disk!=null){j.disk.cancel(false);j.disk=null;}
-                j.pass=phase==Phase.BUILDING?Pass.PRE_SCAN:Pass.POST_SCAN;j.scan=Nexus42GeometryAdapter.ScanCursor.start();j.cursor=0;return;
+                j.pass=afterWait(j);j.scan=Nexus42GeometryAdapter.ScanCursor.start();j.cursor=0;return;
             }
             if(j.pass==Pass.PRE_SCAN||j.pass==Pass.POST_SCAN){
                 boolean buildable=j.pass==Pass.PRE_SCAN;
@@ -228,7 +238,17 @@ public final class Nexus42StagingRuntime {
             }
             if(j.pass==Pass.DISK){
                 if(j.disk==null)throw new IOException("Missing disk proof");if(!j.disk.isDone())return;
-                if(!j.disk.join())throw new IOException("Persisted sector mismatch "+i);j.disk=null;
+                var retry=phase==Phase.BUILDING?j.buildRetry:j.verifyRetry;
+                boolean exact;
+                try{exact=j.disk.join();}
+                catch(CompletionException e){
+                    if(!retry.take(i,e))throw e; // corruption, unknown error or exhausted: HOLD
+                    j.disk=null;j.sourceCheck=true;
+                    com.mojang.logging.LogUtils.getLogger().warn("Nexus42 unstable persisted sector {} phase={} retry={}/{}; full strict rescan: {}",
+                        i,phase,retry.attempts(i),Nexus42RegionExtent.MAX_DISK_RETRIES,e.getCause().getMessage());
+                    reset(j,Pass.POST_SCAN);return; // no journal/verification cursor advance; no write
+                }
+                if(!exact)throw new IOException("Persisted sector mismatch "+i);j.disk=null;
                 checkSource(j);var proof=new SectorEvidence(true,true,true,true);
                 if(phase==Phase.BUILDING)transition(j,NexusMigrationJournal.commitSector(j.snapshot,i,proof));
                 else{
@@ -237,7 +257,7 @@ public final class Nexus42StagingRuntime {
                     else if(i>j.snapshot.verified())throw new IOException("Verification cursor skipped");
                     j.verifyCursor++;
                 }
-                release(j);reset(j,phase==Phase.BUILDING?Pass.PRE_SCAN:Pass.POST_SCAN);
+                retry.verified(i);release(j);reset(j,phase==Phase.BUILDING?Pass.PRE_SCAN:Pass.POST_SCAN);
             }
         }catch(Exception e){hold(s,j,e.getMessage());}
     }

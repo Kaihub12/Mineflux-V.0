@@ -4,6 +4,8 @@ import java.nio.*;
 import java.nio.channels.*;
 import java.nio.file.*;
 import java.util.Arrays;
+import java.util.concurrent.CompletionException;
+import java.nio.file.attribute.FileTime;
 import java.util.zip.*;
 class TestNexus42RegionExtent {
     static int tests;
@@ -20,16 +22,91 @@ class TestNexus42RegionExtent {
         try(var in=FileChannel.open(f,StandardOpenOption.READ)){return Nexus42RegionExtent.read(in,f,slot);}
     }
     static void rejects(Path f,byte[] b,int slot,String msg)throws Exception{
-        try{parse(f,b,slot);throw new AssertionError(msg);}catch(IOException ok){tests++;}
+        try{parse(f,b,slot);throw new AssertionError(msg);}catch(IOException ok){check(!(ok instanceof Nexus42RegionExtent.UnstableRegionException),"structural failure not retryable: "+msg);}
     }
     static Nexus42RegionExtent.Payload compressed(int kind,byte[] b){return new Nexus42RegionExtent.Payload(kind,b,false,b.length,2,1,b.length+1);}
     static void badStream(int kind,byte[] b,String msg)throws Exception{
-        try{Nexus42RegionExtent.decode(compressed(kind,b));throw new AssertionError(msg);}catch(IOException ok){tests++;}
+        try{Nexus42RegionExtent.decode(compressed(kind,b));throw new AssertionError(msg);}catch(IOException ok){check(!(ok instanceof Nexus42RegionExtent.UnstableRegionException),"stream failure not retryable: "+msg);}
     }
     static byte[] packed(int kind,byte[] raw)throws IOException{
         var bytes=new ByteArrayOutputStream();
         try(OutputStream out=kind==1?new GZIPOutputStream(bytes):new DeflaterOutputStream(bytes)){out.write(raw);}
         return bytes.toByteArray();
+    }
+    // Deterministic read-only stand-in with positional mutation at the
+    // specific observation boundary (not a flaky writer thread).
+    static final class ChangingChannel extends FileChannel {
+        byte[] bytes;final String mode;int tables,sizes,prefixes,data;
+        ChangingChannel(byte[] start,String mode){this.bytes=start.clone();this.mode=mode;}
+        @Override public long size(){
+            if(mode.equals("size")&&++sizes==2)bytes=Arrays.copyOf(bytes,bytes.length+1);
+            return bytes.length;
+        }
+        @Override public int read(ByteBuffer dst,long pos){
+            if(pos==0&&dst.remaining()==8192&&++tables==2&&mode.equals("table"))bytes[4096]^=1;
+            if(pos==(mode.equals("neighbor")?12288:8192)&&dst.remaining()==5&&++prefixes==2){
+                if(mode.equals("prefix")||mode.equals("neighbor"))bytes[(int)pos+4]=3;
+                else if(mode.equals("invalid"))bytes[(int)pos+4]=(byte)130;
+            }
+            if(pos==8197&&++data==2&&mode.equals("payload"))bytes[8197]^=1;
+            int n=Math.min(dst.remaining(),bytes.length-(int)pos);if(n<=0)return -1;dst.put(bytes,(int)pos,n);return n;
+        }
+        @Override public int read(ByteBuffer x){throw new UnsupportedOperationException();}
+        @Override public long read(ByteBuffer[] x,int o,int n){throw new UnsupportedOperationException();}
+        @Override public int write(ByteBuffer x){throw new UnsupportedOperationException();}
+        @Override public long write(ByteBuffer[] x,int o,int n){throw new UnsupportedOperationException();}
+        @Override public long position(){throw new UnsupportedOperationException();}
+        @Override public FileChannel position(long p){throw new UnsupportedOperationException();}
+        @Override public FileChannel truncate(long n){throw new UnsupportedOperationException();}
+        @Override public void force(boolean m){throw new UnsupportedOperationException();}
+        @Override public long transferTo(long p,long n,WritableByteChannel c){throw new UnsupportedOperationException();}
+        @Override public long transferFrom(ReadableByteChannel c,long p,long n){throw new UnsupportedOperationException();}
+        @Override public int write(ByteBuffer x,long p){throw new UnsupportedOperationException();}
+        @Override public MappedByteBuffer map(MapMode m,long p,long n){throw new UnsupportedOperationException();}
+        @Override public FileLock lock(long p,long n,boolean s){throw new UnsupportedOperationException();}
+        @Override public FileLock tryLock(long p,long n,boolean s){throw new UnsupportedOperationException();}
+        @Override protected void implCloseChannel(){}
+    }
+    static IOException changed(Path f,byte[] b,String mode)throws Exception{
+        try(var c=new ChangingChannel(b,mode)){
+            try{Nexus42RegionExtent.read(c,f,0);throw new AssertionError("mixed snapshot accepted: "+mode);}
+            catch(IOException e){check((e instanceof Nexus42RegionExtent.UnstableRegionException)!=mode.equals("invalid"),"typed only for valid before/after instability: "+mode);return e;}
+        }
+    }
+    static void stability(Path f,byte[] closed,byte[] second)throws Exception{
+        var budget=new Nexus42RegionExtent.RetryBudget(3);
+        var transientFailure=changed(f,closed,"table");
+        for(String mode:new String[]{"size","prefix","payload","neighbor"}){
+            check(changed(f,mode.equals("neighbor")?second:closed,mode) instanceof Nexus42RegionExtent.UnstableRegionException,"separate recheck witness "+mode);
+        }
+        check(!budget.take(0,changed(f,closed,"invalid")),"second prefix structural corruption not retryable");
+        check(!budget.take(0,new IOException(transientFailure.getMessage())),"lookalike error text not retryable");
+        check(!budget.take(0,new CompletionException(new IOException("wrapper",transientFailure))),"nested unrelated wrapper not retryable");
+        int limit=Nexus42RegionExtent.MAX_DISK_RETRIES;
+        for(int i=0;i<limit;i++)check(budget.take(0,new CompletionException(transientFailure))&&budget.attempts(0)==i+1,"one exact retry per occurrence "+i);
+        check(!budget.take(0,transientFailure),"no retry past strict cap");
+        check(budget.take(1,transientFailure)&&budget.attempts(1)==1,"independent sector retry");
+        check(!budget.take(0,transientFailure),"cursor movement/other sector does not reset exhausted slot");
+        check(parse(f,closed,0).length()==38,"fresh independent stable read succeeds, no mixed bytes");
+        budget.verified(1);check(budget.attempts(1)==0&&budget.attempts(0)==limit,"only exact proof resets own sector");
+        budget.verified(0);check(budget.attempts(0)==0&&budget.take(0,transientFailure),"after successful cursor evidence");
+        var verification=new Nexus42RegionExtent.RetryBudget(3);
+        check(verification.attempts(0)==0&&budget.attempts(0)==1,"separate build/verify counters");
+        var before=Nexus42RegionExtent.witness(f);
+        Nexus42RegionExtent.requireSameFile(f,before,closed.length);check(true,"same regular file identity, size, mtime");
+        Files.setLastModifiedTime(f,FileTime.fromMillis(before.modified().toMillis()+5000));
+        try{Nexus42RegionExtent.requireSameFile(f,before,closed.length);throw new AssertionError("mtime change");}
+        catch(IOException e){check(e instanceof Nexus42RegionExtent.UnstableRegionException,"same-file mtime divergence retries");}
+        before=Nexus42RegionExtent.witness(f);
+        try{Nexus42RegionExtent.requireSameFile(f,before,closed.length-1);throw new AssertionError("sample size mismatch");}
+        catch(IOException e){check(e instanceof Nexus42RegionExtent.UnstableRegionException,"sample open size must agree");}
+        var replacement=Files.createTempFile(f.getParent(),"region-replacement-",".mca");
+        try{
+            Files.write(replacement,closed);Files.move(replacement,f,StandardCopyOption.REPLACE_EXISTING);
+            try{Nexus42RegionExtent.requireSameFile(f,before,closed.length);throw new AssertionError("path replacement accepted");}
+            catch(IOException e){check(!(e instanceof Nexus42RegionExtent.UnstableRegionException)&&!budget.take(0,e),"replacement identity is hard HOLD");}
+        }finally{Files.deleteIfExists(replacement);}
+        var fresh=Nexus42RegionExtent.witness(f);Nexus42RegionExtent.requireSameFile(f,fresh,closed.length);check(true,"valid new specimen requires separate witness");
     }
     public static void main(String[] args)throws Exception{
         Path f=Files.createTempFile(Path.of(args[0]),"region-extent-", ".mca");
@@ -74,6 +151,7 @@ class TestNexus42RegionExtent {
                 byte[] twice=Arrays.copyOf(stream,stream.length*2);System.arraycopy(stream,0,twice,stream.length,stream.length);badStream(kind,twice,"concatenated stream "+kind);
             }
             check(Arrays.equals(raw,Nexus42RegionExtent.decode(compressed(3,raw))),"raw inline");
+            stability(f,closed,second);
             if(args.length==3){
                 try(var a=FileChannel.open(Path.of(args[1]));var b=FileChannel.open(Path.of(args[2]))){
                     var x=Nexus42RegionExtent.read(a,Path.of(args[1]),0);var y=Nexus42RegionExtent.read(b,Path.of(args[2]),0);

@@ -28,9 +28,13 @@ public final class Nexus42RegionProof {
         Path region=dimension.resolve("region"),file=region.resolve("r."+(p.x>>5)+"."+(p.z>>5)+".mca");
         if(Files.isSymbolicLink(region)||Files.isSymbolicLink(file)||!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS))throw new IOException("No persisted sector");
         byte[] decoded;
+        long observedBytes;
+        var before=Nexus42RegionExtent.witness(file);
         try(var in=FileChannel.open(file,StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS)){
             var payload=Nexus42RegionExtent.read(in,file,(p.x&31)+(p.z&31)*32);
+            observedBytes=payload.fileSize();
             decoded=Nexus42RegionExtent.decode(payload);
+            Nexus42RegionExtent.requireSameFile(file,before,observedBytes);
             if(payload.unpaddedTail())com.mojang.logging.LogUtils.getLogger().debug(
                     "Nexus42 native unpadded tail {} chunk={} offset={} count={} bytes={} payloadLength={}",
                     file.getFileName(),p,payload.offset(),payload.sectors(),payload.fileSize(),payload.length());
@@ -38,7 +42,9 @@ public final class Nexus42RegionProof {
         try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(decoded))){
             var tag=NbtIo.read(in,NbtAccounter.create(16_777_216));
             if(in.read()!=-1)throw new IOException("Trailing decompressed chunk bytes");
-            return verifyTag(tag,proof);
+            boolean exact=verifyTag(tag,proof);
+            if(exact)Nexus42RegionExtent.requireSameFile(file,before,observedBytes);
+            return exact;
         }catch(RuntimeException e){throw new IOException("Malformed sector NBT",e);}
     }
     static boolean verifyTag(CompoundTag tag,Proof proof){

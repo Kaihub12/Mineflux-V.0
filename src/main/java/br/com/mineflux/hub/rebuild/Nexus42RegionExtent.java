@@ -3,8 +3,11 @@ package br.com.mineflux.hub.rebuild;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.file.Path;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.Arrays;
+import java.util.concurrent.CompletionException;
 import java.util.zip.*;
 
 /** Read an Anvil slot without confusing committed chunk bytes with sector padding.
@@ -15,6 +18,38 @@ import java.util.zip.*;
 public final class Nexus42RegionExtent {
     private Nexus42RegionExtent(){}
     private static final int SECTOR=4096, HEADER=8192;
+    public static final int MAX_DISK_RETRIES=4;
+    /** Only a witnessed change between two otherwise valid observations of
+     * the same open region is retryable. Malformed/foreign data is not. */
+    public static final class UnstableRegionException extends IOException {
+        private UnstableRegionException(String message){super(message);}
+    }
+    public static final class RetryBudget {
+        private final int[] attempts;
+        public RetryBudget(int sectors){if(sectors<1)throw new IllegalArgumentException("sectors");attempts=new int[sectors];}
+        public int attempts(int sector){return attempts[sector];}
+        public boolean take(int sector,Throwable failure){
+            Throwable cause=failure instanceof CompletionException?failure.getCause():failure;
+            if(!(cause instanceof UnstableRegionException)||attempts[sector]>=MAX_DISK_RETRIES)return false;
+            attempts[sector]++;return true;
+        }
+        public void verified(int sector){attempts[sector]=0;}
+    }
+    /** A replacement, symlink or unavailable identity is a hard error, not
+     * grounds to retry against potentially unrelated storage. */
+    public record FileWitness(Object identity,long size,FileTime modified,FileTime created){}
+    public static FileWitness witness(Path path)throws IOException{
+        var a=Files.readAttributes(path,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+        if(!a.isRegularFile()||a.fileKey()==null)throw new IOException("Missing trusted region identity "+path.getFileName());
+        return new FileWitness(a.fileKey(),a.size(),a.lastModifiedTime(),a.creationTime());
+    }
+    public static void requireSameFile(Path path,FileWitness before,long observedBytes)throws IOException{
+        var after=witness(path);
+        if(!before.identity.equals(after.identity)||!before.created.equals(after.created))
+            throw new IOException("Region identity changed "+path.getFileName());
+        if(before.size!=observedBytes||before.size!=after.size||!before.modified.equals(after.modified))
+            throw new UnstableRegionException("Region metadata changed while reading "+path.getFileName());
+    }
     public record Payload(int compression,byte[] bytes,boolean unpaddedTail,long fileSize,int offset,int sectors,int length){}
     private static ByteBuffer read(FileChannel c,int n,long pos)throws IOException{
         var b=ByteBuffer.allocate(n);
@@ -57,6 +92,7 @@ public final class Nexus42RegionExtent {
         if(target==null)throw bad(path,targetSlot,0,0,size,"missing location");
         Arrays.sort(extents,0,used,java.util.Comparator.comparingInt(Extent::off));
         long previousEnd=HEADER;
+        var prefixes=new Header[1024];
         for(int i=0;i<used;i++){
             var e=extents[i];
             if(e.start()<previousEnd)throw bad(path,e.slot,e.off,e.count,size,"overlaps another chunk");
@@ -64,13 +100,31 @@ public final class Nexus42RegionExtent {
             // All allocated ranges must name complete inline payloads.
             var header=payloadHeader(in,path,e,size);
             if(header.compression<1||header.compression>3)throw bad(path,e.slot,e.off,e.count,size,"unsupported/external compression="+header.compression);
+            prefixes[e.slot]=header;
         }
-        var h=payloadHeader(in,path,target,size);
+        var h=prefixes[target.slot];
         byte[] bytes=read(in,h.length-1,target.start()+5).array();
-        // Concurrent allocation/header mutation is never proof.
-        if(in.size()!=size||!Arrays.equals(table.array(),read(in,HEADER,0).array()))
-            throw bad(path,target.slot,target.off,target.count,size,"region changed while reading");
+        // A second complete observation of the directory and target payload
+        // is required. Never accept a mixed sample or silently ignore changes
+        // to any other allocation. A structural failure stays a hard HOLD.
+        sameDirectory(in,path,target,size,table.array());
+        for(int i=0;i<used;i++){
+            var e=extents[i];var actual=payloadHeader(in,path,e,size);
+            if(actual.compression<1||actual.compression>3)throw bad(path,e.slot,e.off,e.count,size,"unsupported/external compression="+actual.compression);
+            if(!prefixes[e.slot].equals(actual))throw unstable(path,target,size,"chunk prefix changed at slot "+e.slot);
+        }
+        if(!Arrays.equals(bytes,read(in,h.length-1,target.start()+5).array()))
+            throw unstable(path,target,size,"target payload changed while reading");
+        sameDirectory(in,path,target,size,table.array());
         return new Payload(h.compression,bytes,target.end()>size,size,target.off,target.count,h.length);
+    }
+
+    private static UnstableRegionException unstable(Path path,Extent target,long size,String reason){
+        return new UnstableRegionException(path.getFileName()+" slot="+target.slot+" offset="+target.off+" count="+target.count+" fileBytes="+size+": "+reason);
+    }
+    private static void sameDirectory(FileChannel in,Path path,Extent target,long size,byte[] expected)throws IOException{
+        if(in.size()!=size||!Arrays.equals(expected,read(in,HEADER,0).array())||in.size()!=size)
+            throw unstable(path,target,size,"region directory/size changed while reading");
     }
 
     /** Decode exactly one complete inline native stream; absent checksum,
