@@ -36,7 +36,9 @@ public final class MaintenanceSmoke {
     private static HubNpc guide;
     private static HiddenNexusData claimedBeforeFreeze;
     private static String nonce,mode;
-    private static boolean reopen;
+    private static boolean reopen,passive;
+    private static int replayTicks;
+    private static long startTime;
     private static UUID historicalNonce;
     private static CompoundTag historicalMetadata;
     private static final UUID DIRECT=UUID.fromString("42fa0010-1234-5678-9000-000000000001");
@@ -64,11 +66,23 @@ public final class MaintenanceSmoke {
     private static void startChecked(ServerStartedEvent event)throws Exception{
         server=event.getServer(); var cwd=Path.of(".").toRealPath();
         nonce=System.getenv("MINEFLUX_NEXUS42_MAINT_NONCE");UUID.fromString(nonce);
-        mode=System.getenv("MINEFLUX_NEXUS42_MAINT_MODE");reopen="reopen".equals(System.getenv("MINEFLUX_NEXUS42_MAINT_PHASE"));freeze="freeze".equals(mode);layout=Integer.parseInt(System.getenv("MINEFLUX_NEXUS42_MAINT_LAYOUT"));
+        mode=System.getenv("MINEFLUX_NEXUS42_MAINT_MODE");passive="passive".equals(mode);
+        String phase=System.getenv("MINEFLUX_NEXUS42_MAINT_PHASE");
+        if(!(passive?Set.of("idle-exercise","idle-reopen"):Set.of("exercise","reopen")).contains(phase))throw new IllegalStateException("invalid phase/mode");
+        reopen=phase.endsWith("reopen");freeze="freeze".equals(mode);layout=Integer.parseInt(System.getenv("MINEFLUX_NEXUS42_MAINT_LAYOUT"));
         check(server.isDedicatedServer()&&server.isSameThread()&&cwd.getFileName().toString().equals("nexus42-maint-world")&&
               cwd.getParent().getFileName().toString().startsWith("nexus42-maint-")&&
-              Files.readString(Path.of("maint.guard")).equals(nonce+"\n"+layout+"\n"+mode+"\n")&&Set.of("control","freeze").contains(mode)&&
+              Files.readString(Path.of("maint.guard")).equals(nonce+"\n"+layout+"\n"+mode+"\n")&&Set.of("control","freeze","passive").contains(mode)&&
               Files.exists(Path.of("MAINT-PASS"))==reopen&&!Files.exists(Path.of("MAINT-REOPEN"))&&server.getPlayerList().getPlayers().isEmpty(),"disposable dedicated guarded");
+        startTime=server.overworld().getGameTime();
+        if(passive){
+            var goal=Files.readAllLines(Path.of(reopen?"MAINT-GOAL-reopen":"MAINT-GOAL-exercise"));
+            check(goal.size()==4&&goal.get(0).equals(nonce)&&goal.get(1).equals(reopen?"reopen":"exercise")&&
+                    UUID.fromString(goal.get(2)).toString().equals(goal.get(2))&&!nonce.equals(goal.get(2)),"independent passive replay goal");
+            replayTicks=Integer.parseInt(goal.get(3));check(replayTicks>0&&replayTicks<=1600,"bounded native replay window");
+            if(reopen)check(Files.readString(Path.of("MAINT-PASS")).equals("NEXUS42_MAINT_PASS layout="+layout+" mode=passive nonce="+nonce+"\n"),"same passive exercise checkpoint");
+            absentCandidate();return; // No pin, actor, engagement, command, interlock, candidate request or legacy setup.
+        }
         hub=server.getLevel(HubManager.HUB);
         check(hub!=null&&HubData.get(hub).version()==layout&&HubManager.isCurrentHub(hub),"actual historical 40/41");
         historicalNonce=UUID.fromString(Files.readAllLines(Path.of("disposable.guard")).get(2));
@@ -235,6 +249,10 @@ public final class MaintenanceSmoke {
         if(server==null||done||event.getServer()!=server)return;
         if(++ticks>1600)throw new IllegalStateException("Maintenance runtime timeout");
         if(!server.getPlayerList().getPlayers().isEmpty())throw new IllegalStateException("unexpected real player");
+        if(passive){
+            if(ticks==replayTicks)finish(reopen?"MAINT-REOPEN":"MAINT-PASS",reopen?"NEXUS42_MAINT_REOPEN":"NEXUS42_MAINT_PASS");
+            return;
+        }
         if(reopen){
             if(!ready())return;
             if(++afterArm<16)return;
@@ -321,6 +339,11 @@ public final class MaintenanceSmoke {
         }
         check(server.saveEverything(false,true,true),"native durable checkpoint; vanilla writes not claimed absent");
         absentCandidate(); // Verify actual checkpoint too; closed-world Python oracle verifies exact metadata bytes.
+        String phase=reopen?"reopen":"exercise";
+        long endTime=server.overworld().getGameTime();
+        check(ticks>0&&endTime-startTime==ticks,"native time window equals observed ServerTick.Post count");
+        Files.writeString(Path.of("MAINT-CLOCK-"+phase),String.join("\n",nonce,Integer.toString(layout),mode,phase,Integer.toString(ticks),
+            Long.toString(startTime),Long.toString(endTime))+"\n",StandardOpenOption.CREATE_NEW);
         Files.writeString(Path.of(marker),label+" layout="+layout+" mode="+mode+" nonce="+nonce+"\n",StandardOpenOption.CREATE_NEW);
         done=true;server.halt(false);
     }
