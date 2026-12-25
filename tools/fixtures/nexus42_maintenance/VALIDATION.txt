@@ -1,0 +1,7 @@
+Evidence from Nina's isolated QA preparation, 25 Dec 2026:
+- git blob verification 15 exact files from main cba8affa, 6 transformed sources dry-run and real disposable overlay preparation PASS.
+- Java 21 syntax parsing of 16 units (including the actual transformed classes and two fixture additions) PASS. Compiler API parse only; not resolve/typecheck, Gradle, NeoForge execution or real Minecraft.
+- Both Python safety scripts rejected optimized assert mode at startup; transformed input replay rejected by blob hash; Bash syntax PASS.
+- Sol independently confirmed each of 15 altered pins rejected and 8 guard/disk cases (synthetic). This is not a native test.
+- NO local Gradle/NeoForge runtime output; current environment has no full exact checkout or dependency cache. Required 8 JVM exercise/reopen checks are pending CI, not completed. No gameplay, migration, activation or new release.
+- No Git, production code, workflow, actual save, or user file modified; exact source substitutions only in temporary isolated copy.

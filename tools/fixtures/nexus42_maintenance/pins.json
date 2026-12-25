@@ -1,0 +1,21 @@
+{
+  "main": "cba8affa53a6b45b5ce0c04391908144bb0f7eee",
+  "qaReference": "bade9a55c2094cd6e631218a58c297f440b3e143",
+  "gitBlobs": {
+    "src/main/java/br/com/mineflux/MineFlux.java": "2674eb4bac9cab8901f553d72e2a8cc3599a6cc4",
+    "src/main/java/br/com/mineflux/registry/ServiceBlock.java": "7eb6cd15daf0583cf2a7361370f35228885ff8bd",
+    "src/main/java/br/com/mineflux/core/HubLayout.java": "208fe490ea8ecae11a3591ca9a0005a4c2a5ea86",
+    "src/main/java/br/com/mineflux/hub/HubEvents.java": "6b2ea89e2a0c8c90fa5f2dd2a3cd109ada288387",
+    "src/main/java/br/com/mineflux/mine/MineCommands.java": "19f1bdf9a20ea57bee53a4e60060585789c6a0cf",
+    "src/main/java/br/com/mineflux/hub/HubData.java": "373f992c38706d080385aff3af190780fdf4af40",
+    "src/main/java/br/com/mineflux/hub/HiddenNexusData.java": "1e52806caaa517c9036687e0a0ebbe0ca4984f5d",
+    "src/main/java/br/com/mineflux/hub/HubManager.java": "b2fd41a48e62d83969b4b1ebc7ccff3d16deaf73",
+    "src/main/java/br/com/mineflux/entity/HubNpc.java": "b041aeebe8bb0619d1a0b72973d087d268da6136",
+    "src/main/java/br/com/mineflux/player/ProfileStore.java": "cf4829f0fceca159b688798f57c7f18c21ad06ca",
+    "src/main/java/br/com/mineflux/net/ServerActions.java": "7b5d76d3921ba4da8bb631c72ad5bbea3ff10f83",
+    "build.gradle": "6bee540592543ff188aa2bc372ebba99478d1344",
+    "src/main/java/br/com/mineflux/core/NexusDevices.java": "a5c492105d54b149e21fd051669c82ca373b51fe",
+    "src/main/java/br/com/mineflux/hub/HubRecovery.java": "bfb7eab8d2d49d2c46e529c42e554b83308eb5dc",
+    "src/main/java/br/com/mineflux/core/NexusMaintenance.java": "5eae5c72802b3db10197e47d35ee1440033fd31f"
+  }
+}

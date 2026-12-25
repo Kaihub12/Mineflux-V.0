@@ -1,0 +1,93 @@
+name: MineFlux Nexus maintenance fence (isolated QA)
+on:
+  push:
+    branches: [qa/nexus-maintenance-fence]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexus-maintenance-fence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  maintenance-native:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus-maintenance-fence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONOPTIMIZE: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact main base and add-only scope
+        run: |
+          set -euo pipefail
+          base=cba8affa53a6b45b5ce0c04391908144bb0f7eee
+          git merge-base --is-ancestor "$base" HEAD
+          python3 - "$base" <<'PY'
+          import subprocess,sys
+          prefix="tools/fixtures/nexus42_maintenance/"
+          names=("MaintenanceFence.java","MaintenanceSmoke.java","README.md","VALIDATION.txt","paired_diff.py","pins.json","prepare_overlay.py","run.sh","world_witness.py")
+          wanted={prefix+x for x in names}|{".github/workflows/nexus-maintenance-fence-qa.yml"}
+          rows=subprocess.check_output(["git","diff","--name-status",sys.argv[1],"HEAD"],text=True).splitlines()
+          assert set(rows)=={"A\t"+p for p in wanted},rows
+          PY
+          git worktree add --detach "$RUNNER_TEMP/maint-main" "$base"
+          git worktree add --detach "$RUNNER_TEMP/maint-legacy" bade9a55c2094cd6e631218a58c297f440b3e143
+          test "$(git -C "$RUNNER_TEMP/maint-main" rev-parse HEAD)" = "$base"
+          test "$(git -C "$RUNNER_TEMP/maint-legacy" rev-parse HEAD)" = bade9a55c2094cd6e631218a58c297f440b3e143
+          python3 tools/fixtures/nexus42_maintenance/prepare_overlay.py "$RUNNER_TEMP/maint-main" --verify-only
+      - name: Exact published historical release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          result=$(mktemp)
+          curl -fsS --retry 2 --connect-timeout 15 --max-time 90 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v0.55.0" > "$result"
+          jq -e '.tag_name=="v0.55.0" and (.draft==false) and (.prerelease==false) and ([.assets[]|select(.name=="mineflux-0.55.0.jar" and .state=="uploaded" and .size==10338080 and .digest=="sha256:1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010")]|length==1)' "$result" >/dev/null
+          test "$(git rev-parse 'refs/tags/v0.55.0^{commit}')" = 2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29
+      - name: Seed verify and reopen historical 40/41 worlds
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/maint-history-evidence"
+          MINEFLUX_NEXUS42_BASE_SHA=2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29 bash "$RUNNER_TEMP/maint-legacy/tools/test_nexus42_legacy_upgrade.sh" "$RUNNER_TEMP/maint-legacy" | tee "$RUNNER_TEMP/maint-history-evidence/legacy.log"
+          for layout in 40 41; do
+            shopt -s nullglob
+            roots=("$RUNNER_TEMP/maint-legacy/build/nexus42-legacy-$layout-"*/nexus-42-legacy-world)
+            test "${#roots[@]}" = 1
+            test "$(cat "${roots[0]}/legacy-service-mode")" = ACTIVE
+            test -s "${roots[0]}/PASSED-reopen"
+            printf '%s\n' "${roots[0]}" > "$RUNNER_TEMP/maint-history-evidence/path-$layout"
+          done
+      - name: Eight dedicated JVMs maintenance control freeze and readback
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/maint-results"
+          mkdir "$out"
+          bash tools/fixtures/nexus42_maintenance/run.sh "$RUNNER_TEMP/maint-main" "$(cat "$RUNNER_TEMP/maint-history-evidence/path-40")" "$(cat "$RUNNER_TEMP/maint-history-evidence/path-41")" "$out" | tee "$RUNNER_TEMP/maint-history-evidence/matrix.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-maintenance-native-qa-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/maint-history-evidence/*.log
+            ${{ runner.temp }}/maint-legacy/build/nexus42-legacy-*/*.log
+            ${{ runner.temp }}/maint-results/paired-*.json
+            ${{ runner.temp }}/maint-results/nexus42-maint-*/*.log
+            ${{ runner.temp }}/maint-results/nexus42-maint-*/*.json
+            ${{ runner.temp }}/maint-results/nexus42-maint-*/nexus42-maint-world/MAINT-PASS
+            ${{ runner.temp }}/maint-results/nexus42-maint-*/nexus42-maint-world/MAINT-REOPEN
+          if-no-files-found: ignore
+          retention-days: 7
