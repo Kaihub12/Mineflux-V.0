@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.chunk.status.*;
 import net.minecraft.util.StaticCache2D;
+import net.minecraft.util.SortedArraySet;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
@@ -24,7 +27,22 @@ import org.spongepowered.asm.mixin.injection.callback.*;
  @Inject(method={"addTicket(JLnet/minecraft/server/level/Ticket;)V"},at=@At("HEAD"),require=1)
  private void countAdd(CallbackInfo ci){Driver.quiet("ticket add/renew");}
  @Inject(method={"removeTicket(JLnet/minecraft/server/level/Ticket;)V"},at=@At("HEAD"),require=1)
- private void countRemove(CallbackInfo ci){Driver.quiet("ticket remove");}
+ private void countRemove(long pos,Ticket<?> t,CallbackInfo ci){Driver.ticketHead(0,this,pos,t);}
+ // Primary native set only; NeoForge's second forced-set path is excluded at HEAD by isForceTicks.
+ @Redirect(method="removeTicket(JLnet/minecraft/server/level/Ticket;)V",at=@At(value="INVOKE",target="Lnet/minecraft/util/SortedArraySet;remove(Ljava/lang/Object;)Z",ordinal=0),require=1,allow=1)
+ private boolean primaryRemove(SortedArraySet<?> members,Object t){return Driver.nativeRemove(0,this,members,t);}
+}
+@Mixin(TickingTracker.class) abstract class SimulationTickets {
+ @Inject(method="addTicket(JLnet/minecraft/server/level/Ticket;)V",at=@At("HEAD"),require=1,allow=1)
+ private void add(long pos,Ticket<?> t,CallbackInfo ci){Driver.quiet("simulation ticket add/renew");}
+ @Inject(method="removeTicket(JLnet/minecraft/server/level/Ticket;)V",at=@At("HEAD"),require=1,allow=1)
+ private void remove(long pos,Ticket<?> t,CallbackInfo ci){Driver.ticketHead(1,this,pos,t);}
+ @Redirect(method="removeTicket(JLnet/minecraft/server/level/Ticket;)V",at=@At(value="INVOKE",target="Lnet/minecraft/util/SortedArraySet;remove(Ljava/lang/Object;)Z"),require=1,allow=1)
+ private boolean simulationRemove(SortedArraySet<?> members,Object t){return Driver.nativeRemove(1,this,members,t);}
+}
+@Mixin(EndDragonFight.class) abstract class NativeDragonRelease {
+ @Redirect(method="tick()V",at=@At(value="INVOKE",target="Lnet/minecraft/server/level/ServerChunkCache;removeRegionTicket(Lnet/minecraft/server/level/TicketType;Lnet/minecraft/world/level/ChunkPos;ILjava/lang/Object;)V"),require=1,allow=1)
+ private <T> void observe(ServerChunkCache cache,TicketType<T> type,ChunkPos pos,int radius,T key){Driver.dragonRelease(cache,type,pos,radius,key);}
 }
 @Mixin(ChunkMap.class) abstract class Residency {
  @Inject(method="onFullChunkStatusChange",at=@At("HEAD"),require=1)

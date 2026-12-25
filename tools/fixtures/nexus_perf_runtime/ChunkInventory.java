@@ -10,6 +10,11 @@ import net.minecraft.util.SortedArraySet;
 
  @Mixin(DistanceManager.class) public interface TicketMap {
   @Accessor("tickets") Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> perfQA$tickets();
+  @Accessor("tickingTicketsTracker") TickingTracker perfQA$simulation();
+  @Accessor(value="forcedTickets",remap=false) Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> perfQA$forced();
+ }
+ @Mixin(TickingTracker.class) public interface SimulationMap {
+  @Accessor("tickets") Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> perfQA$tickets();
  }
  @Mixin(Ticket.class) public interface TicketKey {
   @Accessor("key") Object perfQA$key();

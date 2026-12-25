@@ -55,7 +55,7 @@ def install(project):
  for name in ('Timed','ClockCalibration','Driver','Hooks','ChunkInventory'):shutil.copyfile(HERE/(name+'.java'),(dst/'mixin' if name in ('Hooks','ChunkInventory') else dst)/(name+'.java'))
  m=p/'MineFlux.java';s=m.read_text();anchor='TrialService.register(NeoForge.EVENT_BUS);';ck(s.count(anchor)==1,'entrypoint drift');m.write_text(s.replace(anchor,anchor+''.join('\n        NeoForge.EVENT_BUS.addListener(br.com.mineflux.perfqa.Driver::'+f+');' for f in ('start','join','leave','move','chunkIn','chunkOut'))))
  with (r/'resources/META-INF/neoforge.mods.toml').open('a') as f:f.write('\n[[mixins]]\nconfig="mineflux.perfqa.mixins.json"\n')
- write(r/'resources/mineflux.perfqa.mixins.json',payload(dict(required=True,minVersion='0.8',package='br.com.mineflux.perfqa.mixin',compatibilityLevel='JAVA_21',mixins=['ServerClock','Tickets','Residency','Writes','Generation','ChunkInventory','Journal','StagePrep','StagePlan','NativeFlush','NativeExpiry','ChunkInventory$TicketMap','ChunkInventory$TicketKey'],injectors={'defaultRequire':1})))
+ write(r/'resources/mineflux.perfqa.mixins.json',payload(dict(required=True,minVersion='0.8',package='br.com.mineflux.perfqa.mixin',compatibilityLevel='JAVA_21',mixins=['ServerClock','Tickets','SimulationTickets','NativeDragonRelease','ChunkInventory$SimulationMap','Residency','Writes','Generation','ChunkInventory','Journal','StagePrep','StagePlan','NativeFlush','NativeExpiry','ChunkInventory$TicketMap','ChunkInventory$TicketKey'],injectors={'defaultRequire':1})))
  with (project/'build.gradle').open('a') as f:f.write('''\nneoForge.runs.create("nexusPerfRuntime") {
     server()
     gameDirectory = project.file(System.getenv("MF_PERF_DIR"))
@@ -72,6 +72,10 @@ def checkwork(phase,receipt,ids):
     k=(j*37+t)%96;v=((v^((k<<32)|ids[k]))*0x100000001b3)&0xffffffffffffffff
  ck(all(type(receipt.get(k)) is int for k in ('attempts','successes','ticks')),'receipt fields must be integers')
  ck(receipt['attempts']==receipt['successes']==n and receipt['checksum']==format(v,'x') and receipt['ticks']==6000,'independent receipt rejected')
+def endcounts(receipt):
+ vals=[receipt.get(k) for k in ('warmAbsentEndReleases','absentEndReleases')]
+ ck(all(type(v) is int and 0<=v<=limit for v,limit in zip(vals,(1200,6000))),'invalid native End accounting')
+ return tuple(vals)
 def execute(argv,project,d,env,base):
  log=d/'server.log'
  with log.open('x') as out:
@@ -115,7 +119,7 @@ def execute(argv,project,d,env,base):
    expect=json.loads((d/(ph+'.expected.json')).read_text());ck(rec['postLayout']==expect['residentLayoutSha256'],'residency changed')
    raw=d/(ph+'.jfr');rawpin=sh(raw)
    actual=json.loads(subprocess.check_output([sys.executable,str(HERE/'strict.py'),str(raw),'--strict','--expectation',str(d/(ph+'.expected.json')),'--expectation-sha256',pin,'--raw-sha256',rawpin]))
-   write(d/(ph+'.summary.json'),payload(actual));ret.append(dict(phase=ph,pid=pid,window=expect['windowId'],run=expect['runId'],arm=expect['arm'],layout=rec['postLayout'],plan=expect['planSha256'],seed=expect['seed'],jvm=expect['liveJvm'],states=sh(d/'state-ids.json'),checksum=rec['checksum'],raw=rawpin,expected=pin))
+   write(d/(ph+'.summary.json'),payload(actual));ret.append(dict(phase=ph,pid=pid,window=expect['windowId'],run=expect['runId'],arm=expect['arm'],nativeEnd=endcounts(rec),layout=rec['postLayout'],plan=expect['planSha256'],seed=expect['seed'],jvm=expect['liveJvm'],states=sh(d/'state-ids.json'),checksum=rec['checksum'],raw=rawpin,expected=pin))
   return ret
 def main():
  a=argparse.ArgumentParser();a.add_argument('--repo',required=True,type=Path);a.add_argument('--source',required=True,type=Path);a.add_argument('--output-parent',required=True,type=Path);a.add_argument('--qa-commit',required=True);arg=a.parse_args()
@@ -172,6 +176,9 @@ def main():
   write(root/f'run-{i+1}-receipt.json',payload(results[-2:]))
  ck(len(results)==12 and len({r['pid'] for r in results})==6 and len({r['run'] for r in results})==6 and len({r['window'] for r in results})==12,'not twelve windows/six fresh JVMs')
  for k in ('layout','plan','seed','jvm'):ck(len({r[k] for r in results})==1,'unmatched across six real JVMs: '+k)
+ ck(any(sum(r['nativeEnd'])>0 for r in results),'no verified native End release during any warm or measured period')
+ for ph in ('idle','probe'):
+  ck(len({r['nativeEnd'] for r in results if r['phase']==ph})==1,'unmatched native End release counts across JVM arms')
  for arm in 'AB':
   for ph in ('idle','probe'):
    rows=[r for r in results if (r['arm'],r['phase'])==(arm,ph)]

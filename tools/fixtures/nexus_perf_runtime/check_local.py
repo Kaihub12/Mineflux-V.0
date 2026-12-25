@@ -6,6 +6,53 @@ sys.dont_write_bytecode=True
 import campaign as c,strict as s
 
 class FixtureTests(unittest.TestCase):
+ def test_end_witness(self):
+  # Compile the exact pure state machine that is also compiled beside Driver on the real NeoForge server.
+  src=(Path(__file__).with_name('Driver.java')).read_text();key='final class TicketWitness {'
+  self.assertEqual(src.count(key),1)
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);java=root/'TicketWitness.java';java.write_text('package br.com.mineflux.perfqa;\n'+key+src.split(key,1)[1])
+   trial=root/'Protocol.java';trial.write_text("""
+package br.com.mineflux.perfqa;
+import java.util.*;import java.util.concurrent.atomic.*;
+class Protocol {
+ static int rejects=0;static boolean rejected;
+ static TicketWitness w; static final Object dm=new Object(),sim=new Object(),t=new Object();
+ static void reset(){w=new TicketWitness(s->{rejected=true;});rejected=false;}
+ static void open(){w.open(true,true,dm,sim);}
+ static void dm(){w.head(0,dm,t,true);w.before(0,dm,t,true);w.after(0,dm,t,false);}
+ static void sim(){w.head(1,sim,t,true);w.before(1,sim,t,true);w.after(1,sim,t,false);}
+ static void nope(Runnable r){try{r.run();throw new AssertionError("unsafe witness accepted");}
+   catch(IllegalStateException expected){if(!rejected)throw new AssertionError("not latched");rejects++;}}
+ static void sample(boolean ok){if(!ok)throw new AssertionError();}
+ public static void main(String[] args)throws Exception{
+  reset();open();dm();sim();w.close(true);w.discard();open();dm();sim();w.close(true);w.discard();sample(!rejected);
+  reset();nope(()->w.head(0,dm,t,true));reset();nope(()->w.open(false,true,dm,sim));reset();nope(()->w.open(true,false,dm,sim));
+  reset();nope(()->w.open(true,true,dm,dm));reset();open();nope(Protocol::open);
+  reset();open();nope(()->w.head(1,sim,t,true));reset();open();nope(()->w.head(0,sim,t,true));
+  reset();open();nope(()->w.head(0,dm,t,false));reset();open();nope(()->w.head(0,dm,null,true));
+  for(int layer=0;layer<2;layer++){final int l=layer;Object o=l==0?dm:sim;
+   reset();open();if(l!=0)dm();w.head(l,o,t,true);nope(()->w.before(l,o,t,false));
+   reset();open();if(l!=0)dm();w.head(l,o,t,true);w.before(l,o,t,true);nope(()->w.after(l,o,t,true));
+   reset();open();if(l!=0)dm();w.head(l,o,t,true);nope(()->w.before(l,o,new Object(),true));
+   reset();open();if(l!=0)dm();w.head(l,o,t,true);w.before(l,o,t,true);nope(()->w.after(l,o,new Object(),false));
+  }
+  reset();open();dm();nope(()->w.head(1,sim,new Object(),true));
+  reset();open();dm();nope(()->w.close(true));reset();open();dm();sim();nope(()->w.close(false));
+  reset();open();dm();sim();nope(()->w.head(0,dm,t,true));reset();open();w.discard();nope(()->w.head(0,dm,t,true));
+  reset();open();AtomicReference<Throwable> off=new AtomicReference<>();
+  Thread th=new Thread(()->{try{w.head(0,dm,t,true);}catch(Throwable e){off.set(e);}});th.start();th.join();
+  sample(off.get() instanceof IllegalStateException && rejected);rejects++;
+  System.out.println("native trace protocol: 2 legal sequences / "+rejects+" refusals (synthetic)");
+ }
+}
+""")
+   subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-d',tmp,str(java),str(trial)],check=True)
+   subprocess.run(['java','-cp',tmp,'br.com.mineflux.perfqa.Protocol'],check=True)
+ def test_end_accounting(self):
+  self.assertEqual(c.endcounts(dict(warmAbsentEndReleases=1200,absentEndReleases=0)),(1200,0))
+  for a,b in [(-1,0),(1201,0),(1,6001),(True,1),(1,False),(1,2.0),(None,0)]:
+   with self.assertRaises(ValueError):c.endcounts(dict(warmAbsentEndReleases=a,absentEndReleases=b))
  def test_order(self):self.assertEqual([c.ORDER[i:i+2] for i in [0,2,4]],['AB','BA','AB'])
  def test_tree_identical_clone(self):
   with tempfile.TemporaryDirectory() as t:

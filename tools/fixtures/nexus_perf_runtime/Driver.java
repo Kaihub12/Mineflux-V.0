@@ -14,6 +14,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.util.Unit;
+import net.minecraft.util.SortedArraySet;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.LevelResource;
@@ -46,6 +49,39 @@ public final class Driver {
  public static void chunkIn(ChunkEvent.Load e){if(preparing&&e.isNewChunk())rejectGen("newly generated chunk during prep");quiet("chunk load");}
  public static void chunkOut(ChunkEvent.Unload e){quiet("chunk unload");}
  public static void quiet(String why){if(monitoring){violation.compareAndSet(null,why);throw new IllegalStateException("NEXUS PERF quiet guard: "+why);}}
+ private static final TicketWitness endWitness=new TicketWitness(Driver::quiet);
+ private static int absentEndCalls,warmEndCalls;
+ private static boolean clear(ChunkInventory.TicketMap stores,TickingTracker sim,long pos){
+  // No computeIfAbsent/getTickets: the observer must not create native buckets, even empty ones.
+  return !stores.perfQA$tickets().containsKey(pos) && !stores.perfQA$forced().containsKey(pos)
+    && !((ChunkInventory.SimulationMap)(Object)sim).perfQA$tickets().containsKey(pos);
+ }
+ public static <T> void dragonRelease(ServerChunkCache source,TicketType<T> type,ChunkPos pos,int radius,T key){
+  if(!monitoring){source.removeRegionTicket(type,pos,radius,key);return;}
+  if(!server.isSameThread() || server.getLevel(Level.END)==null || source!=server.getLevel(Level.END).getChunkSource()
+      || type!=(Object)TicketType.DRAGON || pos.x!=0 || pos.z!=0 || radius!=9 || key!=Unit.INSTANCE)quiet("foreign End ticket request");
+  DistanceManager dm=source.chunkMap.getDistanceManager();var stores=(ChunkInventory.TicketMap)dm;
+  TickingTracker sim=stores.perfQA$simulation();long at=pos.toLong();
+  endWitness.open(true,clear(stores,sim,at),dm,sim);
+  try{
+   source.removeRegionTicket(type,pos,radius,key); // exactly once, identical receiver and arguments
+   endWitness.close(clear(stores,sim,at));absentEndCalls++;
+  }catch(RuntimeException|Error ex){violation.compareAndSet(null,"native End ticket transaction failed");throw ex;}
+  finally{endWitness.discard();}
+ }
+ public static void ticketHead(int layer,Object obj,long pos,Ticket<?> t){
+  if(!monitoring)return;
+  if(!server.isSameThread())quiet("ticket remove off server thread");
+  endWitness.head(layer,obj,t,pos==0L && t.getType()==TicketType.DRAGON && t.getTicketLevel()==24
+    && ((ChunkInventory.TicketKey)(Object)t).perfQA$key()==Unit.INSTANCE && !t.isForceTicks());
+ }
+ public static boolean nativeRemove(int layer,Object obj,SortedArraySet<?> members,Object t){
+  if(!monitoring)return members.remove(t);
+  if(!server.isSameThread())quiet("native ticket mutation off server thread");
+  endWitness.before(layer,obj,t,members.isEmpty());
+  boolean removed=members.remove(t); // native call, not a synthetic false
+  endWitness.after(layer,obj,t,removed);return removed;
+ }
  private static String env(String k){return Objects.requireNonNull(System.getenv("MF_PERF_"+k),k);}
  private static String sha(byte[] b)throws Exception{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b));}
  private static void fresh(Path path,String s)throws Exception{Path tmp=path.resolveSibling(path.getFileName()+".part");Files.writeString(tmp,s,CREATE_NEW,WRITE);Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE);}
@@ -105,7 +141,7 @@ public final class Driver {
  }
  private static void workload(){if(!phase.equals("probe"))return;for(int j=0;j<K;j++){int k=(j*37+idx)%K;attempt++;
    int state=sample(selected,k);require(state==expected[k],"baseline cell changed");good++;sum=advance(sum,k,state);}}
- private static void reset(){idx=good=attempt=0;sum=FNV;}
+ private static void reset(){idx=good=attempt=absentEndCalls=0;sum=FNV;}
  private static void checkWork(int ticks){int target=phase.equals("probe")?K*ticks:0;
   require(attempt==target&&good==target&&sum==(phase.equals("probe")?expectedSum:FNV),"probe accounting/checksum drift");}
  private static void arm(MinecraftServer s)throws Exception{
@@ -138,12 +174,44 @@ public final class Driver {
    Timed ev=event;require(ev!=null,"missing HEAD");ev.monoEnd=System.nanoTime();ev.end();ev.outerEnd=System.nanoTime();ev.tickDuration=ev.monoEnd-ev.monoStart;lastEnd=ev.monoEnd;
    ev.heapUsed=Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory();require(ev.tickDuration>0,"empty tick");ev.commit();event=null;
    if(++idx<N)return;checkWork(N);rec.stop();rec.dump(dir.resolve(phase+".jfr"));rec.close();rec=null;
-   verify(s);var done=new JsonObject();done.addProperty("attempts",attempt);done.addProperty("successes",good);done.addProperty("checksum",Long.toUnsignedString(sum,16));done.addProperty("postLayout",baseline);done.addProperty("ticks",idx);
+   verify(s);var done=new JsonObject();done.addProperty("attempts",attempt);done.addProperty("successes",good);done.addProperty("checksum",Long.toUnsignedString(sum,16));done.addProperty("postLayout",baseline);done.addProperty("ticks",idx);done.addProperty("absentEndReleases",absentEndCalls);done.addProperty("warmAbsentEndReleases",warmEndCalls);
    fresh(dir.resolve(phase+".done"),done.toString());
    if(phase.equals("probe")){monitoring=false;for(ServerLevel l:List.of(hub,stage))l.getChunkSource().removeRegionTicket(PIN,CENTER,2,CENTER);
     server=null;fresh(dir.resolve("passed"),run+"\n");s.halt(false);return;}
    phase="probe";mode="warm";reset();expectedSum=reference(W);return;
   }
-  require(mode.equals("warm"),"invalid phase");if(++idx==W){checkWork(W);arm(s);}
+  require(mode.equals("warm"),"invalid phase");if(++idx==W){checkWork(W);warmEndCalls=absentEndCalls;arm(s);}
  }catch(Exception ex){throw new IllegalStateException("QA runtime failed",ex);}}
+}
+
+/** Witness only. Never removes tickets or changes game/benchmark state. One instance per server JVM.
+ * Only native witnesses issued on the original synchronous EndDragonFight call may finish this protocol.
+ * Any unexpected context/entry/result is a latched rejection, not an ignored call. */
+final class TicketWitness {
+ private final java.util.function.Consumer<String> reject;
+ private Object distance,simulation,ticket; private int step; private Thread owner;
+ public TicketWitness(java.util.function.Consumer<String> reject){this.reject=reject;}
+ private void check(boolean ok,String why){if(!ok){reject.accept("ticket witness: "+why);throw new IllegalStateException(why);}}
+ public void open(boolean exactSource,boolean clear,Object dm,Object sim){
+  check(step==0 && exactSource && clear && dm!=null && sim!=null && dm!=sim,"unexpected origin, nonempty store or nested call");
+  owner=Thread.currentThread();distance=dm;simulation=sim;step=1;
+ }
+ private void entry(int layer,Object obj,int base){
+  check(owner==Thread.currentThread() && (layer==0||layer==1) && step==base+3*layer
+    && obj==(layer==0?distance:simulation),"foreign/out of order native hook");
+ }
+ public void head(int layer,Object obj,Object t,boolean exact){
+  entry(layer,obj,1);check(exact&&t!=null&&(layer==0||t==ticket),"ticket identity/position/force mismatch");
+  if(layer==0)ticket=t;step++;
+ }
+ public void before(int layer,Object obj,Object t,boolean empty){
+  entry(layer,obj,2);check(ticket==t && empty,"target set has members or ticket changed");step++;
+ }
+ public void after(int layer,Object obj,Object t,boolean removed){
+  entry(layer,obj,3);check(ticket==t&&!removed,"native remove returned true or wrong ticket");step++;
+ }
+ public void close(boolean clear){
+  check(owner==Thread.currentThread()&&step==7&&clear,"missing native results or changed stores");
+ }
+ public void discard(){step=0;owner=null;distance=simulation=ticket=null;}
 }
