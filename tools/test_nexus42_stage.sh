@@ -49,7 +49,7 @@ test "$(cat "$world/STAGE-TICKS-denied")" = "$(cat "$control/nexus42-stage-world
 # Always emit BOTH semantic diffs even if one is substantive/unclassified; do not rebaseline.
 status=0
 python3 "$fix/legacy_hashes.py" "$control/nexus42-stage-world" compare control || status=1
-python3 "$fix/legacy_hashes.py" "$world" compare denied || status=1
+python3 "$fix/legacy_hashes.py" "$world" compare denied "$control/nexus42-stage-world/stage-legacy-diff-control.json" || status=1
 [[ "$status" == 0 ]] || { echo 'Legacy preservation gate failed; compare matched-control and denied semantic diagnostics' >&2;exit 1; }
 grep -Fq 'MineFlux Nexus42 HOLD:' "$scratch/denied.log" # actual runtime rejected missing backup, not merely an unfinished job
 # Genuine offline CLI. Same Java 21 source as candidate, no mock backup flags.

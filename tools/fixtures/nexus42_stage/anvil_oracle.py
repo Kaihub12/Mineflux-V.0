@@ -182,12 +182,28 @@ def region(p,kind,dimension):
 def file_raw(p):
     with p.open('rb') as f:return {'sha256':hashlib.file_digest(f,'sha256').hexdigest(),'size':p.stat().st_size}
 
+RAID_PATHS=frozenset(('dimensions/mineflux/hub/data/raids.dat','dimensions/mineflux/mines/data/raids.dat'))
+
+def idle_raid_witness(name,c):
+    # Only the exact 1.21.1 empty-raid schema is eligible; unknown data is
+    # still handled by the original strict typed whole-file comparison.
+    if name or set(c)!={b'DataVersion',b'data'} or c[b'DataVersion'][0]!=3 or iv(c[b'DataVersion'])!=3955 or c[b'data'][0]!=10:return None
+    d=compound(c[b'data'])
+    if set(d)!={b'Tick',b'NextAvailableID',b'Raids'} or d[b'Tick'][0]!=3 or d[b'NextAvailableID'][0]!=3 or iv(d[b'NextAvailableID'])<0:return None
+    raids=d[b'Raids']
+    if raids[0]!=9 or raids[1][0] not in (0,10) or raids[1][1]:return None
+    # Typed digest retains empty-list element type, counter ID, and DataVersion;
+    # there are no other bytes semantically except the one validated Tick.
+    stable=dict(c);stable[b'data']=(10,{k:v for k,v in d.items() if k!=b'Tick'})
+    return {'tick':iv(d[b'Tick']),'rest':digest((10,stable))}
+
 def snapshot_file(p,rel):
     o=file_raw(p);parts=rel.split('/');o['kind']='opaque';o['protected']=rel.startswith('playerdata/mineflux/') or p.name.startswith('mineflux_') and p.suffix=='.dat'
     if p.suffix=='.mca':
         require(p.name.startswith('r.') and parts[-2] in ('region','entities','poi'),'unexpected region pathname');o['kind']=parts[-2];o['chunks']=region(p,parts[-2],parts[2]);
     elif p.suffix=='.dat':
         name,n=read_dat(p);c=compound(n);o.update(kind='dat',semantic_sha256=digest(n),root_name=name.hex(),fields=fields(c),data_fields=fields(compound(c[b'data'])) if b'data' in c and c[b'data'][0]==10 else {})
+        if rel in RAID_PATHS:o['idle_raid']=idle_raid_witness(name,c)
     return o
 
 def map_delta(a,b,limit=24):
