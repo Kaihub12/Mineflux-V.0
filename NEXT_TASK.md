@@ -6,7 +6,7 @@ Gates cumulativos aprovados e publicação conferida. Não mudar o Nexus nesta r
 
 ## Próximo gate: reconstrução do mapa, separada da release
 
-Magma/Glacial aprovadas em QA dedicada (run 51812607586). Validar Radioativa/Abissal e Cósmica/Fluxo por overlays descartáveis independentes, preservar as quatro minas anteriores e os gates de staging/histórico. Em paralelo, definir integração segura de ativação e instrumentação real de desempenho; não ativar até gates de integridade, aprovação visual e validação das oito minas. Preservar saves legados. A revisão visual do pavilhão está em avaliação, não aprovada.
+As oito minas e os gates cumulativos de staging/histórico passaram na CI dedicada isolada 51821009866. Preservar esses testes como regressões. Próximos gates: provar manutenção/congelamento e ativação segura em cópias, sem confundir metadados nativos com criação de mapa; diagnosticar alteração de ticket na sonda de leitura residente e medir desempenho apenas após todos os controles aprovados. Não ativar até integridade, aprovação visual e integrações de serviços, rotas e persistência. Preservar saves legados. A revisão visual do pavilhão está em avaliação, não aprovada.
 
 ## Gate 0.55.0 — Estalo + Ascensão Suprema (concluído e publicado)
 
