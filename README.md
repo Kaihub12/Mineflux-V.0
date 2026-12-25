@@ -10,9 +10,9 @@ Um universo de mineração, tecnologia arcana e progressão dentro do Minecraft.
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1-7950C8?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-344054?style=for-the-badge)
 
-[![Download MineFlux 0.53.0](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.53.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0)
+[![Download MineFlux 0.55.0](https://img.shields.io/badge/BAIXAR-MINEFLUX%200.55.0-7950C8?style=for-the-badge&logo=github)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0)
 
-[0.52.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0) · [0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
+[0.53.0 (release anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0) · [0.52.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0) · [0.51.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.51.0) · [0.50.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.50.0) · [0.49.0 (candidata anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.49.0) · [0.48.1 (versão anterior)](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.48.1)
 
 [Todas as versões](https://github.com/Kaihub12/Mineflux-V.0/releases) · [Guia do Nexus](docs/GUIA_DO_NEXUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -35,11 +35,11 @@ Explore o Nexus, embarque em expedições, extraia recursos e transforme cada ro
 ## Comece a jogar
 
 1. Prepare uma instância Minecraft **1.21.1**, NeoForge **21.1** e Java **21**.
-2. Abra o botão **BAIXAR MINEFLUX 0.53.0**, vá até **Assets** e baixe `mineflux-0.53.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
+2. Abra o botão **BAIXAR MINEFLUX 0.55.0**, vá até **Assets** e baixe `mineflux-0.55.0.jar`. Com o jogo fechado, coloque-o na pasta `mods` e substitua apenas o JAR antigo do MineFlux.
 3. Abra o jogo e explore o Nexus. Use um mundo novo ou uma cópia do seu save.
 
 > [!IMPORTANT]
-> A **0.53.0** é a release normal mais recente, publicada após 50 etapas de CI aprovadas na main (`a87b1b8`). JAR e SHA-256 conferidos, Prova Infinita, retorno, persistência, migração e gates anteriores validados em servidor dedicado com atores sintéticos. Cliente gráfico, duas pessoas reais e launcher Windows ainda pendentes. Use cópia do mundo. Protocolo 39 exige a mesma versão no cliente e servidor; o atualizador consulta releases normais e pede confirmação. As versões anteriores permanecem disponíveis.
+> A **0.55.0** é a release normal mais recente: Estalo + Ascensão Suprema, CI cumulativa e JAR conferidos. Migrações diretas da 0.48.1, 0.53 e checkpoint interno 0.54 passaram em servidor NeoForge dedicado com atores sintéticos. Cliente gráfico, FPS, duas pessoas reais e launcher Windows ainda pendentes. Use cópia do seu mundo; protocolo 41 exige a mesma versão no cliente e servidor. O atualizador consulta releases normais e pede confirmação.
 
 ## MineFlux 0.48.1 — Correções P0–P3
 
@@ -47,7 +47,7 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Atualizações
 
-**0.54.0 — O Estalo:** checkpoint interno validado em CI (tag `qa/mineflux-0.54.0-verified`) com coreografia articulada e efeitos confirmados pelo servidor. A distribuição pública será conjunta com a **0.55.0 — Ascensão Suprema**, após aprovação de todos os gates; não há download separado da 0.54. O painel `/mf` completo, com todas as funções existentes e a aba TESTES, terá lançamento separado após a entrega conjunta.
+**0.55.0 — O Estalo + Ascensão Suprema:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0); gesto articulado, efeitos confirmados pelo servidor, três pactos e defesas adaptativas, Titã e Manopla no altar. Projeção pessoal opcional apenas com pacote local do jogador, sem mídia no JAR. [Contrato e validação](docs/ASCENSAO_055_INTEGRACAO.md). A 0.54 permanece checkpoint interno validado, sem download separado. O painel `/mf` completo + TESTES segue em desenvolvimento independente; o novo mapa segue isolado, sem alteração de saves.
 
 **0.53.0 — Prova Infinita:** [release normal publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0); Meridiano Partido, três desafios conectados, duas rotas, 12 intervenções opcionais e selos próprios; Prova clássica preservada. [Contrato e resultados](docs/PROVA_INFINITA_053.md).
 
@@ -79,7 +79,7 @@ Correções de recuperação e migração do Nexus, mineração em dupla, NPCs, 
 
 ## Operação Diagnóstico Total — candidata, não publicação estável
 
-A auditoria de seis especialistas e revisão independente identificou dois cenários reproduzíveis de perda de blocos na migração do Nexus, duas falhas de progressão/extração, rotas conflitantes e geometria repetida nas oito minas. Consulte [o diagnóstico e as próximas fases](docs/DIAGNOSTICO_TOTAL.md). O mapa amplo continua em proposta, sem integração antes da avaliação. Não use a candidata para migrar saves importantes sem cópia. A expansão 0.49–0.55 permanece planejada; estabilidade do 0.48 é o gate obrigatório.
+A auditoria de seis especialistas e revisão independente identificou dois cenários reproduzíveis de perda de blocos na migração do Nexus, duas falhas de progressão/extração, rotas conflitantes e geometria repetida nas oito minas. Consulte [o diagnóstico e as próximas fases](docs/DIAGNOSTICO_TOTAL.md). O mapa amplo continua em proposta, sem integração antes da avaliação. Não use a candidata para migrar saves importantes sem cópia. Este é o registro histórico da auditoria; 0.49–0.55 já foram entregues e a reconstrução do mapa permanece em validação separada.
 
 ## Correções da 0.48.0 após teste de partida (candidata)
 

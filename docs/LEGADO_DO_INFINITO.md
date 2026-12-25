@@ -1,14 +1,14 @@
-## Execução 0.55 — pré-integração em 24/12/2026
+## Execução 0.55 — integrada e publicada em 25/12/2026
 
 **Compatibilidade cumulativa adicional:** auditoria mostrou que a fonte do snapshot v39 é a própria 0.48.1 mais README; a nova prova executa servidor histórico e candidato no mesmo mundo descartável. Oráculos históricos revisados por RH também na 0.54 interna evitam falsa aprovação quando a candidata reinterpreta valores. [Salto estável](QA_STABLE_0481_055.md) · [Migração interna](QA_DIRECT_054_055.md).
 
-[Escopo, agentes, provas e critérios](ASCENSAO_055_INTEGRACAO.md). CI e artefato da 0.54 interna verificados; sem publicação separada ou captura gráfica. CI cumulativa da 0.55 pendente.
+[Escopo, agentes, provas e critérios](ASCENSAO_055_INTEGRACAO.md). CI e artefato da 0.54 interna verificados; sem publicação separada ou captura gráfica. [Release normal 0.55.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0), commit `2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29`; [CI cumulativa main 51730223541](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51730223541) (56 etapas no job principal, job de migração direta 0.48.1 e regressões aprovados), [publicação 51740424603](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51740424603). JAR de 10.338.080 bytes, SHA-256 `1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010`, CRC, versão e manifesto verificados; idêntico byte a byte ao artefato da CI. Protocolo 41. Cliente gráfico, FPS, duas pessoas reais e launcher Windows ainda não validados.
 
 ## Execução 0.54 — 24/12/2026 (checkpoint interno validado)
 
-Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
+Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; sua entrega foi incluída na release normal 0.55.0 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
-[Contrato completo](ESTALO_054.md). A equipe preparou núcleo, adaptador servidor, codec/ledger e coreografia específica; RH exigiu revisão de reposição de jogador, contato das falanges e autorização real de coleta. Não confundir verificações sintéticas com a execução NeoForge/cliente. 0.55 continua em trabalho independente sem antecipar publicação.
+[Contrato completo](ESTALO_054.md). A equipe preparou núcleo, adaptador servidor, codec/ledger e coreografia específica; RH exigiu revisão de reposição de jogador, contato das falanges e autorização real de coleta. Não confundir verificações sintéticas com a execução NeoForge/cliente. 0.55 publicada junto com Estalo, sem distribuição pública separada da 0.54.
 
 ## Execução 0.53 — 23/12/2026
 
@@ -40,7 +40,7 @@ Este é o checkpoint técnico da expansão. O [roadmap oficial](../ROADMAP.md) g
 
 ## Retomar daqui
 
-**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.52 publicadas; 0.53 publicada como release normal, 0.54 interna validada; 0.55 em pré-integração conjunta. Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
+**Base auditada:** 0.47.0 (protocolo 32); plano aprovado em `8a410167e184777172c48b7d92cc9a2ebf95ff22`. **Estado atual:** 0.48.1 e 0.49–0.52 publicadas; 0.53 publicada como release normal, 0.54 interna validada; 0.55 release normal publicada, contendo Estalo e Ascensão. Aceites gráficos e duas contas humanas continuam pendentes. Antes de retomar, compare `origin/main`, PR/candidata e registros de CI: não abra outra implementação da mesma onda.
 
 | Versão | Critério que distingue a entrega | Dependência |
 |---|---|---|

@@ -1,14 +1,19 @@
-## 0.55.0 — Ascensão Suprema (pré-integração isolada)
+## Próximas frentes independentes
 
-Pactos, guardiões adaptativos, Titã e projeção pessoal local. Preserva os gates anteriores; [integração e limitações](docs/ASCENSAO_055_INTEGRACAO.md). Publicação depende do checkpoint interno 0.54 validado e CI cumulativa completa.
+- **0.55.1 — painel /mf completo + TESTES:** todas as operações dos comandos existentes com permissões preservadas, 80 cenários (31 teletransportes seguros, 49 orientações manuais); protocolo 42, CI cumulativa e migração direta da 0.55.0 ainda necessários antes do lançamento.
+- **Reconstrução do mapa:** novo Nexus e minas com paleta Minecraft vanilla, circulação clara e identidade própria. Protótipos separados e validação de saves legados, sem ativação até os gates de integridade e aprovação visual; Git histórico preservado, sem destruir mundos antigos.
+
+## 0.55.0 — Estalo + Ascensão Suprema (release normal publicada)
+
+Pactos, guardiões adaptativos, Titã e projeção pessoal local. Preserva os gates anteriores; [integração e limitações](docs/ASCENSAO_055_INTEGRACAO.md). [Release normal 0.55.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0), commit `2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29`; [CI cumulativa main 51730223541](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51730223541) (56 etapas no job principal, job de migração direta 0.48.1 e regressões aprovados), [publicação 51740424603](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51740424603). JAR de 10.338.080 bytes, SHA-256 `1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010`, CRC, versão e manifesto verificados; idêntico byte a byte ao artefato da CI. Protocolo 41. Cliente gráfico, FPS, duas pessoas reais e launcher Windows ainda não validados.
 
 ## 0.54.0 — O Estalo (checkpoint interno validado)
 
-Gesto articulado original, preparação e desintegração comprovada pelo servidor, protocolo 40 e orçamento visual limitado. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes. [Escopo, critérios e gates](docs/ESTALO_054.md). A 0.55 mantém o aprofundamento do endgame e a projeção opcional; nenhuma entrega anterior é descartada.
+Gesto articulado original, preparação e desintegração comprovada pelo servidor, protocolo 40 e orçamento visual limitado. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; sua entrega foi incluída na release normal 0.55.0 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes. [Escopo, critérios e gates](docs/ESTALO_054.md). A 0.55 mantém o aprofundamento do endgame e a projeção opcional; nenhuma entrega anterior é descartada.
 
 ## 0.53.0 — Prova Infinita (release normal publicada)
 
-Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). CI cumulativa aprovada; [release 0.53.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Próxima entrega pública única 0.55.0 (Estalo + Ascensão); 0.54 é checkpoint interno sem distribuição separada.
+Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). CI cumulativa aprovada; [release 0.53.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). A entrega pública conjunta 0.55.0 (Estalo + Ascensão) foi publicada; 0.54 é checkpoint interno sem distribuição separada.
 
 ## 0.52.0 — Guardiões do Infinito (candidata publicada)
 
@@ -36,7 +41,7 @@ Nova estabilização nesta rodada: resgate físico independente de poderes, desc
 
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 publicada como release normal e 0.54.0–0.55.0 em preparação conjunta; 0.54 é checkpoint interno. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 e 0.55.0 publicadas como releases normais; 0.54 é checkpoint interno. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|

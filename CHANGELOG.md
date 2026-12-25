@@ -1,14 +1,15 @@
-## 0.55.0 — Ascensão Suprema (pré-integração, não publicada)
+## Publicada — 0.55.0: O Estalo + Ascensão Suprema
 
 - Pactos e defesas adaptativas, provas independentes, poses e sinais privados.
 - Titã e Manopla no altar, projeção pessoal opcional local.
 - Correções de lease, recepção de estado e legibilidade.
+- [Release normal 0.55.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.55.0), commit `2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29`; [CI cumulativa main 51730223541](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51730223541) (56 etapas no job principal, job de migração direta 0.48.1 e regressões aprovados), [publicação 51740424603](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51740424603). JAR de 10.338.080 bytes, SHA-256 `1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010`, CRC, versão e manifesto verificados; idêntico byte a byte ao artefato da CI. Protocolo 41. Cliente gráfico, FPS, duas pessoas reais e launcher Windows ainda não validados.
 
-## 0.54.0 — O Estalo (checkpoint interno verificado, não publicado)
+## 0.54.0 — O Estalo (checkpoint interno verificado, incluído na 0.55.0)
 
 - Articulação do Estalo no modelo original, sincronizada ao contato de tick 18.
 - Efeitos privados por recibos de coleta DERIVED e remoção real, com limites e cancelamento; sem alteração de alcance, cooldown ou recompensa.
-- Protocolo 40, redução de movimento e preservação das técnicas individuais. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
+- Protocolo 40, redução de movimento e preservação das técnicas individuais. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; sua entrega foi incluída na release normal 0.55.0 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes.
 
 ## Publicada — 0.53.0: Prova Infinita
 
