@@ -73,6 +73,7 @@ public final class MaintenanceSmoke {
         check(hub!=null&&HubData.get(hub).version()==layout&&HubManager.isCurrentHub(hub),"actual historical 40/41");
         historicalNonce=UUID.fromString(Files.readAllLines(Path.of("disposable.guard")).get(2));
         historicalMetadata=HubData.get(hub).save(new CompoundTag(),hub.registryAccess());
+        absentCandidate(); // history can include unrequested registered empty dimension metadata; do not request any candidate chunk.
         MaintenanceFence.install(server);
         if(reopen)MaintenanceFence.freeze(server);
         pin(new BlockPos(GUIDE.x(),GUIDE.y(),GUIDE.z()));
@@ -274,9 +275,42 @@ public final class MaintenanceSmoke {
         System.out.println("NEXUS42_MAINT_COUNTS checks="+checks+" tickPermit="+MaintenanceFence.count("service.tick.target",true)+" tickDeny="+MaintenanceFence.count("service.tick.target",false)+" npcDiscard="+MaintenanceFence.count("npc.discard.target",true));
         finish("MAINT-PASS","NEXUS42_MAINT_PASS");
     }
-    private static void absentCandidate(){
+    private static boolean stagingMarker(String name){
+        return name.startsWith("mineflux_nexus42")||name.startsWith("mineflux_nexus_v2")||
+            name.startsWith("mineflux-pilot-")||name.startsWith("mineflux_pilot")||
+            name.startsWith("mineflux_active_generation")||name.equals("nexus42-backup.manifest");
+    }
+    private static void absentCandidate()throws Exception{
         var world=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
-        check(!Files.exists(world.resolve("data/mineflux_nexus_v2_migration.journal"))&&!Files.exists(world.resolve("dimensions/mineflux/nexus_v2"))&&!Files.exists(world.resolve("dimensions/mineflux/mines_v2")),"no staging journal or candidate dimension created");
+        // CI 51822109057 inherited real empty nexus_v2 metadata from historical verify.
+        // Merely registering the dimension isn't serving; never load or request a candidate chunk.
+        for(String id:List.of("nexus_v2","mines_v2")){
+            var key=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,br.com.mineflux.MineFlux.id(id));
+            var dir=net.minecraft.world.level.dimension.DimensionType.getStorageFolder(key,world);
+            check(br.com.mineflux.core.HubStorageProtection.virginStorage(dir),"candidate virgin region/entity/poi storage "+id);
+            if(Files.exists(dir,LinkOption.NOFOLLOW_LINKS)){
+                try(var paths=Files.walk(dir)){
+                    for(var path:paths.toList()){
+                        String rel=dir.relativize(path).toString().replace(java.io.File.separatorChar,'/');
+                        check(!Files.isSymbolicLink(path),"candidate no symbolic link "+id+"/"+rel);
+                        if(Files.isDirectory(path,LinkOption.NOFOLLOW_LINKS)){
+                            check(Set.of("","data","region","poi","entities").contains(rel),"candidate known empty/metadata directory "+id+"/"+rel);
+                        }else{
+                            check(Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)&&
+                                Set.of("data/neoforge_data_attachments.dat","data/raids.dat").contains(rel),"candidate only known engine metadata "+id+"/"+rel);
+                        }
+                    }
+                }
+            }
+            var level=server.getLevel(key);
+            if(level!=null){
+                check(level.players().isEmpty()&&!level.getAllEntities().iterator().hasNext(),"candidate no live players or entities "+id);
+                check(level.getChunkSource().getLoadedChunksCount()==0,"candidate no loaded chunks "+id);
+            }
+        }
+        try(var all=Files.walk(world)){
+            check(all.noneMatch(p->stagingMarker(p.getFileName().toString())),"no opt-in journal, lock, owner, pointer or reservation marker");
+        }
     }
     private static void finish(String marker,String label)throws Exception{
         for(var c:TICKETS)hub.getChunkSource().removeRegionTicket(TICKET,c,2,c);
@@ -286,6 +320,7 @@ public final class MaintenanceSmoke {
             check(!fixtureChannel.isOpen(),"test connection closed");
         }
         check(server.saveEverything(false,true,true),"native durable checkpoint; vanilla writes not claimed absent");
+        absentCandidate(); // Verify actual checkpoint too; closed-world Python oracle verifies exact metadata bytes.
         Files.writeString(Path.of(marker),label+" layout="+layout+" mode="+mode+" nonce="+nonce+"\n",StandardOpenOption.CREATE_NEW);
         done=true;server.halt(false);
     }

@@ -18,6 +18,32 @@ def inventory(root,omit=()):
     return out
 def dump(p,v):
     with p.open('x') as f:json.dump(v,f,indent=2,sort_keys=True)
+CANDIDATES=tuple('world/dimensions/mineflux/'+d+'/' for d in ('nexus_v2','mines_v2'))
+KNOWN_METADATA={'data/neoforge_data_attachments.dat','data/raids.dat'}
+def staging_marker(name):
+    return name.startswith(('mineflux_nexus42','mineflux_nexus_v2','mineflux-pilot-','mineflux_pilot','mineflux_active_generation')) or name=='nexus42-backup.manifest'
+def candidate_inventory(root,all_files):
+    # Registered virgin dimension directories may exist. Only pre-existing exact engine metadata is allowed.
+    out={}
+    for prefix in CANDIDATES:
+        d=root/prefix
+        if not d.exists(): continue
+        assert d.is_dir() and not d.is_symlink(),f'non-directory candidate storage {d}'
+        out['@directory:'+prefix]='present'  # detect newly registered storage roots, even if empty
+        for p in d.rglob('*'):
+            assert not p.is_symlink(),f'symlink candidate storage {p}'
+            rel=p.relative_to(d).as_posix()
+            if p.is_dir():
+                assert rel in ('data','region','poi','entities'),f'unknown candidate directory {rel}'
+            else:
+                key=prefix+rel
+                assert p.is_file() and rel in KNOWN_METADATA and key in all_files,f'unrequested candidate storage {key}'
+                out[key]=all_files[key]
+    # Directory absence, including a broken symlink, must not be inferred from exists() alone:
+    # inventory() rejects symlinks first. Marker directories as well as regular files are prohibited.
+    for p in (root/'world').rglob('*'):
+        assert not staging_marker(p.name),f'unrequested staging marker {p}'
+    return out
 def verified(src,layout):
     assert src.name=='nexus-42-legacy-world' and src.parent.name.startswith('nexus42-legacy-')
     assert not src.is_symlink() and not any(p.is_symlink() for p in src.rglob('*'))
@@ -47,13 +73,25 @@ with lock.open('r+b') as lf:
     fcntl.lockf(lf,fcntl.LOCK_EX|fcntl.LOCK_NB)
     if op=='copy':
         assert len(sys.argv)==6 and not dst.exists()
-        original=inventory(src,omit);shutil.copytree(src,dst)
-        assert original==inventory(src,omit)==inventory(dst,omit),'source changed during copy'
+        original=inventory(src,omit)
+        candidate_base=candidate_inventory(src,original)
+        shutil.copytree(src,dst)
+        cloned=inventory(dst,omit)
+        assert original==inventory(src,omit)==cloned,'source changed during copy'
+        assert candidate_base==candidate_inventory(dst,cloned),'unexpected candidate metadata in clone'
+        dump(run/'candidate-before.json',candidate_base)
         dump(run/'original-all-files.json',original);dump(run/'legacy-before.json',legacy(dst))
     elif op=='compare':
         mode=sys.argv[6];phase=sys.argv[7];assert mode in ('control','freeze') and phase in ('exercise','reopen')
         orig=json.loads((run/'original-all-files.json').read_text())
         assert orig==inventory(src,omit),'ORIGINAL CLOSED FIXTURE CHANGED'
+        candidate_base=json.loads((run/'candidate-before.json').read_text())
+        assert candidate_base==candidate_inventory(src,orig),'source candidate witness changed'
+        # First retain the exact raw after-inventory for diagnosis. Unknown/change is HOLD, never auto-waived as vanilla.
+        after_all=inventory(dst,omit)
+        dump(run/f'candidate-files-after-{phase}.json',{'files':{k:v for k,v in after_all.items() if k.startswith(CANDIDATES)},'roots':{p:(dst/p).is_dir() for p in CANDIDATES}})
+        after=candidate_inventory(dst,after_all)
+        assert candidate_base==after,'unrequested candidate metadata newly created, removed or changed; compare raw witness before/after'
         a=json.loads((run/'legacy-before.json').read_text());b=legacy(dst);diff=delta(a,b)
         dump(run/f'legacy-after-{phase}.json',b);dump(run/f'legacy-raw-diff-{phase}.json',diff)
         if mode=='freeze':

@@ -16,6 +16,7 @@
     "build.gradle": "6bee540592543ff188aa2bc372ebba99478d1344",
     "src/main/java/br/com/mineflux/core/NexusDevices.java": "a5c492105d54b149e21fd051669c82ca373b51fe",
     "src/main/java/br/com/mineflux/hub/HubRecovery.java": "bfb7eab8d2d49d2c46e529c42e554b83308eb5dc",
-    "src/main/java/br/com/mineflux/core/NexusMaintenance.java": "5eae5c72802b3db10197e47d35ee1440033fd31f"
+    "src/main/java/br/com/mineflux/core/NexusMaintenance.java": "5eae5c72802b3db10197e47d35ee1440033fd31f",
+    "src/main/java/br/com/mineflux/core/HubStorageProtection.java": "1bbba79fea048ef597157db6dc3d383f89997d44"
   }
 }
