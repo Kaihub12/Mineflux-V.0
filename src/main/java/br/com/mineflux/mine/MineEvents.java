@@ -39,6 +39,8 @@ public final class MineEvents {
     public static void register(IEventBus bus) {
         bus.addListener(MineEvents::onPlayerTick);
         bus.addListener(MineCommands::register);
+        br.com.mineflux.qa.TestService.register(bus);
+        AdminService.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e)->{
             if(e.getEntity() instanceof ServerPlayer target && MineManager.inMines(target)
                     && e.getSource().getEntity() instanceof ServerPlayer source && source!=target)e.setCanceled(true);

@@ -6,7 +6,7 @@ pin="$ROOT/tools/qa_054_release_sha"
 [[ -f "$pin" ]] || { echo 'Missing verified tools/qa_054_release_sha; no fallback' >&2; exit 2; }
 OLD="$(cat "$pin")"
 [[ "$OLD" =~ ^[0-9a-f]{40}$ ]] || { echo 'Full verified internal 0.54 commit required' >&2; exit 2; }
-grep -qx 'mod_version=0.55.0' "$ROOT/gradle.properties"
+grep -Eq '^mod_version=0\.55\.(0|1)$' "$ROOT/gradle.properties"
 gitdir="${MINEFLUX_054_GIT:-$ROOT}"
 # The 0.54 gate is an internal verified checkpoint, never a public release.
 # CI fetch-depth: 0 must include this exact QA tag. Never infer a pin from main.

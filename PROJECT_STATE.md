@@ -1,3 +1,9 @@
+## 0.55.1 — painel /mf e roteiro visual (candidata em integração)
+
+**0.55.1 — painel /mf + TESTES (candidata):** menu das oito operações e seis ferramentas administrativas, preservando comandos escritos e permissões originais; roteiro de 80 cenários (31 poses fixas e 49 manuais), autorização no servidor, nonce de confirmação e correlação de solicitações. Protocolo 42; atualizar cliente e servidor juntos. [Guia e critérios](docs/QA_MF_0551.md). CI histórica e migração direta da release oficial 0.55.0 obrigatórias; ainda não publicada.
+
+Nina: backend; Íris: catálogo; Sol: fixtures; Atlas: GUI e integração; Vega: revisão independente; Rio: auditoria dos gates cumulativos. CI isolada 51673522611 aprovada. Gate direto 0.55.0 → 0.55.1 usa o JAR histórico oficial real e o JAR candidato exato em três JVMs; manter todos os gates e verificar a publicação. Gráficos, FPS e pessoas reais ainda pendentes.
+
 ## 25/12 — estado das frentes pós-0.55
 
 O painel /mf v0.55.1 tem candidato QA separado (80 cenários, preservação das permissões e correlação de pedidos). CI isolada passou, mas integração, gate de migração da release oficial e regressões cumulativas ainda não foram aprovados. Nexus 42 e pilotos Ferro/Cristal seguem em QA isolada: histórico de saves v40/v41 aprovado em NeoForge, staging completo ainda bloqueado por leitura concorrente de arquivo de região. Nenhum mapa novo ativado, nenhum save pessoal alterado.

@@ -7,7 +7,7 @@ if [[ ! "$OLD" =~ ^[0-9a-f]{40}$ ]]; then
     echo 'MINEFLUX_053_SHA must be the full official 0.53.0 commit SHA, verified by the caller after merge/release; no implicit main or candidate fallback.' >&2
     exit 2
 fi
-grep -Eqx 'mod_version=0\.5[45]\.0' "$ROOT/gradle.properties"
+grep -Eqx 'mod_version=0\.(54\.0|55\.[01])' "$ROOT/gradle.properties"
 FIXTURE="$ROOT/tools/fixtures/trial_direct_upgrade"
 test -f "$FIXTURE/DirectTrialUpgradeWitness.java"
 test -f "$FIXTURE/prepare_overlay.py"
@@ -42,7 +42,7 @@ printf '%s\n' "$OLD" "$nonce" > "$world/direct-upgrade.guard"
 printf 'eula=true\n' > "$world/eula.txt"
 printf '%s\n' 'server-ip=127.0.0.1' 'server-port=0' 'online-mode=false' 'level-type=minecraft:flat' 'generate-structures=false' 'view-distance=2' 'simulation-distance=2' 'max-tick-time=-1' 'level-name=world' > "$world/server.properties"
 export MINEFLUX_TRIAL_DIRECT_WORLD="$world" MINEFLUX_TRIAL_DIRECT_OLD="$OLD" MINEFLUX_TRIAL_DIRECT_NONCE="$nonce"
-echo "Direct migration: immutable old $OLD, candidate $(grep -Ex 'mod_version=0\.5[45]\.0' "$scratch/upgrade/gradle.properties"), ephemeral world $world"
+echo "Direct migration: immutable old $OLD, candidate $(grep -Ex 'mod_version=0\.(54\.0|55\.[01])' "$scratch/upgrade/gradle.properties"), ephemeral world $world"
 args=(--max-workers 2)
 if [[ -n "${MINEFLUX_QA_INIT:-}" ]]; then args+=(-I "$MINEFLUX_QA_INIT" --offline); fi
 for phase in 1 2 3; do

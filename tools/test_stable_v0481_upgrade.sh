@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "${1:-$(dirname "$0")/..}" && pwd)"
 OLD=4ab26068fe6efcd722e144c211ce0fc35ba908d1
 gitdir="${MINEFLUX_0481_GIT:-$ROOT}"
-grep -qx 'mod_version=0.55.0' "$ROOT/gradle.properties"
+grep -Eq '^mod_version=0\.55\.(0|1)$' "$ROOT/gradle.properties"
 [[ "$(git -C "$gitdir" rev-parse --verify 'refs/tags/v0.48.1^{commit}' 2>/dev/null)" == "$OLD" ]] || { echo 'The verified historical stable v0.48.1 tag must match the pinned commit' >&2; exit 2; }
 [[ "$(git -C "$gitdir" rev-parse --verify "$OLD^{commit}")" == "$OLD" ]]
 if [[ "$gitdir" == "$ROOT" || "${GITHUB_ACTIONS:-}" == true ]]; then

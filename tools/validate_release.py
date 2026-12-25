@@ -93,6 +93,10 @@ with zipfile.ZipFile(jars[0]) as jar:
     fields = dict(line.split(": ", 1) for line in manifest.splitlines() if ": " in line)
     if fields.get("Implementation-Version") != version or fields.get("MineFlux-Commit") != commit:
         raise SystemExit("Identidade do manifesto divergente")
+# O gate /mf reaproveita a validação estrita do publisher, sem omitir verificações históricas.
+if version == "0.55.1":
+    from release_0551_gate import validate_jar as validate_mf_0551_jar
+    print("/mf JAR SHA256", validate_mf_0551_jar(jars[0], version, commit, Path(".")))
 with open(os.environ["GITHUB_OUTPUT"], "a") as out:
     print(f"version={version}", file=out)
     print(f"jar={jars[0]}", file=out)
