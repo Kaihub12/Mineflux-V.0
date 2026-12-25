@@ -6,7 +6,7 @@ Gates cumulativos aprovados e publicação conferida. Não mudar o Nexus nesta r
 
 ## Próximo gate: reconstrução do mapa, separada da release
 
-As oito minas e os gates cumulativos de staging/histórico passaram na CI dedicada isolada 51821009866. Preservar esses testes como regressões. Próximos gates: provar manutenção/congelamento e ativação segura em cópias, sem confundir metadados nativos com criação de mapa; diagnosticar alteração de ticket na sonda de leitura residente e medir desempenho apenas após todos os controles aprovados. Não ativar até integridade, aprovação visual e integrações de serviços, rotas e persistência. Preservar saves legados. A revisão visual do pavilhão está em avaliação, não aprovada.
+As oito minas e os gates cumulativos de staging/histórico passaram na CI dedicada isolada 51821009866. Preservar esses testes como regressões. Próximos gates: A fixture de manutenção/congelamento passou em 16 JVMs (run 51828201422), com pares passivos e relógio tipado. Implementar e revisar o mecanismo real desativado por padrão, admissão/drenagem e revalidação final; provar ativação segura separadamente. Sonda de leitura residente ainda em QA após correção de distinção entre tentativa e remoção efetiva de ticket. Medir desempenho apenas após todos os controles aprovados. Não ativar até integridade, aprovação visual e integrações de serviços, rotas e persistência. Preservar saves legados. A revisão visual do pavilhão está em avaliação, não aprovada.
 
 ## Gate 0.55.0 — Estalo + Ascensão Suprema (concluído e publicado)
 
