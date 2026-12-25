@@ -151,7 +151,7 @@
     // and compensates other selected ore to preserve the exact 1,722 removals.
     private static Set<BlockPos> halfMask(MinePilotPlan p){
         var ordered=new ArrayList<>(p.ore().keySet());
-        ordered.sort(Comparator.comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
+        ordered.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
         var removed=new LinkedHashSet<BlockPos>();
         for(int i=0;i<ordered.size();i+=2)removed.add(ordered.get(i));
         if(p.lease().mineId()==3){
@@ -242,7 +242,7 @@
         // or the staged builder. It deliberately exercises real full/half/empty shapes.
         var removed=halfMask(p);
         var order=new ArrayList<>(removed);
-        order.sort(Comparator.comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
+        order.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
         for(var q:order){
             require(p.mineable(q),"half mutation restricted to own ore mask");
             require(level.setBlock(q,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE),"half mask test");
