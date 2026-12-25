@@ -159,8 +159,14 @@ def decode_chunk(b,comp,cx,cz,kind,dimension):
     sem['rootName']=name.hex();return {'sem':sem,'semantic_sha256':jsha(sem),'last_update':last,'payload_sha256':sha(b),'details':detail}
 
 def region(p,kind,dimension):
-    require(p.stat().st_size<=MAX_FILE,'region file exceeds bounded fixture limit');b=p.read_bytes();require(len(b)>=8192,'short Anvil header')
+    require(p.stat().st_size<=MAX_FILE,'region file exceeds bounded fixture limit');b=p.read_bytes()
     rx,rz=map(int,p.name[2:-4].split('.'));chunks={};occupied=set()
+    # The closed vanilla seed leaves named, zero-byte region files. They are
+    # present paths with zero slots, not missing files or partial headers.
+    if not b:
+        require(p.name==f'r.{rx}.{rz}.mca','invalid empty Anvil region filename')
+        return chunks
+    require(len(b)>=8192,'short Anvil header')
     for slot in range(1024):
         pos=int.from_bytes(b[4*slot:4*slot+4],'big');off,count=pos>>8,pos&255
         if pos==0:continue
@@ -196,6 +202,13 @@ def compare_file(before,after):
         return 'semantic_change',[{'fields':map_delta(before['fields'],after['fields']),'data_fields':map_delta(before['data_fields'],after['data_fields'])}]
     if 'chunks' not in before:return 'opaque_byte_change',[]
     old,new=before['chunks'],after['chunks'];d=[];metadata=[];bad=False
+    if not old and not new and (before['size']==0 or after['size']==0):
+        # Differing bytes at the *same existing path*: only fresh allocation
+        # of the canonical empty location+timestamp header may equal a stub.
+        # A truncated former file, nonzero debris or extra sectors may not.
+        if before['size']==0 and after['size']==8192 and after['sha256']==sha(bytes(8192)):
+            return 'serialization_only',[{'empty_header_initialized':True}]
+        return 'semantic_change',[{'unexpected_empty_region_representation':True}]
     if set(old)!=set(new):bad=True;d.append({'added_chunks':sorted(set(new)-set(old))[:32],'removed_chunks':sorted(set(old)-set(new))[:32]})
     for key in sorted(set(old)&set(new)):
         a,b=old[key],new[key]

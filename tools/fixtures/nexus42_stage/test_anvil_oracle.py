@@ -1,7 +1,8 @@
 """Synthetic adversarial parser/oracle tests. No Minecraft or user saves."""
-import gzip,struct,tempfile,zlib,uuid
+import gzip,struct,tempfile,zlib,uuid,json,shutil
 from pathlib import Path
 from anvil_oracle import snapshot_file,compare_file,decode,require
+from legacy_hashes import ROOTS,inventory,compare,backup
 C=0
 
 def check(b,msg):
@@ -73,4 +74,36 @@ with tempfile.TemporaryDirectory() as d:
     q=Path(d)/'qa.dat';q.write_bytes(gzip.compress(raw,mtime=0));oldp=snapshot_file(q,'playerdata/mineflux/qa.dat');q.write_bytes(gzip.compress(raw,mtime=1));check(compare_file(oldp,snapshot_file(q,'playerdata/mineflux/qa.dat'))[0]=='protected_byte_change','player profile raw strict')
     q=Path(d)/'raids.dat';q.write_bytes(gzip.compress(nbt(COMP(data=COMP(Tick=I(0)))),mtime=0));oldp=snapshot_file(q,'dimensions/mineflux/hub/data/raids.dat');q.write_bytes(gzip.compress(nbt(COMP(data=COMP(Tick=I(1)))),mtime=1));check(compare_file(oldp,snapshot_file(q,'dimensions/mineflux/hub/data/raids.dat'))[0]=='semantic_change','unknown saveddata tick not blanket allowed')
     fails(lambda:decode(raw+b'\0'),'trailing NBT invalid')
+
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d);w=root/'world';rel='dimensions/mineflux/mines/entities/r.-1.0.mca';stub=w/rel
+    for name in ROOTS:(w/name).mkdir(parents=True)
+    stub.parent.mkdir();stub.write_bytes(b'')
+    # Enough ordinary members for the real inventory guard; no real saves.
+    for i in range(10):(w/ROOTS[2]/f'{i}.bin').write_bytes(bytes([i]))
+    (w/ROOTS[0]/'mineflux_hidden_nexus.dat').write_bytes(nbt(COMP()))
+    orig=inventory(w,True);empty=orig[rel]
+    check(empty['kind']=='entities' and empty['chunks']=={} and empty['size']==0 and
+          empty['sha256']=='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855','raw identity of zero-byte stage seed')
+    check(compare_file(empty,snapshot_file(stub,rel))[0]=='byte_exact','unchanged placeholder')
+    (root/'stage-legacy-oracle-v2.json').write_text(json.dumps({'format':2,'files':orig}))
+    consent=str(uuid.uuid4());copy=root/'.mineflux-nexus42-backups'/('world-'+consent)
+    shutil.copytree(w,copy);backup(root,w,consent,'backup')
+    (copy/rel).write_bytes(bytes(8192));fails(lambda:backup(root,w,consent,'verify-backup'),'physical backup must keep original zero bytes')
+    stub.write_bytes(bytes(8192));head=snapshot_file(stub,rel);compare(root,w,'allocated')
+    check(compare_file(empty,head)[0]=='serialization_only','only canonical empty header initialization')
+    check(compare_file(head,empty)[0]=='semantic_change','truncating an allocated empty header not exempt')
+    for data in (bytes(8192)+b'x',bytes(8191)+b'x',bytes(12288)):
+        stub.write_bytes(data);check(compare_file(empty,snapshot_file(stub,rel))[0]=='semantic_change','noncanonical empty padding/metadata not exempt')
+    for n in (1,4095,4096,8191):
+        stub.write_bytes(bytes(n));fails(lambda:snapshot_file(stub,rel),'nonzero truncated header rejected')
+    stub.write_bytes(bytes(8191));fails(lambda:compare(root,w,'short'),'malformed snapshots fail actual comparison')
+    stub.unlink();fails(lambda:compare(root,w,'missing'),'placeholder path removal is not equality')
+    other=stub.with_name('r.0.0.mca');other.write_bytes(b'');fails(lambda:compare(root,w,'renamed'),'zero-byte path substitution rejected')
+    stub.write_bytes(b'');fails(lambda:compare(root,w,'added'),'additional zero-byte path rejected')
+    for kind,raw in [('region',terrain()),('entities',entity())]:
+        path=root/'r.0.0.mca';r=f'dimensions/mineflux/mines/{kind}/{path.name}'
+        path.write_bytes(b'');z=snapshot_file(path,r);mca(path,raw);live=snapshot_file(path,r)
+        check(compare_file(z,live)[0]=='semantic_change' and compare_file(live,z)[0]=='semantic_change',kind+' real slot addition/removal rejected')
+    bad=stub.with_name('r.bad.0.mca');bad.write_bytes(b'');fails(lambda:snapshot_file(bad,rel),'empty file cannot bypass region coordinate parsing')
 print('NEXUS42_ANVIL_ORACLE_SYNTHETIC_PASS',C,'assertions; actual CI files still required')
