@@ -1,11 +1,9 @@
 package br.com.mineflux.hub.rebuild;
 
 import java.io.*;
-import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.*;
 import java.util.*;
-import java.util.zip.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
 import net.minecraft.world.level.ChunkPos;
@@ -25,30 +23,26 @@ public final class Nexus42RegionProof {
             if(expected.size()>65_536||!expected.keySet().containsAll(blockEntities.keySet()))throw new IllegalArgumentException("Proof size");
         }
     }
-    private static void readFully(FileChannel c,ByteBuffer b,long offset)throws IOException{
-        while(b.hasRemaining()){int n=c.read(b,offset+b.position());if(n<=0)throw new EOFException("Incomplete chunk");}b.flip();
-    }
     public static boolean verify(Path dimension,Proof proof)throws IOException{
         ChunkPos p=proof.chunk();
         Path region=dimension.resolve("region"),file=region.resolve("r."+(p.x>>5)+"."+(p.z>>5)+".mca");
         if(Files.isSymbolicLink(region)||Files.isSymbolicLink(file)||!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS))throw new IOException("No persisted sector");
-        byte[] bytes;int compression;
+        byte[] decoded;
         try(var in=FileChannel.open(file,StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS)){
-            ByteBuffer loc=ByteBuffer.allocate(4);readFully(in,loc,((p.x&31)+(p.z&31)*32)*4L);
-            int h=loc.getInt(),off=h>>>8,count=h&255;
-            if(off<2||count<1||off*4096L+count*4096L>in.size())throw new IOException("Invalid extent");
-            var info=ByteBuffer.allocate(5);readFully(in,info,off*4096L);int length=info.getInt();compression=Byte.toUnsignedInt(info.get());
-            if(length<2||length>255*4096||length+4L>count*4096L||(compression&128)!=0)throw new IOException("Unsupported external/oversize sector");
-            var data=ByteBuffer.allocate(length-1);readFully(in,data,off*4096L+5L);bytes=data.array();
+            var payload=Nexus42RegionExtent.read(in,file,(p.x&31)+(p.z&31)*32);
+            decoded=Nexus42RegionExtent.decode(payload);
+            if(payload.unpaddedTail())com.mojang.logging.LogUtils.getLogger().debug(
+                    "Nexus42 native unpadded tail {} chunk={} offset={} count={} bytes={} payloadLength={}",
+                    file.getFileName(),p,payload.offset(),payload.sectors(),payload.fileSize(),payload.length());
         }
-        try(InputStream from=new ByteArrayInputStream(bytes);
-            InputStream decoded=switch(compression){case 1->new GZIPInputStream(from);case 2->new InflaterInputStream(from);case 3->from;default->throw new IOException("Unsupported compression");};
-            DataInputStream in=new DataInputStream(new BufferedInputStream(decoded))){
-            return verifyTag(NbtIo.read(in,NbtAccounter.create(16_777_216)),proof);
+        try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(decoded))){
+            var tag=NbtIo.read(in,NbtAccounter.create(16_777_216));
+            if(in.read()!=-1)throw new IOException("Trailing decompressed chunk bytes");
+            return verifyTag(tag,proof);
         }catch(RuntimeException e){throw new IOException("Malformed sector NBT",e);}
     }
     static boolean verifyTag(CompoundTag tag,Proof proof){
-        if(!tag.contains("xPos",Tag.TAG_INT)||!tag.contains("zPos",Tag.TAG_INT)||tag.getInt("xPos")!=proof.chunk().x
+        if(!tag.contains("DataVersion",Tag.TAG_INT)||tag.getInt("DataVersion")!=3955||!tag.contains("xPos",Tag.TAG_INT)||!tag.contains("zPos",Tag.TAG_INT)||tag.getInt("xPos")!=proof.chunk().x
                 ||tag.getInt("zPos")!=proof.chunk().z||!"minecraft:full".equals(tag.getString("Status"))
                 ||!tag.contains("sections",Tag.TAG_LIST)||!tag.contains("block_entities",Tag.TAG_LIST))return false;
         var sections=tag.getList("sections",Tag.TAG_COMPOUND);if(sections.size()>18)return false;

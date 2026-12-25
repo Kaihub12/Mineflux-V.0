@@ -17,3 +17,6 @@ grep -Fx 'NEXUS_MANIFEST_BRIDGE_PASS bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb
 bash tools/nexus42/test.sh
 javac -encoding UTF-8 -d "$out" src/main/java/br/com/mineflux/core/world/Nexus42Backup.java tools/TestNexus42Backup.java
 java -cp "$out" TestNexus42Backup "$out"
+
+javac -encoding UTF-8 -d "$out" src/main/java/br/com/mineflux/hub/rebuild/Nexus42RegionExtent.java tools/TestNexus42RegionExtent.java
+java -cp "$out" TestNexus42RegionExtent "$out"

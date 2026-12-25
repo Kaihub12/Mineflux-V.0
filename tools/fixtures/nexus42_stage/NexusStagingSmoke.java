@@ -6,6 +6,8 @@ import br.com.mineflux.core.world.*;
 import br.com.mineflux.core.world.NexusMigrationJournal.*;
 import br.com.mineflux.hub.rebuild.Nexus42GeometryAdapter;
 import br.com.mineflux.hub.rebuild.Nexus42StagingRuntime;
+import br.com.mineflux.hub.rebuild.Nexus42RegionProof;
+import br.com.mineflux.hub.rebuild.Nexus42RegionExtent;
 import com.mojang.authlib.GameProfile;
 import java.nio.file.*;
 import java.util.*;
@@ -62,6 +64,36 @@ public final class NexusStagingSmoke {
         // A successful stage call would enqueue a job. The next real console start
         // will refuse or log duplicate; independent journal no-reservation check follows.
     }
+    /** Independent native 1.21.1 writer reproduction outside the Minecraft save. */
+    private static void nativeExtentWitness()throws Exception{
+        var root=Files.createTempDirectory(Path.of(".").toRealPath(),"qa-native-extent-");
+        var dir=Files.createDirectory(root.resolve("region"));var file=dir.resolve("r.0.0.mca");var p=new ChunkPos(0,0);
+        var tag=new net.minecraft.nbt.CompoundTag();tag.putInt("DataVersion",3955);tag.putInt("xPos",0);tag.putInt("zPos",0);tag.putString("Status","minecraft:full");
+        var palette=new net.minecraft.nbt.ListTag();var air=new net.minecraft.nbt.CompoundTag();air.putString("Name","minecraft:air");palette.add(air);
+        var states=new net.minecraft.nbt.CompoundTag();states.put("palette",palette);
+        var section=new net.minecraft.nbt.CompoundTag();section.putByte("Y",(byte)0);section.put("block_states",states);
+        var sections=new net.minecraft.nbt.ListTag();sections.add(section);tag.put("sections",sections);tag.put("block_entities",new net.minecraft.nbt.ListTag());
+        var proof=new Nexus42RegionProof.Proof(p,Map.of(BlockPos.ZERO,Blocks.AIR.defaultBlockState()),Map.of());
+        var wrong=new Nexus42RegionProof.Proof(p,Map.of(BlockPos.ZERO,Blocks.STONE.defaultBlockState()),Map.of());
+        var info=new net.minecraft.world.level.chunk.storage.RegionStorageInfo("MineFlux disposable native proof",STAGE,"chunk");
+        long padded;
+        try(var nativeRegion=new net.minecraft.world.level.chunk.storage.RegionFile(info,file,dir,false)){
+            try(var out=nativeRegion.getChunkDataOutputStream(p)){net.minecraft.nbt.NbtIo.write(tag,out);}
+            nativeRegion.flush();
+            try(var in=java.nio.channels.FileChannel.open(file,StandardOpenOption.READ)){
+                var actual=Nexus42RegionExtent.read(in,file,0);padded=(actual.offset()+actual.sectors())*4096L;
+                check(actual.unpaddedTail()&&actual.fileSize()<padded&&actual.fileSize()==actual.offset()*4096L+4+actual.length(),"actual native open RegionFile flush leaves padding-only tail: "+actual.fileSize()+" / "+padded);
+            }
+            check(Nexus42RegionProof.verify(root,proof)&&!Nexus42RegionProof.verify(root,wrong),"native flush exact proof accepted; wrong block witness rejected");
+        }
+        check(Files.size(file)==padded&&Nexus42RegionProof.verify(root,proof),"native close pads sector without changing semantic proof");
+        tag.putInt("DataVersion",3954);
+        try(var nativeRegion=new net.minecraft.world.level.chunk.storage.RegionFile(info,file,dir,false)){
+            try(var out=nativeRegion.getChunkDataOutputStream(p)){net.minecraft.nbt.NbtIo.write(tag,out);}
+            nativeRegion.flush();
+            check(!Nexus42RegionProof.verify(root,proof),"wrong saved DataVersion rejected even after a complete native flush");
+        }
+    }
     public static void start(ServerStartedEvent e){try{
         server=e.getServer();phase=System.getenv("MINEFLUX_NEXUS42_STAGE_PHASE");nonce=System.getenv("MINEFLUX_NEXUS42_STAGE_NONCE");UUID.fromString(nonce);
         var cwd=Path.of(".").toRealPath();check(server.isDedicatedServer()&&Boolean.getBoolean("mineflux.nexus42.staging.qa")&&cwd.getFileName().toString().equals("nexus42-stage-world")
@@ -81,6 +113,7 @@ public final class NexusStagingSmoke {
         check(backup.digest().equals(System.getenv("MINEFLUX_NEXUS42_STAGE_BACKUP")),"offline CLI backup exact hash verified again in candidate JVM");
         plan=Nexus42GeometryAdapter.prepare();check(plan.chunkAt(1).equals(PARTIAL)&&plan.sector(1).cells().size()>32,"actual partial fixture sector");
         if(phase.equals("partial")){
+            nativeExtentWitness();
             check(original==null&&HubStorageProtection.virginStorage(storage()),"valid backup, no reservation yet");busyCommand();return;
         }
         requirePhase("partial");identity(original);
