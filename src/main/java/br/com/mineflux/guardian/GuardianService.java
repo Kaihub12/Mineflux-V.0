@@ -53,6 +53,8 @@ public final class GuardianService {
     }
 
     public static void register(IEventBus bus){
+        br.com.mineflux.ascension.AscensionService.register(bus,new br.com.mineflux.ascension.AscensionService.Hooks(
+                InfinityService::sanctuarySelected,LEASES::containsKey,GuardianEntity::poseAscension));
         bus.addListener((ServerTickEvent.Post e)->{
             ServerLevel l=e.getServer().getLevel(SanctuaryWorld.LEVEL);
             if(l!=null)tick(l);
@@ -93,11 +95,11 @@ public final class GuardianService {
     public static boolean engaged(ServerPlayer p){
         ServerLevel level=p.server.getLevel(SanctuaryWorld.LEVEL);
         var lease=level==null?null:LEASES.get(level);
-        return lease!=null&&lease.owner.getUUID().equals(p.getUUID());
+        return lease!=null&&lease.owner.getUUID().equals(p.getUUID())||br.com.mineflux.ascension.AscensionService.engaged(p);
     }
     public static boolean owns(ServerLevel l,GuardianEntity g){
         var s=LEASES.get(l);
-        return l.dimension().equals(SanctuaryWorld.LEVEL)&&s!=null&&s.guardian==g;
+        return l.dimension().equals(SanctuaryWorld.LEVEL)&&(s!=null&&s.guardian==g||br.com.mineflux.ascension.AscensionService.owns(l,g));
     }
     private static boolean eligiblePlayer(ServerPlayer p,ServerLevel l){
         if(p.serverLevel()!=l||!p.isAlive()||p.isRemoved()||l.getEntity(p.getUUID())!=p
@@ -131,6 +133,7 @@ public final class GuardianService {
         var l=p.serverLevel();
         if(!p.server.isSameThread()||!l.dimension().equals(SanctuaryWorld.LEVEL)
                 ||!eligiblePlayer(p,l)||!atStation(p))return false;
+        if(br.com.mineflux.ascension.AscensionService.busy(l)){tell(p,"busy",false);return false;}
         var old=LEASES.get(l);
         if(old!=null){
             if(old.owner==p){end(l,old,"cancelled");return true;}
@@ -180,7 +183,9 @@ public final class GuardianService {
     }
     /** Real entity interaction only. Client hit vector is deliberately ignored. */
     public static void interact(ServerPlayer p,GuardianEntity g){
-        var l=p.serverLevel();var s=LEASES.get(l);
+        var l=p.serverLevel();
+        if(br.com.mineflux.ascension.AscensionService.owns(l,g)){br.com.mineflux.ascension.AscensionService.interact(p,g);return;}
+        var s=LEASES.get(l);
         if(!p.server.isSameThread()||s==null||s.owner!=p||s.guardian!=g||s.encounter==null||s.terminalAt>=0
                 ||!eligiblePlayer(p,l)||!GuardianArena.inArena(p.position()))return;
         long now=l.getGameTime();

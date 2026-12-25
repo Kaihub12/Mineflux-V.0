@@ -68,6 +68,30 @@ public final class GuardianEntity extends PathfinderMob {
         entityData.set(TX,(float)e.targetX());entityData.set(TZ,(float)e.targetZ());
         entityData.set(CX,(float)e.cueX());entityData.set(CZ,(float)e.cueZ());
     }
+    /** Alternate physical arena presentation only: private route markers never enter the public rig. */
+    void poseAscension(br.com.mineflux.core.ascension.AscensionEncounter encounter,long now){
+        if(!(level() instanceof ServerLevel))return;
+        var v=encounter.view();
+        int defense=v.guard()==null?5:switch(v.guard()){
+            case BULWARK->0;case LOCK->1;case MIRROR->2;case HUNT->3;case TRACK->5;
+        };
+        int phase=switch(v.phase()){
+            case PACT->0;case TELEGRAPH->1;case OPEN->2;case ESCAPE->3;
+            case COMPLETE->4;case FAILED,CANCELLED->5;
+        };
+        if(now%5!=0&&gemOrdinal()==defense&&phase()==phase&&stage()==v.seals()+1&&tell()==(v.reading()?2:1))return;
+        boolean changed=phase()!=phase||stage()!=v.seals()+1||gemOrdinal()!=defense;
+        entityData.set(GEM,defense);entityData.set(PHASE,phase);
+        entityData.set(TELL,v.reading()?2:1);entityData.set(STAGE,v.seals()+1);
+        entityData.set(BEAT,0);
+        int rem=(int)Math.clamp(v.phaseRemaining(),0,600);
+        int nominal=changed?Math.max(1,rem):Math.max(phaseDuration(),Math.max(1,rem));
+        entityData.set(AGE,Math.clamp(nominal-rem,0,nominal));entityData.set(DURATION,nominal);
+        entityData.set(TX,(float)encounter.guardianTargetX());entityData.set(TZ,(float)encounter.guardianTargetZ());
+        // GuardianCueView's legacy public marker accepts |x|,|z| <= 5 only.
+        // The owner gets distinct route/echo/mark geometry via AscensionNet.
+        entityData.set(CX,6F);entityData.set(CZ,6F);
+    }
     @Override public void tick(){
         if(level() instanceof ServerLevel l && !GuardianService.owns(l,this)){discard();return;}
         setDeltaMovement(Vec3.ZERO);

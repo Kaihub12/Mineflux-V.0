@@ -1,6 +1,16 @@
+## Gate 0.55.0 — Ascensão Suprema (pendente)
+
+**Gates adicionais da entrega conjunta:** migração direta 0.53→0.55, checkpoint interno 0.54→0.55 e salto real 0.48.1→0.55 em três JVMs NeoForge descartáveis. O último roda em job paralelo no mesmo workflow build, sem `continue-on-error`; a publicação exige sucesso de todos os jobs. Os oráculos semânticos dos recibos são gravados pelas versões históricas antes da atualização (saldo, ID, valor, recursos e progressão), com venda única e reabertura comparadas. Não substituem login, launcher, gráficos ou multiplayer humano. [0.48.1](docs/QA_STABLE_0481_055.md) · [0.54](docs/QA_DIRECT_054_055.md).
+
+Base 0.54 interna exata verificada, pins reais da 0.53 e 0.54 fixados; recompilar, testar servidor, migrar em cópias e verificar JAR sem mídia. [Critérios](docs/ASCENSAO_055_INTEGRACAO.md). Menu /mf + TESTES em frente independente.
+
+## Onda 0.54 — Estalo
+
+Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes. Publicar Estalo e Ascensão juntas na release 0.55.0 somente após CI da candidata e da main. Próxima 0.55: endgame adaptativo e projeção local opcional independente. [Contrato](docs/ESTALO_054.md).
+
 ## Gate 0.53 — Prova Infinita (concluído e publicado)
 
-Consolidar contratos dos três desafios e seis agentes; revisar autorização de entrada, retorno após reinício, proteção de dimensão, persistência, 12 especializações, nenhum crédito duplicado, migração 0.52→0.53 e Prova clássica intocada. CI e JAR verificados para `a87b1b884adf0bd759a5e8d1db161b49d39d87e1`; [release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Teste gráfico e humano permanecem pendentes. [Critérios](docs/PROVA_INFINITA_053.md). Validar 0.54 como checkpoint interno; lançar Estalo e Ascensão juntos na 0.55.
+Consolidar contratos dos três desafios e seis agentes; revisar autorização de entrada, retorno após reinício, proteção de dimensão, persistência, 12 especializações, nenhum crédito duplicado, migração 0.52→0.53 e Prova clássica intocada. CI e JAR verificados para `a87b1b884adf0bd759a5e8d1db161b49d39d87e1`; [release normal](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Teste gráfico e humano permanecem pendentes. [Critérios](docs/PROVA_INFINITA_053.md). 0.54 interna validada; lançar Estalo e Ascensão juntos na 0.55 após os gates cumulativos.
 
 ## Gate 0.52.0 — Guardiões (CI concluída)
 

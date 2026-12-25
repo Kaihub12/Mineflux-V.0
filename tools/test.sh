@@ -9,6 +9,18 @@ javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InterfaceLanguageTest.java tool
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/InfinityTest.java tools/GauntletReadoutTest.java tools/GauntletAppearanceTest.java tools/GauntletRigStateTest.java tools/GemTraceBudgetTest.java tools/GauntletChoreographyTest.java tools/GauntletGalleryTest.java tools/ConfirmedGestureTest.java tools/PowerFieldTest.java tools/StoneReceiptTest.java
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/SynergyEncounterTest.java
 java -cp "$OUT" SynergyEncounterTest
+# Actual pure Estalo domain, wire and presentation, not a real Minecraft client.
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" tools/fixtures/estalo/{SnapPresentationTest,SnapFieldTest,SnapProtocolTest}.java
+java -cp "$OUT" SnapPresentationTest
+java -cp "$OUT" SnapFieldTest
+java -cp "$OUT" br.com.mineflux.core.SnapProtocolTest
+bash tools/test_snap_adapter_contract.sh
+# Pure Ascension behavior/lease and actual pose data; not a graphical client.
+javac -encoding UTF-8 -cp "$OUT" -d "$OUT" src/main/java/br/com/mineflux/ascension/AscensionGate.java src/main/java/br/com/mineflux/client/guardian/{GuardianGeometry,GuardianPose,AscensionSilhouette,AscensionPactGlyph}.java tools/{AscensionEncounterTest,AscensionGateTest,AscensionLeaseEntryTest,AscensionVisualTest,AscensionDispatchTest}.java
+for c in AscensionEncounterTest AscensionGateTest AscensionLeaseEntryTest AscensionVisualTest AscensionDispatchTest; do
+  java -cp "$OUT" "$c"
+done
+
 javac -encoding UTF-8 -cp "$OUT" -d "$OUT" src/test/java/br/com/mineflux/core/SanctuaryVisualStateTest.java tools/fixtures/sanctuary/SanctuaryCrossQA.java
 java -cp "$OUT" br.com.mineflux.core.SanctuaryVisualStateTest
 java -cp "$OUT" SanctuaryCrossQA

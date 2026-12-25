@@ -132,7 +132,16 @@ public final class SanctuaryService {
             send(p,s,false);return;
         }
         if(br.com.mineflux.trial.TrialService.engaged(p)){s.feedback="trial_denied";send(p,s,false);return;}
+        if(s.kind.equals("arena")&&req.action().equals("ascension")){
+            if((req.arg().equals("normal")||req.arg().equals("accessible"))
+                    &&br.com.mineflux.ascension.AscensionService.request(p,req.arg().equals("accessible"))){s.close();closed(p);return;}
+            s.feedback="ascension_denied";send(p,s,false);return;
+        }
         if(s.kind.equals("arena")&&req.action().equals("guardian")){
+            // Authenticated owner-only fallback when the private view has expired.
+            if(br.com.mineflux.ascension.AscensionService.engaged(p)){
+                br.com.mineflux.ascension.AscensionService.cancel(p);s.close();closed(p);return;
+            }
             if(g!=null&&GuardianService.request(p,g)){s.close();closed(p);return;}
             s.feedback="guardian_denied";send(p,s,false);return;
         }

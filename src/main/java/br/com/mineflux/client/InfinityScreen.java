@@ -78,6 +78,7 @@ public final class InfinityScreen extends Screen {
         }else if(value.open() && mc.screen==null)mc.setScreen(new InfinityScreen());
     }
     /** Included in the existing mine status rail only when it still has room. */
+    static boolean ascensionSelectionAllowed(){return state==null||Integer.bitCount(state.mask()&63)<=3;}
     static Component hudStatus(){
         if(state==null||stage==0)return null;
         int wait=GauntletReadout.remainingSeconds(ready,Util.getMillis());
@@ -123,7 +124,7 @@ public final class InfinityScreen extends Screen {
             boolean mirror=side>0;
             pose.scale(mirror?-.32f:.32f,.32f,.32f);
             var rig=GloveEnergy.handRig(pose,e.getMultiBufferSource(),e.getPackedLight(),mirror,e.getPartialTick());
-            ArsenalMotion.glove(rig,stage,prepared,gesture,age,tick,commanding,motion);
+            ArsenalMotion.glove(rig,stage,prepared,gesture,age,tick,commanding,motion,SnapCastView.confirmedEffects(mc));
         }finally{pose.popPose();}
     }
     private GauntletGallery layout;

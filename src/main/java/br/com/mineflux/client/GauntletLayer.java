@@ -85,7 +85,7 @@ public final class GauntletLayer extends RenderLayer<AbstractClientPlayer,Player
                 // Um único modelo baked, no lugar de 14 peças a cada jogador ocioso no Nexus.
                 rig.part(view.stage());
             }else{
-                ArsenalMotion.glove(rig,view.stage(),0,active,view.elapsed(now)+partial,now+partial,false,ImpactEffects.nexusMotion());
+                ArsenalMotion.glove(rig,view.stage(),0,active,view.elapsed(now)+partial,now+partial,false,ImpactEffects.nexusMotion(),local?SnapCastView.confirmedEffects(mc):0);
             }
         }finally{pose.popPose();}
     }

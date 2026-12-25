@@ -1,10 +1,18 @@
+## 0.55.0 — Ascensão Suprema (pré-integração isolada)
+
+Pactos, guardiões adaptativos, Titã e projeção pessoal local. Preserva os gates anteriores; [integração e limitações](docs/ASCENSAO_055_INTEGRACAO.md). Publicação depende do checkpoint interno 0.54 validado e CI cumulativa completa.
+
+## 0.54.0 — O Estalo (checkpoint interno validado)
+
+Gesto articulado original, preparação e desintegração comprovada pelo servidor, protocolo 40 e orçamento visual limitado. Checkpoint interno 0.54 verificado: commit `c7d00d94da22a7b35e10d2b362019dc84d0c7e47`, tag `qa/mineflux-0.54.0-verified`, CI da branch exata [51651314998](https://github.com/Kaihub12/Mineflux-V.0/actions/runs/51651314998) (todas as etapas aprovadas), gate de tag 51665254317. JAR 10.176.978 bytes, 1.681 entradas ZIP únicas, CRC/manifesto/versão conferidos e SHA-256 `ba2a243af49913d51eb384b8a86108564c7bd1be95f6dae55beb2de10c882037`. Sem release pública 0.54; distribuição conjunta exclusivamente na 0.55 após CI integral. Cliente gráfico, FPS, duas pessoas reais e launcher Windows permanecem pendentes. [Escopo, critérios e gates](docs/ESTALO_054.md). A 0.55 mantém o aprofundamento do endgame e a projeção opcional; nenhuma entrega anterior é descartada.
+
 ## 0.53.0 — Prova Infinita (release normal publicada)
 
 Meridiano Partido: Cartografia (rota), Tear (rede de energia), Êxodo (eco e abrigo), escolhas conectadas e especializações opcionais. Preserva a Prova da mina Flux, Santuário, Guardiões e progresso. [Contratos e critérios](docs/PROVA_INFINITA_053.md). CI cumulativa aprovada; [release 0.53.0](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.53.0). Próxima entrega pública única 0.55.0 (Estalo + Ascensão); 0.54 é checkpoint interno sem distribuição separada.
 
 ## 0.52.0 — Guardiões do Infinito (candidata publicada)
 
-Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). CI cumulativa aprovada e [release publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0). Próxima 0.53; validação gráfica/humana pendente.
+Seis encontros opcionais na arena existente, 12 estilos, gestos físicos e telegráficos, medalhas persistentes únicas e nenhuma recompensa transferível. Conserva digest/mapa e progressão 0.51; a Prova Infinita permanece intacta. [Plano e critérios](docs/GUARDIOES_052.md). CI cumulativa aprovada e [release publicada](https://github.com/Kaihub12/Mineflux-V.0/releases/tag/v0.52.0). 0.53 publicada; validação gráfica/humana pendente.
 
 ## 0.51.0 — Santuário Cósmico (candidata publicada)
 
@@ -28,7 +36,7 @@ Nova estabilização nesta rodada: resgate físico independente de poderes, desc
 
 ## Planejamento futuro — Legado do Infinito (22/12/2026)
 
-Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 em desenvolvimento isolado e 0.54.0–0.55.0 planejadas. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
+Roadmap aprovado pelo responsável do projeto, sobre a 0.47.0. A 0.48.0 está em revisão na candidata R5, após rejeições das R1–R4 e pedido de identidade visual cinematográfica; preservar visual original da 0.47 e aprimorar articulações e efeitos; 0.49.0–0.52.0 já estão publicadas como candidatas; 0.53.0 publicada como release normal e 0.54.0–0.55.0 em preparação conjunta; 0.54 é checkpoint interno. Este plano complementa todas as pendências anteriores; não substitui nem cancela o roadmap existente.
 
 | Versão | Entrega | Escopo |
 |---|---|---|

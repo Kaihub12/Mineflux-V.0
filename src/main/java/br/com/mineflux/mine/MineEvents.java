@@ -45,6 +45,7 @@ public final class MineEvents {
         });
         bus.addListener(br.com.mineflux.net.MiningFeedback::send);
         bus.addListener(MineEvents::onCollectCombo);
+        bus.addListener(SnapWaveAdapter::collection);
         bus.addListener(FrenzyService::collect);
         bus.addListener(MineEvents::onBreakSpeed);
         bus.addListener(MineEvents::onBreak);
@@ -371,6 +372,7 @@ public final class MineEvents {
             event.setCanceled(true);
             player.setHealth(player.getMaxHealth());
             player.clearFire();
+            InfinityService.cancelSnapVisual(player);
             MineManager.finish(player, true);
             MineManager.hint(player, "knockout");
         }

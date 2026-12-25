@@ -66,10 +66,23 @@ public final class GuardianModel extends HierarchicalModel<GuardianEntity> {
         float age=Math.min(Math.max(0,entity.phaseDuration()),Math.max(0,tick)
                 +Math.clamp(ageInTicks-previous.seen(),0f,4f));
         boolean move=allowMotion.getAsBoolean();
+        var state=AscensionSilhouette.state(entity.cueX(),entity.cueZ(),entity.beat(),
+                entity.gemOrdinal(),phase,stage,tell);
+        float settle=1f;
+        if(state!=AscensionSilhouette.State.LEGACY){
+            var mc=net.minecraft.client.Minecraft.getInstance();
+            var camera=mc.getCameraEntity();
+            boolean animate=AscensionSilhouette.moving(move,
+                    mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL,
+                    camera!=null&&camera.level()==entity.level()?camera.distanceToSqr(entity):Double.POSITIVE_INFINITY);
+            settle=AscensionSilhouette.settle(state,phase,age,animate);
+        }
         for(int i=0;i<parts.length;i++){
             var joint=joints[active][i];
             joint.resetPose();
-            var a=GuardianPose.angles(active,parts[i].name(),phase,tell,stage,age,entity.phaseDuration(),move);
+            var a=state==AscensionSilhouette.State.LEGACY
+                    ?GuardianPose.angles(active,parts[i].name(),phase,tell,stage,age,entity.phaseDuration(),move)
+                    :AscensionSilhouette.angles(state,active,parts[i].name(),settle);
             joint.xRot=a.x();joint.yRot=a.y();joint.zRot=a.z();
         }
     }

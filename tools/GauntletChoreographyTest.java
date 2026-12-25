@@ -19,7 +19,7 @@ public final class GauntletChoreographyTest {
         private double[] m={1,0,0,0, 0,1,0,0, 0,0,1,0};
         private final double[][] sample=new double[MARKS.length][];
         private final List<double[]> energy=new ArrayList<>();
-        private double[] middlePad,thumbPad,socket;
+        private double[] middleMatrix,thumbMatrix,socket;
         private final int lit;
         Frame(){this(-1);}
         Frame(int lit){this.lit=lit;}
@@ -45,8 +45,8 @@ public final class GauntletChoreographyTest {
         public void part(int id){
             if(id>=34 && id<=39)energy.add(point(0,0,0));
             // Pixel coordinates on the ORIGINAL middle finger and thumb, not on a redesign.
-            if(id==23)middlePad=point(1.355,10.86,-.55);
-            if(id==27)thumbPad=point(7.45,4,-.88);
+            if(id==23)middleMatrix=m.clone();
+            if(id==27)thumbMatrix=m.clone();
             int i=-1;
             if(id>=8&&id<=14)i=0;
             else for(int j=0;j<DISTAL.length;j++)if(DISTAL[j]==id)i=j+1;
@@ -74,7 +74,7 @@ public final class GauntletChoreographyTest {
     private static Frame frame(int stage,int prep,int cast,double age,boolean motion){
         Frame f=new Frame();
         // Fix absolute clock so ambient idle motion alone cannot pass the choreography comparison.
-        ArsenalMotion.glove(f,stage,prep,cast,age,100,false,motion);
+        ArsenalMotion.glove(f,stage,prep,cast,age,100,false,motion,cast==ALL?ALL:0);
         need(f.stack.isEmpty()&&Arrays.stream(f.sample).noneMatch(p->p==null),"mão física incompleta");
         return f;
     }
@@ -115,10 +115,16 @@ public final class GauntletChoreographyTest {
         // Verify lip-to-lip geometry and the physical release, not a colour change or
         // two poses sampled at arbitrary times. The wrist is allowed to move rigidly.
         Frame latch=frame(6,0,ALL,11,true),hold=frame(6,0,ALL,17,true),slip=frame(6,0,ALL,19.5,true);
-        double near=Frame.dist(latch.middlePad,latch.thumbPad);
-        need(near>.6 && near<1.9,"pontas da mão original não encostam antes do Estalo: "+near);
+        // Original JSON part23 element4 (terminal nail), part27 element1 (distal thumb).
+        // Test true oriented box surfaces, not arbitrary finger centers.
+        double near=SnapContactGeometry.gap(latch.middleMatrix,latch.thumbMatrix);
+        Frame contact=frame(6,0,ALL,18,true),depart=frame(6,0,ALL,18.05,true);
+        double at=SnapContactGeometry.gap(contact.middleMatrix,contact.thumbMatrix);
+        double later=SnapContactGeometry.gap(depart.middleMatrix,depart.thumbMatrix);
+        need(near<=.10&&at<=.10,"superfícies do modelo original não encostam no beat18: "+near+"/"+at);
         need(latch.rms(hold)<.01,"pose de contato escorrega antes da hora");
-        need(Frame.dist(slip.middlePad,slip.thumbPad)>near+2.5,"Estalo troca o pulso, mas não solta os dedos");
+        need(later>at&&SnapContactGeometry.gap(slip.middleMatrix,slip.thumbMatrix)>at+2.5,
+                "Estalo não libera as superfícies em sequência");
         Frame wind=frame(6,0,Infinity.TIME,9,true),rewind=frame(6,0,Infinity.TIME,20,true);
         need(Frame.dist(wind.sample[0],rewind.sample[0])<.02,"Tempo não rebobina a trajetória");
         need(Frame.dist(frame(6,0,Infinity.TIME,12,true).sample[0],frame(6,0,Infinity.TIME,16,true).sample[0])<.001,
@@ -154,5 +160,79 @@ public final class GauntletChoreographyTest {
         }
         need(n==41,"contagem de combinações preservadas");
         System.out.println("Coreografia: seis gestos, contato e soltura físicos no Estalo, reversão de Tempo, seis VFX na superfície e 41 seleções contínuas.");
+    }
+}
+
+
+/** Geometry of two real, unchanged original model elements.
+ * The full SAT sweep and original-asset SHA check live in rig_qa.py.
+ * These constants mirror infinity_gauntlet_23.json element4's bounds and
+ * infinity_gauntlet_27.json element1's bounds plus its centered Z=22.5deg rotation.
+ * Coordinates are vanilla model pixels minus 8, no hitbox approximation or center-distance.
+ */
+final class SnapContactGeometry {
+    private record Box(double[] c,double[][] axes,double[] half){}
+    private static double[] minus(double[] a,double[] b){return new double[]{a[0]-b[0],a[1]-b[1],a[2]-b[2]};}
+    private static double[] plus(double[] a,double[] b,double k){return new double[]{a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]};}
+    private static double dot(double[] a,double[] b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+    private static double[] cross(double[] a,double[] b){return new double[]{a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]};}
+    private static double len(double[] a){return Math.sqrt(dot(a,a));}
+    private static double[] point(double[] m,double[] p){return new double[]{m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3],m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7],m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]};}
+    private static Box box(double[] m,double[] p,double[] h,double z){
+        double c=Math.cos(Math.toRadians(z)),s=Math.sin(Math.toRadians(z));
+        double[][] a=new double[][]{
+            {m[0]*c+m[1]*s,m[4]*c+m[5]*s,m[8]*c+m[9]*s},
+            {-m[0]*s+m[1]*c,-m[4]*s+m[5]*c,-m[8]*s+m[9]*c},
+            {m[2],m[6],m[10]}};
+        return new Box(point(m,p),a,h);
+    }
+    private static double radius(Box b,double[] axis){
+        double r=0;for(int i=0;i<3;i++)r+=b.half()[i]*Math.abs(dot(b.axes()[i],axis));return r;
+    }
+    private static double separating(Box a,Box b,double[] axis){
+        double n=len(axis);if(n<1e-8)return Double.NEGATIVE_INFINITY;
+        return (Math.abs(dot(minus(b.c(),a.c()),axis))-radius(a,axis)-radius(b,axis))/n;
+    }
+    private static double[][] corners(Box b){
+        double[][] v=new double[8][];for(int j=0;j<8;j++){double[] p=b.c().clone();for(int i=0;i<3;i++)p=plus(p,b.axes()[i],((j>>i&1)==0?-1:1)*b.half()[i]);v[j]=p;}return v;
+    }
+    private static double vertexDistance(double[] p,Box box){
+        double[] d=minus(p,box.c());double result=0;
+        for(int i=0;i<3;i++){double x=Math.max(0,Math.abs(dot(d,box.axes()[i]))-box.half()[i]);result+=x*x;}
+        return Math.sqrt(result);
+    }
+    private static double edgeDistance(double[] p1,double[] q1,double[] p2,double[] q2){
+        double[] d1=minus(q1,p1),d2=minus(q2,p2),r=minus(p1,p2);
+        double a=dot(d1,d1),e=dot(d2,d2),f=dot(d2,r),s,t;
+        if(a<=1e-12&&e<=1e-12)return len(r);
+        if(a<=1e-12){s=0;t=Math.clamp(f/e,0,1);}
+        else{
+            double c=dot(d1,r);
+            if(e<=1e-12){t=0;s=Math.clamp(-c/a,0,1);}
+            else{
+                double b=dot(d1,d2),den=a*e-b*b;
+                s=Math.abs(den)>1e-12?Math.clamp((b*f-c*e)/den,0,1):0;
+                t=(b*s+f)/e;
+                if(t<0){t=0;s=Math.clamp(-c/a,0,1);}else if(t>1){t=1;s=Math.clamp((b-c)/a,0,1);}
+            }
+        }
+        return len(minus(plus(p1,d1,s),plus(p2,d2,t)));
+    }
+    static double gap(double[] middle,double[] thumb){
+        if(middle==null||thumb==null)throw new AssertionError("missing terminal physical model");
+        Box a=box(middle,new double[]{1.355,10.86,-.34},new double[]{1.19,.275,2.01},0),
+            b=box(thumb,new double[]{7.45,2.98,-.88},new double[]{1.395,1.33,1.71},22.5);
+        double sat=Double.NEGATIVE_INFINITY;
+        for(double[] x:a.axes())sat=Math.max(sat,separating(a,b,x));
+        for(double[] y:b.axes())sat=Math.max(sat,separating(a,b,y));
+        for(double[] x:a.axes())for(double[] y:b.axes())sat=Math.max(sat,separating(a,b,cross(x,y)));
+        if(sat<-.0001)throw new AssertionError("terminal meshes penetrate: "+sat);
+        double[][] av=corners(a),bv=corners(b);double dist=Double.POSITIVE_INFINITY;
+        for(double[] p:av)dist=Math.min(dist,vertexDistance(p,b));
+        for(double[] p:bv)dist=Math.min(dist,vertexDistance(p,a));
+        for(int i=0;i<8;i++)for(int j=i+1;j<8;j++)if(Integer.bitCount(i^j)==1)
+            for(int k=0;k<8;k++)for(int l=k+1;l<8;l++)if(Integer.bitCount(k^l)==1)
+                dist=Math.min(dist,edgeDistance(av[i],av[j],bv[k],bv[l]));
+        return dist;
     }
 }

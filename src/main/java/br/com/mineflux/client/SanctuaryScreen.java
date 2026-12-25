@@ -17,6 +17,24 @@ public final class SanctuaryScreen extends Screen {
     private Gem gem=Gem.POWER;
     private int page,pages=1;
     private boolean waiting;
+    private boolean projectionHelp;
+    private int helpPage;
+    private List<net.minecraft.util.FormattedCharSequence> helpLines=List.of();
+    private int helpRows(){return Math.max(1,(height-76)/10);}
+    private void fillProjectionHelp(){
+        int w=Math.max(20,Math.min(400,width-24)),x=(width-w)/2;
+        helpLines=List.copyOf(font.split(t("projection_help_text"),w));
+        int total=Math.max(1,(helpLines.size()+helpRows()-1)/helpRows());
+        helpPage=Math.clamp(helpPage,0,total-1);
+        int y=height-24;
+        var back=new FluxButton(x,y,24,18,Component.literal("<"),b->{helpPage--;rebuildWidgets();});
+        back.active=helpPage>0;addRenderableWidget(back);
+        var next=new FluxButton(x+26,y,24,18,Component.literal(">"),b->{helpPage++;rebuildWidgets();});
+        next.active=helpPage+1<total;addRenderableWidget(next);
+        addRenderableWidget(new FluxButton(x+54,y,Math.max(22,w-121),18,t("projection_folder"),b->
+                net.minecraft.Util.getPlatform().openPath(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get())));
+        addRenderableWidget(new FluxButton(x+w-63,y,63,18,t("projection_back"),b->onClose()));
+    }
     private long sentAt;
     public static void receive(SanctuaryNet.View v){
         var mc=Minecraft.getInstance();
@@ -45,6 +63,8 @@ public final class SanctuaryScreen extends Screen {
         return new Entry(label,tip,()->send(verb,arg),allowed);
     }
     @Override protected void init(){
+        if(projectionHelp && view.kind().equals("altar")){fillProjectionHelp();return;}
+        projectionHelp=false;
         var items=new ArrayList<Entry>();int bit=gem.bit();
         boolean has=(view.recorded()&bit)!=0,master=(view.mastered()&bit)!=0;
         if(view.kind().equals("altar")){
@@ -59,11 +79,21 @@ public final class SanctuaryScreen extends Screen {
                     items.add(item(t("choose_training"),t("choose_training_tip"),"attune",s.id(),master));
             }
             if(!view.pending().isEmpty())items.add(item(t("cancel"),t("cancel_tip"),"cancel","",true));
+            items.add(new Entry(t("projection_help"),t("projection_hint"),()->{projectionHelp=true;helpPage=0;rebuildWidgets();},true));
         }else if(view.guardianActive()){
-            items.add(item(t("guardian_cancel"),t("guardian_cancel_tip"),"guardian",gem.name(),true));
+            if(br.com.mineflux.client.ascension.AscensionClient.view(Minecraft.getInstance())!=null)
+                items.add(new Entry(Component.translatable("ascension.mineflux.ui.cancel"),
+                        Component.translatable("ascension.mineflux.ui.tip",ClientSetup.infinityTechKey(),ClientSetup.hubKey()),
+                        ()->{if(br.com.mineflux.client.ascension.AscensionClient.cancel())onClose();},true));
+            else items.add(item(t("guardian_cancel"),t("guardian_cancel_tip"),"guardian",gem.name(),true));
         }else{
             // The classical Flux trial remains under J. This is voluntary entry to a distinct environment.
             boolean six=(view.unlocks()&63)==63;
+            boolean validSelection=InfinityScreen.ascensionSelectionAllowed();
+            var tip=validSelection?Component.translatable("ascension.mineflux.ui.tip",ClientSetup.infinityTechKey(),ClientSetup.hubKey())
+                    :Component.translatable("ascension.mineflux.unlicensed");
+            items.add(item(Component.translatable("ascension.mineflux.ui.start"),tip,"ascension","normal",six&&validSelection&&!view.trialActive()));
+            items.add(item(Component.translatable("ascension.mineflux.ui.accessible"),tip,"ascension","accessible",six&&validSelection&&!view.trialActive()));
             var activeStyle=selected(view.equipped());
             boolean equippedStyle=(view.mastered()&bit)!=0&&has&&activeStyle!=null;
             items.add(item(t("trial_enter",Integer.bitCount(view.trialRoutes()&3)),t(six?(view.trialWorldStatus().equals("HELD")?"trial_held_tip":"trial_enter_tip"):"trial_need_stones"),"infinite_trial","none",six&&!view.trialActive()&&!view.trialWorldStatus().equals("HELD")));
@@ -103,6 +133,15 @@ public final class SanctuaryScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float p){
         super.render(g,mx,my,p);
         int w=Math.min(440,width-16),x=(width-w)/2;
+        if(projectionHelp){
+            Hud.drawFitted(g,font,t("projection_help"),x,8,w,0xFFB2FFE6);
+            int box=Math.max(20,Math.min(400,width-24)),left=(width-box)/2;
+            for(int i=0;i<helpRows()&&i+helpPage*helpRows()<helpLines.size();i++)
+                g.drawString(font,helpLines.get(i+helpPage*helpRows()),left,31+i*10,0xFFE3EBE7);
+            int total=Math.max(1,(helpLines.size()+helpRows()-1)/helpRows());
+            if(total>1)g.drawCenteredString(font,(helpPage+1)+"/"+total,width/2,height-39,0xFFC5E4CF);
+            return;
+        }
         Hud.drawFitted(g,font,title,x,8,w,0xFFB2FFE6);
         var label=t("gem."+gem.name().toLowerCase(Locale.ROOT));
         g.drawCenteredString(font,label,width/2,29,0xFFF2F5F0);
@@ -120,6 +159,7 @@ public final class SanctuaryScreen extends Screen {
     }
     @Override public void tick(){if(waiting&&System.nanoTime()-sentAt>2_000_000_000L){waiting=false;rebuildWidgets();}}
     @Override public void onClose(){
+        if(projectionHelp){projectionHelp=false;rebuildWidgets();return;}
         PacketDistributor.sendToServer(new SanctuaryNet.Request("close","",view.token(),view.revision()));
         minecraft.setScreen(null);
     }
