@@ -1,0 +1,93 @@
+name: MineFlux Nexus resident read probe (isolated QA)
+on:
+  push:
+    branches: [qa/nexus-perf-runtime]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexus-perf-runtime-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  resident-probe:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus-perf-runtime'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact isolated base and fixture inventory
+        run: |
+          set -euo pipefail
+          base=bade9a55c2094cd6e631218a58c297f440b3e143
+          git merge-base --is-ancestor "$base" HEAD
+          python3 - "$base" <<'PY'
+          import subprocess,sys
+          fixture="tools/fixtures/nexus_perf_runtime/"
+          wanted={fixture+x for x in ("ChunkInventory.java","ClockCalibration.java","Driver.java","Hooks.java","README.md","Timed.java","campaign.py","check_local.py","strict.py")}
+          wanted.add(".github/workflows/nexus-perf-runtime-qa.yml")
+          delta=subprocess.check_output(["git","diff","--name-status",sys.argv[1],"HEAD"],text=True).splitlines()
+          assert set(delta)=={"A\t"+p for p in wanted},delta
+          PY
+          test -z "$(git status --porcelain)"
+          python3 tools/fixtures/nexus_perf_runtime/check_local.py
+      - name: Reviewed seed and complete staged REOPEN (not activated)
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/mf-perf-qa"
+          mkdir "$out"
+          bash tools/test_nexus42_pr83_seed.sh "$PWD" | tee "$out/seed.log"
+          seed_dir="$(sed -n 's/^NEXUS42_PR83_SEED_ONLY_PATH=//p' "$out/seed.log")"
+          test -d "$seed_dir"
+          MINEFLUX_NEXUS42_PR83_SEED=1 bash tools/test_nexus42_stage.sh "$PWD" "$seed_dir" | tee "$out/stage.log"
+          stage_dir="$(sed -n 's/^NEXUS42_STAGING_RUNTIME_PASS path=\([^;]*\);.*/\1/p' "$out/stage.log")"
+          test -n "$stage_dir" && test -s "$stage_dir/nexus42-stage-world/STAGE-reopen"
+          printf '%s\n' "$stage_dir/nexus42-stage-world" > "$out/stage-path"
+      - name: Six sequential AB BA AB dedicated JVMs, actual resident reads
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/mf-perf-qa"
+          source="$(cat "$out/stage-path")"
+          python3 tools/fixtures/nexus_perf_runtime/campaign.py --repo "$PWD" --source "$source" --output-parent "$out" --qa-commit "$(git rev-parse HEAD)" | tee "$out/campaign.log"
+      - name: Seal only explicit QA evidence (no world, backup or Gradle cache)
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,pathlib,hashlib,json,shutil
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"mf-perf-qa"
+          dst=pathlib.Path(os.environ["RUNNER_TEMP"])/"mf-perf-evidence"
+          dst.mkdir(exist_ok=False)
+          allowed={"seed.log","stage.log","campaign.log","common.json","campaign-receipt.json","server.log","state-ids.json","calibration.jfr","passed"}
+          out={}
+          for p in sorted(root.rglob("*")) if root.is_dir() else []:
+            if p.is_symlink() or not p.is_file():continue
+            rel=p.relative_to(root)
+            if any(x in ("project","world","backup","backups",".gradle","gradle-home") for x in rel.parts):continue
+            name=p.name
+            if not (name in allowed or name.endswith((".arm",".go",".done",".runtime.json",".expected.json",".summary.json",".jfr","-receipt.json")) or name.startswith("layout-") and name.endswith(".txt")):continue
+            q=dst/rel;q.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,q)
+            out[rel.as_posix()]={"bytes":q.stat().st_size,"sha256":hashlib.sha256(q.read_bytes()).hexdigest()}
+          (dst/"artifact-manifest.json").write_text(json.dumps({"head":os.environ["GITHUB_SHA"],"files":out},indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-resident-probe-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/mf-perf-evidence/
+          if-no-files-found: error
+          retention-days: 7
