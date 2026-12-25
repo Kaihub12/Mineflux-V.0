@@ -145,15 +145,18 @@ def prepare(base:Path,draft:Path,target:Path):
 '''        feet.addAll(m.exits());feet.addAll(m.rimCandidates());feet.addAll(m.descent());
         var useful=usefulFeet(p);
         require(useful.size()==(m.mineId()==2?45:63),"exact useful floor count "+useful.size());
-        feet.addAll(useful);feet.addAll(m.lowerFaces());
+        var allReviewed=new ArrayList<>(useful);
+        allReviewed.addAll(reviewedRampLips(m.mineId(),m.lowerEntry().feet2()));
+        require(allReviewed.size()==(m.mineId()==2?47:65),"exact combined deck count");
+        feet.addAll(allReviewed);feet.addAll(m.lowerFaces());
         verifyParallelRamp(p);''')
     s=exact(s,"        for(var f:m.lowerFaces())require(lower.containsKey(f),\"lower face \"+f);",
 '''        for(var f:m.lowerFaces())require(lower.containsKey(f),"lower face "+f);
-        for(var f:useful)require(lower.containsKey(f),"every useful floor node "+f);
+        for(var f:allReviewed)require(lower.containsKey(f),"every useful floor and ramp lip node "+f);
         verifyPassingBays(p,useful);''')
-    s=exact(s,"        for(var f:m.lowerFaces()){","        for(var f:useful){")
+    s=exact(s,"        for(var f:m.lowerFaces()){","        for(var f:allReviewed){")
     s=exact(s,"        require(quick<=20&&entry<=32&&mate<=45,","        require(quick<=12&&entry<=32&&mate<=45,")
-    s=exact(s,'+" worstFace="+worstFace+"\\n";','+" worstUseful="+worstFace+" useful="+useful.size()+"\\n";')
+    s=exact(s,'+" worstFace="+worstFace+"\\n";','+" worstUseful="+worstFace+" useful="+useful.size()+" totalReviewed="+allReviewed.size()+"\\n";')
     helper=(Path(__file__).parent/"ExpansionRuntimeHelpers.inc").read_text()
     s=exact(s,"    private static void verifyOre(MinePilotPlan p){",helper+"\n    private static void verifyOre(MinePilotPlan p){")
     put(RUNTIME+"MineExpansionRuntimeSmoke.java",s)
