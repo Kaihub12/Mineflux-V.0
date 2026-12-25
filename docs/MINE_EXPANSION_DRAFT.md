@@ -1,0 +1,23 @@
+# Magma e Glacial — protótipo puro, não ativo
+Base imutável: qa/nexus42-staging e793388e634ee19051118a9435a7b7bf9b00ecb1. Este delta acrescenta apenas `core/mapdraft/MineExpansionLayout.java` e provas/documentação isoladas; não altera nenhuma classe existente. **Não ampliar MinePilotLease/Plan nem registrar minas_v2 antes do gate de autorização, revisão RH e CI NeoForge futura.** Ferro e Cristal permanecem byte-idênticos. A geração nova aceita exclusivamente ordinais 2 e 3 e não possui código server-side, atualizador, armazenamento, recompensa ou rota de entrada.
+
+## A planta
+- Magma: garganta geológica, tuff contínuo e basalt estratificado, blackstone apenas na fundação, abertura escalonada com terracota e shroomlight recessa; rampa oeste x=-12/-13 de z=10 a -2, pé y59. Entrada inferior (-11,59,-2), duas baias diante da face, Hatches (-10,9 east) e (-10,-5 east). Sem perigo, fluido, NPC ou prêmio novos. Qualquer magma_block só vem da geração histórica.
+- Glacial: crista NE afunilada com calcite no sopé, packed ice nas paredes inacessíveis, blue ice em veio raro, neve em grandes manchas, smooth quartz e slab nas rotas. Rampa leste x12/13 de z10 a 0, pé y60. Entrada inferior (11,60,0), nicho norte curto x7..8. Hatches (10,-4 south) e (9,9 east). A tentativa inicial (10,8 east) bloqueava o corredor superior e impunha retorno 69 no oracle; foi movida ao canto e agora a volta funciona com margem.
+- Pista discreta de terracota no piso desde chegada z11 até as rampas, e um único marco apoiado no guarda externo. Spawns yaw 180, pit e resgate originais permanecem; o jogador gira para a lateral, sem precisar ver a rampa inteira frontalmente. Não há sinal falso que conceda vantagem.
+- Cada projeto tem geometria de estágios, não novos estágios de progresso. O contrato histórico de 3444 alvos, ordenação, seed/cycle, pesos, ordinais e custos é imutável.
+
+## Evidência executada, não runtime
+- Java 21: 121672 verificações incluindo 7 seeds por mina comparadas célula a célula com RNG independente e rotina histórica exata, dois digests dos pilotos 0/1 preservados; 7 blobs do base verificáveis e ausência da dimensão mines_v2 em assets.
+- Oracle Python AABB sintético: 1296 checks; assume shapes declaradas full cubes, bottom slabs e placas de ladder. Valida apoio e corpo .598×1.8, sweep em passo adjacente ≤.5b, duas faixas da rampa, dois hatches deliberados, backing contínuo de escadas, nenhum buraco profundo fora do pit e hatches, conexão física, todas as posições úteis e rota independente do minério. Minério cheio/parcial/vazio produzem resultados idênticos. Não mede collision shape do Registry, luz/FPS, controles humanos ou gameplay real.
+| Mina | primeira/entrada/peer | retorno por hatch | pior ponto útil | células úteis |
+|---|---|---|---|---|
+| Magma | 6 / 27 / 29 | 30 / 36 | 35 | 45 |
+| Glacial | 6 / 25 / 23 | 35 / 29 | 39 | 63 |
+Meta RH: entrada <=29; retorno <=40 em oracle; máximo físico futuro <=45; nenhuma flexibilização.
+- Magma 19004 células estáticas finais (485 AIR, 18519 non-air), +3444 minério. Glacial 17707 (327 AIR, 17380 non-air), +3444. São contagens únicas, **não setBlock medido**; orçamento teórico fresh non-air = 21963 / 20824; custo real, ticks, retomada, luz/FPS continuam não executados. 16 setores, histogramas e rotas em geometry-proof.json. Nenhum fluido/entidade/block entity/timer acrescentado.
+- Digests de proposta: 04393e5e7c402b4acfee7a2d304e1332905b9d6e98363366d3a12011bc85630e (Magma), cd00e1c9129c062d26f23caa7c650e13712d9c79f317836ac45bd47e51bc2251 (Glacial). Sampling dos minérios congelado da base (sete seeds, UTF-8 seed=x e linhas x/y/z/state): 5752b1dbf2af3688b7abe974ac67ec2171de69dc27d646c07e89b785abc079cc e 70968d07f72db7e42f0539a2cea966f1ba621c9521c62d007207fbb9baacccd7.
+- Rodar `bash tools/test_mine_expansion.sh <checkout-base-exato> <diretorio-descartavel>` no overlay isolado. Nenhum teste acessa saves ou ativa dimensão.
+
+## Gate futuro obrigatório
+Não usar este manifesto como admissão. Antes de runtime: revisão independente de arte e física, adapter real no branch QA descartável precisa aceitar explicitamente só IDs e hashes aprovados, registrar shapes reais + lights, limites 16 FULL/entity-ready chunks, 192 checks/32 writes por tick, lease/owner-marker/slots exclusivos, não tocar dimensão original nem reciclar pista com terreno alheio. Testar todos os pontos com full/partial/empty em NeoForge, regeneração, dois atores sintéticos lado a lado/virando/retorno, slots independentes, recibo/XP/economia e reset sem novos bônus. Proteção e resgate continuam obrigatórios. Candidato não é release. Não lançar ou mesclar com mapa ativo sem aprovação separada.
