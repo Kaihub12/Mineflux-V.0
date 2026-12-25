@@ -1,0 +1,31 @@
+name: MineFlux cold archive synthetic QA (no activation)
+on:
+  push:
+    branches: [qa/nexus-cold-archive]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus-cold-archive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Ensure only the synthetic QA additions
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          base = "f7814f78528db30bd609f5956cce179319b147d1"
+          paths = [".github/workflows/nexus-cold-archive-qa.yml","tools/fixtures/nexus42_cold_archive/README.md","tools/fixtures/nexus42_cold_archive/cold.py","tools/fixtures/nexus42_cold_archive/test_cold.py"]
+          assert set(subprocess.check_output(["git","diff","--name-status",base,"HEAD"],text=True).splitlines()) == {"A\t"+p for p in paths}
+          PY
+      - name: Synthetic clone tests (no real saves, no NeoForge, no acceptance)
+        run: |
+          set -euo pipefail
+          cd tools/fixtures/nexus42_cold_archive
+          python3 -B test_cold.py -v
