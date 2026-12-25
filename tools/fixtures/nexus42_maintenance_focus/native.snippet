@@ -1,0 +1,21 @@
+    // Focus-only: non-forcing read of existing chunk and active vanilla schedule.
+    // getAll() describes ACTIVE queued ticks, not pending-unpacked or in-flight callbacks.
+    private static void forensicTick(String pass) {
+        int[][] v={{-7,-2},{-8,-2},{-5,2},{-20,-14},{0,0},{2,-1}};
+        for(var p:v){
+            int x=p[0],z=p[1];
+            var c=hub.getChunkSource().getChunkNow(x,z);
+            String key=side+" "+mode+" "+(reopen?"reopen":"exercise")+" "+nonce+" "+pass+" "+ticks+" "+hub.getGameTime()+" "+armAt+" "+x+","+z;
+            if(c==null){System.out.println("MF_TICK_SAMPLE "+key+" UNLOADED");continue;}
+            Object schedule=c.getBlockTicks();
+            if(!(schedule instanceof net.minecraft.world.ticks.LevelChunkTicks<?> q))throw new IllegalStateException("unknown native schedule implementation; forensic HOLD");
+            var all=q.getAll().limit(2049).toList();
+            if(all.size()>2048)throw new IllegalStateException("forensic schedule cap; diagnostic incomplete HOLD");
+            System.out.println("MF_TICK_SAMPLE "+key+" ACTIVE_QUEUE "+all.size());
+            for(int i=0;i<all.size();i++){
+                var st=all.get(i);var pos=st.pos();
+                if(!(st.type() instanceof net.minecraft.world.level.block.Block bl))throw new IllegalStateException("unknown scheduled type; forensic HOLD");
+                System.out.println("MF_TICK_ENTRY "+key+" "+i+" "+net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bl)+" "+pos.getX()+","+pos.getY()+","+pos.getZ()+" "+st.triggerTick()+" "+st.priority().name()+" "+st.subTickOrder());
+            }
+        }
+    }

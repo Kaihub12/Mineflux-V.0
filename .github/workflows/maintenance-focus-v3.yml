@@ -1,0 +1,71 @@
+name: MineFlux focused forensics (diagnostic only, no acceptance)
+on:
+  push:
+    branches: [qa/maintenance-focus-v3]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: maintenance-focus-v3-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-maintenance:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/maintenance-focus-v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONOPTIMIZE: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact candidate and add-only native harness
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          root="a1beb0fce0ca5bfc154d15fa4c61008d4de6851c"
+          paths={
+            "A\t.github/workflows/maintenance-focus-v3.yml",
+            *{"A\ttools/fixtures/nexus42_maintenance_focus/"+x for x in ("diagnose.py","trace.py","native.snippet","test_trace.py","README.md")}
+          }
+          subprocess.run(["git","merge-base","--is-ancestor",root,"HEAD"],check=True)
+          assert set(subprocess.check_output(["git","diff","--name-status",root,"HEAD"],text=True).splitlines())==paths
+          PY
+          git worktree add --detach "$RUNNER_TEMP/real-main" ccd0fb41e06ff0792bd85830650bc752c28bb481
+          git worktree add --detach "$RUNNER_TEMP/real-history" bade9a55c2094cd6e631218a58c297f440b3e143
+          git worktree add --detach "$RUNNER_TEMP/real-prior" 4a2cc9996eb75a4a3b1dab3f80bb4e564887a148
+          mkdir "$RUNNER_TEMP/real-maint-results"
+      - name: Focused diagnostics only (40 admission-before and 41 plan), no new release or activation
+        run: |
+          set -euo pipefail
+          python3 tools/fixtures/nexus42_maintenance_focus/diagnose.py "$RUNNER_TEMP/real-main" "$RUNNER_TEMP/real-history" "$RUNNER_TEMP/real-prior" "$RUNNER_TEMP/real-maint-results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focus-v3-no-acceptance-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/real-maint-results/history.log
+            ${{ runner.temp }}/real-maint-results/release-identity.json
+            ${{ runner.temp }}/real-maint-results/matrix.json
+            ${{ runner.temp }}/real-maint-results/origin-*.json
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/*.log
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/*.json
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-PASS-*
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-CLOCK-*
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-WITNESS
+            ${{ runner.temp }}/real-maint-results/nexus42-maint-*/nexus42-maint-world/REAL-MAINT-GOAL-*
+          if-no-files-found: error
+          retention-days: 7
