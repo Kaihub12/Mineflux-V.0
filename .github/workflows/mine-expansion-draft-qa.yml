@@ -1,4 +1,4 @@
-name: MineFlux Magma Glacial isolated QA
+name: MineFlux eight mines isolated QA
 on:
   push:
     branches: [qa/mine-expansion-draft]
@@ -44,6 +44,24 @@ jobs:
             "tools/fixtures/mine_expansion_runtime/prepare_overlay.py",
             "tools/fixtures/mine_expansion_runtime/ExpansionRuntimeHelpers.inc",
             "tools/fixtures/mine_expansion_runtime/test_prepare.py",
+            "tools/fixtures/mine_ra_runtime/DepthsRuntimeHelpers.inc",
+            "tools/fixtures/mine_ra_runtime/README.md",
+            "tools/fixtures/mine_ra_runtime/prepare_overlay.py",
+            "tools/fixtures/mine_ra_runtime/pure/src/main/java/br/com/mineflux/core/mapdraft/MineDepthsDraftLayout.java",
+            "tools/fixtures/mine_ra_runtime/test_prepare.py",
+            "tools/fixtures/mine_ra_runtime/verify_offline.py",
+            "tools/test_mine_ra_runtime.sh",
+            "tools/fixtures/mine_cf_runtime/CFRuntimeHelpers.inc",
+            "tools/fixtures/mine_cf_runtime/README.md",
+            "tools/fixtures/mine_cf_runtime/VoxelHarness.template",
+            "tools/fixtures/mine_cf_runtime/base-pins.sha256",
+            "tools/fixtures/mine_cf_runtime/preflight_geometry.py",
+            "tools/fixtures/mine_cf_runtime/prepare_overlay.py",
+            "tools/fixtures/mine_cf_runtime/source/MineCelestialCircuitDraft.java",
+            "tools/fixtures/mine_cf_runtime/test_evidence.py",
+            "tools/fixtures/mine_cf_runtime/test_prepare.py",
+            "tools/fixtures/mine_cf_runtime/verify_evidence.py",
+            "tools/test_mine_cf_runtime.sh",
           }
           rows=subprocess.check_output(["git","diff","--name-status",sys.argv[1],"HEAD"],text=True).splitlines()
           assert set(rows)=={"A\t"+p for p in expected},rows
@@ -68,7 +86,7 @@ jobs:
           with zipfile.ZipFile(jars[0]) as z:
             names=z.namelist(); assert z.testzip() is None
             assert "data/mineflux/dimension/mines_v2.json" not in names
-            assert not any("MineExpansionRuntimeSmoke" in n for n in names)
+            assert not any(any(c in n for c in ("MineExpansionRuntimeSmoke","MineDepthsRuntimeSmoke","MineCFRuntimeSmoke","MineDepthsDraftLayout","MineCelestialCircuitDraft")) for n in names)
             assert "br/com/mineflux/core/mapdraft/MineExpansionLayout.class" in names
           PY
       - uses: actions/upload-artifact@v4
@@ -226,5 +244,92 @@ jobs:
         with:
           name: preserved-official-history-logs-${{ github.sha }}
           path: build/nexus42-legacy-*/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  radioactive-abyssal-pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Radioativa/Abissal immutable base and preparation controls
+        run: |
+          set -euo pipefail
+          pinned=bade9a55c2094cd6e631218a58c297f440b3e143
+          base="$RUNNER_TEMP/ra-base"
+          git worktree add --detach "$base" "$pinned"
+          test "$(git -C "$base" rev-parse HEAD)" = "$pinned"
+          test -z "$(git -C "$base" status --porcelain)"
+          python3 -B tools/fixtures/mine_ra_runtime/test_prepare.py "$base" "$PWD/tools/fixtures/mine_ra_runtime/pure"
+          python3 -B tools/fixtures/mine_ra_runtime/verify_offline.py "$base"
+      - name: Radioativa/Abissal real dedicated seed, verify and reopen
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_ra_runtime.sh "$RUNNER_TEMP/ra-base"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mine-ra-real-qa-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mineflux-ra-runtime-*/*.log
+            ${{ runner.temp }}/mineflux-ra-runtime-*/overlay-manifest.json
+            ${{ runner.temp }}/mineflux-ra-runtime-*/project/mine-depths-qa-world/MINEFLUX_RA_DEDICATED_OK
+            ${{ runner.temp }}/mineflux-ra-runtime-*/project/mine-depths-qa-world/MINEFLUX_RA_ENTITY_SEEDED
+            ${{ runner.temp }}/mineflux-ra-runtime-*/project/mine-depths-qa-world/MINEFLUX_RA_REOPEN_OK
+          if-no-files-found: ignore
+          retention-days: 7
+  cosmic-flux-pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Cósmica/Fluxo immutable base and preparation controls
+        run: |
+          set -euo pipefail
+          pinned=bade9a55c2094cd6e631218a58c297f440b3e143
+          base="$RUNNER_TEMP/cf-base"
+          git worktree add --detach "$base" "$pinned"
+          test "$(git -C "$base" rev-parse HEAD)" = "$pinned"
+          test -z "$(git -C "$base" status --porcelain)"
+          python3 -B tools/fixtures/mine_cf_runtime/test_prepare.py "$base" "$PWD"
+          python3 -B tools/fixtures/mine_cf_runtime/test_evidence.py
+      - name: Cósmica/Fluxo real dedicated seed, verify and reopen
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_cf_runtime.sh "$RUNNER_TEMP/cf-base" "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mine-cf-real-qa-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mineflux-cf-runtime-*/*.log
+            ${{ runner.temp }}/mineflux-cf-runtime-*/overlay-manifest.json
+            ${{ runner.temp }}/mineflux-cf-runtime-*/project/mine-cf-qa-world/MINEFLUX_CF_DEDICATED_OK
+            ${{ runner.temp }}/mineflux-cf-runtime-*/project/mine-cf-qa-world/MINEFLUX_CF_ENTITY_SEEDED
+            ${{ runner.temp }}/mineflux-cf-runtime-*/project/mine-cf-qa-world/MINEFLUX_CF_REOPEN_OK
           if-no-files-found: ignore
           retention-days: 7
