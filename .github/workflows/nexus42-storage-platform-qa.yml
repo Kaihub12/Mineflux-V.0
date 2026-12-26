@@ -1,0 +1,40 @@
+name: Nexus fresh storage capability gate (QA, no publish)
+on:
+  push:
+    branches: [qa/nexus42-storage-platform]
+permissions:
+  contents: read
+jobs:
+  native-storage-primitives:
+    name: Java 21 storage on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Probe native filesystem (HOLD on any unsupported primitive)
+        shell: pwsh
+        run: |
+          Write-Host "Probe SHA256:"
+          (Get-FileHash -Algorithm SHA256 tools/fixtures/fresh42_template/StorageCapabilityProbe.java).Hash
+          java --source 21 tools/fixtures/fresh42_template/StorageCapabilityProbe.java "$env:RUNNER_TEMP" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/storage-capability.log"
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Host "Native capability HOLD: exit $code"
+            exit $code
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storage-capability-${{ matrix.os }}
+          path: ${{ runner.temp }}/storage-capability.log
+          if-no-files-found: error
