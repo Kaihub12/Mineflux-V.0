@@ -26,7 +26,7 @@ public final class DuoNet {
         },b->new Notice(b.readUnsignedByte(),b.readUtf(16),b.readUnsignedByte(),b.readUUID()));
     }
     static void register(PayloadRegistrar r){
-        r.playToServer(Action.TYPE,Action.CODEC,(v,c)->{if(c.player() instanceof ServerPlayer p)DuoService.handle(p,v);});
+        r.playToServer(Action.TYPE,Action.CODEC, br.com.mineflux.player.ProfileBoundary.packet((v,c)->{if(c.player() instanceof ServerPlayer p)DuoService.handle(p,v);}));
         r.playToClient(Notice.TYPE,Notice.CODEC,(v,c)->br.com.mineflux.client.DuoScreen.receive(v));
     }
     private DuoNet(){}

@@ -1,5 +1,6 @@
 package br.com.mineflux.trial;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.SanctuaryTrial;
 import br.com.mineflux.core.trial.ConfluenceTrial;
@@ -160,28 +161,28 @@ public final class TrialService {
     }
 
     public static void register(IEventBus bus){
-        bus.addListener((ServerTickEvent.Post e)->tick(e.getServer()));
-        bus.addListener((PlayerInteractEvent.RightClickBlock e)->{
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->tick(e.getServer()));
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,(PlayerInteractEvent.RightClickBlock e)->{
             if(!(e.getEntity() instanceof ServerPlayer p)||!inTrial(p))return;
             // Consume all normal block/item use in this private exercise dimension.
             e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
             if(e.getHand()==InteractionHand.MAIN_HAND)interact(p,e.getPos(),e.getFace());
         });
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p)changed(p);
         });
-        bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedInEvent.class,(PlayerEvent.PlayerLoggedInEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p&&inTrial(p)&&!engaged(p))beginReturn(p,null);
         });
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,(PlayerEvent.PlayerLoggedOutEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p)forget(p,false);
         });
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p){
                 forget(p,true);if(inTrial(p))beginReturn(p,null);
             }
         });
-        bus.addListener((ServerStoppingEvent e)->{
+        ProfileBoundary.listen(bus,ServerStoppingEvent.class,(ServerStoppingEvent e)->{
             var s=LEASES.remove(e.getServer());if(s!=null&&s.ticket!=null)s.ticket.release();
             for(var p:new ArrayList<>(RETURNS.keySet()))if(p.server==e.getServer())clearReturn(p);
         });
@@ -277,7 +278,7 @@ public final class TrialService {
         var s=LEASES.get(server);var level=server.getLevel(TrialWorld.DIMENSION);
         if(s!=null){
             var p=s.owner;
-            if(!p.isAlive()||p.isRemoved()||p.hasDisconnected()){end(s,false);clearReturn(p);}
+            if(ProfileBoundary.isHeld(p)||!p.isAlive()||p.isRemoved()||p.hasDisconnected()){end(s,false);clearReturn(p);}
             else if(s.state==Lifecycle.RESERVED){
                 if(level==null||!atStation(p)||!legitimate(p,s.style)||!TrialWorld.isReady(server)
                         ||!level.players().isEmpty()||now-s.requested>ENTRY_WAIT){end(s,false);tell(p,"cancelled");}
@@ -307,11 +308,11 @@ public final class TrialService {
             }
         }
         // After a crash, command entry or stale persisted dimension, no lease means no objective/award.
-        if(level!=null)for(var p:new ArrayList<>(level.players())){
+        if(level!=null)for(var p:new ArrayList<>(level.players())) ProfileBoundary.independent(p,()->{
             var owner=LEASES.get(server);
             if(p.isAlive()&&(owner==null||owner.owner!=p))beginReturn(p,null);
             if(RETURNS.containsKey(p))tickReturn(p,now);
-        }
+        });
     }
     /** Read-only owner view, same exact builder as the wire send (revision is transport-only). */
     public static TrialNet.View view(ServerPlayer owner){

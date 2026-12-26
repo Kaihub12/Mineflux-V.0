@@ -1,5 +1,6 @@
 package br.com.mineflux.guardian;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.GuardianEncounter;
 import br.com.mineflux.core.SanctuaryTrial.Gem;
 import br.com.mineflux.core.SanctuaryTrial.Style;
@@ -55,36 +56,36 @@ public final class GuardianService {
     public static void register(IEventBus bus){
         br.com.mineflux.ascension.AscensionService.register(bus,new br.com.mineflux.ascension.AscensionService.Hooks(
                 InfinityService::sanctuarySelected,LEASES::containsKey,GuardianEntity::poseAscension));
-        bus.addListener((ServerTickEvent.Post e)->{
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->{
             ServerLevel l=e.getServer().getLevel(SanctuaryWorld.LEVEL);
             if(l!=null)tick(l);
         });
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p)cancel(p);
         });
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,(PlayerEvent.PlayerLoggedOutEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p)cancel(p);
         });
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p)cancel(p);
         });
-        bus.addListener((ServerStoppingEvent e)->{
+        ProfileBoundary.listen(bus,ServerStoppingEvent.class,(ServerStoppingEvent e)->{
             var l=e.getServer().getLevel(SanctuaryWorld.LEVEL);
             if(l!=null){var lease=LEASES.get(l);if(lease!=null)end(l,lease,null);}
         });
         // No summons, stale unloaded copies or externally spawned duplicate manifestations.
-        bus.addListener((EntityJoinLevelEvent e)->{
+        ProfileBoundary.listen(bus,EntityJoinLevelEvent.class,(EntityJoinLevelEvent e)->{
             if(e.getLevel() instanceof ServerLevel l&&e.getEntity() instanceof GuardianEntity g&&!owns(l,g))
                 e.setCanceled(true);
         });
         // Block normal entity/item interactions (leash, nametag, bucket, offhand...) even for spectators.
-        bus.addListener((PlayerInteractEvent.EntityInteract e)->{
+        ProfileBoundary.listen(bus,PlayerInteractEvent.EntityInteract.class,(PlayerInteractEvent.EntityInteract e)->{
             if(e.getTarget() instanceof GuardianEntity g){
                 e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
                 if(e.getEntity() instanceof ServerPlayer p&&e.getHand()==InteractionHand.MAIN_HAND)interact(p,g);
             }
         });
-        bus.addListener((PlayerInteractEvent.EntityInteractSpecific e)->{
+        ProfileBoundary.listen(bus,PlayerInteractEvent.EntityInteractSpecific.class,(PlayerInteractEvent.EntityInteractSpecific e)->{
             if(e.getTarget() instanceof GuardianEntity g){
                 e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
                 if(e.getEntity() instanceof ServerPlayer p&&e.getHand()==InteractionHand.MAIN_HAND)interact(p,g);
@@ -268,6 +269,7 @@ public final class GuardianService {
     private static void tick(ServerLevel l){
         var s=LEASES.get(l);if(s==null)return;
         var p=s.owner;long now=l.getGameTime();
+        if(ProfileBoundary.isHeld(p)){end(l,s,null);return;}
         if(!eligiblePlayer(p,l)||!authorized(p,s.style)){end(l,s,"cancelled");return;}
         if(s.guardian==null){
             if(now-s.armedAt>ARM_TICKS){end(l,s,"arm_timeout");return;}

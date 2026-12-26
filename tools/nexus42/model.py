@@ -24,7 +24,11 @@ M={
  'ore_iron':('#c0a382','raw_iron_block'),'ore_magma':('#c88058','terracotta'),
  'ore_crystal':('#ab99c7','amethyst_block'),'ore_ice':('#abc9cf','packed_ice'),
  'ore_green':('#a2b979','lime_terracotta'),'ore_abyss':('#786484','purple_terracotta'),
- 'ore_cosmic':('#c7bdd6','purpur_block'),'ore_flux':('#80ada4','oxidized_copper')
+ 'ore_cosmic':('#c7bdd6','purpur_block'),'ore_flux':('#80ada4','oxidized_copper'),
+ 'mineral_tuff':('#8f9783','tuff'),'mineral_slate':('#526360','polished_basalt'),
+ 'mineral_jade':('#46786a','prismarine_bricks'),'seiva':('#497f6b','waxed_oxidized_copper'),
+ 'seiva_light':('#d4edbc','verdant_froglight'),
+ 'temple_stair':('#c1bfaa','stone_brick_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]')
 }
 def rand(x,y,z,seed=0):
  q=(x*73856093 ^ y*19349663 ^ z*83492791 ^ seed*374761393)&0xffffffff
@@ -132,6 +136,7 @@ for x in (-5,5):
 for x,z in land:
  if math.dist((x,z),(18,-18))<4 and road[x,z][1]>1:V[x,64,z]='prismarine' if math.dist((x,z),(18,-18))>3 or road[x,z][1]<2 else 'basin'
 # Trunk taper, split stems with wood grain patches and continuous roots from soil.
+pre_tree=dict(V)
 for y in range(65,93):
  dx=(y-65)*.085;cx=32+dx;cz=-16-.035*(y-65);r=max(1.3,3.2-(y-65)*.068)
  for x in range(27,39):
@@ -150,6 +155,7 @@ for i,(x,y,z,rx,ry,rz) in enumerate([(21,84,-20,10,4,8),(31,96,-23,11,6,9),(43,9
  beam((33,77+i%3*3,-16),(x,y-3,z),'bark',1.0)
  beam((33,83,-16),(x,y,z),'woodlight',.65)
  form(x,y,z,rx,ry,rz,'leaf',.23)
+tree_origin={p for p in V if V[p]!=pre_tree.get(p)};del pre_tree
 # one orbiting seed, location of a single frame, root pulse not simulated.
 # Single real seed supplied by existing NexusMotion; never place an extra static cube.
 # Plant groundcover only patches rooted in the continuous living court and archive edges.
@@ -248,22 +254,12 @@ for i in range(8):
   box(gx+side*3,75,gz,gx+side*2,75,gz,'tuff_bricks')
  box(gx-2,76,gz,gx+2,76,gz,'cream');setb(gx,77,gz,col)
  for dx in (-5,5):setb(gx+dx,65,gz+(2 if i<4 else -2),'amber')
-# discreet temple annex: carved tuff hall with low serrated, weathered copper roof and open arch.
-for x in range(-79,-42):
- for z in range(-94,-60):
-  if (x,z) in land:setb(x,65,z,'tuff_bricks')
-for x in (-78,-44):
- for z in range(-92,-60,7):
-  box(x,66,z,x,76,z,'tuff_bricks');box(x+1,67,z,x+1,71,z,'cream');setb(x,72,z,'violet')
-box(-78,66,-94,-44,74,-93,'tuff')
-for x in range(-79,-42):
- h=76+int((18-abs(x+61))/5)
- box(x,h,-94,x,h,-61,'copperdark' if x%3 else 'green_copper')
- if abs(x+61)>5:box(x,66,-61,x,72,-61,'tuff_bricks')
-for side in (-1,1):
- box(-61+side*5,66,-60,-61+side*4,73,-60,'cream')
- box(-61+side*3,74,-60,-61+side*2,75,-60,'cream')
-box(-63,76,-60,-59,76,-60,'cream');setb(-61,77,-60,'purple')
+# Recanto da Nascente: an intentionally open landscape on the old annex
+# island. Main approach enters directly into a resting square, no roof or
+# opaque gate. Preserve center feet -61,66,-77 and five-block bridge approach.
+# This entirely replaces the virgin blueprint's nonfunctional temple annex.
+from recanto import build as build_recanto
+build_recanto(V,land,road,rand)
 # progression garden, connected clean terrace, five distinct altars, stone rosette at center.
 for x,z,m in [(77,-77,'ore_flux'),(66,-92,'ore_green'),(48,-86,'ore_magma'),(48,-68,'ore_iron'),(68,-63,'purple')]:
  for i in range(-2,3):
@@ -294,10 +290,6 @@ for a in range(-107,-71):
  for z in range(-16,12):
   h=77+int((14-abs(z+1))*.55);hn=77+int((14-abs(z+2))*.55)
   if h!=hn:setb(a,min(h,hn),z if h>hn else z+1,'spruce')
-for x in range(-79,-43):
- h=76+int((18-abs(x+61))/5);hn=76+int((18-abs(x+62))/5)
- if h!=hn:
-  xx=x if h>hn else x+1;box(xx,min(h,hn),-94,xx,min(h,hn),-61,'spruce')
 # the market canopy's center attaches to the outside wings; workshop roof has continuous beams
 for sx in (28,58):
  for z in range(39,65):
@@ -417,6 +409,11 @@ for x,z,h in [(-35,1,74),(-35,15,74),(-27,1,74),(-27,15,74)]:
   tx=-33 if x< -31 else -29
   tz=4 if z<8 else 12
   beam((x,73,z),(tx,74,tz),'oak')
+# 5-wide transitional step at the Recanto bridge mouth. Bottom stairs face
+# north into the raised floor. They are vanilla full-width, with immutable
+# dry state and two actual .5-block rises. Shape collision checked natively.
+for x in range(-63,-58):
+ setb(x,65,-60,'temple_stair');clear(x,66,-60);clear(x,67,-60)
 # terrain guard rails on new island cliff top; don't add rails inside a station's approach.
 ground_xy={(x,z) for x,y,z in V if y==64}
 reserved={(x,z) for n,x,y,z in A if n.startswith('approach_') or n.startswith('npc') or n.startswith('draw_approach') or n.startswith('altar_approach') or n=='secret'}
@@ -456,6 +453,10 @@ for attempt in range(4):
   setb(x,y,z,'wall')
  print('Guarded fall edges:',len(danger))
 else:raise ValueError('Fall guard iteration did not converge')
+# Localized Yggdrasil/Seiva Ancestral slice after routes/service contracts.
+# Changes sculpture above the old orbit only; all other changes are tree materials.
+from seiva import apply as enrich_tree
+enrich_tree(V,tree_origin,[(x,z) for n,x,y,z,_ in C if n=='root'],walk(),road)
 # No unconnected voxel island: tiny disconnected decorative leaf/cap tips can be omitted
 # safely because this is a virgin layout, never altering a save. Structural components
 # larger than 32 blocks fail and must be redesigned, not silently discarded.
@@ -518,11 +519,18 @@ sides=[
  ((0,0,1),[(1,0,1),(1,1,1),(0,1,1),(0,0,1)]),
  ((0,0,-1),[(0,0,0),(0,1,0),(1,1,0),(1,0,0)])]
 # subsequent renderer labels dimensions; Blender axes x, -z, y to put +Y Minecraft up.
+def emit(x,y,z,mat,cs,off=(0,0,0),scale=(1,1,1)):
+ j=len(verts);verts.extend((x+off[0]+a*scale[0],-(z+off[2]+c*scale[2]),y+off[1]+b*scale[1]) for a,b,c in cs)
+ faces.append((j,j+1,j+2,j+3));mids.append(idx[mat]);cent.append((x+.5,y+.5,z+.5))
 for (x,y,z),mat in V.items():
+ if mat=='temple_stair':
+  # south low half and north upper riser; shape-only rendering approximation
+  for off,scale in (((0,0,0),(1,.5,1)),((0,.5,0),(1,.5,.5))):
+   for (_,_,_),cs in sides:emit(x,y,z,mat,cs,off,scale)
+  continue
  for (dx,dy,dz),cs in sides:
-  if (x+dx,y+dy,z+dz) in V:continue
-  j=len(verts);verts.extend((x+a,-(z+c),y+b) for a,b,c in cs);faces.append((j,j+1,j+2,j+3));mids.append(idx[mat])
-  cent.append((x+.5,y+.5,z+.5))
+  if (x+dx,y+dy,z+dz) in V and V[x+dx,y+dy,z+dz]!='temple_stair':continue
+  emit(x,y,z,mat,cs)
 np.savez_compressed(P/'mesh.npz',verts=np.array(verts,dtype=np.float32),faces=np.array(faces,dtype=np.int32),mids=np.array(mids,dtype=np.int16))
 (P/'materials.json').write_text(json.dumps({'names':names,'palette':M},indent=2))
 print('voxels',len(V),'faces',len(faces),'dark deepslate and basalt only',sum(v in ('deepslate','basalt') for v in V.values()),'floor columns',len(land))

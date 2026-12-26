@@ -59,12 +59,12 @@ public final class NexusRaizes42 {
         view("arvore",26,65,-6,32.5,79.5,-15.5),
         view("oficina",-74,66,0,-88.5,72.5,2.5),
         view("evolucao",61,65,-63,61.5,69.5,-76.5),
-        view("templo",-61,65,-54,-61,73,-61)
+        view("templo",-61,65,-54,-61,68,-87)
     );}
     private record Run(int x,int z,int bottom,int top,String state) {}
     private record Shape(List<Run> runs, Bounds bounds, Set<Long> chunks, int blocks, String digest) {}
     private static final String RESOURCE="/data/mineflux/geometry/nexus_raizes_42.rle.gz";
-    private static final String EXPECTED="bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb8bd3d14e5331140254443";
+    private static final String EXPECTED="1e03b9d6914bbade14b7e8d1d7ad46a6403a036af646b93689323dab9935740f";
     private static final Bounds LIMIT=new Bounds(-128,0,-128,128,127,128);
     private static final class Loaded {static final Shape SHAPE=load();}
     public static Bounds bounds(){return Loaded.SHAPE.bounds();}

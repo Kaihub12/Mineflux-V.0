@@ -84,9 +84,9 @@ public final class AscensionNet {
                 b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readUnsignedShort(),b.readByte(),b.readUnsignedByte(),b.readFloat(),b.readFloat()));
     }
     public static void register(PayloadRegistrar registrar){
-        registrar.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{
+        registrar.playToServer(Request.TYPE,Request.CODEC, br.com.mineflux.player.ProfileBoundary.packet((req,ctx)->{
             if(ctx.player() instanceof ServerPlayer p&&p.server.isSameThread())AscensionService.request(p,req);
-        });
+        }));
     }
     private AscensionNet(){}
 }

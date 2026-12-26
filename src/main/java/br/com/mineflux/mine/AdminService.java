@@ -1,5 +1,6 @@
 package br.com.mineflux.mine;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.qa.AdminPolicy;
 import br.com.mineflux.core.qa.AdminPolicy.Intent;
@@ -128,11 +129,11 @@ public final class AdminService {
                 ||now<e.getValue().since||now-e.getValue().since>=AdminPolicy.CONFIRM_TICKS));
     }
     public static void register(IEventBus bus){
-        bus.addListener((ServerTickEvent.Post e)->tick(e.getServer()));
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)clear(p);});
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)clear(p);});
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)clear(p);});
-        bus.addListener((ServerStoppingEvent e)->PENDING.keySet().removeIf(p->p.server==e.getServer()));
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->tick(e.getServer()));
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,(PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)clear(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)clear(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)clear(p);});
+        ProfileBoundary.listen(bus,ServerStoppingEvent.class,(ServerStoppingEvent e)->PENDING.keySet().removeIf(p->p.server==e.getServer()));
     }
     private AdminService(){}
 }

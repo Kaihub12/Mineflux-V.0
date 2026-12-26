@@ -825,3 +825,5 @@ Implementar e validar o HUB Nexus expandido, reator monumental, arquitetura/seto
 - Limitações: sem OpenGL WGL 3.2+ nesta sessão, não inspecionamos visualmente GUI/partículas nem teletransportes com jogador. A persistência de discoveries é SavedData novo, mas não foi exercitada em mundo persistido real. A economia de item é limitada ao tipo `long`, como antes.
 
 A próxima tarefa é v0.10.0 — Prestige System; não implementar nesta versão.
+
+R1/R2 em QA isolada: primário + anterior + testemunha, não recupera saldo automaticamente. Rejeita apenas a sessão afetada; consulte [o procedimento e os limites](docs/PROFILE_HOLD.md).

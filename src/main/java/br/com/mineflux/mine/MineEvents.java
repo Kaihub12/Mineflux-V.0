@@ -1,5 +1,6 @@
 package br.com.mineflux.mine;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.MineLayout;
 import br.com.mineflux.core.MineAdmission;
@@ -37,11 +38,11 @@ public final class MineEvents {
     private static final Map<ServerPlayer, MineAdmission.PortalContact> PORTAL_CONTACT = new java.util.WeakHashMap<>();
 
     public static void register(IEventBus bus) {
-        bus.addListener(MineEvents::onPlayerTick);
+        ProfileBoundary.listen(bus,PlayerTickEvent.Post.class,MineEvents::onPlayerTick);
         bus.addListener(MineCommands::register);
         br.com.mineflux.qa.TestService.register(bus);
         AdminService.register(bus);
-        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e)->{
+        ProfileBoundary.listen(bus,net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent.class,(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e)->{
             if(e.getEntity() instanceof ServerPlayer target && MineManager.inMines(target)
                     && e.getSource().getEntity() instanceof ServerPlayer source && source!=target)e.setCanceled(true);
         });
@@ -49,26 +50,26 @@ public final class MineEvents {
         bus.addListener(MineEvents::onCollectCombo);
         bus.addListener(SnapWaveAdapter::collection);
         bus.addListener(FrenzyService::collect);
-        bus.addListener(MineEvents::onBreakSpeed);
-        bus.addListener(MineEvents::onBreak);
-        bus.addListener(MineEvents::onDrops);
-        bus.addListener(MineEvents::onUseBlock);
-        bus.addListener(MineEvents::onUseItem);
-        bus.addListener(MineEvents::onToss);
-        bus.addListener(MineEvents::onDeath);
-        bus.addListener(MineEvents::onLogout);
-        bus.addListener((PlayerEvent.StartTracking e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.BreakSpeed.class,MineEvents::onBreakSpeed);
+        ProfileBoundary.listen(bus,BlockEvent.BreakEvent.class,MineEvents::onBreak);
+        ProfileBoundary.listen(bus,BlockDropsEvent.class,MineEvents::onDrops);
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,MineEvents::onUseBlock);
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickItem.class,MineEvents::onUseItem);
+        ProfileBoundary.listen(bus,ItemTossEvent.class,MineEvents::onToss);
+        ProfileBoundary.listen(bus,LivingDeathEvent.class,MineEvents::onDeath);
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,MineEvents::onLogout);
+        ProfileBoundary.listen(bus,PlayerEvent.StartTracking.class,(PlayerEvent.StartTracking e)->{
             if(e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer actor)
                 InfinityService.startedTracking(viewer,actor);
         });
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
-        bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p) InfinityService.sync(p,false,false);});
-        bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)InfinityService.refreshAppearance(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedInEvent.class,(PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p) InfinityService.sync(p,false,false);});
+        ProfileBoundary.listen(bus,BlockEvent.EntityPlaceEvent.class,(BlockEvent.EntityPlaceEvent e)-> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level
                     && level.dimension().equals(MineManager.MINES)) e.setCanceled(true);
         });
-        bus.addListener((ExplosionEvent.Detonate e) -> {
+        ProfileBoundary.listen(bus,ExplosionEvent.Detonate.class,(ExplosionEvent.Detonate e)-> {
             if (e.getLevel().dimension().equals(MineManager.MINES)) {
                 e.getAffectedBlocks().clear();
                 e.getAffectedEntities().clear();
@@ -385,7 +386,7 @@ public final class MineEvents {
             PORTAL_CONTACT.remove(player);
             InfinityService.forget(player);
             DuoService.cancel(player);
-            if (Profile.of(player).round().active()) MineManager.finish(player, false);
+            if (!ProfileBoundary.isHeld(player) && Profile.of(player).round().active()) MineManager.finish(player, false);
         }
     }
 

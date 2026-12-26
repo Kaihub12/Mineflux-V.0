@@ -319,27 +319,27 @@ public final class Network {
         Curator.register(registrar);
         FrenzyState.register(registrar);
         registrar.playToClient(WorkshopState.TYPE, WorkshopState.CODEC, (p, ctx) -> ClientHandlers.workshop(p));
-        registrar.playToServer(WorkshopAction.TYPE, WorkshopAction.CODEC, (p, ctx) -> {
+        registrar.playToServer(WorkshopAction.TYPE, WorkshopAction.CODEC, br.com.mineflux.player.ProfileBoundary.packet((p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) Workshop.handle(player, p);
-        });
-        registrar.playToServer(ModuleAction.TYPE, ModuleAction.CODEC, (p, ctx) -> {
+        }));
+        registrar.playToServer(ModuleAction.TYPE, ModuleAction.CODEC, br.com.mineflux.player.ProfileBoundary.packet((p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) Workshop.handleModule(player, p);
-        });
+        }));
         registrar.playToClient(ProgressionView.TYPE,ProgressionView.CODEC,(p,ctx)->ClientHandlers.progression(p));
-        registrar.playToServer(ProgressionAction.TYPE,ProgressionAction.CODEC,(p,ctx)->{
+        registrar.playToServer(ProgressionAction.TYPE,ProgressionAction.CODEC, br.com.mineflux.player.ProfileBoundary.packet((p,ctx)->{
             if(ctx.player() instanceof ServerPlayer player) ProgressionService.handle(player,p);
-        });
+        }));
         registrar.playToClient(ProfileSync.TYPE, ProfileSync.CODEC,
                 (p, ctx) -> ClientHandlers.profile(p.coins(), p.unlocked(),p.level(),p.experience(),p.nextExperience(),p.skillPoints()));
         registrar.playToClient(MineState.TYPE, MineState.CODEC, (p, ctx) -> ClientHandlers.mineState(p));
         registrar.playToClient(StationFocus.TYPE,StationFocus.CODEC,(p,ctx)->ClientHandlers.stationFocus(p.station()));
         registrar.playToClient(OpenMenu.TYPE, OpenMenu.CODEC, (p, ctx) -> ClientHandlers.openMenu(p.role()));
-        registrar.playToServer(RoundAction.TYPE, RoundAction.CODEC, (p, ctx) -> {
+        registrar.playToServer(RoundAction.TYPE, RoundAction.CODEC, br.com.mineflux.player.ProfileBoundary.packet((p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) ServerActions.roundAction(player, p);
-        });
-        registrar.playToServer(Action.TYPE, Action.CODEC, (p, ctx) -> {
+        }));
+        registrar.playToServer(Action.TYPE, Action.CODEC, br.com.mineflux.player.ProfileBoundary.packet((p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) ServerActions.handle(player, p.action());
-        });
+        }));
     }
 
     private Network() {}

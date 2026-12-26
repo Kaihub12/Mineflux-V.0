@@ -671,3 +671,5 @@ No Linux/macOS, use `./gradlew` com os mesmos argumentos. Após um build bem-suc
 
 
 </details>
+
+Perfis de jogador: se aparecer o aviso de perfil bloqueado, não apague o arquivo nem restaure o anterior sozinho. Consulte [recuperação offline](docs/PROFILE_HOLD.md).

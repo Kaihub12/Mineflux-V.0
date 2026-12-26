@@ -1,4 +1,5 @@
 {
+  "mineflux.profile.hold": "MineFlux could not verify your profile. Login was paused to protect your progress. Ask the world owner to check MF_PROFILE_HOLD.",
   "qa.mineflux.photo.slow_disk": "Disk I/O took too long. The tour stopped; check the local captures in: %s",
   "qa.mineflux.photo.button": "Capture fixed views",
   "qa.mineflux.photo.tip": "Visit authorized fixed viewpoints and save PNGs and a ZIP locally. Live gameplay scenarios are marked as manual. Esc stops the tour; you stay at the last visited location.",

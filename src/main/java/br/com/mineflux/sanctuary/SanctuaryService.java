@@ -1,5 +1,6 @@
 package br.com.mineflux.sanctuary;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.SanctuaryTrial.*;
 import br.com.mineflux.hub.HubManager;
 import br.com.mineflux.guardian.GuardianService;
@@ -38,11 +39,11 @@ public final class SanctuaryService {
         void close(){closePanel();arena=null;}
     }
     public static void register(IEventBus bus){
-        bus.addListener(SanctuaryService::use);
-        bus.addListener(SanctuaryService::tick);
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)forget(p,true);});
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)forget(p,false);});
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)forget(p,true);});
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,SanctuaryService::use);
+        ProfileBoundary.listen(bus,PlayerTickEvent.Post.class,SanctuaryService::tick);
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)forget(p,true);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,(PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)forget(p,false);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)forget(p,true);});
     }
     private static boolean supported(ServerPlayer p){return SanctuarySave.supported(p.getPersistentData());}
     public static Progress load(ServerPlayer p){return SanctuarySave.read(p.getPersistentData());}

@@ -39,9 +39,9 @@ public final class AdminNet {
         },b->new View(b.readBoolean(),b.readUtf(24),b.readUtf(16),b.readUtf(16),b.readVarLong(),b.readVarInt(),b.readVarLong(),b.readVarInt(),b.readVarInt(),b.readUtf(36),b.readUtf(36)));
     }
     public static void register(PayloadRegistrar r){
-        r.playToServer(Request.TYPE,Request.CODEC,(req,ctx)->{
+        r.playToServer(Request.TYPE,Request.CODEC, br.com.mineflux.player.ProfileBoundary.packet((req,ctx)->{
             if(ctx.player() instanceof ServerPlayer p&&p.server.isSameThread())AdminService.request(p,req);
-        });
+        }));
         r.playToClient(View.TYPE,View.CODEC,(view,ctx)->{
             // playToClient uses the registrar's MAIN thread; never read ctx.player() on a network thread.
             if((Object)ctx.listener()==net.minecraft.client.Minecraft.getInstance().getConnection())

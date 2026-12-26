@@ -1,5 +1,6 @@
 package br.com.mineflux.ascension;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.ascension.AscensionEncounter;
 import br.com.mineflux.core.ascension.AscensionEncounter.*;
 import br.com.mineflux.guardian.GuardianArena;
@@ -62,11 +63,11 @@ public final class AscensionService {
         Objects.requireNonNull(dependencies.legacyBusy());Objects.requireNonNull(dependencies.poses());
         if(hooks!=null)throw new IllegalStateException("Ascension registered twice");
         hooks=dependencies;
-        bus.addListener((ServerTickEvent.Post e)->{
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->{
             var level=e.getServer().getLevel(SanctuaryWorld.LEVEL);
             if(level!=null)tick(level);
         });
-        bus.addListener((PlayerInteractEvent.RightClickBlock e)->{
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,(PlayerInteractEvent.RightClickBlock e)->{
             if(!(e.getEntity() instanceof ServerPlayer p))return;
             Lease s=LEASES.get(p.serverLevel());
             if(s==null||s.owner!=p||s.encounter==null||!GuardianArena.inside(p))return;
@@ -75,10 +76,10 @@ public final class AscensionService {
             e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
             if(e.getHand()==InteractionHand.MAIN_HAND)floorInput(p,e.getPos(),e.getFace());
         });
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)cancel(p);});
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)cancel(p);});
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)cancel(p);});
-        bus.addListener((ServerStoppingEvent e)->{
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)cancel(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,(PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p)cancel(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)cancel(p);});
+        ProfileBoundary.listen(bus,ServerStoppingEvent.class,(ServerStoppingEvent e)->{
             var level=e.getServer().getLevel(SanctuaryWorld.LEVEL);
             if(level!=null){var s=LEASES.get(level);if(s!=null)end(s,null,false);}
         });
@@ -239,6 +240,7 @@ public final class AscensionService {
     private static void tick(ServerLevel level){
         var s=LEASES.get(level);if(s==null)return;
         long now=level.getGameTime();var p=s.owner;
+        if(ProfileBoundary.isHeld(p)){end(s,null,false);return;}
         if(!sameLoadout(s)){end(s,"cancelled",true);return;}
         if(s.encounter==null){
             if(now<s.armed||now-s.armed>AscensionGate.ARM_TICKS||p.position().distanceToSqr(world(0,0))>256){end(s,"arm_timeout",true);return;}

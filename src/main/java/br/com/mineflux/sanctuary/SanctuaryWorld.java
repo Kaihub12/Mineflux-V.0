@@ -1,5 +1,6 @@
 package br.com.mineflux.sanctuary;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.core.HubStorageProtection;
@@ -386,16 +387,16 @@ public final class SanctuaryWorld {
         if(p.tickCount%100==0)p.getFoodData().setFoodLevel(20);
     }
     public static void register(IEventBus bus){
-        bus.addListener((ServerTickEvent.Post e)->{var l=e.getServer().getLevel(LEVEL);if(l!=null)tick(l);});
-        bus.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p)checkVisitor(p);});
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)checkVisitor(p);});
-        bus.addListener((PlayerTickEvent.Post e)->{if(e.getEntity() instanceof ServerPlayer p)checkVisitor(p);});
-        bus.addListener((BlockEvent.BreakEvent e)->{if(e.getPlayer().level().dimension().equals(LEVEL))e.setCanceled(true);});
-        bus.addListener((BlockEvent.EntityPlaceEvent e)->{if(e.getLevel() instanceof ServerLevel l&&l.dimension().equals(LEVEL))e.setCanceled(true);});
-        bus.addListener((ExplosionEvent.Detonate e)->{if(e.getLevel().dimension().equals(LEVEL)){e.getAffectedBlocks().clear();e.getAffectedEntities().clear();}});
-        bus.addListener((LivingIncomingDamageEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&inSanctuary(p)&&!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->{var l=e.getServer().getLevel(LEVEL);if(l!=null)tick(l);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedInEvent.class,(PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p)checkVisitor(p);});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)checkVisitor(p);});
+        ProfileBoundary.listen(bus,PlayerTickEvent.Post.class,(PlayerTickEvent.Post e)->{if(e.getEntity() instanceof ServerPlayer p)checkVisitor(p);});
+        ProfileBoundary.listen(bus,BlockEvent.BreakEvent.class,(BlockEvent.BreakEvent e)->{if(e.getPlayer().level().dimension().equals(LEVEL))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,BlockEvent.EntityPlaceEvent.class,(BlockEvent.EntityPlaceEvent e)->{if(e.getLevel() instanceof ServerLevel l&&l.dimension().equals(LEVEL))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,ExplosionEvent.Detonate.class,(ExplosionEvent.Detonate e)->{if(e.getLevel().dimension().equals(LEVEL)){e.getAffectedBlocks().clear();e.getAffectedEntities().clear();}});
+        ProfileBoundary.listen(bus,LivingIncomingDamageEvent.class,(LivingIncomingDamageEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&inSanctuary(p)&&!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL))e.setCanceled(true);});
         // Dedicated station handlers can still read server-owned clicks; normal item usage is denied.
-        bus.addListener((PlayerInteractEvent.RightClickBlock e)->{if(e.getLevel().dimension().equals(LEVEL))e.setUseItem(TriState.FALSE);});
-        bus.addListener((PlayerInteractEvent.RightClickItem e)->{if(e.getLevel().dimension().equals(LEVEL))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,(PlayerInteractEvent.RightClickBlock e)->{if(e.getLevel().dimension().equals(LEVEL))e.setUseItem(TriState.FALSE);});
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickItem.class,(PlayerInteractEvent.RightClickItem e)->{if(e.getLevel().dimension().equals(LEVEL))e.setCanceled(true);});
     }
 }

@@ -37,6 +37,7 @@ public final class MineFlux {
         ModContent.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, MiningConfig.SPEC);
         modBus.addListener(Network::register);
+        modBus.addListener(br.com.mineflux.player.ProfileAdmission::register);
         modBus.addListener((EntityAttributeCreationEvent e) ->
                 e.put(ModContent.HUB_NPC.get(), HubNpc.createMobAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) ->

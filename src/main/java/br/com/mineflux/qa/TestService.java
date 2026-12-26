@@ -1,5 +1,6 @@
 package br.com.mineflux.qa;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.qa.QaViews;
 import br.com.mineflux.core.qa.TestPolicy;
 import br.com.mineflux.core.qa.AdminRequestIdentity;
@@ -227,27 +228,31 @@ public final class TestService {
         long now=server.overworld().getGameTime();
         for(var p:new ArrayList<>(JOBS.keySet())){
             if(p.server!=server)continue;
-            var j=JOBS.get(p);if(j==null)continue;
-            if(!connected(p)){cancel(p);continue;}
+            if(ProfileBoundary.isHeld(p)){cancel(p);continue;}
+            ProfileBoundary.independent(p,()->tickJob(p,now));
+        }
+    }
+    private static void tickJob(ServerPlayer p,long now){
+            var j=JOBS.get(p);if(j==null)return;
+            if(!connected(p)){cancel(p);return;}
             String reason=!allowed(p)?"denied":blocked(p,j.target);
             if(reason==null&&(p.serverLevel()!=j.origin||p.position().distanceToSqr(j.start)>4))reason="expired";
             if(reason==null&&TestPolicy.due(now,j.since))reason="expired";
-            if(reason!=null){cancel(p);send(p,terminal(p,j.view.id(),j.requestId,reason.equals("denied")?denied():new TestNet.View(true,reason,j.view.id())));continue;}
-            if(!loaded(j.target,j.view,p))continue;
+            if(reason!=null){cancel(p);send(p,terminal(p,j.view.id(),j.requestId,reason.equals("denied")?denied():new TestNet.View(true,reason,j.view.id())));return;}
+            if(!loaded(j.target,j.view,p))return;
             JOBS.remove(p); // dimension-change callback must not cancel/release this job twice.
             TestNet.View result;
             try{result=move(p,j.target,j.view);}finally{j.release();}
             send(p,terminal(p,j.view.id(),j.requestId,result));
-        }
     }
     public static void register(IEventBus bus){
-        bus.addListener((ServerTickEvent.Post e)->tick(e.getServer()));
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p){cancel(p);LAST.remove(p);WIRE.remove(p);TERMINALS.remove(p);}});
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p){cancel(p);}});
-        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p){
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->tick(e.getServer()));
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedOutEvent.class,(PlayerEvent.PlayerLoggedOutEvent e)->{if(e.getEntity() instanceof ServerPlayer p){cancel(p);LAST.remove(p);WIRE.remove(p);TERMINALS.remove(p);}});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerRespawnEvent.class,(PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p){cancel(p);}});
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerChangedDimensionEvent.class,(PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p){
             var j=JOBS.get(p);if(j!=null){cancel(p);send(p,terminal(p,j.view.id(),j.requestId,allowed(p)?new TestNet.View(true,"expired",j.view.id()):denied()));}
         }});
-        bus.addListener((ServerStoppingEvent e)->{for(var p:new ArrayList<>(JOBS.keySet()))if(p.server==e.getServer())cancel(p);});
+        ProfileBoundary.listen(bus,ServerStoppingEvent.class,(ServerStoppingEvent e)->{for(var p:new ArrayList<>(JOBS.keySet()))if(p.server==e.getServer())cancel(p);});
     }
     private TestService(){}
 }

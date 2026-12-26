@@ -112,6 +112,14 @@ jobs:
       - name: Testar TESTES real, cancelamento correlacionado, posição e isolamento
         timeout-minutes: 25
         run: bash tools/test_qa_prints_server.sh
+      - name: Guarda de perfil, interrupções reais de JVM e isolamento de dois atores
+        timeout-minutes: 25
+        run: |
+          bash tools/test_profile_guard_pure.sh
+          bash tools/test_profile_guard_server.sh
+      - name: Reabrir carteiras, recibos, maestria e Arcanos reais de três fontes históricas
+        timeout-minutes: 95
+        run: bash tools/test_profile_guard_history.sh
       - name: Testar paridade dos oito comandos /mf, autorização e confirmação
         timeout-minutes: 20
         run: bash tools/test_mf_admin_server.sh

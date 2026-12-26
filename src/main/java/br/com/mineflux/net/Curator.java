@@ -262,12 +262,12 @@ public final class Curator {
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(View.TYPE,ByteBufCodecs.fromCodec(View.CODEC),(v,ctx)->CardScreen.receive(v));
         registrar.playToClient(Reveal.TYPE,Reveal.CODEC,(v,ctx)->br.com.mineflux.client.ArcanaReveal.receive(v.card(),v.shadow()));
-        registrar.playToServer(Open.TYPE,Open.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())show(p,true);});
-        registrar.playToServer(Move.TYPE,Move.CODEC,(r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())move(p,r);});
-        registrar.playToServer(BuildRequest.TYPE,ByteBufCodecs.fromCodec(BuildRequest.CODEC),(r,ctx)->{
+        registrar.playToServer(Open.TYPE,Open.CODEC, br.com.mineflux.player.ProfileBoundary.packet((r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())show(p,true);}));
+        registrar.playToServer(Move.TYPE,Move.CODEC, br.com.mineflux.player.ProfileBoundary.packet((r,ctx)->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())move(p,r);}));
+        registrar.playToServer(BuildRequest.TYPE,ByteBufCodecs.fromCodec(BuildRequest.CODEC), br.com.mineflux.player.ProfileBoundary.packet((r,ctx)->{
             if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())build(p,r);
-        });
-        registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC),(r,ctx)->{
+        }));
+        registrar.playToServer(Request.TYPE,ByteBufCodecs.fromCodec(Request.CODEC), br.com.mineflux.player.ProfileBoundary.packet((r,ctx)->{
             if(!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
             Profile profile=Profile.of(p);
             if(profile.round().active()) return;
@@ -279,7 +279,7 @@ public final class Curator {
             if (!ServerActions.near(p,HubLayout.Role.CURATOR)) return;
             change(p, profile, action, FluxCard.values()[r.card()], r.revision());
             show(p, false);
-        });
+        }));
     }
     private Curator() {}
 }

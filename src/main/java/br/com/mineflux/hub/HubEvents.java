@@ -1,5 +1,6 @@
 package br.com.mineflux.hub;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.core.HubLayout;
 import br.com.mineflux.mine.MineManager;
 import br.com.mineflux.player.Profile;
@@ -22,10 +23,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /** Regras do HUB: primeira entrada, modo aventura, proteção contra dano e queda. */
 public final class HubEvents {
     public static void register(IEventBus bus) {
-        bus.addListener(HubEvents::onLogin);
-        bus.addListener(HubEvents::onDamage);
-        bus.addListener(HubEvents::onUseBlock);
-        bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
+        ProfileBoundary.listen(bus,PlayerEvent.PlayerLoggedInEvent.class,HubEvents::onLogin);
+        ProfileBoundary.listen(bus,LivingIncomingDamageEvent.class,HubEvents::onDamage);
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,HubEvents::onUseBlock);
+        ProfileBoundary.listen(bus,PlayerInteractEvent.EntityInteract.class,(PlayerInteractEvent.EntityInteract e)-> {
             if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l)){e.setCanceled(true);return;}
             if (e.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
                     && frame.getTags().contains("mineflux_nexus_gear_display")){
@@ -37,39 +38,39 @@ public final class HubEvents {
                 e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);e.setCanceled(true);
             }
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
+        ProfileBoundary.listen(bus,net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e)-> {
             // Loading a historical entity in QA is inspection, not permission to delete it. Keep foreign/obsolete
             // entities in legacy physically intact; authorization validates identity independently on interaction.
             if(!br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.qa()&&e.getLevel() instanceof ServerLevel level
                     &&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&HubManager.isCurrentHub(level)
                     &&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
         });
-        bus.addListener(HubEvents::onTick);
-        bus.addListener((BlockEvent.BreakEvent e) -> {
+        ProfileBoundary.listen(bus,PlayerTickEvent.Post.class,HubEvents::onTick);
+        ProfileBoundary.listen(bus,BlockEvent.BreakEvent.class,(BlockEvent.BreakEvent e)-> {
             if (e.getPlayer() instanceof ServerPlayer p && (br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(p.level())||
                     p.level().dimension()==HubManager.HUB && (!HubManager.inHub(p) || !p.isCreative()))) {
                 e.setCanceled(true);
             }
         });
-        bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
+        ProfileBoundary.listen(bus,BlockEvent.EntityPlaceEvent.class,(BlockEvent.EntityPlaceEvent e)-> {
             if (e.getLevel() instanceof ServerLevel level && (br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(level)||
                     level.dimension() == HubManager.HUB && (!HubManager.isCurrentHub(level) || !(e.getEntity() instanceof ServerPlayer p && p.isCreative())))) {
                 e.setCanceled(true);
             }
         });
-        bus.addListener((PlayerInteractEvent.EntityInteractSpecific e)->{
+        ProfileBoundary.listen(bus,PlayerInteractEvent.EntityInteractSpecific.class,(PlayerInteractEvent.EntityInteractSpecific e)->{
             if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l))e.setCanceled(true);
         });
-        bus.addListener((PlayerInteractEvent.RightClickItem e)->{
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickItem.class,(PlayerInteractEvent.RightClickItem e)->{
             if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l))e.setCanceled(true);
         });
-        bus.addListener((PlayerInteractEvent.LeftClickBlock e)->{
+        ProfileBoundary.listen(bus,PlayerInteractEvent.LeftClickBlock.class,(PlayerInteractEvent.LeftClickBlock e)->{
             if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l))e.setCanceled(true);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent e)->{
+        ProfileBoundary.listen(bus,net.neoforged.neoforge.event.entity.player.AttackEntityEvent.class,(net.neoforged.neoforge.event.entity.player.AttackEntityEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(p.level()))e.setCanceled(true);
         });
-        bus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e)->{
+        ProfileBoundary.listen(bus,net.neoforged.neoforge.event.level.ExplosionEvent.Detonate.class,(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e)->{
             if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l)){
                 e.getAffectedBlocks().clear();e.getAffectedEntities().clear();
             }

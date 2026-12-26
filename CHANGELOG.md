@@ -893,3 +893,5 @@ O golpe das ferramentas usa a animação nativa em primeira pessoa. Cada nicho a
 - Projeto NeoForge (ModDevGradle 2.0.148, NeoForge 21.1.244, Gradle 8.14.3) e workflow de build.
 - HUB industrial, NPCs, menus, HUD, atalhos, perfil persistente, venda de recursos.
 - Testes do núcleo e gerador de assets.
+
+**QA (sem nova release):** protege perfil e cópia anterior contra arquivos truncados, falha de troca e repetição de operações; preserva carteira/recibo e bloqueia o ator afetado em vez de repagar ou zerar. Procedimento: [PROFILE_HOLD](docs/PROFILE_HOLD.md).

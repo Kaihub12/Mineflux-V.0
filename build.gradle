@@ -179,3 +179,12 @@ tasks.register('testQaPhotoStore', JavaExec) {
     }
 }
 tasks.named('check') { dependsOn tasks.named('testQaPhotoStore') }
+
+// Integrity journal: real profile + discovery NBT. No user world is opened.
+tasks.register('testProfileStorageNbt', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.player.ProfileStorageNbtTest'
+    systemProperty 'mineflux.profileBench', providers.gradleProperty('profileBench').orElse('false').get()
+}
+tasks.named('check') { dependsOn tasks.named('testProfileStorageNbt') }

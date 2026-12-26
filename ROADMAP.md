@@ -767,3 +767,5 @@ Os itens abaixo preservam as entregas e intenções registradas em cada época. 
 - [ ] Projetar reset confirmado e recompensas sem alterar retroativamente recibos.
 - [ ] Persistir progresso de prestígio e migração; validar ações exclusivamente no servidor.
 - [ ] Simular economia, integrar interface e testar save antigo/servidor.
+
+O R1/R2 protege persistência de carteira e recibo sem alterar a economia nem avançar a numeração. Compatibilidade de saves e a ativação do novo Nexus continuam gates independentes.

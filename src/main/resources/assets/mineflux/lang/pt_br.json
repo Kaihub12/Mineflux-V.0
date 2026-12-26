@@ -1,4 +1,5 @@
 {
+  "mineflux.profile.hold": "Não foi possível validar seu perfil MineFlux. Sua entrada foi pausada para proteger seu progresso. Peça ao responsável pelo mundo para verificar o erro MF_PROFILE_HOLD.",
   "qa.mineflux.photo.slow_disk": "A escrita demorou demais. A visita foi interrompida; confira os arquivos locais em: %s",
   "qa.mineflux.photo.button": "Capturar pontos fixos",
   "qa.mineflux.photo.tip": "Visitar pontos fixos permitidos e salvar os PNGs e o ZIP só neste computador. Cenas que precisam de jogo real ficam marcadas como manuais. Esc interrompe; você fica no último ponto visitado.",

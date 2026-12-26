@@ -29,10 +29,10 @@ import net.neoforged.neoforge.common.util.FakePlayer;
  * adapter never synchronously requests chunks.
  */
 public final class Nexus42GeometryWitness{
-    static final String DIGEST="bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb8bd3d14e5331140254443";
+    static final String DIGEST="1e03b9d6914bbade14b7e8d1d7ad46a6403a036af646b93689323dab9935740f";
     private static void require(boolean b,String text){if(!b)throw new IllegalStateException("NEXUS42_GEOMETRY_WITNESS "+text);}
     public static void prepared(Nexus42GeometryAdapter.PlanData plan){
-        require(plan.planIdentity().digest().equals(DIGEST)&&plan.blockCount()==242037&&plan.sectorCount()==110,"identity");
+        require(plan.planIdentity().digest().equals(DIGEST)&&plan.blockCount()==244208&&plan.sectorCount()==110,"identity");
         require(NexusWorldContract.digest(plan.normalizedDigest()),"normalized state identity");
         int total=0,leaves=0,walls=0,signs=0;
         Set<BlockPos> seen=new HashSet<>();
@@ -53,7 +53,7 @@ public final class Nexus42GeometryWitness{
                 if(state.getBlock() instanceof WallSignBlock){require(cell.signKey()!=null,"sign metadata");signs++;}
             }
         }
-        require(total==242037&&leaves>9000&&walls==1311&&signs==8,"complete fixture counts");
+        require(total==244208&&leaves>9000&&walls==1352&&signs==8,"complete fixture counts");
         System.out.println("NEXUS42_REGISTRY_PREFLIGHT_OK "+total+" cells "+leaves+" leaves "+walls+" walls "+signs+" signs normalized "+plan.normalizedDigest());
     }
     /** Actual game world audit. Do not call against a user's save. */
@@ -93,6 +93,24 @@ public final class Nexus42GeometryWitness{
                 }
             }
         }
+        // Exact native stair profile at the five-wide Recanto entrance.
+        for(int x=-63;x<=-59;x++){
+            var pos=new BlockPos(x,65,-60);var state=l.getBlockState(pos);
+            require(state.is(Blocks.STONE_BRICK_STAIRS)&&state.getValue(net.minecraft.world.level.block.StairBlock.FACING)==Direction.NORTH
+                    &&state.getFluidState().isEmpty(),"recanto stair state "+pos);
+            var boxes=state.getCollisionShape(l,pos).toAabbs();
+            double south=0,north=0;
+            for(var shape:boxes){
+                if(shape.minX<.5&&shape.maxX>.5){
+                    if(shape.minZ<.75&&shape.maxZ>.75)south=Math.max(south,shape.maxY);
+                    if(shape.minZ<.25&&shape.maxZ>.25)north=Math.max(north,shape.maxY);
+                }
+            }
+            require(Math.abs(south-.5)<1e-6&&Math.abs(north-1)<1e-6,"recanto .5 step profile "+pos);
+            require(l.noCollision(new AABB(x+.2,65.5001,-59.47,x+.8,67.4501,-58.87)),"recanto low step headroom "+pos);
+            require(l.noCollision(new AABB(x+.2,66.0001,-60.12,x+.8,67.9501,-59.52)),"recanto high step headroom "+pos);
+        }
+        System.out.println("RECANTO_NATIVE_STAIR_PROFILE_OK 5 lanes, north high/south low, headroom");
         var probe=new FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.fromString("a4669e87-cf25-4cf8-ab2b-420000000042"),"Nexus42GeometryQA"));
         int rays=0;
         for(var station:NexusStations.ALL){
@@ -110,7 +128,7 @@ public final class Nexus42GeometryWitness{
             require(l.noCollision(new AABB(p.x()-r,p.y()-r,p.z()-r,p.x()+r,p.y()+r,p.z()+r)),
                     "real seed path "+t+"/"+age);poses++;
         }
-        require(exact==242037&&signs==8&&rays==46,"all fixture evidence");
+        require(exact==244208&&signs==8&&rays==46,"all fixture evidence");
         System.out.println("NEXUS42_LIVE_SHAPES_OK "+exact+" exact "+walls+" neighbor walls "+signs+" signs "+rays+" real rays "+poses+" seed samples");
     }
     private static void floor(ServerLevel l,BlockPos p){

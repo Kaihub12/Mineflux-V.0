@@ -660,3 +660,5 @@ Implementar uma camada de prestígio separada da progressão normal, respeitando
 - Atualizar os cinco documentos, executar testes/build/servidor e gerar JAR versionado.
 
 Nenhum sistema de prestígio foi implementado na v0.9.10.
+
+Antes de publicar R1/R2: exigir CI de reabertura em três versões, teste em Windows/armazenamento modesto, custo em rajada, validação da venda e checar a rota de descoberta do mapa aprovado. Não ativar o Nexus nem migrar mundo por esse patch.

@@ -1,3 +1,22 @@
+# Revisão candidata V4 congelada — Seiva + Recanto
+
+Digest atual 1e03b9d6914bbade14b7e8d1d7ad46a6403a036af646b93689323dab9935740f, 244.208 células, 84.947 spans, 110 chunks. Ver SEIVA_RECANTO_V4.md. Registros abaixo são históricos e não provam este digest.
+
+# Candidata Recanto + Seiva V3
+
+Novo digest 8352a95acc45cc387ccfb9bc18d14ca450c8a071e3fcc36d898d3a7478b1b3d6, 242.519 células e 110 chunks. Ver RECANTO_NASCENTE_42.md. A revisão da árvore descrita logo abaixo é o ponto de partida, não o digest atual.
+
+# Candidata visual Seiva Ancestral / Limiar da Vida — revisão proposta
+
+A revisão de arte **ainda não é integrada, nem é um teste de Minecraft**.
+Gera 243.948 células, 85.265 spans, mesmos 110 chunks e altitude máxima 115.
+Digest canônico: `34b3038ee54e131b5fd8922710d798364a2255adf4f80dba2df8fd9b1fb0d4f9`.
+Abaixo, os registros originais de 4ff0968f permanecem históricos; precisamente
+por ser um digest novo, **não reaproveitar resultados nativos de geração, ticks,
+salvamento ou REOPEN como aceite**. Veja `SEIVA_ANCESTRAL_42.md` para os gates.
+
+---
+
 # Nexus Raízes da Fenda — layout 42 (protótipo isolado)
 
 Estado: **candidato para avaliação, não integrado, não gameplay**.

@@ -18,5 +18,5 @@ def board(raw,output,view,title,small,sky):
  d.text((43,h+109),view,font=font(20,True),fill='#d9bc86')
  d.text((43,h+139),small,font=font(17),fill='#baccc3')
  board.save(P/output,quality=97)
-board('aerial.png','Nexus_42_Aerea_Geometria.png','VISTA AÉREA · PROTÓTIPO V42','NEXUS RAÍZES DA FENDA: geometria do próprio gerador','242.037 blocos • 110 chunks • cores aproximadas. Sem render de entidades, animações ou Minecraft.',((24,44,55),(75,105,107)))
+board('aerial.png','Nexus_42_Aerea_Geometria.png','VISTA AÉREA · PROTÓTIPO V42','NEXUS RAÍZES DA FENDA: geometria do próprio gerador','244.208 blocos • 110 chunks • cores aproximadas. Sem render de entidades, animações ou Minecraft.',((24,44,55),(75,105,107)))
 board('arrival.png','Nexus_42_Chegada_Geometria.png','VISTA DE CHEGADA · PROTÓTIPO V42','CÂMERA A PARTIR DO SPAWN REAL: Y66,62','Mesma geometria final testada offline. O cubo orbitante é dinâmico e não aparece nesta prévia.',((90,148,179),(222,216,184)))

@@ -302,7 +302,7 @@ public final class HubManager {
                 var style=new CompoundTag();
                 var text=net.minecraft.network.chat.Component.translatable(station.key());
                 style.putString("text",net.minecraft.network.chat.Component.Serializer.toJson(text,level.registryAccess()));
-                style.putString("billboard","center");style.putInt("background",0xC0181526);
+                style.putString("billboard","center");style.putString("alignment","center");style.putInt("background",0xC0181526);
                 style.putFloat("view_range",.8F);style.putBoolean("shadow",true);style.putInt("line_width",180);
                 var transform=new com.mojang.math.Transformation(null,null,new org.joml.Vector3f(1.2F),null);
                 style.put("transformation",com.mojang.math.Transformation.EXTENDED_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,transform).getOrThrow());

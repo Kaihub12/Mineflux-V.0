@@ -1,5 +1,6 @@
 package br.com.mineflux.trial.world;
 
+import br.com.mineflux.player.ProfileBoundary;
 import br.com.mineflux.MineFlux;
 import br.com.mineflux.core.HubStorageProtection;
 import br.com.mineflux.sanctuary.SanctuaryWorld;
@@ -290,14 +291,14 @@ public final class TrialWorld {
         return level.noCollision(box)&&level.getEntitiesOfClass(ServerPlayer.class,box,q->q!=p).isEmpty();
     }
     public static void register(IEventBus bus){
-        bus.addListener((ServerTickEvent.Post e)->{var l=e.getServer().getLevel(DIMENSION);if(l!=null)tick(l);});
-        bus.addListener((BlockEvent.BreakEvent e)->{if(e.getPlayer().level().dimension().equals(DIMENSION))e.setCanceled(true);});
-        bus.addListener((BlockEvent.EntityPlaceEvent e)->{if(e.getLevel() instanceof ServerLevel l&&l.dimension().equals(DIMENSION))e.setCanceled(true);});
-        bus.addListener((ExplosionEvent.Detonate e)->{if(e.getLevel().dimension().equals(DIMENSION)){e.getAffectedBlocks().clear();e.getAffectedEntities().clear();}});
-        bus.addListener((LivingIncomingDamageEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&p.level().dimension().equals(DIMENSION)&&!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,ServerTickEvent.Post.class,(ServerTickEvent.Post e)->{var l=e.getServer().getLevel(DIMENSION);if(l!=null)tick(l);});
+        ProfileBoundary.listen(bus,BlockEvent.BreakEvent.class,(BlockEvent.BreakEvent e)->{if(e.getPlayer().level().dimension().equals(DIMENSION))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,BlockEvent.EntityPlaceEvent.class,(BlockEvent.EntityPlaceEvent e)->{if(e.getLevel() instanceof ServerLevel l&&l.dimension().equals(DIMENSION))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,ExplosionEvent.Detonate.class,(ExplosionEvent.Detonate e)->{if(e.getLevel().dimension().equals(DIMENSION)){e.getAffectedBlocks().clear();e.getAffectedEntities().clear();}});
+        ProfileBoundary.listen(bus,LivingIncomingDamageEvent.class,(LivingIncomingDamageEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&p.level().dimension().equals(DIMENSION)&&!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL))e.setCanceled(true);});
         // Non-cancelled event lets the server-owned trial service read the action. Vanilla usage denied.
-        bus.addListener((PlayerInteractEvent.RightClickBlock e)->{if(e.getLevel().dimension().equals(DIMENSION)){e.setUseItem(TriState.FALSE);e.setUseBlock(TriState.FALSE);}});
-        bus.addListener((PlayerInteractEvent.RightClickItem e)->{if(e.getLevel().dimension().equals(DIMENSION))e.setCanceled(true);});
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickBlock.class,(PlayerInteractEvent.RightClickBlock e)->{if(e.getLevel().dimension().equals(DIMENSION)){e.setUseItem(TriState.FALSE);e.setUseBlock(TriState.FALSE);}});
+        ProfileBoundary.listen(bus,PlayerInteractEvent.RightClickItem.class,(PlayerInteractEvent.RightClickItem e)->{if(e.getLevel().dimension().equals(DIMENSION))e.setCanceled(true);});
         // Player login/dimension exit/eviction are owned exclusively by TrialService.
     }
 }
