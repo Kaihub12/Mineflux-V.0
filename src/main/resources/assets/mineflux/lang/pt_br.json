@@ -1,4 +1,12 @@
 {
+  "qa.mineflux.photo.slow_disk": "A escrita demorou demais. A visita foi interrompida; confira os arquivos locais em: %s",
+  "qa.mineflux.photo.button": "Capturar pontos fixos",
+  "qa.mineflux.photo.tip": "Visitar pontos fixos permitidos e salvar os PNGs e o ZIP só neste computador. Cenas que precisam de jogo real ficam marcadas como manuais. Esc interrompe; você fica no último ponto visitado.",
+  "qa.mineflux.photo.first_person": "Use a primeira pessoa (F5) antes de iniciar a captura.",
+  "qa.mineflux.photo.failed": "Não foi possível criar a pasta de capturas. Confira o espaço e as permissões.",
+  "qa.mineflux.photo.done": "Capturas locais: %s/%s pontos fixos. Resultado de cada cena no manifesto. ZIP: %s",
+  "qa.mineflux.photo.folder": "Não foi possível concluir o ZIP. As capturas já salvas estão em: %s",
+
   "infinity.mineflux.synergy.button": "Sinergia",
   "infinity.mineflux.synergy.ordinary": "Essas Joias já combinam no poder normal. Esta seleção não tem técnica especial.",
   "infinity.mineflux.synergy.cancel_selection": "A combinação foi alterada. A sinergia anterior terminou; a recarga permanece.",
