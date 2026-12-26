@@ -140,6 +140,7 @@ public final class TestsScreen extends Screen {
     public static void receive(TestNet.View v){
         Minecraft mc=Minecraft.getInstance();
         bind(mc);
+        if(QaPhotoTour.receive(mc,v))return;
         if(!live(mc))return;
         if("open".equals(v.feedback())&&v.requestId().isEmpty()){
             if(v.allowed()){cancelPending(mc);AdminScreen.openFromCommand();}
@@ -201,8 +202,13 @@ public final class TestsScreen extends Screen {
                 known&&authorized&&!waiting()&&selected!=null&&!selected.manual(),
                 selected!=null&&selected.manual()?objective():t("go_tip"));
         button(layout.narrow(actions),t("copy"),()->minecraft.keyboardHandler.setClipboard(printCode()),selected!=null,t("copy_tip",printCode()));
-        button(layout.wide(footer),t("back"),this::onClose,true,null);
-        button(layout.narrow(footer),t("close"),()->{cancelPending(minecraft);minecraft.setScreen(null);},true,null);
+        boolean photoReady=known&&authorized&&!waiting()&&!QaPhotoTour.running()&&"ready".equals(status);
+        button(layout.wide(footer),QaPhotoTour.t("button"),()->{
+            if(live(minecraft)&&known&&authorized&&!waiting()&&!QaPhotoTour.running())QaPhotoTour.start(minecraft);
+        },photoReady,QaPhotoTour.t("tip"));
+        var small=layout.narrow(footer);int cut=(small.w()-2)/2;
+        button(new TestsLayout.Rect(small.x(),small.y(),cut,small.h()),t("back"),this::onClose,true,null);
+        button(new TestsLayout.Rect(small.x()+cut+2,small.y(),small.w()-cut-2,small.h()),t("close"),()->{cancelPending(minecraft);minecraft.setScreen(null);},true,null);
         if(go.active)setInitialFocus(go);
     }
     private FluxButton button(TestsLayout.Rect rect,Component caption,Runnable click,boolean active,Component tooltip){

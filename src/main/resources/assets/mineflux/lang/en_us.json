@@ -1,4 +1,12 @@
 {
+  "qa.mineflux.photo.slow_disk": "Disk I/O took too long. The tour stopped; check the local captures in: %s",
+  "qa.mineflux.photo.button": "Capture fixed views",
+  "qa.mineflux.photo.tip": "Visit authorized fixed viewpoints and save PNGs and a ZIP locally. Live gameplay scenarios are marked as manual. Esc stops the tour; you stay at the last visited location.",
+  "qa.mineflux.photo.first_person": "Switch to first person (F5) before starting the tour.",
+  "qa.mineflux.photo.failed": "Could not create the capture folder. Check free space and permissions.",
+  "qa.mineflux.photo.done": "Local captures: %s/%s fixed views. See the manifest for every result. ZIP: %s",
+  "qa.mineflux.photo.folder": "Could not finish the ZIP. Images already saved are in: %s",
+
   "infinity.mineflux.synergy.button": "Synergy",
   "infinity.mineflux.synergy.ordinary": "These stones already combine in a normal cast. This selection has no special technique.",
   "infinity.mineflux.synergy.cancel_selection": "Your selection changed. The previous synergy ended; its cooldown remains.",

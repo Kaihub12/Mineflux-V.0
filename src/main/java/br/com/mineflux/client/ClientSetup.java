@@ -165,6 +165,12 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(TwoHandView::render);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onTick);
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> QaPhotoTour.tick());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.Key e) -> {if(e.getAction()==GLFW.GLFW_PRESS)QaPhotoTour.userInput();});
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre e) -> {if(e.getAction()==GLFW.GLFW_PRESS)QaPhotoTour.userInput();});
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> QaPhotoTour.userInput());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> QaPhotoTour.frame());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> QaPhotoTour.interrupt());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { GauntletLayer.reset();DuoScreen.reset();FoundryRenderer.reset();ResonanceView.reset();GemTrace.reset();MindProjection.reset();InfinityScreen.reset();ClientHandlers.disconnect();br.com.mineflux.client.guardian.GuardianCueView.reset();br.com.mineflux.client.trial.TrialWorldCues.reset();br.com.mineflux.client.ascension.AscensionClient.reset(); });
     }
 

@@ -165,3 +165,17 @@ tasks.register('testAscensionNbt', JavaExec) {
     mainClass = 'br.com.mineflux.ascension.AscensionNbtTest'
 }
 tasks.named('check') { dependsOn tasks.named('testAscensionNbt') }
+
+// Offline contract: write real PNGs with ImageIO and verify the local QA archive without a game save.
+tasks.register('testQaPhotoStore', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.client.QaPhotoStoreContractTest'
+    systemProperty 'java.awt.headless', 'true'
+    doFirst {
+        def scratch = layout.buildDirectory.dir('tmp/photo-store-validation').get().asFile
+        scratch.mkdirs()
+        setArgs([scratch.absolutePath])
+    }
+}
+tasks.named('check') { dependsOn tasks.named('testQaPhotoStore') }
