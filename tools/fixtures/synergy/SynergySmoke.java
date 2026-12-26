@@ -29,6 +29,19 @@ import static br.com.mineflux.core.Infinity.*;
  * The fixture supplies controlled ore positions and unlocks to isolate the branches under test. */
 public final class SynergySmoke {
     private static int checks;
+    private static Miner pendingManual;
+    private static Profile beforeManual;
+    private static int observedManual;
+    private static void atomicMastery(MiningResultEvent e){
+        if(e.origin!=MiningResultEvent.Origin.MANUAL||pendingManual==null||e.miner!=pendingManual)return;
+        observedManual++;var before=beforeManual;var after=Profile.of(pendingManual);var id=after.round().toolId();
+        long value=0;for(var entry:after.round().resources().entrySet())value=Economy.saturatedAdd(value,Economy.saturatedMultiply(
+            Economy.PRICES.getOrDefault(entry.getKey(),0L),Math.max(0,entry.getValue()-before.round().resources().getOrDefault(entry.getKey(),0))));
+        check(after.masteryBlocks().getOrDefault(id,0L)==before.masteryBlocks().getOrDefault(id,0L)+1
+                &&after.masteryOres().getOrDefault(id,0L)==before.masteryOres().getOrDefault(id,0L)+e.accepted
+                &&after.masteryFlux().getOrDefault(id,0L)==before.masteryFlux().getOrDefault(id,0L)+value,
+                "refinement/normal event observes one manual mastery credit computed from final accepted receipt");
+    }
     private static final class Miner extends FakePlayer {
         BlockPos requested;
         String message="";
@@ -89,9 +102,14 @@ public final class SynergySmoke {
     private static void manual(Miner p,BlockPos block){
         check(p.getEyePosition().distanceToSqr(block.getCenter())<=36,"synthetic manual ore within reach");
         check(MineManager.validLoan(p,p.getMainHandItem()),"synthetic manual bound loan");
-        int before=round(p).used();
-        check(p.gameMode.destroyBlock(block),"manual GameMode break "+block);
+        int before=round(p).used();var profileBefore=Profile.of(p);
+        pendingManual=p;beforeManual=profileBefore;observedManual=0;
+        try{check(p.gameMode.destroyBlock(block),"manual GameMode break "+block);}
+        finally{pendingManual=null;beforeManual=null;}
         check(p.serverLevel().getBlockState(block).isAir()&&round(p).used()>before,"accepted genuine ore receipt "+block);
+        check(observedManual==1&&Profile.of(p).masteryBlocks().getOrDefault(profileBefore.round().toolId(),0L)
+                ==profileBefore.masteryBlocks().getOrDefault(profileBefore.round().toolId(),0L)+1,
+            "no second manual mastery during refinement fallback / derived followups");
     }
     private static void noMove(Miner p,BlockPos wanted){
         p.requested=null;tap(p);
@@ -106,6 +124,7 @@ public final class SynergySmoke {
     public static void run(ServerStartedEvent e){
         try{
             var srv=e.getServer();
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MiningResultEvent.class,SynergySmoke::atomicMastery);
             check(srv.isDedicatedServer()&&Path.of(".").toRealPath().getFileName().toString().equals("synergy-world")
                     &&Files.readString(Path.of("disposable.guard")).equals("MINEFLUX_SYNERGY_QA_ONLY")&&!Files.exists(Path.of("PASSED")),"disposable guard");
             var l=srv.getLevel(MineManager.MINES);check(l!=null,"mines dimension");

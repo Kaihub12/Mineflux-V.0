@@ -24,5 +24,8 @@ jobs:
         run: python3 -B tools/validate_locales.py
       - name: Integrated Gradle build, tests, JAR (no publish)
         run: bash gradlew --no-daemon --console=plain build
+      - name: Atomic lot, experience and mastery dedicated server
+        timeout-minutes: 25
+        run: bash tools/test_profile_lot_server.sh
       - name: Existing map camera geometry
         run: bash tools/test_qa_prints_geometry.sh

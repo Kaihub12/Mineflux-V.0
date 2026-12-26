@@ -117,6 +117,9 @@ jobs:
         run: |
           bash tools/test_profile_guard_pure.sh
           bash tools/test_profile_guard_server.sh
+      - name: Coleta atômica com XP e maestria, falha de armazenamento e modo derivado
+        timeout-minutes: 25
+        run: bash tools/test_profile_lot_server.sh
       - name: Reabrir carteiras, recibos, maestria e Arcanos reais de três fontes históricas
         timeout-minutes: 95
         run: bash tools/test_profile_guard_history.sh

@@ -188,3 +188,12 @@ tasks.register('testProfileStorageNbt', JavaExec) {
     systemProperty 'mineflux.profileBench', providers.gradleProperty('profileBench').orElse('false').get()
 }
 tasks.named('check') { dependsOn tasks.named('testProfileStorageNbt') }
+
+// Compare merged resource/XP/mastery projection against the former sequential calculation.
+tasks.register('testProfileLotContract', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.mineflux.player.ProfileLotContract'
+    systemProperty 'mineflux.lotBench', providers.gradleProperty('lotBench').orElse('false').get()
+}
+tasks.named('check') { dependsOn tasks.named('testProfileLotContract') }

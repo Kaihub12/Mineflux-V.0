@@ -10,7 +10,6 @@ import br.com.mineflux.core.Economy;
 import br.com.mineflux.core.Gear;
 import br.com.mineflux.core.ProgressionCatalog;
 import br.com.mineflux.net.ProgressionService;
-import br.com.mineflux.net.GearMasteryService;
 import br.com.mineflux.item.ServicePickaxe;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -270,7 +269,7 @@ public final class MineEvents {
         boolean transmuted=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool()) && InfinityService.transmute(player,before,drops);
         BlockPos manualOre=!GearMining.derived(player) && MineManager.validLoan(player,event.getTool())?event.getPos():null;
         var syContact=manualOre==null?null:SynergyService.contact(player,manualOre,BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString());
-        int accepted = MineManager.collect(player, drops,manualOre,syContact);
+        int accepted = MineManager.collect(player,drops,manualOre,syContact,manualOre!=null&&gear!=null);
         if (accepted > 0) {
             var after = Profile.of(player).round();
             String resource = after.resources().keySet().stream()
@@ -297,16 +296,7 @@ public final class MineEvents {
                 veinNotice = MineManager.recordVeinOre(player, before.id(), event.getPos(), mined.endsWith("_ore"), accepted);
             }
             publishContractFeedback(player, after, strataProgress, veinNotice);
-            if (origin == MiningResultEvent.Origin.MANUAL && gear != null) {
-                long minedValue = 0;
-                for (var entry : after.resources().entrySet()) {
-                    int gained = Math.max(0, entry.getValue() - before.resources().getOrDefault(entry.getKey(), 0));
-                    minedValue = Economy.saturatedAdd(minedValue, Economy.saturatedMultiply(
-                            Economy.PRICES.getOrDefault(entry.getKey(), 0L), gained));
-                }
-                GearMasteryService.recordAcceptedBlock(player, after.toolId(), after.toolLevel(), accepted,
-                        minedValue);
-            }
+
         }
         if (MineManager.validLoan(player,event.getTool()) && !chamber.powers().aspect.suppressExpansion(System.currentTimeMillis())) {
             GearMining.expand(player, chamber, event.getPos(), event.getState(),synergyActivated?synergy:null);

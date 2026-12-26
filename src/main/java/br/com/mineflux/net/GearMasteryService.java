@@ -15,13 +15,32 @@ import net.minecraft.sounds.SoundSource;
 /** Persiste uso aceito e aplica níveis só após confirmação na oficina. */
 public final class GearMasteryService {
     public static void recordAcceptedBlock(ServerPlayer player, String gearId, int level, int accepted, long flux) {
-        Gear gear = Gear.byId(gearId);
-        if (gear == null || level < 1 || accepted <= 0) return;
+        if(Gear.byId(gearId)==null||level<1||accepted<=0)return;
         Profile profile = Profile.of(player);
+        Profile next = credit(profile,gearId,level,accepted,flux);
+        if(next!=profile)Profile.save(player,next);
+    }
+
+    /** Pure projection so a real accepted manual block and its receipt can commit together. */
+    public static Profile credit(Profile profile,String gearId,int level,int accepted,long flux){
+        Gear gear = Gear.byId(gearId);
+        if (gear == null || level < 1 || accepted <= 0) return profile;
         Map<String, Long> blocks = increment(profile.masteryBlocks(), gear.id, 1);
         Map<String, Long> ores = increment(profile.masteryOres(), gear.id, accepted);
         Map<String, Long> coins = increment(profile.masteryFlux(), gear.id, Math.max(0, flux));
-        Profile.save(player, profile.withMastery(profile.gear(), blocks, ores, coins));
+        return profile.withMastery(profile.gear(), blocks, ores, coins);
+    }
+
+    /** The old manual-event amount: delta of finally stored resources, at the same PRE-MULTIPLIER prices. */
+    public static Profile creditLot(Profile before,Profile after,int accepted,boolean manualValidLoan) {
+        if(!manualValidLoan||accepted<=0)return after;
+        long minedValue=0;
+        for(var entry:after.round().resources().entrySet()){
+            int gained=Math.max(0,entry.getValue()-before.round().resources().getOrDefault(entry.getKey(),0));
+            minedValue=Economy.saturatedAdd(minedValue,Economy.saturatedMultiply(
+                    Economy.PRICES.getOrDefault(entry.getKey(),0L),gained));
+        }
+        return credit(after,after.round().toolId(),after.round().toolLevel(),accepted,minedValue);
     }
 
     static boolean ready(Profile profile, Gear gear) {

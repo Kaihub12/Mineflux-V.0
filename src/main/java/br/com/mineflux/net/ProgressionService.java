@@ -85,26 +85,38 @@ public final class ProgressionService {
         return awardMining(profile,player,acceptedUnits,mineId,deck,1);
     }
     public static Profile awardMining(Profile profile,ServerPlayer player,int acceptedUnits,int mineId,br.com.mineflux.core.CardAlbum deck,double aspect) {
-        if(acceptedUnits<=0) return profile;
-        long xp=Balance.miningExperience(acceptedUnits,mineId,
-                (1+deck.boundedBonus(br.com.mineflux.core.FluxCard.HIEROPHANT,.50))*aspect);
-        return awardExperience(profile,player,xp);
+        var grant=planMining(profile,acceptedUnits,mineId,deck,aspect);
+        grant.notice(player);return grant.profile();
     }
 
-    /** Calcula o perfil atualizado; o chamador persiste junto da operação que deu origem ao XP. */
-    public static Profile awardExperience(Profile profile,ServerPlayer player,long xp) {
-        if(xp<=0)return profile;
-        ProgressionData.Gain gain=profile.progression().gainExperience(xp);
-        long coins=Economy.saturatedAdd(profile.coins(),gain.rewardCoins());
-        Profile next=profile.withCoins(coins).withProgression(gain.state());
-        if(gain.levels()>0){
-            player.displayClientMessage(Component.translatable("msg.mineflux.level_up",gain.state().level(),
-                    Economy.abbreviated(gain.rewardCoins())),false);
+    public static ExperienceGrant planMining(Profile profile,int acceptedUnits,int mineId,br.com.mineflux.core.CardAlbum deck,double aspect) {
+        if(acceptedUnits<=0)return planExperience(profile,0);
+        long xp=Balance.miningExperience(acceptedUnits,mineId,
+                (1+deck.boundedBonus(br.com.mineflux.core.FluxCard.HIEROPHANT,.50))*aspect);
+        return planExperience(profile,xp);
+    }
+
+    /** Calcula sem efeitos; feedback de confirmação só depois de persistir. */
+    public record ExperienceGrant(Profile profile,int levels,long rewardCoins){
+        public void notice(ServerPlayer player){
+            if(levels<=0)return;
+            player.displayClientMessage(Component.translatable("msg.mineflux.level_up",profile.progression().level(),
+                    Economy.abbreviated(rewardCoins)),false);
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,1.0F,1.1F);
             player.serverLevel().sendParticles(player,ParticleTypes.TOTEM_OF_UNDYING,false,
                     player.getX(),player.getY()+1,player.getZ(),28,.55,.8,.55,.12);
         }
-        return next;
+    }
+    public static ExperienceGrant planExperience(Profile profile,long xp){
+        if(xp<=0)return new ExperienceGrant(profile,0,0);
+        ProgressionData.Gain gain=profile.progression().gainExperience(xp);
+        long coins=Economy.saturatedAdd(profile.coins(),gain.rewardCoins());
+        return new ExperienceGrant(profile.withCoins(coins).withProgression(gain.state()),gain.levels(),gain.rewardCoins());
+    }
+
+    /** Compatibilidade da API. Transações internas novas usam planExperience e notice após o save. */
+    public static Profile awardExperience(Profile profile,ServerPlayer player,long xp) {
+        var grant=planExperience(profile,xp);grant.notice(player);return grant.profile();
     }
 
     public static Synergy activeSynergy(Profile profile) {

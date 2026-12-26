@@ -284,6 +284,12 @@ public final class MineManager {
     }
 
     static int collect(ServerPlayer player, Map<String, Integer> drops,BlockPos manualOre,SynergyService.Contact contact) {
+        return collect(player,drops,manualOre,contact,false);
+    }
+
+    /** Only the real validated manual drop event may add mastery; derived/internal callers cannot. */
+    static int collect(ServerPlayer player,Map<String,Integer> drops,BlockPos manualOre,SynergyService.Contact contact,boolean manualValidLoan) {
+        final boolean mastery=manualValidLoan && manualOre!=null && !GearMining.derived(player);
         Profile profile = Profile.of(player);
         long now = System.currentTimeMillis();
         var chamber = chamber(player);
@@ -304,22 +310,24 @@ public final class MineManager {
             if(SynergyService.refine(player,contact,current.round(),drops,lot->{
                 int expected=lot.values().stream().mapToInt(Integer::intValue).sum();
                 if(expected<1 || current.round().capacity()-current.round().used()<expected)return false;
-                accepted[0]=storeLot(player,chamber,current,now,lot,null);
+                accepted[0]=storeLot(player,chamber,current,now,lot,null,mastery);
                 return accepted[0]==expected;
             }))return accepted[0];
             if(accepted[0]>0)return accepted[0]; // Even a partial receipt is never stored twice.
         }
         var refined=manualOre==null?null:GemMasteryService.refined(player,chamber,profile.round(),drops,now);
-        return storeLot(player,chamber,profile,now,refined==null?drops:refined,refined==null?null:manualOre);
+        return storeLot(player,chamber,profile,now,refined==null?drops:refined,refined==null?null:manualOre,mastery);
     }
 
-    private static int storeLot(ServerPlayer player,Chamber chamber,Profile profile,long now,Map<String,Integer> lot,BlockPos refinedAt){
+    private static int storeLot(ServerPlayer player,Chamber chamber,Profile profile,long now,Map<String,Integer> lot,BlockPos refinedAt,boolean manualValidLoan){
         int before=profile.round().used();
         MiningRound result=profile.round().collect(lot,now);
         if (result == profile.round()) return 0;
         int accepted=Math.max(0,result.used()-before);
-        Profile awarded=ProgressionService.awardMining(profile,player,accepted,result.mine(),chamber(player).deck(),chamber.powers().aspect.xp(now)*chamber.powers().boon.xp(now)).withRound(result);
-        Profile.save(player,awarded);
+        var grant=ProgressionService.planMining(profile,accepted,result.mine(),chamber(player).deck(),chamber.powers().aspect.xp(now)*chamber.powers().boon.xp(now));
+        var awarded=br.com.mineflux.net.GearMasteryService.creditLot(profile,grant.profile().withRound(result),accepted,manualValidLoan);
+        Profile.save(player,awarded); // one forced generation for accepted resources, XP and mastery
+        grant.notice(player);
         if(refinedAt!=null && accepted>0)GemMasteryService.acceptedRefinement(player,result,refinedAt);
         show(player, false);
         if (result.used() == result.capacity()) {
