@@ -1,0 +1,33 @@
+name: MineFlux external journal synthetic QA (no activation)
+on:
+  push:
+    branches: [qa/nexus-external-journal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/nexus-external-journal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check exact QA-only delta
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          base = "953761ec59598c3c0bc8c304be4ae175c0aa756c"
+          paths = [".github/workflows/nexus-external-journal-qa.yml","tools/fixtures/nexus42_external_journal/authority.py","tools/fixtures/nexus42_external_journal/verify.py","tools/fixtures/nexus42_external_journal/verify_independent.py","tools/fixtures/nexus42_external_journal/README.md","tools/fixtures/nexus42_external_journal/REVIEW.md","docs/QA_NEXUS_NO_LEGACY_OPEN.md"]
+          assert set(subprocess.check_output(["git","diff","--name-status",base,"HEAD"],text=True).splitlines()) == {"A\t"+p for p in paths}
+          PY
+      - name: Real process failure and recovery tests on synthetic directories
+        run: |
+          set -euo pipefail
+          cd tools/fixtures/nexus42_external_journal
+          mkdir -p fixtures
+          TMPDIR="$PWD/fixtures" python3 -B verify.py
+          python3 -B verify_independent.py authority.py "$PWD/fixtures"
