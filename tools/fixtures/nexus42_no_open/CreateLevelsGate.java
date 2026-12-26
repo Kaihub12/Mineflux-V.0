@@ -1,4 +1,6 @@
-package br.com.mineflux.noopenqa;
+package br.com.mineflux.noopenqa.mixin;
+
+import br.com.mineflux.noopenqa.NoOpenWitness;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.progress.ChunkProgressListener;

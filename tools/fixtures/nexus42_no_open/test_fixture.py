@@ -2,6 +2,41 @@ import tempfile, unittest
 from pathlib import Path
 from fixture import *
 class Tests(unittest.TestCase):
+    def test_generated_witness_outside_mixin_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src=Path(tmp)
+            (src/"java/br/com/mineflux").mkdir(parents=True)
+            (src/"resources").mkdir()
+            install_gate(src)
+            cfg=json.loads((src/"resources/mineflux.noopenqa.mixins.json").read_text())
+            owner=cfg["package"]
+            self.assertEqual(cfg["mixins"],["CreateLevelsGate"])
+            self.assertIs(cfg["required"],True)
+            self.assertEqual(cfg["injectors"]["defaultRequire"],1)
+            witness="br.com.mineflux.noopenqa.NoOpenWitness"
+            self.assertFalse(witness.startswith(owner+"."),"fixture's ordinary class is owned by Mixin")
+            def generated(fqcn):
+                file=src/"java"/(fqcn.replace(".","/")+".java")
+                body=file.read_text()
+                self.assertRegex(body,r"(?m)^package "+re.escape(fqcn.rpartition(".")[0])+r";$")
+                return body
+            hook=generated(owner+".CreateLevelsGate")
+            self.assertIn("import "+witness+";",hook)
+            self.assertIn("NoOpenWitness.beforeLevels(",hook)
+            self.assertRegex(generated(witness),r"public static void beforeLevels\(")
+
+    def test_real_aborted_first_boot_is_not_success(self):
+        # Exact, reduced strace excerpt from run 51870880368 (artifact 17882091269,
+        # full ZIP sha256 9307a71de395bcc79ec6cdb42cdad0949237413767bac2771b9558c72aa643e0).
+        # The only nonce operations were stats. The JVM never reached PRE_PID;
+        # neither world lock nor level.dat was observed. A report parser must not certify this.
+        tr=FIXTURE/"fresh_51870880368.trace.txt"
+        base=Path("/home/runner/work/_temp/nexus42-no-open-ygbroaak")
+        for pid in [None,2907]:
+            with self.subTest(pid=pid), self.assertRaisesRegex(ValueError,"missing exact world lock/save/nonce evidence"):
+                trace_checks(tr,"cold-unused-for-excerpt",base/"fresh/world",base/"candidate",
+                             "25643ec2ca4d4ad08fc7877bad7007d9",pid,True)
+
     def test_path_cases(self):
         for l in ['openat(AT_FDCWD, "/tmp/x/world/dimensions/mineflux/hub/region/r.0.0.mca", O_RDONLY) = -1 ENOENT',
                   'statx(33</tmp/world/dimensions/mineflux/mines>, "data",...)= -1 EACCES',

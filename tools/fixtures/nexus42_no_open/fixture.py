@@ -28,6 +28,16 @@ def guard(project):
     require(stamp.is_file() and not stamp.is_symlink() and stamp.read_text()==FLAG,"overlay guard missing")
     require(not (r/".git").exists(),"refusing actual checkout")
     return r
+def install_gate(source):
+    # Sponge owns every class in the configured mixin package and its descendants.
+    # Keep the directly called public witness outside it; this is only the disposable QA overlay.
+    dst=source/"java/br/com/mineflux/noopenqa"
+    dst.mkdir()
+    (dst/"mixin").mkdir()
+    (dst/"NoOpenWitness.java").write_bytes((FIXTURE/"NoOpenWitness.java").read_bytes())
+    (dst/"mixin/CreateLevelsGate.java").write_bytes((FIXTURE/"CreateLevelsGate.java").read_bytes())
+    (source/"resources/mineflux.noopenqa.mixins.json").write_bytes((FIXTURE/"mixins.json").read_bytes())
+
 def overlay(project):
     r=guard(project)
     for p,d in BASE_FILES.items():
@@ -56,11 +66,7 @@ def overlay(project):
     require(s.count("        modBus.addListener(Network::register);")==1,"network registration drift")
     s=s.replace("        modBus.addListener(Network::register);","")
     main.write_text(s)
-    dst=source/"java/br/com/mineflux/noopenqa"
-    dst.mkdir()
-    for name in ["NoOpenWitness.java","CreateLevelsGate.java"]:
-        (dst/name).write_bytes((FIXTURE/name).read_bytes())
-    (source/"resources/mineflux.noopenqa.mixins.json").write_bytes((FIXTURE/"mixins.json").read_bytes())
+    install_gate(source)
     with (source/"resources/META-INF/neoforge.mods.toml").open("a") as f:
         f.write('\n[[mixins]]\nconfig="mineflux.noopenqa.mixins.json"\n')
     with (r/"build.gradle").open("a") as f:
