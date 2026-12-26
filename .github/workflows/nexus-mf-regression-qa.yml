@@ -1,0 +1,302 @@
+name: MineFlux integrated historical regression QA (no release)
+on:
+  push:
+    branches: [qa/nexus-mf-regression]
+permissions:
+  contents: read
+concurrency:
+  group: nexus-mf-full-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      - run: python3 tools/validate_arcana.py
+      - run: python3 tools/validate_locales.py
+      - run: python3 tools/validate_npc_skins.py
+      - run: python3 tools/validate_block_textures.py
+      - name: Pré-validar modelos e texturas
+        run: python3 tools/validate_render_assets.py --source
+      - name: Validar evolução física e encaixes da Manopla
+        run: python3 tools/validate_gauntlet.py --source
+      - run: python3 tools/validate_atelier.py
+      - run: python3 tools/district_seals.py --check
+      - name: Validar paleta, 24 alvos e acesso ao Santuário
+        run: python3 tools/test_sanctuary_assets.py
+      - name: Validar 48 modelos do Santuário
+        run: python3 tools/validate_sanctuary_models.py
+      - run: bash tools/test.sh
+      - name: New map frozen geometry and camera contract (inactive)
+        run: |
+          bash tools/test_nexus42_integration_static.sh
+          bash tools/test_mf_nexus42_camera_routes.sh
+      - name: Validar catálogo TESTES, ângulos, painel e correlação de pedidos
+        timeout-minutes: 18
+        run: bash tools/test_qa_prints_geometry.sh
+      - name: Validar gate de publicação e integridade /mf (testes unitários)
+        run: python3 -B tools/test_release_0551_gate.py
+      - name: Auditar articulação histórica do Estalo e geometria do projetor
+        timeout-minutes: 25
+        run: |
+          OUT=$(mktemp -d)
+          cp tools/fixtures/snap_rig/* "$OUT/"
+          git archive --prefix=baseline/ "$(cat tools/qa_053_release_sha)" src/main/java/br/com/mineflux/core src/main/resources/assets/mineflux/models/item | gzip > "$OUT/baseline.tar.gz"
+          python3 -m venv "$OUT/venv"
+          "$OUT/venv/bin/pip" install --disable-pip-version-check numpy==2.3.5
+          PATH="$OUT/venv/bin:$PATH" bash "$OUT/run_rig_qa.sh" "$PWD" "$OUT/baseline.tar.gz"
+          ASSETS=src/main/resources/assets/mineflux/hologram
+          WORLD=src/main/resources/data/mineflux/sanctuary
+          "$OUT/venv/bin/python" tools/verify_hologram_site.py "$WORLD"
+          "$OUT/venv/bin/python" tools/verify_exhibit_geometry.py "$ASSETS" "$WORLD"
+          "$OUT/venv/bin/python" tools/verify_video_panel.py "$ASSETS" "$WORLD"
+          "$OUT/venv/bin/python" tools/verify_stream.py "$ASSETS" .52 .40 -.42
+          rm -rf "$OUT"
+      - name: Validar arena e fingerprint preservado dos Guardiões
+        run: |
+          python3 tools/validate_guardian_arena.py
+          python3 tools/qa/guardian_footprint_052.py .
+      - name: Validar seis atlas, rigs e poses dos Guardiões
+        run: |
+          if python3 -c 'import PIL' >/dev/null 2>&1; then
+            python3 tools/guardian_visual_052.py --verify
+          else
+            python3 -m venv "$RUNNER_TEMP/mineflux-guardian-art"
+            "$RUNNER_TEMP/mineflux-guardian-art/bin/pip" install --disable-pip-version-check Pillow==11.3.0
+            "$RUNNER_TEMP/mineflux-guardian-art/bin/python" tools/guardian_visual_052.py --verify
+          fi
+          OUT=$(mktemp -d)
+          javac -encoding UTF-8 -d "$OUT" src/main/java/br/com/mineflux/client/guardian/GuardianGeometry.java src/main/java/br/com/mineflux/client/guardian/GuardianPose.java tools/fixtures/guardian/GuardianVisualTest.java
+          java -cp "$OUT" GuardianVisualTest
+          rm -rf "$OUT"
+      - name: Verificar 24 percursos e 36 controles dos Guardiões
+        run: bash tools/test_guardian_motion_052.sh
+      - name: Validar geometria e percursos independentes da Prova Infinita
+        run: |
+          python3 tools/generate_trial_layout.py --check
+          python3 tools/validate_trial_layout.py
+          bash tools/test_trial_independent_053.sh .
+          bash tools/test_trial_visual.sh
+      - name: Validar geometria Living Nexus e preservar minas, equilíbrio e progresso
+        run: bash tools/compare_balance.sh b4c22654abca58069f0a42d4cc021f773a7b66bb 64 living-nexus
+      - run: bash tools/preview_nexus.sh
+      - run: python3 -c 'from pathlib import Path; s=Path("tools/nexus-preview.html").read_text(); Path("/tmp/nexus-preview.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
+      - run: node --check /tmp/nexus-preview.js
+      - run: node --check tools/preview_assets.js
+      - run: python3 -c 'from pathlib import Path; s=Path("build/nexus-preview/index.html").read_text(); Path("/tmp/nexus-preview-generated.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
+      - run: node --check /tmp/nexus-preview-generated.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-preview
+          path: build/nexus-preview/index.html
+          if-no-files-found: error
+      - name: Comparar recursos reais antes/depois
+        run: bash tools/compare_overhaul.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-comparison
+          path: build/nexus-comparison/
+          if-no-files-found: error
+      - name: Testar política de retry do build
+        run: bash tools/test_build_retry.sh
+      - name: Build Gradle (retry apenas para falhas HTTP temporárias)
+        run: bash tools/ci_gradle_build.sh
+      - name: Validar JAR final
+        id: release
+        run: python3 tools/validate_release.py
+      - name: Testar TESTES real, cancelamento correlacionado, posição e isolamento
+        timeout-minutes: 25
+        run: bash tools/test_qa_prints_server.sh
+      - name: Guarda de perfil, interrupções reais de JVM e isolamento de dois atores
+        timeout-minutes: 25
+        run: |
+          bash tools/test_profile_guard_pure.sh
+          bash tools/test_profile_guard_server.sh
+      - name: Reabrir carteiras, recibos, maestria e Arcanos reais de três fontes históricas
+        timeout-minutes: 95
+        run: bash tools/test_profile_guard_history.sh
+      - name: Testar paridade dos oito comandos /mf, autorização e confirmação
+        timeout-minutes: 20
+        run: bash tools/test_mf_admin_server.sh
+      - name: Reabrir diretamente a 0.55.0 oficial na 0.55.1
+        if: steps.release.outputs.version == '0.55.1'
+        timeout-minutes: 115
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/test_mf_v055_upgrade.sh .
+      - name: Testar as seis técnicas em servidor NeoForge descartável
+        timeout-minutes: 18
+        run: bash tools/test_gem_mastery_server.sh
+      - name: Testar Estalo real, recibos, veto, bolsa e dois participantes sintéticos
+        timeout-minutes: 25
+        run: bash tools/test_snap_server.sh
+      - name: Testar quatro sinergias em servidor NeoForge descartável
+        timeout-minutes: 20
+        run: bash tools/test_synergy_server.sh
+      - name: Testar as 12 especializações e interações em NeoForge descartável
+        timeout-minutes: 25
+        run: bash tools/test_sanctuary_specializations_server.sh
+      - name: Testar construção, retomada e conflitos do Santuário
+        timeout-minutes: 100
+        run: bash tools/test_sanctuary_runtime.sh .
+      - name: Testar seis guardiões, doze estilos e ciclo de vida em servidor dedicado
+        timeout-minutes: 90
+        run: bash tools/test_guardian_lifecycle_server.sh
+      - name: Reabrir Santuário 0.51 na candidata com sentinela e digest intactos
+        timeout-minutes: 35
+        run: bash tools/test_guardian_v051_upgrade.sh .
+      - name: Testar construção, retomada e proteção do Meridiano Partido
+        timeout-minutes: 100
+        run: bash tools/test_trial_world.sh .
+      - name: Testar travessia, lifecycle, retorno e persistência da Prova Infinita
+        timeout-minutes: 90
+        run: bash tools/test_infinity_trial_server.sh
+      - name: Reabrir 0.52 na 0.53 preservando Santuário, Nexus e prova clássica
+        timeout-minutes: 60
+        run: bash tools/test_trial_v052_upgrade.sh .
+      - name: Validar licença, visitante e persistência da Ascensão em servidor dedicado
+        timeout-minutes: 40
+        run: bash tools/test_ascension_lease_server.sh
+      - name: Percorrer e selar a Ascensão sem poderes em servidor dedicado
+        timeout-minutes: 40
+        run: bash tools/test_ascension_journey_server.sh
+      - name: Reabrir diretamente a 0.53 oficial na candidata
+        timeout-minutes: 120
+        run: MINEFLUX_053_SHA="$(cat tools/qa_053_release_sha)" bash tools/test_trial_v053_upgrade.sh
+      - name: Reabrir checkpoint interno 0.54 na versão conjunta 0.55
+        timeout-minutes: 95
+        run: bash tools/test_snap_v054_upgrade.sh .
+      - name: Testar migrações diretas v29–v39 em saves isolados (três inicializações cada)
+        timeout-minutes: 135
+        run: bash tools/test_migration_server.sh
+      - name: Proteger Nexus legado e região sem metadados em servidor dedicado
+        timeout-minutes: 35
+        run: bash tools/test_hub_recovery.sh
+      - name: Testar reparo do NPC antigo em servidor dedicado
+        timeout-minutes: 15
+        run: bash tools/test_progression_npc_server.sh
+      - name: Confirmar SHA do JAR exercitado na migração direta
+        if: steps.release.outputs.version == '0.55.1'
+        run: |
+          shopt -s nullglob
+          evidence=(build/direct0551-*/ci-candidate.sha256)
+          test "${#evidence[@]}" = 1
+          sha256sum -c "${evidence[0]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mineflux-${{ steps.release.outputs.version }}-${{ github.sha }}
+          path: ${{ steps.release.outputs.jar }}
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-smoke-logs
+          path: |
+            build/qa-prints-*/server.log
+            build/mf-admin-*/server.log
+            build/qa-prints-*/project/qa-print-world/PASSED
+            build/qa-prints-*/project/qa-print-world/crash-reports/*.txt
+            build/mf-admin-*/project/mf-admin-world/PASSED
+            build/mf-admin-*/project/mf-admin-world/crash-reports/*.txt
+            build/direct0551-*/*.log
+            build/direct0551-*/direct0551-server/PASSED-*
+            build/direct0551-*/direct0551-server/disposable.guard
+            build/direct0551-*/direct0551-server/crash-reports/*.txt
+            build/direct0551-*/logs-*/*.log
+            build/direct0551-*/prior-release.json
+            build/direct0551-*/prior-tag.json
+            build/direct0551-*/ci-candidate.sha256
+            build/direct0551-*/verified-migration.txt
+            build/ascension-lease-*/server.log
+            build/ascension-lease-*/project/ascension-lease-world/logs/*.log
+            build/ascension-lease-*/project/ascension-lease-world/crash-reports/*.txt
+            build/trial-direct-053-054-*/phase-*.log
+            build/trial-direct-053-054-*/infinity-trial-world/PASSED-*
+            build/trial-direct-053-054-*/infinity-trial-world/DIRECT-PASSED-*
+            build/trial-direct-053-054-*/infinity-trial-world/logs/*.log
+            build/trial-direct-053-054-*/infinity-trial-world/crash-reports/*.txt
+            build/snap-direct-054-055-*/phase-*.log
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/PASSED
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/DIRECT-PASSED-*
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/logs/*.log
+            build/snap-direct-054-055-*/snap-wave-historical/project/snap-wave-world/crash-reports/*.txt
+            build/migration-smoke-v*/*.log
+            build/migration-smoke-v*/*.ok
+            build/hub-recovery-*/*.log
+            build/snap-wave-*/*.log
+            build/snap-wave-*/project/snap-wave-world/PASSED
+            build/hub-recovery-*/*.ok
+            build/npc-repair-smoke/*.log
+            build/npc-repair-smoke/*.ok
+            build/gem-mastery-*/server.log
+            build/gem-mastery-*/project/gem-mastery-world/logs/*.log
+            build/gem-mastery-*/project/gem-mastery-world/crash-reports/*.txt
+            build/gem-mastery-*/project/gem-mastery-world/PASSED
+            build/synergy-*/server.log
+            build/synergy-*/project/synergy-world/logs/*.log
+            build/synergy-*/project/synergy-world/crash-reports/*.txt
+            build/synergy-*/project/synergy-world/PASSED
+            build/sanctuary-runtime-*/*/*.log
+            build/sanctuary-runtime-*/*/sanctuary-world/logs/*.log
+            build/sanctuary-runtime-*/*/sanctuary-world/crash-reports/*.txt
+            build/sanctuary-runtime-*/*/sanctuary-world/PASSED-*
+            build/sanctuary-specializations-*/server.log
+            build/sanctuary-specializations-*/project/sanctuary-specialization-world/logs/*.log
+            build/sanctuary-specializations-*/project/sanctuary-specialization-world/crash-reports/*.txt
+            build/sanctuary-specializations-*/project/sanctuary-specialization-world/PASSED
+            build/guardian-lifecycle-*/*.log
+            build/guardian-lifecycle-*/project/guardian-world/PASSED-*
+            build/guardian-lifecycle-*/project/guardian-world/logs/*.log
+            build/guardian-lifecycle-*/project/guardian-world/crash-reports/*.txt
+            build/guardian-upgrade-*/*.log
+            build/guardian-upgrade-*/guardian-upgrade-world/passed-*
+            build/guardian-upgrade-*/guardian-upgrade-world/logs/*.log
+            build/trial-world-*/*/*.log
+            build/trial-world-*/*/trial-world/PASSED-*
+            build/trial-world-*/*/trial-world/logs/*.log
+            build/infinity-trial-lifecycle-*/*.log
+            build/infinity-trial-lifecycle-*/project/infinity-trial-world/PASSED-*
+            build/infinity-trial-lifecycle-*/project/infinity-trial-world/logs/*.log
+            build/trial-upgrade-*/*.log
+            build/trial-upgrade-*/trial-upgrade-world/*passed*
+            build/trial-upgrade-*/trial-upgrade-world/logs/*.log
+          if-no-files-found: warn
+  stable-direct-0481:
+    name: Migração direta do último release estável 0.48.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      - name: Reabrir a 0.48.1 original na 0.55 e validar recibo e Nexus
+        timeout-minutes: 65
+        run: bash tools/test_stable_v0481_upgrade.sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-direct-0481-055-logs
+          path: |
+            build/stable-direct-0481-055-*/*.log
+            build/stable-direct-0481-055-*/stable-upgrade-world/PASSED-*
+            build/stable-direct-0481-055-*/stable-upgrade-world/logs/*.log
+            build/stable-direct-0481-055-*/stable-upgrade-world/crash-reports/*.txt
+          if-no-files-found: warn
