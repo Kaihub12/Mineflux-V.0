@@ -1,0 +1,145 @@
+device 28 66 43 mineflux:atelier_sell
+device 28 66 42 mineflux:atelier_supply_sell
+device 28 66 44 mineflux:atelier_drawer_e
+device 28 66 51 mineflux:atelier_bag
+device 28 66 50 mineflux:atelier_supply_bag
+device 28 66 52 mineflux:atelier_drawer_e
+device 28 66 59 mineflux:atelier_receipt
+device 28 66 58 mineflux:atelier_supply_receipt
+device 28 66 60 mineflux:atelier_drawer_e
+device 58 66 43 mineflux:atelier_balance
+device 58 66 42 mineflux:atelier_supply_balance
+device 58 66 44 mineflux:atelier_drawer_w
+device 58 66 51 mineflux:atelier_album
+device 58 66 50 mineflux:atelier_supply_album
+device 58 66 52 mineflux:atelier_drawer_w
+device 58 66 59 mineflux:atelier_talents
+device 58 66 58 mineflux:atelier_supply_talents
+device 58 66 60 mineflux:atelier_drawer_w
+device -96 67 2 mineflux:atelier_forge
+device -80 67 2 mineflux:atelier_modules
+device -105 67 -10 mineflux:atelier_rack_0
+device -105 67 -7 mineflux:atelier_rack_1
+device -105 67 -2 mineflux:atelier_rack_2
+device -105 67 2 mineflux:atelier_rack_3
+device -105 67 7 mineflux:atelier_rack_4
+device -105 67 10 mineflux:atelier_rack_5
+device -59 67 21 mineflux:atelier_folio_n0
+device -56 67 22 mineflux:atelier_folio_n1
+device -53 67 21 mineflux:atelier_folio_n2
+device -50 67 22 mineflux:atelier_folio_n3
+device -47 67 21 mineflux:atelier_folio_n2
+device -44 67 22 mineflux:atelier_folio_n1
+device -41 67 21 mineflux:atelier_folio_n2
+device -38 67 22 mineflux:atelier_folio_n0
+device -35 67 21 mineflux:atelier_folio_n2
+device -32 67 22 mineflux:atelier_folio_n2
+device -29 67 21 mineflux:atelier_folio_n1
+device -59 67 -3 mineflux:atelier_folio_s0
+device -56 67 -4 mineflux:atelier_folio_s6
+device -53 67 -3 mineflux:atelier_folio_s3
+device -50 67 -4 mineflux:atelier_folio_s4
+device -47 67 -3 mineflux:atelier_folio_s4
+device -44 67 -4 mineflux:atelier_folio_s3
+device -41 67 -3 mineflux:atelier_folio_s3
+device -38 67 -4 mineflux:atelier_folio_s5
+device -35 67 -3 mineflux:atelier_folio_s4
+device -32 67 -4 mineflux:atelier_folio_s5
+device -29 67 -3 mineflux:atelier_folio_s5
+device 65 68 -13 mineflux:atelier_gate_0
+device 77 68 -13 mineflux:atelier_gate_1
+device 89 68 -13 mineflux:atelier_gate_2
+device 101 68 -13 mineflux:atelier_gate_3
+device 65 68 13 mineflux:atelier_gate_4
+device 77 68 13 mineflux:atelier_gate_5
+device 89 68 13 mineflux:atelier_gate_6
+device 101 68 13 mineflux:atelier_gate_7
+device 0 64 23 mineflux:atelier_compass
+device -3 64 23 mineflux:atelier_compass
+device -31 67 12 mineflux:atelier_oracle_0
+device -31 67 8 mineflux:atelier_oracle_1
+device -31 67 4 mineflux:atelier_oracle_2
+lore -1 64 23 mineflux:district_seal_reactor
+lore 43 64 37 mineflux:district_seal_market
+lore 43 64 35 mineflux:district_seal_market
+lore -88 65 10 mineflux:district_seal_workshop
+lore -20 64 15 mineflux:district_seal_archive
+lore 88 64 0 mineflux:district_seal_portal
+lore 86 64 0 mineflux:district_seal_portal
+lore 61 64 -63 mineflux:district_seal_garden
+lore 61 64 -61 mineflux:district_seal_garden
+altar 77 65 -77 prismarine cyan_stained_glass
+altar 66 65 -92 emerald_block lime_stained_glass
+altar 48 65 -86 redstone_block red_stained_glass
+altar 48 65 -68 gold_block yellow_stained_glass
+altar 68 65 -63 amethyst_block purple_stained_glass
+managed 3 65 34 NPC 0
+managed 43 65 37 NPC 1
+managed -82 66 -2 NPC 2
+managed -24 66 5 NPC 3
+managed 88 65 0 NPC 4
+managed 65 65 -61 NPC 5
+managed -104 66 -10 GEAR 0
+managed -104 66 -7 GEAR 1
+managed -104 66 -2 GEAR 2
+managed -104 66 2 GEAR 3
+managed -104 66 7 GEAR 4
+managed -104 66 10 GEAR 5
+managed 70 71 -13 PORTAL 0
+managed 82 71 -13 PORTAL 1
+managed 94 71 -13 PORTAL 2
+managed 106 71 -13 PORTAL 3
+managed 70 71 13 PORTAL 4
+managed 82 71 13 PORTAL 5
+managed 94 71 13 PORTAL 6
+managed 106 71 13 PORTAL 7
+managed -59 67 21 ARCANA 15
+managed -56 67 22 ARCANA 0
+managed -53 67 21 ARCANA 12
+managed -50 67 22 ARCANA 1
+managed -47 67 21 ARCANA 2
+managed -44 67 22 ARCANA 16
+managed -41 67 21 ARCANA 5
+managed -38 67 22 ARCANA 9
+managed -35 67 21 ARCANA 17
+managed -32 67 22 ARCANA 18
+managed -29 67 21 ARCANA 3
+managed -59 67 -3 ARCANA 7
+managed -56 67 -4 ARCANA 6
+managed -53 67 -3 ARCANA 19
+managed -50 67 -4 ARCANA 8
+managed -47 67 -3 ARCANA 13
+managed -44 67 -4 ARCANA 4
+managed -41 67 -3 ARCANA 20
+managed -38 67 -4 ARCANA 11
+managed -35 67 -3 ARCANA 10
+managed -32 67 -4 ARCANA 21
+managed -29 67 -3 ARCANA 14
+managed 28 68 43 SIGN 0
+managed 28 68 51 SIGN 1
+managed 28 68 59 SIGN 2
+managed 58 68 43 SIGN 3
+managed 58 68 51 SIGN 4
+managed 58 68 59 SIGN 5
+managed -96 69 2 SIGN 6
+managed -80 69 2 SIGN 7
+root 31 64 -15
+root 30 64 -15
+root 29 64 -15
+root 28 64 -15
+root 27 64 -15
+root 27 64 -14
+root 26 64 -14
+root 25 64 -14
+root 24 64 -14
+root 24 64 -13
+root 23 64 -13
+root 22 64 -13
+root 22 64 -12
+root 21 64 -12
+sector 0 65 34 PLAZA
+sector 43 65 35 MARKET
+sector -74 66 0 WORKSHOP
+sector -22 66 8 ARCHIVE
+sector 86 65 0 PORTALS
+sector 61 65 -63 EVOLUTION

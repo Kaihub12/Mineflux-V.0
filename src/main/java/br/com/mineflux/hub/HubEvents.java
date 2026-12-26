@@ -26,6 +26,7 @@ public final class HubEvents {
         bus.addListener(HubEvents::onDamage);
         bus.addListener(HubEvents::onUseBlock);
         bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
+            if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l)){e.setCanceled(true);return;}
             if (e.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame
                     && frame.getTags().contains("mineflux_nexus_gear_display")){
                 if(e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p
@@ -37,24 +38,47 @@ public final class HubEvents {
             }
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
-            if(e.getLevel() instanceof ServerLevel level&&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&HubManager.isCurrentHub(level)&&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
+            // Loading a historical entity in QA is inspection, not permission to delete it. Keep foreign/obsolete
+            // entities in legacy physically intact; authorization validates identity independently on interaction.
+            if(!br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.qa()&&e.getLevel() instanceof ServerLevel level
+                    &&level.dimension()==HubManager.HUB&&HubManager.managed(e.getEntity())&&HubManager.isCurrentHub(level)
+                    &&!HubManager.validManaged(level,e.getEntity()))e.setCanceled(true);
         });
         bus.addListener(HubEvents::onTick);
         bus.addListener((BlockEvent.BreakEvent e) -> {
-            if (e.getPlayer() instanceof ServerPlayer p && p.level().dimension()==HubManager.HUB && (!HubManager.inHub(p) || !p.isCreative())) {
+            if (e.getPlayer() instanceof ServerPlayer p && (br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(p.level())||
+                    p.level().dimension()==HubManager.HUB && (!HubManager.inHub(p) || !p.isCreative()))) {
                 e.setCanceled(true);
             }
         });
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
-            if (e.getLevel() instanceof ServerLevel level && level.dimension() == HubManager.HUB
-                    && (!HubManager.isCurrentHub(level) || !(e.getEntity() instanceof ServerPlayer p && p.isCreative()))) {
+            if (e.getLevel() instanceof ServerLevel level && (br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(level)||
+                    level.dimension() == HubManager.HUB && (!HubManager.isCurrentHub(level) || !(e.getEntity() instanceof ServerPlayer p && p.isCreative())))) {
                 e.setCanceled(true);
+            }
+        });
+        bus.addListener((PlayerInteractEvent.EntityInteractSpecific e)->{
+            if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l))e.setCanceled(true);
+        });
+        bus.addListener((PlayerInteractEvent.RightClickItem e)->{
+            if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l))e.setCanceled(true);
+        });
+        bus.addListener((PlayerInteractEvent.LeftClickBlock e)->{
+            if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l))e.setCanceled(true);
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent e)->{
+            if(e.getEntity() instanceof ServerPlayer p&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(p.level()))e.setCanceled(true);
+        });
+        bus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e)->{
+            if(e.getLevel() instanceof ServerLevel l&&br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(l)){
+                e.getAffectedBlocks().clear();e.getAffectedEntities().clear();
             }
         });
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if(br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(player.level()))HubManager.evacuateStaging(player);
         if (player.level().dimension()==HubManager.HUB) {
             boolean migrate = !HubManager.inHub(player);
             if(HubManager.ensureBuilt(player.server)==null) HubManager.heldTravel(player);
@@ -93,13 +117,14 @@ public final class HubEvents {
     }
 
     private static void onDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && HubManager.inHub(player)
+        if (event.getEntity() instanceof ServerPlayer player && (HubManager.inHub(player)||br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(player.level()))
                 && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setCanceled(true);
         }
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if(br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(event.getLevel())){event.setCanceled(true);return;}
         if (event.getLevel().dimension() != HubManager.HUB) return;
         if(event.getLevel() instanceof ServerLevel l && !HubManager.isCurrentHub(l)) { event.setCanceled(true);return; }
         var pos = event.getPos();
@@ -140,6 +165,9 @@ public final class HubEvents {
 
     private static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if(br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.dimension(player.level())){
+            HubManager.evacuateStaging(player);return;
+        }
         // Cobre qualquer forma de entrar ou sair da dimensão (menu, atalho, renascimento).
         if (player.tickCount % 5 == 0) applyGameMode(player);
         if (player.level().dimension()!=HubManager.HUB) return;

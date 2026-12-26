@@ -42,6 +42,9 @@ public final class MineFlux {
         modBus.addListener((EntityAttributeCreationEvent e) ->
                 e.put(ModContent.GUARDIAN.get(),Mob.createMobAttributes().build()));
         HubEvents.register(NeoForge.EVENT_BUS);
+        // QA-only explicit staging; production does not register command or switch generation.
+        if(Boolean.getBoolean("mineflux.nexus42.staging.qa"))
+            br.com.mineflux.hub.rebuild.Nexus42StagingRuntime.register(NeoForge.EVENT_BUS);
         br.com.mineflux.hub.MigrationSmoke.register(NeoForge.EVENT_BUS);
         MineEvents.register(NeoForge.EVENT_BUS);
         br.com.mineflux.sanctuary.SanctuaryWorld.register(NeoForge.EVENT_BUS);

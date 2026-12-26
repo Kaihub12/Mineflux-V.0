@@ -1,0 +1,335 @@
+name: MineFlux eight mines isolated QA
+on:
+  push:
+    branches: [qa/mine-expansion-draft]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mine-expansion-draft-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static-build:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact base and add-only scope
+        run: |
+          set -euo pipefail
+          base=e793388e634ee19051118a9435a7b7bf9b00ecb1
+          git merge-base --is-ancestor "$base" HEAD
+          python3 - "$base" <<'PY'
+          import subprocess,sys
+          expected={
+            ".github/workflows/mine-expansion-draft-qa.yml",
+            "docs/MINE_EXPANSION_DRAFT.md",
+            "docs/MINE_EXPANSION_RUNTIME_QA.md",
+            "src/main/java/br/com/mineflux/core/mapdraft/MineExpansionLayout.java",
+            "tools/MineExpansionProof.java",
+            "tools/mine_expansion_geometry.py",
+            "tools/test_mine_expansion.sh",
+            "tools/test_mine_expansion_runtime.sh",
+            "tools/fixtures/mine_expansion_runtime/prepare_overlay.py",
+            "tools/fixtures/mine_expansion_runtime/ExpansionRuntimeHelpers.inc",
+            "tools/fixtures/mine_expansion_runtime/test_prepare.py",
+            "tools/fixtures/mine_ra_runtime/DepthsRuntimeHelpers.inc",
+            "tools/fixtures/mine_ra_runtime/README.md",
+            "tools/fixtures/mine_ra_runtime/prepare_overlay.py",
+            "tools/fixtures/mine_ra_runtime/pure/src/main/java/br/com/mineflux/core/mapdraft/MineDepthsDraftLayout.java",
+            "tools/fixtures/mine_ra_runtime/test_prepare.py",
+            "tools/fixtures/mine_ra_runtime/verify_offline.py",
+            "tools/test_mine_ra_runtime.sh",
+            "tools/fixtures/mine_cf_runtime/CFRuntimeHelpers.inc",
+            "tools/fixtures/mine_cf_runtime/README.md",
+            "tools/fixtures/mine_cf_runtime/VoxelHarness.template",
+            "tools/fixtures/mine_cf_runtime/base-pins.sha256",
+            "tools/fixtures/mine_cf_runtime/preflight_geometry.py",
+            "tools/fixtures/mine_cf_runtime/prepare_overlay.py",
+            "tools/fixtures/mine_cf_runtime/source/MineCelestialCircuitDraft.java",
+            "tools/fixtures/mine_cf_runtime/test_evidence.py",
+            "tools/fixtures/mine_cf_runtime/test_prepare.py",
+            "tools/fixtures/mine_cf_runtime/verify_evidence.py",
+            "tools/test_mine_cf_runtime.sh",
+          }
+          rows=subprocess.check_output(["git","diff","--name-status",sys.argv[1],"HEAD"],text=True).splitlines()
+          assert set(rows)=={"A\t"+p for p in expected},rows
+          PY
+          test ! -f src/main/resources/data/mineflux/dimension/mines_v2.json
+          bash tools/test_nexus42_integration_static.sh
+          python3 tools/fixtures/nexus42_stage/test_anvil_oracle.py
+      - name: Existing pure gameplay regressions
+        run: bash tools/test.sh
+      - name: New pure explicit masks and synthetic geometry (not runtime)
+        run: bash tools/test_mine_expansion.sh "$PWD" "$RUNNER_TEMP/mg-pure"
+      - name: New disposable manifest/negative preparation
+        run: python3 tools/fixtures/mine_expansion_runtime/test_prepare.py "$PWD" "$PWD"
+      - name: Compile candidate and check no active expansion hooks
+        run: |
+          set -euo pipefail
+          bash gradlew --no-daemon --max-workers 2 build
+          python3 - <<'PY'
+          import pathlib,zipfile
+          jars=list(pathlib.Path("build/libs").glob("*.jar"))
+          assert len(jars)==1,jars
+          with zipfile.ZipFile(jars[0]) as z:
+            names=z.namelist(); assert z.testzip() is None
+            assert "data/mineflux/dimension/mines_v2.json" not in names
+            assert not any(any(c in n for c in ("MineExpansionRuntimeSmoke","MineDepthsRuntimeSmoke","MineCFRuntimeSmoke","MineDepthsDraftLayout","MineCelestialCircuitDraft")) for n in names)
+            assert "br/com/mineflux/core/mapdraft/MineExpansionLayout.class" in names
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mine-expansion-pure-proof-${{ github.sha }}
+          path: ${{ runner.temp }}/mg-pure/exports/
+          if-no-files-found: ignore
+          retention-days: 7
+  original-pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Exact independent Ferro/Cristal original gate
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_pilot_runtime.sh "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preserved-pilot-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mineflux-pilot-runtime-*/*.log
+            ${{ runner.temp }}/mineflux-pilot-runtime-*/project/mine-pilot-qa-world/MINEFLUX_MINE_PILOTS_DEDICATED_OK
+          if-no-files-found: ignore
+          retention-days: 7
+  expansion-pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Magma/Glacial real registry, shape, isolated lease and complete masks
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_expansion_runtime.sh "$PWD" "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mine-expansion-real-qa-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mineflux-mg-runtime-*/*.log
+            ${{ runner.temp }}/mineflux-mg-runtime-*/overlay-manifest.json
+            ${{ runner.temp }}/mineflux-mg-runtime-*/project/mine-expansion-qa-world/MINEFLUX_MG_DEDICATED_OK
+            ${{ runner.temp }}/mineflux-mg-runtime-*/project/mine-expansion-qa-world/MINEFLUX_MG_ENTITY_SEEDED
+          if-no-files-found: ignore
+          retention-days: 7
+  preserved-adapter-and-stage:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Reviewed PR83 seed (not the released historical gate)
+        id: seed
+        run: |
+          set -euo pipefail
+          bash tools/test_nexus42_pr83_seed.sh "$PWD" | tee "$RUNNER_TEMP/nexus42-pr83-seed.log"
+          path=$(sed -n 's/^NEXUS42_PR83_SEED_ONLY_PATH=//p' "$RUNNER_TEMP/nexus42-pr83-seed.log")
+          test -d "$path"
+          printf 'world=%s\n' "$path" >> "$GITHUB_OUTPUT"
+      - name: Preserve real adapter geometry and store checks
+        env:
+          MINEFLUX_NEXUS42_PR83_SEED: '1'
+          SEED_WORLD: ${{ steps.seed.outputs.world }}
+        run: bash tools/test_nexus42_adapters.sh "$PWD" "$SEED_WORLD"
+      - name: Preserve real console staging and crash/legacy regressions
+        env:
+          MINEFLUX_NEXUS42_PR83_SEED: '1'
+          SEED_WORLD: ${{ steps.seed.outputs.world }}
+        run: bash tools/test_nexus42_stage.sh "$PWD" "$SEED_WORLD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preserved-nexus42-stage-logs-${{ github.sha }}
+          path: |
+            build/nexus42-*/**/*.log
+            build/nexus42-stage-*/**/stage-legacy-diff-*.json
+            build/nexus42-stage-*/**/stage-legacy-bytes.json
+            build/nexus42-stage-*/**/stage-legacy-backup-physical.json
+            ${{ runner.temp }}/nexus42-pr83-seed.log
+          if-no-files-found: ignore
+          retention-days: 7
+  preserved-official-history:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact published predecessor, fail closed (no optional skip)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          result=$(mktemp)
+          curl -fsS --retry 2 --connect-timeout 15 --max-time 90 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v0.55.0" > "$result"
+          jq -e '.tag_name=="v0.55.0" and (.draft==false) and (.prerelease==false) and ([.assets[]|select(.name=="mineflux-0.55.0.jar" and .state=="uploaded" and .size==10338080 and .digest=="sha256:1a4efcb256248818e56605b384bd496dc64788a59e9c4aa131e16840b57cb010")]|length==1) and ([.assets[]|select(.name=="mineflux-0.55.0.jar.sha256" and .state=="uploaded" and .size==86 and .digest=="sha256:703303cadef819cd9ad7c9f04443313c6cedd005283d063ee88cc60d24b55290")]|length==1)' "$result" >/dev/null
+          git fetch origin refs/tags/v0.55.0:refs/tags/v0.55.0
+          test "$(git rev-parse 'refs/tags/v0.55.0^{commit}')" = 2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29
+          git show '2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29:gradle.properties' | grep -Fx 'mod_version=0.55.0'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Retain actual official-source historical 40/41 reopen gate
+        env:
+          MINEFLUX_NEXUS42_BASE_SHA: 2fc9cb1df19e157e7c2b22434d6eaf9506ba3b29
+        run: bash tools/test_nexus42_legacy_upgrade.sh "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preserved-official-history-logs-${{ github.sha }}
+          path: build/nexus42-legacy-*/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  radioactive-abyssal-pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Radioativa/Abissal immutable base and preparation controls
+        run: |
+          set -euo pipefail
+          pinned=bade9a55c2094cd6e631218a58c297f440b3e143
+          base="$RUNNER_TEMP/ra-base"
+          git worktree add --detach "$base" "$pinned"
+          test "$(git -C "$base" rev-parse HEAD)" = "$pinned"
+          test -z "$(git -C "$base" status --porcelain)"
+          python3 -B tools/fixtures/mine_ra_runtime/test_prepare.py "$base" "$PWD/tools/fixtures/mine_ra_runtime/pure"
+          python3 -B tools/fixtures/mine_ra_runtime/verify_offline.py "$base"
+      - name: Radioativa/Abissal real dedicated seed, verify and reopen
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_ra_runtime.sh "$RUNNER_TEMP/ra-base"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mine-ra-real-qa-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mineflux-ra-runtime-*/*.log
+            ${{ runner.temp }}/mineflux-ra-runtime-*/overlay-manifest.json
+            ${{ runner.temp }}/mineflux-ra-runtime-*/project/mine-depths-qa-world/MINEFLUX_RA_DEDICATED_OK
+            ${{ runner.temp }}/mineflux-ra-runtime-*/project/mine-depths-qa-world/MINEFLUX_RA_ENTITY_SEEDED
+            ${{ runner.temp }}/mineflux-ra-runtime-*/project/mine-depths-qa-world/MINEFLUX_RA_REOPEN_OK
+          if-no-files-found: ignore
+          retention-days: 7
+  cosmic-flux-pilots:
+    if: github.repository == 'Kaihub12/Mineflux-V.0' && github.ref == 'refs/heads/qa/mine-expansion-draft'
+    needs: static-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Cósmica/Fluxo immutable base and preparation controls
+        run: |
+          set -euo pipefail
+          pinned=bade9a55c2094cd6e631218a58c297f440b3e143
+          base="$RUNNER_TEMP/cf-base"
+          git worktree add --detach "$base" "$pinned"
+          test "$(git -C "$base" rev-parse HEAD)" = "$pinned"
+          test -z "$(git -C "$base" status --porcelain)"
+          python3 -B tools/fixtures/mine_cf_runtime/test_prepare.py "$base" "$PWD"
+          python3 -B tools/fixtures/mine_cf_runtime/test_evidence.py
+      - name: Cósmica/Fluxo real dedicated seed, verify and reopen
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tools/test_mine_cf_runtime.sh "$RUNNER_TEMP/cf-base" "$PWD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mine-cf-real-qa-logs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mineflux-cf-runtime-*/*.log
+            ${{ runner.temp }}/mineflux-cf-runtime-*/overlay-manifest.json
+            ${{ runner.temp }}/mineflux-cf-runtime-*/project/mine-cf-qa-world/MINEFLUX_CF_DEDICATED_OK
+            ${{ runner.temp }}/mineflux-cf-runtime-*/project/mine-cf-qa-world/MINEFLUX_CF_ENTITY_SEEDED
+            ${{ runner.temp }}/mineflux-cf-runtime-*/project/mine-cf-qa-world/MINEFLUX_CF_REOPEN_OK
+          if-no-files-found: ignore
+          retention-days: 7

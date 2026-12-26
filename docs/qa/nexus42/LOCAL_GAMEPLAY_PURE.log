@@ -1,0 +1,249 @@
+0.50: 62 contract checks; 15 pairs + 20 triples, four distinct working sessions (domain prototype).
+SnapPresentationTest passed: 686577 assertions (pure Java 21); no runtime or actual saves
+SnapFieldTest passed (1245953 assertions; headless geometry and S2C fixture, not gameplay)
+Max packet run: 31 payloads, 1720 bytes, 172 confirmed blocks, 54 live cells
+PASS 18657 assertions on pure Java codec/client/server envelope (not NeoForge)
+PASS real adapter + pure wire/ledger: positive DERIVED ∩ destroy=true, rejected manual/zero/foreign/late/duplicate, 172 receipts across 29 calls, changed room/cycle/level/round, reentrant cancel, original exception, network failure, one owner.
+BREACH NEUTRAL        final=BREACH seals=3 exit=3 ticks=585 walked=325 guards adapt; proof once
+BREACH POWER_CUT      final=BREACH seals=3 exit=3 ticks=547 walked=324 guards adapt; proof once
+BREACH SPACE_FOLD     final=BREACH seals=3 exit=3 ticks=603 walked=334 guards adapt; proof once
+BREACH REALITY_MIRROR final=BREACH seals=3 exit=3 ticks=563 walked=308 guards adapt; proof once
+BREACH SOUL_ECHO      final=BREACH seals=3 exit=3 ticks=586 walked=315 guards adapt; proof once
+BREACH TIME_SUSTAIN   final=BREACH seals=3 exit=3 ticks=586 walked=315 guards adapt; proof once
+BREACH MIND_FOCUS     final=BREACH seals=3 exit=3 ticks=572 walked=314 guards adapt; proof once
+BREACH COLLAPSE       final=BREACH seals=3 exit=2 ticks=536 walked=318 guards adapt; proof once
+BREACH PARADOX        final=BREACH seals=3 exit=3 ticks=668 walked=445 guards adapt; proof once
+ANCHOR NEUTRAL        final=ANCHOR seals=3 exit=4 ticks=567 walked=254 guards adapt; proof once
+ANCHOR POWER_CUT      final=ANCHOR seals=3 exit=4 ticks=503 walked=267 guards adapt; proof once
+ANCHOR SPACE_FOLD     final=ANCHOR seals=3 exit=4 ticks=598 walked=311 guards adapt; proof once
+ANCHOR REALITY_MIRROR final=ANCHOR seals=3 exit=4 ticks=532 walked=256 guards adapt; proof once
+ANCHOR SOUL_ECHO      final=ANCHOR seals=3 exit=4 ticks=568 walked=285 guards adapt; proof once
+ANCHOR TIME_SUSTAIN   final=ANCHOR seals=3 exit=4 ticks=568 walked=308 guards adapt; proof once
+ANCHOR MIND_FOCUS     final=ANCHOR seals=3 exit=4 ticks=555 walked=284 guards adapt; proof once
+ANCHOR COLLAPSE       final=ANCHOR seals=3 exit=3 ticks=531 walked=319 guards adapt; proof once
+ANCHOR PARADOX        final=ANCHOR seals=3 exit=4 ticks=666 walked=390 guards adapt; proof once
+ANCHOR RUPTURE        final=BREACH seals=3 exit=3 ticks=647 walked=357 guards adapt; proof once
+RELAY NEUTRAL        final=RELAY seals=3 exit=4 ticks=667 walked=317 guards adapt; proof once
+RELAY POWER_CUT      final=RELAY seals=3 exit=4 ticks=629 walked=397 guards adapt; proof once
+RELAY SPACE_FOLD     final=RELAY seals=3 exit=4 ticks=685 walked=366 guards adapt; proof once
+RELAY REALITY_MIRROR final=RELAY seals=3 exit=4 ticks=645 walked=317 guards adapt; proof once
+RELAY SOUL_ECHO      final=RELAY seals=3 exit=4 ticks=668 walked=388 guards adapt; proof once
+RELAY TIME_SUSTAIN   final=RELAY seals=3 exit=4 ticks=668 walked=347 guards adapt; proof once
+RELAY MIND_FOCUS     final=RELAY seals=3 exit=4 ticks=655 walked=385 guards adapt; proof once
+RELAY COLLAPSE       final=RELAY seals=3 exit=3 ticks=634 walked=375 guards adapt; proof once
+RELAY PARADOX        final=RELAY seals=3 exit=4 ticks=750 walked=407 guards adapt; proof once
+RELAY LEGION         final=RELAY seals=3 exit=4 ticks=644 walked=388 guards adapt; proof once
+RELAY RUPTURE        final=BREACH seals=3 exit=3 ticks=681 walked=391 guards adapt; proof once
+BREACH ACCESSIBLE_NEUTRAL ticks=921 walked=521
+ANCHOR ACCESSIBLE_NEUTRAL ticks=887 walked=404
+RELAY ACCESSIBLE_NEUTRAL ticks=1028 walked=508
+PASS 25087 checks; 33 complete synthetic strategies
+PASS 70128 boundary/ownership/selection/stale/geometry-rule checks
+ASCENSION_ENTRY_OK 762 fractional entry samples, each still in PACT on next tick.
+5 original defense rigs: static corners max |x/z|=9.552 model units, feet planted
+PASS: 30 route/technique scenarios, 387 snapshot checkpoints; [BULWARK, LOCK, MIRROR, HUNT, TRACK]; [1:BRACED, 1:READ, 1:STOWED, 2:BRACED, 2:READ, 3:BRACED, 3:READ, 4:ACKNOWLEDGED, 4:WITHDRAWN]
+ASCENSION_DISPATCH_OK 14 identity checks
+SanctuaryVisualStateTest: 299 checks
+SANCTUARY_CROSS_CORE valid checks 7452
+SANCTUARY_CROSS_CORE total 7461 including malformed persisted states; no server or save
+SanctuaryTrial: 28584 checks, 144 scenario/style crosses, all 64 masks, no resource or world writes
+SanctuaryVariants: 113 checks, shape, reach, 2:1 accepted lot, cooldown cap
+SanctuaryClockContract: actual cast and spending use level game-time; no player tickCount
+GUARDIAN_ENCOUNTERS_OK: 12 solo branches x 2 modes x two stages, negative per branch, clock/ack/bounds (173940 checks; includes tick invariants)
+ConfluenceTrial PASS: 395252 assertions; 768 exhaustive board evaluations; 100 complete walks (48 optional style interventions); no real Minecraft/render.
+Ascensão: seis joias, 30 níveis e 41 seleções válidas.
+Manopla: HUD, seis encaixes, até três Joias preparadas e expiração da recarga.
+Manopla: estágios, gestos cosméticos isolados e expiração dos observadores.
+Rig 0.48: encaixes preparados, gesto confirmado, pose estável e Estalo reduzido.
+Coreografia: seis gestos, contato e soltura físicos no Estalo, reversão de Tempo, seis VFX na superfície e 41 seleções contínuas.
+Tela J: seis alvos, técnica com/sem prestígio e inspeção central em 2603 tamanhos lógicos.
+Assinaturas 3D: seis geometrias distintas, pulso de retorno, encaixe, combos e limites OK.
+Traços da Manopla: limites globais, justiça, quadros repetidos e reset OK.
+68 relógios de impacto/Estalo; 19 casos de seleção parcialmente gasta sincronizados.
+PowerField: 42318 deterministic samples, 1304179 bounded primitives; seven distinct fields; sustained material/beam, timed contact/freeze/retrace; low/normal/off controls.
+Recibos das Joias: cotas 0–30, alcance local, fratura, dois pontos da viagem, Éter, retorno da Alma e vínculo confirmado da Mente OK.
+GemMastery: 3314 domain assertions passed
+Joias/QA independente: 32768 lotes × coletor real da mochila em 8 minas; 17479 transformações 1:1; recibo fechado, venda e perfis iniciais OK.
+Power atlas: 12 distinct alpha silhouettes, safe gutters, 768×64 RGBA.
+Socket surface: 3096 visible sweep samples, winding valid on both hands; 1272 ribbon samples with 4/8 vertices and 2 distinct lit tones.
+PASS coordinator: 51 checks (isolated visual lifecycle harness)
+UpdateArtifactTest: 33 verificações OK
+UpdateInstallerTest OK: atomic install, backup, refusal, READY/COMMIT, cancel & EOF, parent/helper handoff, manual reopening.
+Atualizador: pasta vazia intacta, sem lock desnecessário; reserva estrutural de backups, falhas, pendências e lock concorrente OK.
+PULSE / 4 alvos
+THERMAL / 24 alvos
+GRAVITY / 15 alvos
+PRISM / 21 alvos
+PRESSURE / 17 alvos
+Primeiro pulso: descoberta, veia, nova tentativa, limites e níveis 1 a 100.
+Gestos e máquinas: 810 quadros, pilha equilibrada e combinações válidas.
+InterfaceLanguageTest: 28 verificações
+Nexus v39→v40: 56 substituições no jardim + 13 na doca; zero adições/remoções. Alameda: 3 livres, chegada cosmética confirmada no núcleo puro.
+v41 virgin only: +775 / -9 / 114 replacements; 148 walkable cells, 8 labelled displays, support at 6 old beams. v29–39->40, v40/41 idempotent, unknown/ambiguous rejected.
+Pavilhão de Cartas, 6 NPCs, 6 atalhos e 4 descobertas alcançáveis.
+Circulação validada: 16371 posições alcançáveis, 6 distritos, 8 portais e 17 segmentos pedonais (modelo geométrico).
+Fundações: seis frentes estruturais, quatro cortes vedados, 14 apoios em vãos livres.
+Terminal: 81 posições do eixo, oito aproximações de cinco blocos e oito símbolos sem depender de cor.
+Chegada validada: plataforma aberta, Fenda à frente e losango do Arquivo à esquerda.
+Reator validado: altura 36, pinças abertas, fenda suspensa e cinco acessos livres.
+Veia instável: opção, zona, prazo, saída e recibo idempotente validados.
+OK: 486597 posições, 16371 caminháveis
+Convites: predicado e ciclo do livro (host/convidado, cancelamento bilateral, reconexão e token antigo), sem clientes Minecraft.
+Nexus v29 -> v40: 259009 adições, 229771 remoções, 59425 trocas. Grade equivalente.
+Nexus v30 -> v40: 258224 adições, 216149 remoções, 54820 trocas. Grade equivalente.
+Nexus v31 -> v40: 224995 adições, 217499 remoções, 53545 trocas. Grade equivalente.
+Nexus v32 -> v40: 224102 adições, 217221 remoções, 52329 trocas. Grade equivalente.
+Nexus v33 -> v40: 151187 adições, 167478 remoções, 26885 trocas. Grade equivalente.
+Nexus v34 -> v40: 151133 adições, 167490 remoções, 26846 trocas. Grade equivalente.
+Nexus v35 -> v40: 37695 adições, 1 remoções, 2633 trocas. Grade equivalente.
+Nexus v36 -> v40: 6442 adições, 1 remoções, 921 trocas. Grade equivalente.
+Nexus v37 -> v40: 432 adições, 1 remoções, 120 trocas. Grade equivalente.
+Nexus v38 -> v40: 350 adições, 0 remoções, 69 trocas. Grade equivalente.
+Nexus v39 -> v40: 0 adições, 0 remoções, 69 trocas. Grade equivalente.
+Nexus v35 -> v36: 31253 adições, 0 remoções, 1742 trocas. Grade equivalente.
+Nexus v36 -> v37: 6010 adições, 0 remoções, 822 trocas. Grade equivalente.
+ArcanaSim: 10000 aquisicoes, 300 sombras (3.00%), media-base 768.0, Luz 1232.5, Sombra 767.3 FC. Modelo de coleta fixa; nao mede velocidade, XP, habilidades ativas ou ritmo real.
+Distritos: 140 verificações, marcos em [41, 28, 17, 60] acima do piso e massa em [448, 148, 752, 1468] colunas.
+IRON · 967 posições na seção interna · 435 pisos e 3.444 minérios
+CRYSTAL · 2633 posições na seção interna · 435 pisos e 3.444 minérios
+MAGMA · 729 posições na seção interna · 435 pisos e 3.444 minérios
+GLACIAL · 886 posições na seção interna · 435 pisos e 3.444 minérios
+RADIOACTIVE · 1587 posições na seção interna · 435 pisos e 3.444 minérios
+ABYSSAL · 1396 posições na seção interna · 435 pisos e 3.444 minérios
+COSMIC · 1248 posições na seção interna · 435 pisos e 3.444 minérios
+FLUX · 407 posições na seção interna · 435 pisos e 3.444 minérios
+Oito seções distintas; menor diferença de ocupação interna: 1022 posições.
+ROLLS → -74/0: 1 faces contrastantes em até 12 blocos
+DUCT → 33/0: 2 faces contrastantes em até 12 blocos
+CRADLE → 43/38: 1 faces contrastantes em até 12 blocos
+CRADLE → 43/38: 1 faces contrastantes em até 12 blocos
+Caminho do Minério: rota preservada nas quatro aproximações.
+Primeira expedição: 56 verificações aprovadas.
+Ramal Interrompido: uma assinatura em dois lugares, 10/10 células visíveis nos pontos de prova e corredor principal livre.
+Amostra Estratificada: três faixas, adesão por rodada e recibo sem prêmio financeiro.
+Poder: talentos, perfis antigos, 30 combinações de ferramenta e nível, cartas e limites OK.
+Ferro zona 0: 21 passos até a borda, 22 da borda até a saída
+Ferro zona 1: 21 passos até a borda, 22 da borda até a saída
+Ferro zona 2: 3 passos até a borda, 4 da borda até a saída
+Ferro zona 3: 3 passos até a borda, 4 da borda até a saída
+Dinâmica: oito ciclos comparados, opt-in e expiração do Ferro no tick real.
+27 tentativas/min · unidades aceitas [58, 124, 22, 114, 128, 106, 77, 125] · rodadas L[2, 5, 12, 20, 30]: [2, 18, 56, 563, 781] → [1, 9, 34, 127, 272]
+45 tentativas/min · unidades aceitas [96, 128, 37, 128, 128, 128, 127, 128] · rodadas L[2, 5, 12, 20, 30]: [2, 11, 47, 350, 544] → [1, 6, 30, 106, 236]
+Progressão: 46 verificações; modelo de 180 s, 128 espaços, sem FC, cartas, fortuna ou deslocamento.
+Progressão: zero, compra real, sinergia, pontos, preço e IDs desconhecidos OK.
+Descoberta secreta: 1000 combinações dos quatro IDs reais, raio 1, altura ±1, agachamento e limites numéricos validados.
+NPC de progressão: chegada mais próxima EVOLUTION = 4.472 blocos; outro NPC mais próximo OPERATOR = 65.192 blocos (mínimo exigido: 4).
+Interação: 22 exibições, 6 balcões alcançáveis de frente; 120 células de interação exclusivas.
+HUB: spawn→Arquivo 48; spawn→Mercado 44; retorno→Mercado 78 passos; 3 sinais da entrada do pavilhão visíveis desde spawn e rota; 8 portais com 5 células cada.
+NPC de progressão: UUID/tag preservados, reparo idempotente, 64 combinações de reconciliação verificadas.
+HubStorageProtectionTest OK: missing, empty, metadata, isolated region/entities/poi, file types, symlinks.
+Percursos guiados: praça → Ferro 115 passos planos sem cruzar outras minas; desembarque → Mercador 80 sem passar por nenhum portal.
+Preparação: Oficina, Curador e Galeria alcançáveis a pé desde o Mercador sem cruzar portais.
+Baías: oito trajetos sem ativação até a placa, com alcance visual ao símbolo e losango no minimapa.
+Jornada do Nexus: 6 destinos seguros, pavilhão à frente/esquerda, saída voltada para o ramal sem portal e minimapa nas larguras 40/56.
+Doca: 80 passos planos pelo corredor marcado (80 no caminho mínimo), seis serviços sem salto.
+Mesa dos Arcanos: 19 verificações (orientação, revelação, escolha e valores legados).
+Fechamento: coleta e bônus preservados; plano sincronizado, Galeria e repetição validados.
+Decisão de extração: 24 casos validados.
+Extração Ferro: decisão, quatro finais, saída física navegável, recibo/venda base e bônus confirmados no núcleo.
+Resgate compartilhado: 16 cenários geométricos nas oito minas; sem colisão real ou LAN.
+Resgate à borda: cava Ferro seed 13; 48 pousos das 8 minas; sessão, prazo, ocupação, duplicata e saída física.
+Faixa de extração: 9 verificações de largura, escala lógica e convivência com os outros painéis.
+Orientação: 200427 verificações, rotas da borda nas oito minas, escadas, Veia e alturas de Amostra.
+Comparação de builds: 22 verificações de valores efetivos, deltas e limites.
+Oficina: preço/nível/requisitos, módulos instalados, prévia sem compra e nível máximo validados.
+Prévias de preset: 16 verificações de ganho, perda, slots, Sombra e compatibilidade.
+Jornada do investimento: 33 verificações de custos, limites, aplicação e prévias sem mutação.
+ArcanaDeckPreviewTest: 86 verificações
+Acesso às minas: 34 verificações de configuração, nível, saldo, recibo e ordem.
+Entrada das minas: 136 verificações (prioridade, posse e avisos sem repetição).
+Fundição: 480 ticks; encaixe na geometria gerada, circulação, suportes, movimento e níveis da mochila.
+Duplas privadas e evolução: 8 minas, expiração, recusa, isolamento, níveis 2 a 100, arsenal e joias.
+Próxima mina: 26 verificações sobre venda, investimento, bloqueios e navegação.
+Planejador: 723 verificações de geometria, escala nativa e ações sem sobreposição.
+Guia: 32248 verificações de reflow, páginas e áreas de interação.
+HUD: 20657 verificações de prioridade, reserva de placar e mapa compacto.
+Oficina compacta: 179 verificações de área, paginação e fallback de foco.
+Recibo/Extração: seis viewports, três pares pós-venda, compra só em Detalhes, foco seguro e novo bônus.
+Sessão cumulativa: 43 verificações integradas de extração, venda, investimento, retorno e layouts.
+Retomada sem minimapa: 25 verificações de preferências, etapa e largura.
+Orientação física: 12 verificações de Doca, Galeria e acesso sem ação implícita.
+Retomada: 32 verificações do estado inicial, rodada interrompida, venda, guia e próximo portal.
+Resultado dos Arcanos: 11 verificações de confirmação, deck e fila da Sombra.
+Cartas em campo: 39 verificações de escolha, atributos, condições, recibos e seleção de poder.
+Arcanos no HUD: 85 verificações de efeito e pré-condição.Briefing de mina: 32 verificações (prioridade em uma linha, pré-condições e estados simultâneos).
+VeinRingBriefingTest: 53 verificações
+Briefing da mina: 83 verificações de V, Amostra, Veia, saída, recibo e nova rodada.
+Planejador teclado: 18 verificações de pressão, repetição e soltura.
+Atalhos do HUD: 16 verificações de disponibilidade, venda e saída.
+Visão geral da expedição: 25 verificações de etapa, escolha e retorno seguro.
+Expedição Nexus: 98 verificações da chegada à próxima rodada.
+Pulso da Ferro: 21 verificações.
+Coluna de expedição: 63658 verificações de geometria e medidores.
+ClientPresentationTest: 71 verificações de layout e movimento.
+R1 progression: 500 checklist comparisons against actual server mechanics; learned/inactive gear and level checked
+Sector ownership on sole physical foundation: 44565 checks, 0 mismatches
+Atlas: 36 layouts tested, text-only fallback / paging intact
+NexusHUD: 3618 verificações de encaixe aprovadas.
+ProgressStrip: 3794 checagens da régua de XP passaram.
+OK: 6 origens, 3 acessos fora dos NPCs, 9 pisos com cabeça livre; nenhuma estação interceptada.
+Árvore: 3096 blocos conexos; 42 faces de apoio, zero substituições. Primeiro quadro: 63 folhas, 12 acentos âmbar, 21 blocos de tronco visíveis; cubo visível em 230/360 ângulos. 8736 amostras da Fenda preservadas.
+Semente: 1440 poses, 120 células da órbita vazias; 73/120 raios desde o spawn; distância, mínimo, histerese, seis ofícios, aproximação e estações OK.
+Árvore da Vida: 34920 poses, 134 mudanças locais, 9 lajes com água; chegada e retorno sem repetição.
+Arquitetura viva: 11 marcos materiais e 511 células livres.
+IRON: 43 células altas; visíveis do corredor (esq./dir.) 5/5.
+CRYSTAL: 60 células altas; visíveis do corredor (esq./dir.) 6/6.
+MAGMA: 65 células altas; visíveis do corredor (esq./dir.) 5/6.
+GLACIAL: 54 células altas; visíveis do corredor (esq./dir.) 9/10.
+RADIOACTIVE: 51 células altas; visíveis do corredor (esq./dir.) 6/5.
+ABYSSAL: 36 células altas; visíveis do corredor (esq./dir.) 6/6.
+COSMIC: 30 células altas; visíveis do corredor (esq./dir.) 7/6.
+FLUX: 54 células altas; visíveis do corredor (esq./dir.) 7/6.
+Galeria: oito silhuetas; 393 amostras altas, 112 incrustações de piso, 101 faces alcançadas pela linha de visão.
+Varredura: maestria por ferramenta, prévias e instalações antigas verificadas.
+Ritmo: rodadas, promoções, bônus, reconexão e previsões OK.
+Ferro · 16 poços por cenário · 65536 percursos simulados · sem outras compras
+Ritmo de referência/min antes de atributos. Tempos incluem entrada 6 s, saída 8 s e Nexus 24 s.
+As taxas comparam Fratura I salva na versão atual, o antigo 3×3 e duas hipóteses de geometria.
+Tempo médio do Nv 1 até o retorno com Nv 5. Cada cenário começa após o retorno com Nv 2.
+Ref Cenário        Alvos Itens/rod   XP/min   FC/min   Cheia%  Min Nv 5
+ 30 Atual              1     32.1     38.0     34.8      0.0     53.77
+ 30 0.36 (3×3)         9    128.0    259.9    225.4    100.0     15.04
+ 30 Hipótese           3     96.1    113.9    100.4      0.0     23.93
+ 30 Hipótese          25    128.0    445.4    384.9    100.0     11.75
+ 45 Atual              1     51.0     60.4     53.7      0.0     34.48
+ 45 0.36 (3×3)         9    128.0    335.5    291.0    100.0     11.52
+ 45 Hipótese           3    127.9    169.4    146.0     93.8     17.42
+ 45 Hipótese          25    128.0    523.3    452.3    100.0      9.35
+ 60 Atual              1     68.7     81.2     70.7      0.0     26.11
+ 60 0.36 (3×3)         9    128.0    393.6    341.4    100.0      8.74
+ 60 Hipótese           3    128.0    211.4    182.2    100.0     13.18
+ 60 Hipótese          25    128.0    573.5    495.6    100.0      7.13
+Nexus 38 → 39: 350 adições conectadas, sem substituição ou remoção.
+mina ferramenta nível mochila blocos/min aceitos/min itens/min XP/min cheia rodadas100 minutos_portal
+IRON null N1 B0 22.05 9.10 15.09 60.38 0.0% 0.00 34.47
+IRON INDUSTRIAL N1 B0 22.05 9.10 15.09 60.38 0.0% 3.92 34.47
+CRYSTAL null N5 B1 22.05 9.49 38.40 230.41 0.0% 0.00 81.95
+CRYSTAL CRYSTAL N5 B1 20.97 8.92 38.44 230.62 0.0% 3.87 81.85
+CRYSTAL PLASMA N15 B3 33.06 13.95 55.60 333.59 0.0% 2.71 N/A
+MAGMA null N12 B2 15.28 3.84 3.84 126.78 0.0% 0.00 532.75
+MAGMA VOLCANIC N12 B2 16.69 4.34 33.86 420.55 0.0% 7.25 166.84
+MAGMA ABYSSAL N22 B4 17.63 4.54 4.54 149.83 0.0% 6.96 N/A
+MAGMA QUANTUM N30 B5 20.31 5.48 6.19 199.65 0.0% 5.88 N/A
+IRON ore fronts: 14; accessible cells 42
+IRON: 42 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+CRYSTAL ore fronts: 20; accessible cells 69
+CRYSTAL: 69 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+MAGMA ore fronts: 15; accessible cells 66
+MAGMA: 66 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+GLACIAL ore fronts: 16; accessible cells 60
+GLACIAL: 60 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+RADIOACTIVE ore fronts: 9; accessible cells 63
+RADIOACTIVE: 63 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+ABYSSAL ore fronts: 18; accessible cells 78
+ABYSSAL: 78 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+COSMIC ore fronts: 28; accessible cells 86
+COSMIC: 86 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+FLUX ore fronts: 66; accessible cells 238
+FLUX: 238 lower cells routed to deck; 2 backed ladders; 433 connected solid deck cells; solo/duo approach and physical exit.
+702 lower cell origins; 48 seeded ore checks; 8 regenerated private-slot transitions. No Minecraft client was run.

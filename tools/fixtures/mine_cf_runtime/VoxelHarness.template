@@ -1,0 +1,87 @@
+import br.com.mineflux.core.mapdraft.MinePilotLayout;
+import br.com.mineflux.core.mapdraft.MineCelestialCircuitDraft;
+import java.util.*;
+/** Synthetic ONLY. Uses full cube/bottom slab/ladder boxes, not the Minecraft registry. */
+class VoxelHarness{
+ static String report="";static int assertions=0;
+ static void require(boolean v,String s){assertions++;if(!v)throw new IllegalStateException(s);}
+ record BlockPos(int getX,int getY,int getZ){
+   static BlockPos getY(long q){throw new UnsupportedOperationException();}
+   BlockPos above(){return new BlockPos(getX,getY+1,getZ);}
+ }
+ record Lease(int mineId,int chamberX){}
+ record MinePilotPlan(Lease lease,MinePilotLayout.Manifest manifest,Map<BlockPos,String> ore){
+   boolean mineable(BlockPos q){return ore.containsKey(q);}
+ }
+ static final class AABB {
+   double minX,minY,minZ,maxX,maxY,maxZ;
+   AABB(double x,double y,double z,double u,double v,double w){minX=x;minY=y;minZ=z;maxX=u;maxY=v;maxZ=w;}
+   boolean intersects(AABB o){return maxX>o.minX&&minX<o.maxX&&maxY>o.minY&&minY<o.maxY&&maxZ>o.minZ&&minZ<o.maxZ;}
+ }
+ static final Map<BlockPos,AABB> boxes=new HashMap<>();static final Map<BlockPos,String> blocks=new HashMap<>();static final int level=0;
+ static AABB shape(BlockPos q,String s){
+   int x=q.getX,y=q.getY,z=q.getZ;
+   if(s.equals("minecraft:air"))return null;
+   if(s.contains("slab[")){if(!s.contains("type=bottom"))throw new AssertionError(s);return new AABB(x,y,z,x+1,y+.5,z+1);}
+   if(s.contains("ladder[")){
+      if(s.contains("facing=north"))return new AABB(x,y,z+.8125,x+1,y+1,z+1);
+      if(s.contains("facing=south"))return new AABB(x,y,z,x+1,y+1,z+.1875);
+      if(s.contains("facing=west"))return new AABB(x+.8125,y,z,x+1,y+1,z+1);
+      if(s.contains("facing=east"))return new AABB(x,y,z,x+.1875,y+1,z+1);
+      throw new AssertionError(s);
+   }
+   return new AABB(x,y,z,x+1,y+1,z+1);
+ }
+ static void put(BlockPos q,String s){var b=shape(q,s);if(b!=null){boxes.put(q,b);blocks.put(q,s);}else{boxes.remove(q);blocks.remove(q);}}
+ static boolean directBodyClear(AABB a){
+   for(int x=(int)Math.floor(a.minX);x<a.maxX;x++)for(int y=(int)Math.floor(a.minY);y<a.maxY;y++)
+    for(int z=(int)Math.floor(a.minZ);z<a.maxZ;z++){
+      var s=boxes.get(new BlockPos(x,y,z));if(s!=null&&a.intersects(s))return false;}
+   return true;
+ }
+ static class MinePilotCollision{
+   static boolean clear(int lv,MinePilotPlan p,MinePilotLayout.Foot f){
+    return Math.abs(f.x())<=15&&Math.abs(f.z())<=15&&f.y()>=45&&f.y()+1.8<=89&&directBodyClear(body(p,f,f.y()));
+   }
+   static boolean safeFoot(int lv,MinePilotPlan p,MinePilotLayout.Foot f){
+    if(!clear(lv,p,f))return false;int x=p.lease.chamberX+f.x(),z=f.z();
+    var q=new BlockPos(x,(int)Math.floor(f.y()-.00001),z);var s=boxes.get(q);
+    return s!=null&&s.maxY==f.y()&&s.minX<=x+.20101&&s.maxX>=x+.79899&&s.minZ<=z+.20101&&s.maxZ>=z+.79899;
+   }
+   static boolean step(int lv,MinePilotPlan p,MinePilotLayout.Foot a,MinePilotLayout.Foot b){
+    return Math.abs(a.x()-b.x())+Math.abs(a.z()-b.z())==1&&Math.abs(a.feet2()-b.feet2())<=1&&safeFoot(lv,p,a)&&safeFoot(lv,p,b)&&directBodyClear(swept(p,a,b));
+   }
+   static boolean ladder(int lv,MinePilotPlan p,int x,int y,int z,String facing){
+     int dx=switch(facing){case "west"->-1;case "east"->1;default->0;};int dz=switch(facing){case "north"->-1;case "south"->1;default->0;};
+     var q=new BlockPos(x+p.lease.chamberX,y,z);var support=boxes.get(new BlockPos(q.getX-dx,y,z-dz));
+     return ("minecraft:ladder[facing="+facing+"]").equals(blocks.get(q))&&support!=null&&support.maxY-support.minY==1.0&&clear(lv,p,f(x,y*2,z));
+   }
+   static boolean backedHatch(int lv,MinePilotPlan p,MinePilotLayout.Hatch h){
+     for(int y=(int)h.base().y();y<h.top().y();y++)if(!ladder(lv,p,h.base().x(),y,h.base().z(),h.facing()))return false;
+     return safeFoot(lv,p,h.base())&&safeFoot(lv,p,h.approach())&&clear(lv,p,h.top());
+   }
+ }
+ static List<MinePilotLayout.Foot> usefulFeet(MinePilotPlan p){
+    int id=p.lease.mineId,h=p.manifest.lowerEntry().feet2();var gallery=reviewedGalleryFeet(id,h);var lips=reviewedRampLips(id,h);
+    verifyDeckGuards(h,gallery,lips);
+    checkDeck(h,gallery,lips,ft->{int x=ft.x()+p.lease.chamberX,z=ft.z();var q=new BlockPos(x,(int)ft.y()-1,z);var b=boxes.get(q);
+      boolean solid=b!=null&&b.maxY==ft.y()&&b.minX<=x+.20101&&b.maxX>=x+.79899&&b.minZ<=z+.20101&&b.maxZ>=z+.79899;
+      return new FloorFacts(p.mineable(q),solid,directBodyClear(body(p,ft,ft.y())),MinePilotCollision.safeFoot(level,p,ft));});
+    return gallery;
+ }
+ /* EXTRACTED */
+ public static void main(String[] args){
+  for(int id:new int[]{6,7}){
+    boxes.clear();blocks.clear();int cx=id==6?1024:1280;var d=MineCelestialCircuitDraft.build(id);var ore=new HashMap<BlockPos,String>();
+    d.emitStatic(cx,(x,y,z,s)->put(new BlockPos(x,y,z),s));
+    MineCelestialCircuitDraft.fill(id,cx,9842,(x,y,z,s)->{var q=new BlockPos(x,y,z);ore.put(q,s);put(q,s);});
+    var p=new MinePilotPlan(new Lease(id,cx),d.manifest(),ore);int h=p.manifest.lowerEntry().feet2();
+    var foot=f(7,h,0);require(!MinePilotCollision.safeFoot(level,p,foot),"full historical pit");verifyRoutes(p,"full");
+    var half=halfMask(p);require(half.size()==1722,"exact workload");half.forEach(q->put(q,"minecraft:air"));
+    require(MinePilotCollision.safeFoot(level,p,foot),"half historical foot");verifyRoutes(p,"half");
+    ore.keySet().forEach(q->put(q,"minecraft:air"));require(!MinePilotCollision.safeFoot(level,p,foot),"empty historical pit");verifyRoutes(p,"empty");
+    MineCelestialCircuitDraft.fill(id,cx,9843,(x,y,z,s)->put(new BlockPos(x,y,z),s));verifyRoutes(p,"regen");
+  }
+  System.out.println("CF_EXTRACTED_HELPERS_SYNTHETIC_OK assertions="+assertions);System.out.print(report);
+ }
+}

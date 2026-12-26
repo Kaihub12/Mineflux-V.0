@@ -1,0 +1,10 @@
+NEXUS42_EXACT_MANIFEST_QA_ONLY_OK bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb8bd3d14e5331140254443
+NEXUS_WORLD_CONTRACT_PASS 1836 admission/archive/return/service checks
+NEXUS_MIGRATION_JOURNAL_PASS 1073 persisted/CAS/replay/reopen/foreign checks
+DISCOVERY_LEDGER_PASS 2543 claim/import/replay/atomic-crash checks
+NEXUS_MANIFEST_BRIDGE_PASS bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb8bd3d14e5331140254443 110 sectors 242037 final blocks
+NEXUS_MANIFEST_BRIDGE_PASS bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb8bd3d14e5331140254443 110 sectors 242037 final blocks
+blocks=242037 digest=bda3ce5ad2f4c6dace881702e1d88ae4548e63987bb8bd3d14e5331140254443 bounds=Bounds[minX=-113, minY=41, minZ=-98, maxX=114, maxY=103, maxZ=68] chunks=110
+reachable without portal=13340
+Checks=834 fail=0
+NEXUS42_BACKUP_OK 16 checks; synthetic files; real OS lock/force/copy/hash
